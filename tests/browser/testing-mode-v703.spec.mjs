@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-import { ready } from './ready.mjs';
+import { ready, releaseVersion } from './ready.mjs';
 
 
 
@@ -54,7 +54,7 @@ async function seedTestingRoom(page, { todayMode = false } = {}) {
 
 test('V7.0.3 Testing Mode metadata survives Freeform normalization', async ({ page }) => {
   await ready(page);
-  await expect(page.locator('meta[name="app-version"]')).toHaveAttribute('content', '7.2.3');
+  await expect(page.locator('meta[name="app-version"]')).toHaveAttribute('content', releaseVersion);
   const result = await page.evaluate(() => normalizeFreeformLayout({
     initialized:true,
     canvas:{ width:2000, height:1200 },

@@ -3,12 +3,12 @@
 const APP_CONFIG = Object.freeze({
   name: 'Classroom Seating Planner',
   shortName: 'Seating Planner',
-  version: '7.2.3',
+  version: '7.3.0',
   copyrightHolder: 'Chris L. Franklin',
   copyrightYear: '2026',
-  releaseDate: '2026-09-06',
-  releaseDateDisplay: 'September 6, 2026',
-  buildDate: '2026-09-05T12:20:00Z',
+  releaseDate: '2026-12-13',
+  releaseDateDisplay: 'December 13, 2026',
+  buildDate: '2026-12-13T12:21:00Z',
   commit: 'local',
   environment: 'production',
   dataSchemaVersion: 13,
@@ -268,6 +268,8 @@ const APP_LICENSE = {
 };
 
 const PROJECT_FEATURES = [
+  { title: 'Quick shuffle', text: 'Paste a temporary list to pick a name, assign random seats or make groups. You can do this before setting a password.' },
+  { title: 'Teaching tools', text: 'Search for a tool or open Daily tasks for attendance, seating plans, seating options, activity layouts, station rotations and tests.' },
   { title: 'Planner Packs', text: 'Bundle reusable room templates, student-need presets, custom room objects, Activity Layouts, Station Rotation blueprints, and Testing Mode defaults into privacy-guarded portable JSON packs that can be installed locally and shared without a server or roster data.' },
   { title: 'Testing Mode', text: 'Generate a separate testing Activity Layout that maximizes practical student separation, preserves locked seat positions and assignments, checks accessibility/front/aisle needs, explains physical spacing limits, and produces a normal-room-to-testing transition plan before anything is applied.' },
   { title: 'Station Rotations', text: 'Build timed classroom station rounds over the existing Digital Twin, use Activity Stations, Lab Stations, or tables as destinations, create explicit rotation teams from the active roster, and advance rounds without changing seat assignments.' },
@@ -279,7 +281,6 @@ const PROJECT_FEATURES = [
   { title: 'Conflict resolution and intentional overrides', text: 'Move to a suggested seat, compare alternatives, keep an intentional exception, and retain the override for Review rather than silently discarding the teacher’s decision.' },
   { title: 'Planning history and fairness', text: 'Compare named plans, review repeated neighbors and location patterns, schedule plans by weekday or date, and use bulk requirement presets without assigning behavioral scores to students.' },
   { title: 'Portable templates and public formats', text: 'Exchange shared room-template libraries, locale packs, assignment and violation CSV files, sanitized support bundles, and documented JSON-schema data contracts while keeping the final release as one portable HTML file.' },
-  { title: 'Five-stage planning workflow', text: 'Move from Class Setup to Room Design, Seat Students, Review, and Save & Share without exposing every advanced control at once.' },
   { title: 'Roster and class management', text: 'Maintain multiple classes, compare and merge class records, import or reconcile CSV rosters, preserve notes and requirements, archive classes, and roll classes into a new term.' },
   { title: 'Seating rules and student needs', text: 'Model together, avoid, anchored, spread, location, zone, object-distance, accessibility, and individual student requirements.' },
   { title: 'Explainable seating options', text: 'Run a preflight conflict inspector, then compare visual seating options using rule matches, required conflicts, individual needs, and student movement before applying a chart.' },
@@ -293,11 +294,24 @@ const PROJECT_FEATURES = [
   { title: 'Security and privacy controls', text: 'Protect Settings, use Lock and Presentation Mode PINs, auto-lock the page, present a finished read-only chart, reveal sensitive notes deliberately, and erase browser-resident data through explicit recovery workflows.' },
   { title: 'Maintenance and diagnostics', text: 'Review build/schema information, storage health, privacy-safe activity/errors, import and integration recovery, deployment readiness, repair tools, sample data, cleanup, and Factory Reset.' },
   { title: 'Accessible responsive workspace', text: 'Use keyboard navigation, focus-managed dialogs, live announcements, skip navigation, focus mode, collapsible regions, persistent mobile Grid/Freeform controls, a full-screen Canvas-only Room Design view, full-height mobile option sheets, and reduced-motion support.' },
-  { title: 'Room design', text: 'Choose furniture and seat capacity, tag accessible desks and set desk height.' },
+  { title: 'Room design', text: 'Give each table 1 to 16 places, set surface height and mark accessible seats. Move or turn tables with their chairs, students and attached items.' },
   { title: 'Offline and portable deployment', text: 'Run the self-contained HTML release or deploy the same application as a same-origin installable PWA with offline support and build verification.' }
 ];
 
 const RELEASE_HISTORY = [
+  {
+    version: APP_REVISION,
+    date: APP_LAST_UPDATED,
+    title: 'Classroom edition',
+    current: true,
+    changes: [
+      'Use Quick shuffle without saving a class, or start with a sample classroom.',
+      'Design a room with desks, tables and fixtures. Chairs and attached items move and rotate with the table.',
+      'Find students by grade, form subgroups and check seating needs before sharing a chart.',
+      'Find all six Daily tasks in Teaching tools, including attendance and testing arrangements.',
+      'Use at least 8 characters for new passwords. A longer passphrase is recommended.'
+    ]
+  },
   {
     version: '6.7.0',
     date: 'September 4, 2026',

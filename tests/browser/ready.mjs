@@ -1,4 +1,7 @@
 import { expect } from '@playwright/test';
+import release from '../../package.json' with { type: 'json' };
+
+export const releaseVersion = release.version;
 
 // IndexedDB initialization can finish after DOMContentLoaded. Wait for both real dialogs.
 export async function ready(page) {

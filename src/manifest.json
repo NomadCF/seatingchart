@@ -1,5 +1,4 @@
 {
-  "styleFiles": 4,
   "scriptFiles": [
     "000-core.js",
     "001-crc-table.js",
@@ -48,6 +47,5 @@
     "classroom-floor.js",
     "classroom.js",
     "026-guided-learning.js"
-  ],
-  "applicationBundle": "application"
+  ]
 }

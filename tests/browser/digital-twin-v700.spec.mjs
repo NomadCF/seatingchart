@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-import { ready } from './ready.mjs';
+import { ready, releaseVersion } from './ready.mjs';
 
 
 
@@ -25,7 +25,7 @@ async function seedFreeform(page) {
 
 test('V7.0.0 digital twin preserves physical room settings through normalization', async ({ page }) => {
   await ready(page);
-  await expect(page.locator('meta[name="app-version"]')).toHaveAttribute('content', '7.2.3');
+  await expect(page.locator('meta[name="app-version"]')).toHaveAttribute('content', releaseVersion);
   const result = await page.evaluate(() => {
     const layout = normalizeFreeformLayout({
       initialized:true,

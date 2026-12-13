@@ -6,20 +6,30 @@ async function collectPageErrors(page) {
   return errors;
 }
 
-import { ready } from './ready.mjs';
+import { ready, releaseVersion } from './ready.mjs';
 
 test('application boots without uncaught runtime errors', async ({ page }) => {
   const errors = await collectPageErrors(page);
   const response = await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
   expect(response?.ok()).toBeTruthy();
   await expect(page).toHaveTitle(/Classroom Seating Planner/i);
-  await expect(page.locator('meta[name="app-version"]')).toHaveAttribute('content', /\d+\.\d+\.\d+/);
+  await expect(page.locator('meta[name="app-version"]')).toHaveAttribute('content', releaseVersion);
   await page.waitForTimeout(1200);
   expect(errors).toEqual([]);
 });
 
+test('the app and its change log show the packaged release', async ({ page }) => {
+  await ready(page);
+  await expect(page.locator('body')).toHaveAttribute('data-feature-pack', releaseVersion);
+  await page.evaluate(() => openChangeLogModal());
+  const current = page.locator('#changeLogList .current-release');
+  await expect(current).toHaveCount(1);
+  await expect(current).toContainText(releaseVersion);
+  await expect(current).toContainText('Classroom edition');
+});
+
 test('hosted PWA companion files are reachable', async ({ request }) => {
-  for (const path of ['/manifest.webmanifest', '/service-worker.js', '/app-icon.svg']) {
+  for (const path of ['/manifest.webmanifest', '/service-worker.js', '/app-icon.svg', '/app-icon-192.png', '/app-icon-512.png']) {
     const response = await request.get(path);
     expect(response.ok(), `${path} should load`).toBeTruthy();
   }

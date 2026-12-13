@@ -6,30 +6,33 @@ import { execFileSync } from 'node:child_process';
 const root = process.cwd();
 const normalize = s => s.replace(/\r\n/g, '\n');
 const deployed = normalize(fs.readFileSync(path.join(root, 'index.html'), 'utf8'));
+const { version } = JSON.parse(fs.readFileSync('package.json', 'utf8'));
 
-for (const file of [
-  'src/index.template.html',
-  'src/manifest.json',
-  'manifest.webmanifest',
-  'service-worker.js',
-  'schemas/roster-import-v1.schema.json',
-  'schemas/planner-pack-v1.schema.json'
-]) {
-  if (!fs.existsSync(path.join(root, file))) throw new Error(`Missing required source/release asset: ${file}`);
+for (const name of ['planner-v13', 'envelope-v3', 'roster-import-v1', 'planner-pack-v1']) {
+  JSON.parse(fs.readFileSync(`schemas/${name}.schema.json`, 'utf8'));
 }
-
-JSON.parse(fs.readFileSync(path.join(root, 'schemas', 'planner-pack-v1.schema.json'), 'utf8'));
+const webManifest = JSON.parse(fs.readFileSync('manifest.webmanifest', 'utf8'));
+for (const { src } of webManifest.icons) {
+  if (!fs.existsSync(src)) throw new Error(`Missing install icon: ${src}`);
+}
+const serviceWorker = fs.readFileSync('service-worker.js', 'utf8');
+execFileSync(process.execPath, ['--check', 'service-worker.js'], { stdio: 'inherit' });
 
 const manifest = JSON.parse(fs.readFileSync(path.join(root, 'src', 'manifest.json'), 'utf8'));
-for (let i = 1; i <= Number(manifest.styleFiles || 0); i += 1) {
-  const file = `src/styles/style-${String(i).padStart(3, '0')}.css`;
-  if (!fs.existsSync(path.join(root, file))) throw new Error(`Missing modular style source: ${file}`);
+const template = fs.readFileSync('src/index.template.html', 'utf8');
+const styleFiles = [...template.matchAll(/@source:(style-\d{3}\.css)/g)].map(match => match[1]);
+const { scriptFiles } = manifest;
+
+function checkSources(dir, extension, files) {
+  if (!Array.isArray(files) || !files.length) throw new Error(`Missing build inputs for ${dir}`);
+  if (new Set(files).size !== files.length) throw new Error(`Duplicate build input in ${dir}`);
+  for (const file of fs.readdirSync(dir)) {
+    if (file.endsWith(extension) && !files.includes(file)) throw new Error(`Unbundled source: ${dir}/${file}`);
+  }
 }
 
-const scriptFiles = Array.isArray(manifest.scriptFiles)
-  ? manifest.scriptFiles
-  : Array.from({ length: Number(manifest.scriptFiles || 0) }, (_, index) => `script-${String(index + 1).padStart(3, '0')}.js`);
-if (!scriptFiles.length) throw new Error('No modular JavaScript source files are declared.');
+checkSources('src/styles', '.css', styleFiles);
+checkSources('src/scripts', '.js', scriptFiles);
 for (const file of scriptFiles) {
   const fullPath = path.join(root, 'src', 'scripts', file);
   if (!fs.existsSync(fullPath)) throw new Error(`Missing modular script source: src/scripts/${file}`);
@@ -39,9 +42,34 @@ for (const file of scriptFiles) {
 execFileSync(process.execPath, ['tools/build-single-file.mjs'], { cwd: root, stdio: 'inherit' });
 const built = normalize(fs.readFileSync(path.join(root, 'dist', 'Classroom-Seating-Planner.html'), 'utf8'));
 
+// Follow local Markdown links from the README, including screenshots in linked guides.
+const documents = new Set(['README.md']);
+const linked = new Set();
+for (const file of documents) {
+  const markdown = fs.readFileSync(file, 'utf8');
+  for (const [, target] of markdown.matchAll(/\[[^\]\n]*\]\(([^)\s]+)\)/g)) {
+    if (/^(?:[a-z]+:|#|\/\/)/i.test(target)) continue;
+    const relative = decodeURIComponent(target.split(/[?#]/)[0]);
+    const dest = path.join(path.dirname(file), relative);
+    if (!fs.existsSync(dest)) throw new Error(`Broken link in ${file}: ${target}`);
+    linked.add(dest);
+    if (dest.endsWith('.md')) documents.add(dest);
+  }
+}
+for (const file of fs.readdirSync('docs', { recursive: true })) {
+  if (path.basename(file).startsWith('.')) continue;
+  const dest = path.join('docs', file);
+  if (fs.statSync(dest).isFile() && !linked.has(dest)) throw new Error(`Unlinked documentation: ${dest}`);
+}
+
 const required = [
   ['doctype', /^\s*<!doctype html>/i.test(built)],
-  ['V7.2.3 app version metadata', /name=["']app-version["']\s+content=["']7\.2\.3["']/i.test(built)],
+  ['app version metadata', built.includes(`name="app-version" content="${version}"`)],
+  ['runtime version', /const APP_CONFIG = Object\.freeze\(\{[^}]*?version: '([^']+)'/.exec(built)?.[1] === version],
+  ['offline cache version', serviceWorker.includes(`'classroom-seating-planner-v${version}'`)],
+  ['README version', fs.readFileSync('README.md', 'utf8').includes(`**Classroom edition ${version}**`)],
+  ['current changelog entry', fs.readFileSync('CHANGELOG.md', 'utf8').startsWith(`## ${version} - `)],
+  ['all build inputs resolved', !/\/\* @(source|bundle):/.test(built)],
   ['manifest link', /rel=["']manifest["']/i.test(built)],
   ['service worker registration', /serviceWorker\.register\(/.test(built)],
   ['analytics consent default remains granted', /analytics_storage\s*:\s*['"]granted['"]/.test(built)],

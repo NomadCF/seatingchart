@@ -1,344 +1,56 @@
-> **Classroom edition** · [Get started, design a room and seat a class](docs/CLASSROOM.md). Open `dist/Classroom-Seating-Planner.html` to try this version. Tables carry their chairs, students and attached furnishings when moved or turned. Use the classroom sidebar and searchable **Teaching tools** to reach detailed controls. The hosted link below opens the production site.
-
-<div align="center">
-  <img src="app-icon.svg" alt="Classroom Seating Planner icon" width="96" height="96">
-
 # Classroom Seating Planner
 
-**Build better seating charts around the students, rules, room, and lesson you actually have.**
+**Classroom edition 7.3.0** · [Open the planner](https://nomadcf.github.io/seatingchart/) · [Teacher guide](docs/CLASSROOM.md) · [Offline file](dist/Classroom-Seating-Planner.html) · [What changed](CHANGELOG.md)
 
-A free, open-source, privacy-conscious seating planner for educators. Design the room, add student needs and seating rules, choose a classroom objective, build or generate plans, review conflicts, and share only what each audience should see.
+Pick a student at random, make groups for a lesson, or build a seating chart that matches your classroom. The planner runs in your browser. You can try it without a Google account or a student roster.
 
-[**Launch the hosted app**](https://nomadcf.github.io/seatingchart/) · [Privacy](PRIVACY.md) · [Security](SECURITY.md) · [Data handling](DATA-HANDLING.md) · [Changelog](CHANGELOG.md)
+![Sample seating chart with 24 fictional students at six tables, a central aisle, a reading area and a searchable roster](docs/classroom/Seating-chart.webp)
 
-![Version](https://img.shields.io/badge/version-7.2.3-2563eb?style=flat-square)
-![License](https://img.shields.io/badge/license-MIT-0f766e?style=flat-square)
-![PWA](https://img.shields.io/badge/PWA-installable-7c3aed?style=flat-square)
-![Local-first](https://img.shields.io/badge/data-local--first-0f766e?style=flat-square)
+## Start with what you need
 
-</div>
-
----
-
-## Seating charts are easy until students have actual needs
-
-A classroom rarely fits into a perfect grid, and students rarely come with no constraints.
-
-Classroom Seating Planner is built for the messy version of the problem: students who need the front, students who should be separated, groups that should stay together or spread out, accessible seating, room zones, fixed objects, temporary absences, substitute-friendly charts, and plans that should not repeat the same placements forever.
-
-The app combines **room design**, **student rules**, **manual placement**, **automatic plan generation**, **Classroom Intelligence**, **conflict review**, **history and fairness analysis**, and **privacy-controlled sharing** in one workflow.
-
-### Daily tasks
-
-[Open the teacher guide](docs/CLASSROOM.md#daily-tasks) to take attendance, compare saved plans, generate seats, change activity layouts, run station rotations and check exam spacing. New planner and viewer passwords require at least **8 characters**. A longer passphrase is recommended.
-
-### V7.2.3 current production release
-
-V7.2.3 is the active hosted and portable production baseline. It keeps the stable V7.2 seating, room, planning, security, Drive/Classroom, Planner Packs, Testing Mode, Activity Layouts, Station Rotations, Classroom Intelligence, and Guided Help features while cleaning stale release references, obsolete maintenance notes, and outdated regression assertions.
-
-### V7.2.0 Planner Packs
-
-Package reusable classroom-planning knowledge without packaging the class itself. Planner Packs are portable JSON files that can contain room templates, student-need presets, custom room-object definitions, Activity Layouts, Station Rotation blueprints, and Testing Mode defaults. Build a pack from the current planner, install shared packs into a browser-local library, preview exactly what will be added, and apply only selected component types.
-
-V7.2 is deliberately privacy-guarded: generated packs strip seat assignments, roster/student IDs, private/substitute/public notes, student-to-zone links, and student-specific distance relationships. Floor-plan images are excluded by default and require explicit opt-in. Imported files declaring or carrying meaningful structured student data are refused. Pack names, descriptions, labels, and station instructions remain free text, so teachers should review that text before sharing. Packs work offline, require no account or server, and can be shared through Drive, email, GitHub, a district repository, or any normal file channel.
-
-
-### V7.0.3 Testing Mode
-
-Generate a non-destructive testing-room preview from the current Freeform classroom, maximize practical center-to-center student spacing, preserve locked seat positions and existing student assignments, respect configured accessibility/front/aisle needs, and explain when the requested separation cannot physically fit around the current roster and fixed room objects. Applying the preview creates a separate Activity Layout and keeps the original arrangement available for the return transition. Testing Mode also provides an ordered physical move list and uses feet/meters when the Classroom Digital Twin is scaled.
-
-### V7.0.2 Station Rotations
-
-Build lesson rotations directly on the Classroom Digital Twin without changing the seating chart. Rotation plans can use existing Activity Stations, Lab Stations, or tables as destinations; create size-balanced teams from the active roster or seed teams from classroom groups; exclude Today Mode absences when rebuilding; link a rotation to the Activity Layout it was designed for; run per-station and transition timers; move forward or backward through explicit rounds; and show each station's current team directly on the Freeform room. Rotation plans never silently reseat students and the balancing option uses roster order and team size only, not hidden behavior scoring.
-
-### V7.0.1 Activity Layouts
-
-A single Freeform classroom can now keep multiple named teaching arrangements while sharing the same physical room dimensions, floor-plan background, and fixed room features. Create Direct Instruction, Group Work, Discussion Circle, Lab / Stations, Independent Work, or Testing starters; fine-tune each arrangement with the normal Freeform tools; switch layouts without intentionally changing matching student assignments; duplicate and rename arrangements; and compare two layouts side by side before moving furniture.
-
-### V7.0 Classroom Digital Twin foundation
-
-Freeform rooms can now carry real physical dimensions without invalidating older layouts. Turn on a scaled grid and rulers, show physical measurements on room objects, measure distances between two objects, add fixed furniture such as shelves, cabinets, lab stations, sinks, and activity stations, and place a classroom photo or floor plan underneath the existing layout as a locked reference layer. The floor-plan image is optimized in the browser before it is stored with the class, and inclusion in printed charts is explicit.
-
-### V6.8.1 grouped seating refinement
-
-Freeform tables and pods now read as intentional groups across Room Design, Seat Students, Presentation mode, print, copied chart images, and Freeform plan comparisons. The refinement uses subtle pod boundaries, clearer table surfaces, deliberate open-seat styling, compact state cues, and the existing group colors without changing the saved seating model.
-
-### What makes it different
-
-| Design the real room | Seat with intent | Share with control |
-| --- | --- | --- |
-| Grid or Freeform layouts | Together, avoid, spread, anchor, front/back, zone, accessibility, and distance rules | Teacher, substitute, student-facing, support-team, anonymous, and room-only views |
-| Tables, doors, walls, boards, projectors, walkways, ADA spaces, custom objects, and more | Manual placement, automatic plan generation, and scenario-based Classroom Intelligence | Select exactly which names, fields, groups, zones, and note categories are included |
-| Rotate, resize, align, group, lock, layer, and audit objects | Live valid-seat guidance, plan-health checks, smallest-change repair previews, and conflict-resolution tools | Encrypted saves, local backups, Google Drive storage, printable output, CSV, image, PDF/SVG-oriented export paths |
-
----
-
-## Try it
-
-### Hosted / installable PWA
-
-**[Open Classroom Seating Planner](https://nomadcf.github.io/seatingchart/)**
-
-The hosted version can be used in the browser and supports installable PWA/offline behavior.
-
-### Portable single-file version
-
-The distributed application is also available as a self-contained HTML file. The deployed [`index.html`](index.html) can be saved and opened locally in a modern browser for a portable, server-free workflow.
-
-Core local use does not require a subscription or a continuously running application server.
-
----
-
-## A five-stage classroom workflow
-
-<p align="center">
-  <img src="docs/media/workflow.svg" alt="Five-stage Classroom Seating Planner workflow: Class Setup, Room Design, Seat Students, Review, and Save and Share" width="100%">
-</p>
-
-1. **Class Setup** - Create classes, import or enter students, organize groups, add notes, and define seating requirements.
-2. **Room Design** - Build a Standard Grid or detailed Freeform representation of the classroom.
-3. **Seat Students** - Place students manually, ask the planner to generate candidates, inspect valid seats, use Classroom Intelligence, and resolve conflicts.
-4. **Review** - Check unassigned students, rule violations, accessibility, group outcomes, layout problems, history, and fairness.
-5. **Save & Share** - Save securely, create backups, print audience-specific charts, export data, or create purpose-limited read-only packages.
-
-The workflow is intentionally guided, but teachers can still move between stages as the classroom changes.
-
----
-
-## Built for real classroom constraints
-
-### Intelligent seating rules
-
-Define requirements such as:
-
-- keep two students together or apart
-- spread members of a group across the room
-- anchor a student to a specific seat or area
-- prefer the front or back of the classroom
-- require an accessible seat or route
-- require or avoid a classroom zone
-- keep a student near or away from a room object
-- preserve intentional locked placements
-- apply requirements to multiple students in bulk
-
-The planner can surface valid seats for an individual student, generate multiple seating candidates, explain why plans differ, and identify requirements that make a plan impossible or problematic.
-
-### Classroom Intelligence without a black box
-
-V6.8 adds a planning layer that works with the explicit rules teachers already configured instead of silently inventing new ones.
-
-Choose the objective that matches the lesson:
-
-- **Balanced Classroom** - balance requirements, preferences, stability, and rotation
-- **Minimal Movement** - repair problems while moving as few students as possible
-- **Fair Rotation** - favor fresh placements for students who have repeatedly occupied the same locations
-- **Accessibility First** - prioritize required student needs before softer preferences
-- **Quiet Testing** - emphasize separation, stability, and the smallest safe repair
-- **Collaborative Lesson** - favor configured together/group relationships while preserving required constraints
-
-Classroom Intelligence shows a plan-health summary, calls out concrete capacity or rule blockers, and can preview the smallest useful repair. The preview lists exactly which students would move and where they would move before anything is applied. Teachers remain in control, normal undo/autosave protections still apply, and the engine does not use an external AI service, hidden behavioral scores, or automatic rule rewriting.
-
-### Room design beyond rows and columns
-
-Use **Standard Grid** for fast traditional charts or **Freeform** for rooms that contain pods, irregular tables, furniture, walking paths, teaching stations, ADA spaces, and other real-world geometry.
-
-Freeform tools include object movement, resize, clockwise/counter-clockwise rotation, alignment, grouping, layering, locking, magnetic guides, minimap navigation, layout presets, collision/overlap checks, print boundaries, history, and room-integrity audits.
-
-### Plans that can change without losing the past
-
-- Save and name multiple seating plans
-- Schedule plans for future use
-- Compare two plans visually
-- Restore earlier plans or snapshots
-- Track seating history and repeated placements
-- Review movement and fairness over time
-- Use Today Mode for absences, temporary guests, and short-term classroom changes
-- Use Classroom Intelligence to recheck or repair a changed day while preserving as much of the existing chart as practical
-
----
-
-## Privacy is part of the product, not an afterthought
-
-Classroom Seating Planner is designed so classroom information can remain local unless the user deliberately saves, exports, prints, shares, or connects an external service.
-
-| Area | Approach |
+| I want to… | Start here |
 | --- | --- |
-| **Local storage** | Browser saving, autosave, snapshots, backups, restore points, and recovery tools |
-| **Encryption** | Encrypted planner saving, password rotation, recovery workflows, and secure reset tools |
-| **Google Drive** | Optional encrypted file storage with revision/change checks and conflict handling |
-| **Google Classroom** | Optional read-only roster retrieval and reconciliation before applying changes |
-| **Sharing** | Purpose-limited read-only HTML packages containing only selected information |
-| **Printing** | Choose the fields, groups, zones, and note categories appropriate for the audience |
-| **Support** | Sanitized diagnostic bundles are designed to omit student records, notes, passwords, encryption keys, OAuth tokens, and raw planner payloads |
-| **Presentation** | Eye/Presentation Mode provides a view-focused workspace that reduces accidental editing or exposure of workflow controls |
-| **Classroom Intelligence** | Runs locally against teacher-defined rules; proposed repairs are shown before application and do not require an external AI service |
+| Pick a name or make random groups | Choose **Quick shuffle** on the welcome screen. Paste one name per line and select **Pick one**, **Make groups** or **Random seats**. No password is needed. This temporary list leaves your saved chart alone. |
+| Explore a finished classroom | Set a planner password and choose **Try a sample class** in an empty class. Move a table or swap two students. Use the class menu to create a separate class for your roster. |
+| Seat my own class | Choose a grid, a room layout or an empty room. In **Students**, paste names or import a roster. On **Seating chart**, choose a student and then a desk, chair or table. **Seat waiting** fills open places while keeping existing assignments. |
+| Start a lesson | Open **Teaching tools → Daily tasks** to take attendance, save or compare seating plans, generate seating, switch activity layouts, run station rotations or set up testing. [See all six walkthroughs](docs/CLASSROOM.md#daily-tasks). |
 
-Read the public [Privacy](PRIVACY.md), [Security](SECURITY.md), and [Data Handling](DATA-HANDLING.md) documents before using the application with sensitive classroom information.
+## Make the chart fit your room
 
-> **Do not place classroom rosters, student notes, credentials, encryption keys, or raw planner data in public GitHub issues.** Use sanitized diagnostics whenever possible.
+1. **Lay out the room.** In **Room designer**, drag in furniture or tap an item and then its destination. Place walls, windows, doors, aisles, teacher space, whiteboards, rugs, plants and lights. **Room views** gives you the Grid and Freeform controls. Use **Room measurements** for a scaled floor plan.
+2. **Set up each table.** Choose a shape and 1–16 places. Set the surface height and mark accessible places you have verified in the room. Chairs, seated students and [attached items](docs/CLASSROOM.md#move-a-table-and-its-chairs-together) move and rotate together.
+3. **Choose who sits where.** Search by name, ID or grade. Try `grade:5`. Use **Groups & rules** to split a class or an existing group, match teams to table zones and record seating needs. Lock assignments you want to keep.
+4. **Check the result.** Use **Review** to find conflicts and students still waiting for a seat. If the room cannot meet every requirement, adjust a placement or the layout before sharing. **Print & share** lets you present the chart or choose the details to include on paper.
 
----
+## Save, reopen and share safely
 
-## Feature highlights
+- **Keep a backup.** Use a password of at least **8 characters**. A longer passphrase is recommended. Browser autosave belongs to the current browser profile and site. Before switching devices, clearing browser data or moving from 7.2.3, download an encrypted copy from **Save & backup**. Keep the original and use **Open save or backup** to reopen a copy.
+- **Work offline.** On the [portable HTML file page](dist/Classroom-Seating-Planner.html), choose **Download raw file** and open the saved file in a desktop browser. A downloaded copy can have separate storage from the hosted app. Online integrations require a connection.
+- **Choose the audience.** Review names, notes and labels before printing or sharing. Use Planner Packs to share reusable layouts and settings without the roster. Check free text and any floor-plan images for identifying information.
+- **Choose connected services.** Google Drive and Google Classroom are optional. Hosted usage analytics are on by default. To opt out, open **Settings → Google** and clear **Allow anonymous usage analytics on this browser**.
 
-<details>
-<summary><strong>Classes, students, groups, and rosters</strong></summary>
+Read the [privacy policy](PRIVACY.md), [data handling guide](DATA-HANDLING.md) and [security policy](SECURITY.md) before using real student records. [Report a bug](https://github.com/NomadCF/seatingchart/issues) using fictional examples. Report security concerns privately.
 
-- Multiple classes, archived rosters, class copies, term rollovers, comparison, and merge workflows
-- CSV import and export
-- Optional Google Classroom roster retrieval and reconciliation
-- Duplicate and near-match detection assistance
-- Names, IDs, grades, nicknames, attendance information, requirements, and categorized notes
-- Instructional/behavior groups, classroom zones, reserved locations, and related planning relationships
-- Bulk requirement management and advanced roster/search filters
+## Build and test
 
-</details>
+Use Node.js 24 or newer. The browser tests also use Python 3 to serve the app locally. Run these commands from the repository root.
 
-<details>
-<summary><strong>Seating and planning</strong></summary>
-
-- Drag, swap, move, clear, lock, and keyboard placement
-- Live seat-validity guidance and valid-seat discovery
-- Automatic multi-candidate seating-plan generation
-- Explainable candidate differences and requirement outcomes
-- Six Classroom Intelligence planning objectives for balanced, stable, rotational, accessibility-first, testing, and collaborative use
-- Plan-health summaries for required conflicts, preference warnings, active unseated students, and seat capacity
-- Concrete impossible-plan explanations for shortages, blocking rules, and students with no currently usable seat
-- Smallest-change repair previews that show exact student moves before teacher approval
-- Conflict-resolution actions and preflight conflict inspection
-- Named and scheduled seating plans
-- Seating history, movement, and fairness analysis
-- Visual plan comparison
-- Seat, zone, and plan comments
-- Today Mode for attendance and temporary classroom changes
-
-</details>
-
-<details>
-<summary><strong>Room design</strong></summary>
-
-- Standard Grid and advanced Freeform modes
-- Seats, teacher areas, tables, doors, walls, windows, boards, projectors, walkways, carpets, ADA spaces, and custom objects
-- Move, resize, rotate, align, group, layer, lock, and arrange Freeform objects
-- Magnetic alignment guides, minimap, presets, object history, collision handling, overlap detection, print boundaries, and integrity audits
-- Printable blank room layouts
-
-</details>
-
-<details>
-<summary><strong>Save, recovery, export, and sharing</strong></summary>
-
-- Encrypted browser autosave and downloaded backups
-- Linked working files, password rotation, startup recovery, and recovery packages
-- Undo/redo, automatic/manual snapshots, selective restore, and restore points
-- Save-health monitoring, interrupted-write protection, multi-tab detection, and conflict options
-- Optional Google Drive file management, revisions, reconnect status, duplicate handling, and remote-change detection
-- Three-way merge support for Drive-based collaboration checks while the application is open
-- CSV export of assignments and rule/violation information
-- Copy chart as image plus PDF/SVG-oriented output paths
-- Print-as-seen, names-only, substitute, detailed, and blank-room outputs
-- Sanitized support bundles
-- Purpose-limited read-only encrypted sharing packages
-- Reusable room and planning template libraries
-
-</details>
-
-<details>
-<summary><strong>Accessibility and interface</strong></summary>
-
-- Desktop, tablet, mobile, and touch workflows
-- Keyboard navigation and alternatives to drag-only interactions
-- Focus-managed dialogs and screen-reader announcements
-- Reduced-motion support
-- Responsive/reflow-oriented layouts, collapsible panels, and focus mode
-- Adjustable display preferences, a unified blue interface, seat text sizing, workspace zoom, shortcuts, and localization infrastructure
-- Quick Start, searchable reference help, guided lessons, practice classes, contextual Guide Me tools, diagnostics, and troubleshooting
-
-</details>
-
----
-
-## Collaboration without pretending a shared file is Google Docs
-
-Classroom Seating Planner can use a shared Google Drive file for teacher-to-teacher workflows without requiring a continuously running collaboration server.
-
-While the app is open it can perform Drive change checks, detect remote revisions, surface editing/conflict notices, maintain a bounded collaboration activity ledger, and support three-way merge workflows.
-
-This is **not** represented as realtime Google-Docs-style collaboration. Immediate synchronized seat movement between users would require a continuously running coordination service, which this project deliberately does not require for its core deployment model.
-
----
-
-## Google integration
-
-Google integration is optional.
-
-- **Google Drive:** save/load encrypted planner files, inspect revisions, reconnect, detect remote changes, and manage file conflicts.
-- **Google Classroom:** read roster information and reconcile it before applying roster changes.
-- **Google Picker:** optional native file-browser experience that additionally requires a restricted browser API key.
-
-See [`docs/OAUTH_DEPLOYMENT.md`](docs/OAUTH_DEPLOYMENT.md) for the deployment distinction and recommended restrictions.
-
----
-
-## For developers and contributors
-
-The portable deliverable remains a single self-contained HTML application, but the maintainable source is modular.
-
-- HTML shell: `src/index.template.html`
-- Styles: `src/styles/`
-- Ordered JavaScript modules: `src/scripts/` (37 modules in V7.2.3)
-- Built portable file: `dist/Classroom-Seating-Planner.html`
-- Deployed hosted entry point: `index.html`
-
-### Development
-
-```bash
+```sh
 npm install
+npx playwright install chromium
 npm run build
+cp dist/Classroom-Seating-Planner.html index.html
 npm test
 npm run test:browser
 ```
 
-`npm run build` assembles the portable HTML from the committed modular source. Normal CI validates the deterministic V7.2.3 build, generated-file parity, schemas, and service-worker syntax in seconds. The complete Playwright desktop/mobile regression suite remains available through the scheduled/manual **Full browser regression** workflow and `npm run test:browser`.
+Edit the [HTML template](src/index.template.html), [styles](src/styles) and [scripts](src/scripts). The [source manifest](src/manifest.json) sets the JavaScript order. The [build](tools/build-single-file.mjs) creates the portable file. Copy it to [index.html](index.html) for GitHub Pages and commit both outputs.
 
-### Public data contracts
+[Release checks](tools/validate-release.mjs) validate the build, versions, schemas, install assets and local documentation links. The [browser suite](tests/browser) covers desktop and emulated mobile Chromium, including controls recorded in 7.2.3. GitHub Actions runs [build checks](.github/workflows/ci.yml) on pushes and pull requests to `main`, [browser tests](.github/workflows/full-browser-regression.yml) daily or on demand, and [packaging](.github/workflows/release.yml) for version tags or manual runs.
 
-Forward-compatible JSON Schema documents are included for third-party validation and tooling:
-
-- [`schemas/planner-v13.schema.json`](schemas/planner-v13.schema.json) - decrypted `classroom-seating-planner-save-v6`, data schema 13
-- [`schemas/envelope-v3.schema.json`](schemas/envelope-v3.schema.json) - encrypted `classroom-seating-planner-encrypted-envelope-v6`, envelope 3
-
-Additive fields remain allowed so minor releases can evolve without forcing every external reader to update immediately.
-
----
-
-## Documentation
-
-| Document | Purpose |
+| Reference | Files |
 | --- | --- |
-| [`PRIVACY.md`](PRIVACY.md) | Public privacy model |
-| [`SECURITY.md`](SECURITY.md) | Security expectations and reporting guidance |
-| [`DATA-HANDLING.md`](DATA-HANDLING.md) | How classroom and diagnostic data are handled |
-| [`CHANGELOG.md`](CHANGELOG.md) | Release history and notable changes |
-| [`docs/OAUTH_DEPLOYMENT.md`](docs/OAUTH_DEPLOYMENT.md) | Google OAuth / Picker deployment guidance |
-| [`docs/WCAG-2.2-AA-AUDIT.md`](docs/WCAG-2.2-AA-AUDIT.md) | WCAG 2.2 AA-oriented release audit checklist |
-
----
-
-## Feedback and contributions
-
-Bug reports, usability feedback, accessibility findings, documentation improvements, and pull requests are welcome.
-
-- [Open an issue](https://github.com/NomadCF/seatingchart/issues)
-- [View the source](https://github.com/NomadCF/seatingchart)
-- [Launch the app](https://nomadcf.github.io/seatingchart/)
-
-Please describe problems using sample or sanitized data. Never post real student records or other sensitive classroom information to a public issue.
-
----
-
-## License
-
-Classroom Seating Planner is released under the [MIT License](LICENSE).
-
-Use it, study it, modify it, deploy it, and contribute improvements back if they are useful to others.
+| Deployment | [Google OAuth and Picker](docs/OAUTH_DEPLOYMENT.md) · [Accessibility checklist](docs/WCAG-2.2-AA-AUDIT.md) |
+| Saved data | [Planner schema 13](schemas/planner-v13.schema.json) · [Encryption envelope 3](schemas/envelope-v3.schema.json) |
+| Exchange formats | [Roster import](schemas/roster-import-v1.schema.json) · [Planner Packs](schemas/planner-pack-v1.schema.json) |
+| Project | [Release history](CHANGELOG.md) · [MIT license](LICENSE) |

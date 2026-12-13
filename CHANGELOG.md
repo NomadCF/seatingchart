@@ -1,3 +1,15 @@
+## 7.3.0 - 2026-12-13
+
+### Classroom edition
+
+- Added a classroom sidebar, searchable Teaching tools and Quick shuffle for temporary names, random seats and groups.
+- Added a room designer with desk sets, tables for 1–16 students, surface heights and accessible places. Chairs, students and attached items move and rotate with their table.
+- Added grade search, subgroup planning, table matching and filtered placement for students waiting for seats.
+- Updated all six Daily tasks, including attendance, plan comparison, seating previews, activity layouts, station rotations and testing.
+- Set the minimum for new planner and viewer passwords to 8 characters. Longer passphrases are recommended.
+- Kept Grid and Freeform views, planner schema 13 and encryption envelope 3. Back up older classes before opening them in this version. Older releases can drop the new furniture settings.
+- Replaced the preview notes and old workflow graphic with a current [teacher guide](docs/CLASSROOM.md) and sample classroom. Added checks for broken documentation links, unused build inputs and inconsistent release versions. Source packages now include the files needed to reproduce the hosted build.
+
 ## 7.2.3 - 2026-09-06
 
 ### Repository and maintenance cleanup

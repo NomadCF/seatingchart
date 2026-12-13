@@ -1,6 +1,6 @@
 # Classroom Seating Planner · Classroom edition
 
-Open `dist/Classroom-Seating-Planner.html` in a current desktop browser. The portable build works offline for local tasks. A downloaded copy has its own browser storage. Before moving a real class from the hosted site, make an encrypted backup there, then use **Open save or backup** on the welcome screen. Keep the original backup. Older versions do not know about the new furniture fields.
+Open the [hosted planner](https://nomadcf.github.io/seatingchart/) or download the [portable HTML file](../dist/Classroom-Seating-Planner.html) and open it in a current desktop browser. The portable build works offline for local tasks. A downloaded copy has its own browser storage. Before moving a real class from the hosted site, make an encrypted backup there, then use **Open save or backup** on the welcome screen. Keep the original backup. Older versions do not know about the new furniture fields.
 
 ## Start with the task at hand
 
@@ -29,7 +29,6 @@ Select your class, then open **Teaching tools → Daily tasks**. The tiles show 
 **During the day**, uncheck an absence when a student arrives. The student gets their usual seat back if it is free. To pause attendance, clear **Use Today mode** and choose **Pause attendance**. **End day** restores the usual seats and clears temporary guests, marks and notes. If you reopen an earlier day, check the date before saving.
 
 Activity layouts, station rotations and testing use a Freeform room. When starting with a grid, you can keep its seating as you move to Freeform or cancel to stay in the grid. If a Freeform room already exists, the planner offers to open it.
-
 
 ## Build the room
 
@@ -62,6 +61,17 @@ In the detailed Freeform view, drag a corner rotation handle, or hold Shift whil
 
 ![The same room and students in the detailed seating view](classroom/Seat-options.png)
 
+## Match groups to tables
+
+For a class of 30 with five tables, you can start with 30 individual desks and make five pods of six. Try this in a draft before changing the class.
+
+1. Open **Teaching tools → Room Studio**. Under **Build**, set **Desks per set** to 6 and choose **Arrange class in table pods**. Locked desks stay put. Move any pods that overlap the teacher desk or other furniture.
+2. Under **Zones**, choose **Make a zone for each table**. To make a smaller area, select the desks, name the area and choose **Create from selection**. A desk can belong to more than one zone.
+3. Under **Seat**, search by name, ID, grade or group. **Waiting only** shows active students who need a place. Drag a name onto an open desk, select a name and tap a desk, or use the destination list. Select two occupied desks to swap their students. To move a locked assignment, unlock it in **Edit** first.
+4. Use **Undo** to reverse one change, **Cancel** to discard the draft or **Apply room** to keep the room and assignments together.
+5. Open **Groups & rules → Split into groups**. Choose the whole roster or an existing group. To narrow the list, try `grade:5` and choose **Select matches**. Set the number of groups and adjust team membership using the numbers beside each name.
+6. Choose **Match tables** to pair teams with table zones by size. Capacity includes reserved and occupied places. Check the warnings and individual needs, then choose **Create groups**. This keeps the current seating. Generate a new plan and check **Review** to see where each student will sit.
+
 ## Find the right tool
 
 **Teaching tools** has a search field and four categories. Try “grade”, “testing”, “Drive” or “rotation”. **Find planner data** looks up actual students, classes, rules, plans and zones. **Commands** also opens with Ctrl+K or Command+K.
@@ -91,15 +101,4 @@ Test signed-in integrations, physical touch devices, other browsers and district
 
 ## Build and test
 
-Use Node 24 or newer and run these commands from the project root.
-
-```sh
-npm install
-npx playwright install chromium
-npm run build
-cp dist/Classroom-Seating-Planner.html index.html
-npm test
-npm run test:browser
-```
-
-The source manifest controls assembly. The release check rebuilds the HTML and checks it against the root copy. The earlier Room Studio workflow remains documented in [Studio preview notes](WORKSPACE-PREVIEW.md).
+See the [build instructions and release checks](../README.md#build-and-test) for the hosted and portable editions.

@@ -1,6 +1,6 @@
 # WCAG 2.2 AA audit checklist
 
-Classroom Seating Planner is interaction-heavy, so accessibility review must include actual keyboard, touch, and mobile workflows rather than static markup alone.
+Use this checklist to review keyboard, touch and mobile workflows. Completing automated tests alone does not establish conformance.
 
 ## Automated checks
 
@@ -17,7 +17,7 @@ Future CI expansion should add an accessibility engine such as axe-core when the
 - Modal focus is trapped while open and restored to the invoking control on close.
 - Escape closes dismissible dialogs without discarding unsaved work unexpectedly.
 - No keyboard trap exists in Freeform, menus, settings, print options, Drive dialogs, or student placement.
-- Visible focus indication remains clear in every theme.
+- Focus stays visible on the sidebar, teaching tools, room controls and seating chart.
 
 ### Dragging alternatives
 
@@ -47,11 +47,11 @@ At 320 CSS pixels wide and at browser zoom up to 400 percent:
 - horizontal scrolling is limited to intentionally pannable room/canvas regions
 - modal content remains reachable
 - seat text-size and room-zoom controls remain usable
-- mobile Settings and More Actions remain accessible
+- the mobile sidebar, Settings and Teaching tools remain accessible
 
 ### Contrast and non-color cues
 
-- text and controls meet AA contrast requirements in each supported theme
+- text and controls meet AA contrast requirements against gradients and room surfaces
 - valid/caution/invalid seat guidance is not conveyed by green/yellow/red alone
 - focus and selection states remain distinguishable without color
 - disabled controls remain identifiable
@@ -74,6 +74,13 @@ At 320 CSS pixels wide and at browser zoom up to 400 percent:
 - accessibility-related display preferences do not leak private student fields into print/share outputs
 - Presentation Mode does not expose editing controls through keyboard focus
 
+### Classroom tasks
+
+- Run Quick shuffle before setup, clear a temporary list and return to the welcome screen.
+- Assign a student to a table without dragging, then undo the assignment.
+- Select a table, rotate its attached items and change its capacity by keyboard.
+- In Teaching tools, navigate the search results and all six Daily tasks using a screen reader. Check the attendance status, seating comparisons, layout previews and station timer.
+
 ## Release gate
 
-A release should not be marked accessibility-verified until desktop keyboard, mobile touch, 200/400 percent zoom, reduced motion, high-contrast theme, Presentation Mode, Freeform placement, and at least one screen-reader smoke pass have been manually checked.
+A release should not be marked accessibility-verified until desktop keyboard, mobile touch, 200/400 percent zoom, reduced motion, system high-contrast settings, Presentation Mode, Freeform placement, and at least one screen-reader smoke pass have been manually checked.

@@ -18,11 +18,6 @@ html = html.replace(/<style([^>]*)>\/\* @source:(style-\d{3}\.css) \*\/<\/style>
   return `<style${attrs}>${body}</style>`;
 });
 
-html = html.replace(/<script([^>]*)>\/\* @source:(script-\d{3}\.js) \*\/<\/script>/g, (_m, attrs, file) => {
-  const body = fs.readFileSync(path.join(srcDir, 'scripts', file), 'utf8');
-  return `<script${attrs}>${body}</script>`;
-});
-
 html = html.replace(/<script([^>]*)>\/\* @bundle:application \*\/<\/script>/g, (_m, attrs) => {
   if (!Array.isArray(manifest.scriptFiles) || !manifest.scriptFiles.length) {
     throw new Error('src/manifest.json does not define an ordered scriptFiles array.');
