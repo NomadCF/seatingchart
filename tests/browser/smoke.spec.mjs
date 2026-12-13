@@ -6,26 +6,7 @@ async function collectPageErrors(page) {
   return errors;
 }
 
-async function completeFreshSecuritySetupIfNeeded(page) {
-  const modal = page.locator('#welcomeSecurityModal.show');
-  if (await modal.count() === 0) return;
-  const passphrase = 'browser regression secure classroom passphrase 2026';
-  await page.locator('#welcomeEncryptionKeyInput').fill(passphrase);
-  await page.locator('#welcomeEncryptionKeyConfirmInput').fill(passphrase);
-  await page.locator('#welcomeSecurityStartBtn').click();
-  await expect(page.locator('#welcomeSecurityModal')).not.toHaveClass(/\bshow\b/, { timeout: 15000 });
-}
-
-async function closeAutomaticGettingStartedIfNeeded(page) {
-  const modal = page.locator('#gettingStartedModal');
-  try {
-    await expect(modal).toHaveClass(/\bshow\b/, { timeout: 4000 });
-  } catch (_) {
-    return;
-  }
-  await page.locator('#gettingStartedCloseBtn').click();
-  await expect(modal).not.toHaveClass(/\bshow\b/, { timeout: 10000 });
-}
+import { ready } from './ready.mjs';
 
 test('application boots without uncaught runtime errors', async ({ page }) => {
   const errors = await collectPageErrors(page);
@@ -65,9 +46,7 @@ test('core controls remain addressable for keyboard and automation', async ({ pa
 });
 
 test('Classroom Intelligence is available through Advanced tools', async ({ page }) => {
-  await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
-  await completeFreshSecuritySetupIfNeeded(page);
-  await closeAutomaticGettingStartedIfNeeded(page);
+  await ready(page);
   await expect(page.locator('#v4MoreMenuBtn')).toBeVisible();
   await page.locator('#v4MoreMenuBtn').click();
   await expect(page.locator('#openPlanningToolsBtn')).toBeVisible();
@@ -83,9 +62,7 @@ test('Classroom Intelligence is available through Advanced tools', async ({ page
 
 
 test('V6.8.1 grouped Freeform seating remains coherent across states and zoom', async ({ page }) => {
-  await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
-  await completeFreshSecuritySetupIfNeeded(page);
-  await closeAutomaticGettingStartedIfNeeded(page);
+  await ready(page);
   await page.evaluate(() => {
     state.layoutMode = 'freeform';
     state.students = [
@@ -156,9 +133,7 @@ test('V6.8.1 grouped Freeform seating remains coherent across states and zoom', 
 
 
 test('V6.8.2 physical table pods keep furniture and seats interactive', async ({ page }) => {
-  await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
-  await completeFreshSecuritySetupIfNeeded(page);
-  await closeAutomaticGettingStartedIfNeeded(page);
+  await ready(page);
   await page.evaluate(() => {
     state.layoutMode = 'freeform';
     state.freeformLayout = { canvas:{ width:900, height:650, zoom:1 }, groups:[{ id:'pod-a', name:'Table A', color:'#7aa68f' }], objects:[

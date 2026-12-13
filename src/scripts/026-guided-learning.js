@@ -989,7 +989,7 @@ const GuidedLearning = (() => {
       WorkspaceLayoutV41.toggleWorkflow(false);
     }
     if (step.workflow && typeof ProductExperience !== 'undefined') {
-      ProductExperience.setWorkflow(step.workflow, { silent: true });
+      ProductExperience.setWorkflow(step.workflow, { silent: true, guided: true });
     }
     if (step.classSetupSection && typeof ClassSetupWorkspaceV54 !== 'undefined') {
       ClassSetupWorkspaceV54.setSection(step.classSetupSection, { silent: true });
@@ -1645,6 +1645,7 @@ window.ClassroomFeaturePackV66?.install();
 window.initializeClassroomSeatingPlanner()
   .then(() => {
     window.ClassroomFeaturePackV66?.afterReady();
+    Classroom.install();
     return window.GuidedLearningInstaller.install();
   })
   .catch(error => {

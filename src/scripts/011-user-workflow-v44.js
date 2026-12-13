@@ -27,11 +27,11 @@ const UserWorkflowV44 = (() => {
     return `
           <div class="modal v44-onboarding-modal">
             <div class="panel-header">
-              <div><span class="v44-modal-eyebrow">Step 2 of 2</span><h2 id="gettingStartedTitle">Finish the important setup</h2></div>
+              <div><span class="v44-modal-eyebrow">Step 2 of 2</span><h2 id="gettingStartedTitle">Protect your settings</h2></div>
               <button id="gettingStartedCloseBtn" class="tiny secondary" type="button">Close</button>
             </div>
             <div class="modal-body v44-getting-started-body">
-              <p class="v44-getting-started-intro">Your encryption password is ready. Choose whether Settings should stay protected, then start the class setup. Everything else can wait until you need it.</p>
+              <p class="v44-getting-started-intro">Your password is ready. Choose who can change settings on this device.</p>
               <section class="v44-onboarding-card v44-security-choice-card">
                 <div class="v44-card-heading"><span class="v44-step-badge">1</span><div><strong>Protect Settings</strong><p>Settings contains passwords, visibility controls, save locations, cleanup, and reset tools.</p></div></div>
                 <label class="v44-protection-switch" for="v44ProtectSettingsToggle">
@@ -60,8 +60,8 @@ const UserWorkflowV44 = (() => {
                 <div id="v44OnboardingSecurityStatus" class="v44-inline-status" aria-live="polite"></div>
               </section>
               <div class="v44-next-step-grid">
-                <section class="v44-onboarding-card"><div class="v44-card-heading"><span class="v44-step-badge">2</span><div><strong>Create the class</strong><p>Add students, rules, and the room. This is the normal next step.</p></div></div><button id="gettingStartedDoneBtn" type="button">Start class setup</button></section>
-                <section class="v44-onboarding-card"><div class="v44-card-heading"><span class="v44-step-badge">3</span><div><strong>Choose durable saving</strong><p>Browser autosave works now. A linked file, Drive copy, or backup protects against browser cleanup.</p></div></div><button type="button" class="secondary" data-v44-start="save">Review save options</button></section>
+                <section class="v44-onboarding-card"><div class="v44-card-heading"><span class="v44-step-badge">2</span><div><strong>Create the class</strong><p>Add students and arrange the room.</p></div></div><button id="gettingStartedDoneBtn" type="button">Start class setup</button></section>
+                <section class="v44-onboarding-card"><div class="v44-card-heading"><span class="v44-step-badge">3</span><div><strong>Back up your work</strong><p>Browser autosave works now. A linked file, Drive copy, or backup protects against browser cleanup.</p></div></div><button type="button" class="secondary" data-v44-start="save">Review save options</button></section>
               </div>
               <div class="v44-start-footer"><span>Later: <button type="button" class="v44-text-button" data-v44-start="appearance">Appearance</button> and advanced security remain in Settings.</span></div>
             </div>

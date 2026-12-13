@@ -291,7 +291,7 @@ const PROJECT_FEATURES = [
   { title: 'Security and privacy controls', text: 'Protect Settings, use Lock and Presentation Mode PINs, auto-lock the page, present a finished read-only chart, reveal sensitive notes deliberately, and erase browser-resident data through explicit recovery workflows.' },
   { title: 'Maintenance and diagnostics', text: 'Review build/schema information, storage health, privacy-safe activity/errors, import and integration recovery, deployment readiness, repair tools, sample data, cleanup, and Factory Reset.' },
   { title: 'Accessible responsive workspace', text: 'Use keyboard navigation, focus-managed dialogs, live announcements, skip navigation, focus mode, collapsible regions, persistent mobile Grid/Freeform controls, a full-screen Canvas-only Room Design view, full-height mobile option sheets, and reduced-motion support.' },
-  { title: 'Themes and customization', text: 'Choose complete accessible themes including Default, Gradient Sky, Shimmer, Prismatic Flow, Aurora Focus, High Contrast, Windows XP, Windows 11, macOS Frosted, and Linux Terminal.' },
+  { title: 'Room design', text: 'Choose furniture and seat capacity, tag accessible desks and set desk height.' },
   { title: 'Offline and portable deployment', text: 'Run the self-contained HTML release or deploy the same application as a same-origin installable PWA with offline support and build verification.' }
 ];
 
@@ -876,7 +876,7 @@ const uid = (prefix) => `${prefix}-${window.crypto?.randomUUID?.() || secureRand
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#039;', '"':'&quot;' }[ch]));
 const cssEscape = (value) => (window.CSS && typeof window.CSS.escape === 'function') ? window.CSS.escape(String(value)) : String(value ?? '').replace(/[^a-zA-Z0-9_-]/g, '\\$&');
 const GROUP_COLORS = ['#2f6fed', '#e11d48', '#16a34a', '#f59e0b', '#7c3aed', '#0891b2', '#db2777', '#65a30d', '#ea580c', '#475569'];
-const THEME_OPTIONS = ['default','gradient','shimmer','prismatic','aurora','highContrast','windowsXp','windows11','macos','linux'];
+const THEME_OPTIONS = ['default'];
 const defaultGroupColor = (index = 0) => GROUP_COLORS[Math.abs(index) % GROUP_COLORS.length];
 const safeColor = (value, fallback = '#2f6fed') => /^#[0-9a-fA-F]{6}$/.test(String(value || '')) ? String(value) : fallback;
 const clampNumber = (value, min, max) => { const numeric = Number(value); return Math.max(min, Math.min(max, Number.isFinite(numeric) ? numeric : min)); };
@@ -1540,8 +1540,16 @@ function seatTextScale() {
 }
 
 function currentSeatViewZoomPercent() {
-  if (state.layoutMode === 'freeform') return Math.round(clampNumber(state.freeformLayout?.canvas?.zoom ?? 1, 0.35, 1.75) * 100);
+  if (state.layoutMode === 'freeform') return Math.round(clampNumber(state.freeformLayout?.canvas?.zoom ?? 1, 0.1, 2.5) * 100);
   return Math.round(clampNumber(pageSettings().gridViewZoom ?? 100, 35, 175));
+}
+
+function syncZoomRange(zoomSlider) {
+  if (zoomSlider) {
+    zoomSlider.min = state.layoutMode === 'freeform' ? '10' : '35';
+    zoomSlider.max = state.layoutMode === 'freeform' ? '250' : '175';
+    zoomSlider.step = state.layoutMode === 'freeform' ? '1' : '5';
+  }
 }
 
 function syncSeatDisplayControls() {
@@ -1551,6 +1559,7 @@ function syncSeatDisplayControls() {
   const zoomValue = el('seatViewZoomValue');
   const textSlider = el('seatTextSizeSlider');
   const textValue = el('seatTextSizeValue');
+  syncZoomRange(zoomSlider);
   if (zoomSlider && document.activeElement !== zoomSlider) zoomSlider.value = String(zoom);
   if (zoomValue) zoomValue.textContent = `${zoom}%`;
   if (textSlider && document.activeElement !== textSlider) textSlider.value = String(textPercent);
@@ -1559,7 +1568,7 @@ function syncSeatDisplayControls() {
 }
 
 function setSeatViewZoom(value, { announce = false } = {}) {
-  const percent = clampNumber(value, 35, 175);
+  const percent = state.layoutMode === 'freeform' ? clampNumber(value, 10, 250) : clampNumber(value, 35, 175);
   if (state.layoutMode === 'freeform') {
     ensureFreeformLayout();
     state.freeformLayout.canvas.zoom = percent / 100;
@@ -2600,6 +2609,9 @@ function scrubSensitiveDomForLock() {
 }
 
 function wipeInMemoryChartDataForLock() {
+  window.Classroom?.conceal();
+  RoomStudio.close();
+  TeamBuilder.close();
   state.classes = [];
   state.activeClassId = null;
   state.students = [];
@@ -3271,6 +3283,11 @@ function normalizeFreeformObject(object, index = 0) {
   return {
     id: source.id || uid('freeform-object'),
     cellKey: source.cellKey ? String(source.cellKey) : '',
+    tableRef: type!=='table' && source.tableRef ? String(source.tableRef) : '',
+    accessible: source.accessible === true,
+    surface: source.surface === 'high' ? 'high' : 'standard',
+    shape: source.shape === 'round' ? 'round' : 'rect',
+    capacity: type==='table' ? Math.trunc(clampNumber(source.capacity || 0,0,16)) : 0,
     type,
     label: String(source.label || '').slice(0, 80),
     assignedStudentId: source.assignedStudentId ? String(source.assignedStudentId) : null,
@@ -3329,6 +3346,7 @@ function normalizeFreeformLayout(layout) {
   const objects = hasObjectCollection ? source.objects.map(normalizeFreeformObject) : [];
   return {
     initialized: source.initialized === true || objects.length > 0,
+    omittedGridKeys: Array.isArray(source.omittedGridKeys) ? source.omittedGridKeys.slice(0,900).map(String) : [],
     physicalRoom: normalizePhysicalRoomRecord(source.physicalRoom),
     activityLayouts: source.activityLayouts && typeof source.activityLayouts === 'object' ? deepClone(source.activityLayouts) : null,
     stationRotations: source.stationRotations && typeof source.stationRotations === 'object' ? deepClone(source.stationRotations) : null,
@@ -3349,7 +3367,8 @@ function normalizeFreeformLayout(layout) {
       printScaleMode: ['actual','fit','tile'].includes(String(canvas.printScaleMode || '').toLowerCase()) ? String(canvas.printScaleMode).toLowerCase() : 'tile',
       printCropMarks: Boolean(canvas.printCropMarks),
       frontSide: ['top','right','bottom','left'].includes(String(canvas.frontSide || '').toLowerCase()) ? String(canvas.frontSide).toLowerCase() : 'top',
-      zoom: clampNumber(canvas.zoom ?? 1, 0.2, 2.5)
+      roomArt: canvas.roomArt === true,
+      zoom: clampNumber(canvas.zoom ?? 1, 0.1, 2.5)
     },
     objects,
     groups: Array.isArray(source.groups) ? source.groups.map((group, index) => ({
@@ -3396,7 +3415,7 @@ function freeformRoomFrontSide() {
 }
 
 function freeformCanvasZoom(layout = state.freeformLayout) {
-  return clampNumber(layout?.canvas?.zoom ?? 1, 0.35, 1.75);
+  return clampNumber(layout?.canvas?.zoom ?? 1, 0.1, 2.5);
 }
 
 
@@ -3526,6 +3545,7 @@ function prepareGridMirrorFromFreeformSeats({ clearUnlockedAssignments = false }
     const keepAssignment = !clearUnlockedAssignments || Boolean(obj.locked || obj.manual);
     cell.assignedStudentId = keepAssignment ? (obj.assignedStudentId || null) : null;
     cell.manual = Boolean(cell.assignedStudentId && (obj.locked || obj.manual));
+    cell.accessible=!!obj.accessible;cell.surface=obj.surface;
     cell.anchorGroupIds = deepClone(obj.anchorGroupIds || []);
     cell.zoneIds = deepClone(obj.zoneIds || []);
     cell.comment = String(obj.comment || '').slice(0, 1200);
@@ -3545,6 +3565,7 @@ function createFreeformObjectsFromGrid({ keepAssignments = true } = {}) {
     const height = type === 'seat' ? DEFAULT_FREEFORM_SEAT_HEIGHT : (type === 'wall' ? 42 : 110);
     objects.push(normalizeFreeformObject({
       id: `freeform-${cellKey}`,
+      accessible: cell.accessible, surface: cell.surface,
       cellKey,
       type,
       label: type === 'seat' ? '' : objectLabel(type),
@@ -3681,14 +3702,23 @@ function ensureFreeformLayout({ rebuildMissing = false } = {}) {
   if (!objects.length && !state.freeformLayout.initialized) {
     state.freeformLayout.objects = createFreeformObjectsFromGrid({ keepAssignments: true });
     state.freeformLayout.initialized = true;
-  } else if (objects.length && rebuildMissing) {
+  } else if (rebuildMissing) {
      
      
      
      
-    const existingKeys = new Set(objects.map(obj => String(obj.cellKey || obj.id)));
-    const additions = createFreeformObjectsFromGrid({ keepAssignments: true }).filter(obj => !existingKeys.has(String(obj.cellKey || obj.id)));
-    if (additions.length) state.freeformLayout.objects.push(...additions.map((obj, index) => normalizeFreeformObject(obj, objects.length + index)));
+    // Keep intentionally removed desks out of saved layouts, unless Grid now needs
+    // the desk for a student. An existing fixture cannot stand in for an occupied seat.
+    const existingKeys = new Set(objects.map(obj => obj.cellKey).filter(Boolean));
+    const seatKeys = new Set(objects.filter(obj => obj.type === 'seat').map(obj => obj.cellKey));
+    const ids = new Set(objects.map(obj => obj.id));
+    const omitted = new Set(state.freeformLayout.omittedGridKeys);
+    for (const obj of createFreeformObjectsFromGrid({ keepAssignments: true })) {
+      if (obj.type === 'empty') continue;
+      if (obj.assignedStudentId ? seatKeys.has(obj.cellKey) : existingKeys.has(obj.cellKey) || omitted.has(obj.cellKey)) continue;
+      if (ids.has(obj.id)) obj.id = uid('freeform-object');
+      objects.push(obj);
+    }
   }
   restoreFreeformGeometryFromCache({ seedIfEmpty: true });
   state.freeformLayout.nextZ = Math.max(Number(state.freeformLayout.nextZ) || 1, ...state.freeformLayout.objects.map(obj => Number(obj.zIndex) || 1)) + 1;
@@ -3698,6 +3728,7 @@ function ensureFreeformLayout({ rebuildMissing = false } = {}) {
 function rebuildFreeformFromGrid({ keepAssignments = true } = {}) {
   state.freeformLayout = normalizeFreeformLayout(state.freeformLayout);
   state.freeformLayout.objects = createFreeformObjectsFromGrid({ keepAssignments });
+  state.freeformLayout.omittedGridKeys = [];
   state.freeformLayout.initialized = true;
   state.freeformLayout.nextZ = state.freeformLayout.objects.length + 1;
   resetFreeformGeometryCache();
@@ -3709,14 +3740,15 @@ function syncGridAssignmentsToFreeformByPosition() {
    
    
    
-  const gridSeats = gridSeatEntriesSorted().map(([, cell]) => cell);
   const seats = freeformSeatObjectsSorted();
-  seats.forEach((obj, index) => {
-    const cell = obj.cellKey && state.cells[obj.cellKey] && state.cells[obj.cellKey].type === 'seat' ? state.cells[obj.cellKey] : gridSeats[index];
-    if (!cell) return;
+  const used = new Set();
+  seats.forEach(obj => {
+    const cell = freeformSeatFallbackCell(obj);
+    if (!cell || used.has(cell)) return;
+    used.add(cell);
     obj.assignedStudentId = cell.assignedStudentId || null;
     obj.manual = Boolean(cell.manual);
-    obj.locked = Boolean(cell.manual);
+    obj.locked = Boolean(cell.manual || (!obj.assignedStudentId && obj.locked));
     obj.anchorGroupIds = deepClone(cell.anchorGroupIds || []);
     obj.zoneIds = deepClone(cell.zoneIds || []);
   });
@@ -3728,16 +3760,24 @@ function syncFreeformAssignmentsToGridByPosition() {
   ensureGrid();
   const seats = freeformSeatObjectsSorted();
   const gridSeatEntries = gridSeatEntriesSorted();
+  // Keep the link to each original desk even after a rotation changes visual order.
+  const remaining = new Map(gridSeatEntries);
+  const pending = [];
   gridSeatEntries.forEach(([, cell]) => { cell.assignedStudentId = null; cell.manual = false; });
-  seats.forEach((obj, index) => {
-    const entry = gridSeatEntries[index];
-    if (!entry) return;
-    const [cellKey, cell] = entry;
+  for (const seat of seats) {
+    if (!remaining.delete(seat.cellKey)) pending.push(seat);
+  }
+  const keys = remaining.keys();
+  pending.sort((a,b) => Number(!!b.assignedStudentId)-Number(!!a.assignedStudentId));
+  for (const seat of pending) seat.cellKey = keys.next().value || '';
+  seats.forEach(obj => {
+    const cell = freeformSeatFallbackCell(obj);
+    if (!cell) return;
     cell.assignedStudentId = obj.assignedStudentId || null;
     cell.manual = Boolean(obj.manual || obj.locked);
+    cell.accessible=!!obj.accessible;cell.surface=obj.surface;
     cell.anchorGroupIds = deepClone(obj.anchorGroupIds || []);
     cell.zoneIds = deepClone(obj.zoneIds || []);
-    obj.cellKey = obj.cellKey || cellKey;
   });
 }
 
@@ -3749,7 +3789,14 @@ function switchLayoutMode(mode) {
   }
   if (eyeModeBlocksRoomEditing()) return blockEyeModeAction('room');
   if (uiState.gridResizeModeActive) cancelGridResizeMode({ announce: false });
-  if (state.layoutMode === 'freeform') syncFreeformAssignmentsToGridByPosition();
+  if (state.layoutMode === 'freeform' && freeformSeatObjectsSorted().length > gridSeatEntriesSorted().length) {
+    if (freeformSeatObjectsSorted().length > 900 || !confirm('The room has more desks than the grid. Resize the grid to fit all desks? This replaces the grid pattern. Your Freeform room stays intact.')) {
+      if (el('layoutModeSelect')) el('layoutModeSelect').value='freeform';
+      return;
+    }
+    pushUndoSnapshot('Before fitting grid to room');
+    prepareGridMirrorFromFreeformSeats();
+  }
   if (nextMode === 'freeform') {
     state.layoutMode = 'freeform';
     ensureFreeformLayout({ rebuildMissing: true });
@@ -3761,7 +3808,7 @@ function switchLayoutMode(mode) {
   clearCellSelection();
   renderAll();
   ProductExperience?.syncMobileRoomActions?.();
-  setLiveStatusMessage(nextMode === 'freeform' ? 'Switched to Freeform Room Layout.' : 'Switched to Standard Grid and mapped freeform seat order into row/column seats.');
+  setLiveStatusMessage(nextMode === 'freeform' ? 'Switched to Freeform Room Layout.' : 'Switched to Standard Grid and kept linked seat assignments.');
 }
 
 function syncFreeformControlsFromState() {
@@ -3782,6 +3829,7 @@ function syncFreeformControlsFromState() {
   if (h && document.activeElement !== h) h.value = layout.canvas.height;
   if (gridSize && document.activeElement !== gridSize) gridSize.value = layout.canvas.gridSize;
   if (frontSide && document.activeElement !== frontSide) frontSide.value = layout.canvas.frontSide || 'top';
+  syncZoomRange(zoomSlider);
   if (zoomSlider && document.activeElement !== zoomSlider) zoomSlider.value = Math.round((Number(layout.canvas.zoom) || 1) * 100);
   if (zoomValue) zoomValue.textContent = `${Math.round((Number(layout.canvas.zoom) || 1) * 100)}%`;
   if (snap) snap.checked = layout.canvas.snap !== false;
@@ -3949,7 +3997,7 @@ function restoreFreeformGeometrySessionForCurrentClass() {
       gridSize: clampNumber(payload.canvas.gridSize ?? state.freeformLayout.canvas.gridSize, 5, 80),
       snap: payload.canvas.snap ?? state.freeformLayout.canvas.snap,
       frontSide: ['top','right','bottom','left'].includes(String(payload.canvas.frontSide || '').toLowerCase()) ? String(payload.canvas.frontSide).toLowerCase() : state.freeformLayout.canvas.frontSide,
-      zoom: clampNumber(payload.canvas.zoom ?? state.freeformLayout.canvas.zoom ?? 1, 0.35, 1.75)
+      zoom: clampNumber(payload.canvas.zoom ?? state.freeformLayout.canvas.zoom ?? 1, 0.1, 2.5)
     };
   }
   if (restored) rememberFreeformGeometry(state.freeformLayout.objects || [], { replace: true });
@@ -3978,7 +4026,8 @@ function captureFreeformObjectStateSnapshot() {
       assignedStudentId: obj.assignedStudentId ? String(obj.assignedStudentId) : null,
       anchorGroupIds: deepClone(obj.anchorGroupIds || []),
       zoneIds: deepClone(obj.zoneIds || []),
-      groupId: String(obj.groupId || '')
+      groupId: String(obj.groupId || ''),tableRef:obj.tableRef||'',capacity:obj.capacity||0,
+      surface:obj.surface,accessible:!!obj.accessible,shape:obj.shape
     };
     if (item.id) snapshot.byId.set(item.id, item);
     if (item.cellKey) snapshot.byCellKey.set(item.cellKey, item);
@@ -4005,6 +4054,7 @@ function restoreFreeformObjectStateSnapshot(snapshot, { includeAssignments = fal
     obj.zIndex = item.zIndex;
     obj.manual = item.manual;
     obj.groupId = String(item.groupId || '');
+    Object.assign(obj,{tableRef:item.tableRef,capacity:item.capacity,shape:item.shape,surface:item.surface,accessible:item.accessible});
     if (includeAssignments) {
       obj.assignedStudentId = item.assignedStudentId;
       obj.anchorGroupIds = deepClone(item.anchorGroupIds || []);
@@ -4060,11 +4110,8 @@ function selectFreeformObject(id, additive = false, forceSingle = false) {
   if (!additive) uiState.freeformSelectedObjectIds.clear();
   if (id) {
     const object = (state.freeformLayout?.objects || []).find(item => String(item.id) === String(id));
-    const groupId = !forceSingle ? String(object?.groupId || '') : '';
-    if (groupId) {
-      (state.freeformLayout?.objects || []).filter(item => String(item.groupId || '') === groupId).forEach(item => uiState.freeformSelectedObjectIds.add(String(item.id)));
-    } else {
-      uiState.freeformSelectedObjectIds.add(String(id));
+    if(object)for(const o of StudioModel.expand(state.freeformLayout,[object],{tablesOnly:forceSingle,infer:true})){
+      uiState.freeformSelectedObjectIds.add(o.id);
     }
   }
   updateFreeformSelectionVisuals();
@@ -4076,6 +4123,7 @@ function updateFreeformSelectionVisuals() {
   });
   ModernizationSuite?.onFreeformSelectionChanged?.();
   syncFreeformToolbarState();
+  ClassroomWorkflowV53.renderInspector();
 }
 
 function freeformSeatFallbackCell(obj) {
@@ -4118,15 +4166,12 @@ function ensureFreeformSeatGridLink(obj) {
   if (!obj || obj.type !== 'seat') return '';
   ensureGrid({ cleanup: false });
   if (obj.cellKey && state.cells[obj.cellKey] && state.cells[obj.cellKey].type === 'seat') return obj.cellKey;
-  const assignedEntry = gridSeatEntryForStudent(obj.assignedStudentId);
-  if (assignedEntry) {
-    obj.cellKey = assignedEntry[0];
-    return obj.cellKey;
-  }
-  const seats = freeformSeatObjectsSorted();
-  const gridSeats = gridSeatEntriesSorted();
-  const index = Math.max(0, seats.findIndex(seat => seat.id === obj.id));
-  const mapped = gridSeats[index] || gridSeats.find(([, cell]) => !cell.assignedStudentId) || null;
+  // New desks must never borrow a cell already linked to a different desk.
+  const occupied = new Set((state.freeformLayout?.objects || [])
+    .filter(other => other.id !== obj.id && other.cellKey).map(other => other.cellKey));
+  const available = gridSeatEntriesSorted().filter(([key]) => !occupied.has(key));
+  const mapped = available.find(([, cell]) => obj.assignedStudentId && cell.assignedStudentId === obj.assignedStudentId)
+    || available.find(([, cell]) => !cell.assignedStudentId);
   if (mapped) {
     obj.cellKey = mapped[0];
     return obj.cellKey;
@@ -4345,6 +4390,11 @@ function syncFreeformToolbarState() {
   const selectionStatus = el('freeformSelectionStatus');
   if (selectionStatus) {
     if (!count) selectionStatus.textContent = 'No object selected';
+    else if (count>1&&selected.filter(o=>o.type==='table').length===1&&
+      StudioModel.units({objects:selected}).length===1){
+      const table=selected.find(o=>o.type==='table');
+      selectionStatus.textContent=(table.label||'Table')+' · '+(count-1)+' attached';
+    }
     else if (count === 1) selectionStatus.textContent = `${freeformObjectLabel(primary, buildLookupMaps())} selected`;
     else selectionStatus.textContent = `${count} selected`;
   }
@@ -4360,7 +4410,10 @@ function syncFreeformToolbarState() {
   const deleteBtn = el('deleteFreeformObjectBtn');
   if (deleteBtn) deleteBtn.disabled = !count;
   const rotateBtn = el('rotateFreeformObjectBtn');
-  if (rotateBtn) rotateBtn.disabled = count !== 1 || eyeModeBlocksRoomEditing();
+  if (rotateBtn) {
+    rotateBtn.disabled = !count || StudioModel.locked(state.freeformLayout,selected) || eyeModeBlocksRoomEditing();
+    rotateBtn.title = count>1?'Rotate the whole selection 15 degrees':'Rotate 15 degrees';
+  }
   ['toggleFreeformMinimapBtn','toggleFreeformMinimapInlineBtn'].forEach(id => {
     const minimapBtn = el(id);
     if (minimapBtn) {
@@ -4418,6 +4471,9 @@ function renderFreeformLayout() {
     node.className = `freeform-object ${obj.type}${seatStateClass}${obj.locked ? ' locked' : ''}${obj.groupId ? ' grouped' : ''}${uiState.freeformAuditObjectIds?.has?.(obj.id) ? ' audit-highlight' : ''}${groupClasses ? ' ' + groupClasses : ''}`;
     node.dataset.objectId = obj.id;
     node.dataset.type = obj.type;
+    const degrees = ((Number(obj.rotation) || 0) % 360 + 360) % 360;
+    node.classList.toggle('reverse-label', degrees > 90 && degrees < 270);
+    node.style.setProperty('--desk-turn', -degrees+'deg');
     node.dataset.groupId = obj.groupId || '';
     node.style.left = `${obj.x}px`;
     node.style.top = `${obj.y}px`;
@@ -4435,6 +4491,7 @@ function renderFreeformLayout() {
     fragment.appendChild(node);
   });
   grid.appendChild(fragment);
+  StudioDrawing.decorate(grid,layout);
   installFreeformEventDelegation(grid);
   grid.onclick = event => { if (uiState.suppressFreeformCanvasClick) { uiState.suppressFreeformCanvasClick = false; return; } if (!event.target.closest('.freeform-object')) selectFreeformObject(null); };
   grid.ondragover = event => { if (state.layoutMode === 'freeform') event.preventDefault(); };
@@ -4455,13 +4512,29 @@ function renderFreeformLayout() {
   ModernizationSuite?.enhanceRenderedWorkspace?.();
 }
 
+function freeformMotionTargets(id) {
+  const layout=state.freeformLayout,objects=layout?.objects||[];
+  const active=uiState.freeformSelectedObjectIds||new Set();
+  const selected=objects.filter(o=>active.has(id)?active.has(o.id):o.id===id);
+  const items=StudioModel.expand(layout,selected,{tablesOnly:true,infer:true});
+  if(StudioModel.locked(layout,items)){
+    setLiveStatusMessage('Unlock the selection before moving or rotating it.');
+    return [];
+  }
+  return items;
+}
+
 function freeformRotationTargets(id) {
   restoreFreeformGeometryFromCache();
-  const objects = state.freeformLayout?.objects || [];
-  const selected = objects.filter(item => uiState.freeformSelectedObjectIds?.has(item.id) && !item.locked);
-  return selected.length && selected.some(item => item.id === id)
-    ? selected
-    : objects.filter(item => item.id === id && !item.locked);
+  return freeformMotionTargets(id);
+}
+
+function freeformRotationPreview(originals,delta) {
+  const next=StudioModel.projected(originals,delta,state.freeformLayout.canvas);
+  if(!next)return null;
+  const outside=state.freeformLayout.objects.filter(o=>!next.has(o.id)&&!ClassroomEngine.soft(o));
+  if(originals.some(o=>!ClassroomEngine.soft(o)&&findFreeformOverlap(o,next.get(o.id),outside,{phase:'drop'})))return null;
+  return next;
 }
 
 function freeformPointerAngle(event, center) {
@@ -4496,10 +4569,14 @@ function beginFreeformPointerRotation(event, id, direction = 1) {
   const objectNode = event.target.closest('.freeform-object[data-object-id]');
   const handle = event.target.closest('[data-freeform-rotate]');
   if (!objectNode || !handle) return;
+  uiState.freeformSelectedObjectIds=new Set(targets.map(o=>o.id));
+  updateFreeformSelectionVisuals();
   const rect = objectNode.getBoundingClientRect();
-  const center = { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 };
+  const primary=targets.find(o=>o.id===id);
+  const pivot=StudioModel.pivot(targets),origin=StudioModel.center(primary),zoom=freeformCanvasZoom();
+  const center={x:rect.left+rect.width/2+(pivot.x-origin.x)*zoom,y:rect.top+rect.height/2+(pivot.y-origin.y)*zoom};
   const startAngle = freeformPointerAngle(event, center);
-  const originals = new Map(targets.map(item => [item.id, Number(item.rotation) || 0]));
+  const originals = targets.map(o=>({...o}));
   const targetIds = new Set(targets.map(item => item.id));
   uiState.freeformRotation = {
     id,
@@ -4546,18 +4623,9 @@ function updateFreeformPointerRotation(event) {
   event.preventDefault();
   const objects = state.freeformLayout?.objects || [];
   const targets = objects.filter(item => rotation.targetIds.has(item.id));
-  const external = objects.filter(item => !rotation.targetIds.has(item.id));
-  const requestedDelta = event.shiftKey
-    ? Math.round(rotation.accumulatedDelta / 15) * 15
-    : rotation.accumulatedDelta;
-  const candidates = new Map(targets.map(item => [item.id, {
-    rotation: normalizedRotation((rotation.originals.get(item.id) || 0) + requestedDelta)
-  }]));
-  const overlap = targets.find(item => findFreeformOverlap(item, candidates.get(item.id), external, {
-    phase: 'drop',
-    excludeIds: rotation.targetIds
-  }));
-  if (overlap) {
+  const requestedDelta=event.shiftKey?Math.round(rotation.accumulatedDelta/15)*15:Math.round(rotation.accumulatedDelta*10)/10;
+  const candidates=freeformRotationPreview(rotation.originals,requestedDelta);
+  if(!candidates){
     rotation.blocked = true;
     if (!rotation.lastOverlapMessageAt || Date.now() - rotation.lastOverlapMessageAt > 900) {
       rotation.lastOverlapMessageAt = Date.now();
@@ -4572,10 +4640,11 @@ function updateFreeformPointerRotation(event) {
   rotation.blocked = false;
   rotation.changed = true;
   targets.forEach(item => {
-    item.rotation = candidates.get(item.id).rotation;
+    Object.assign(item,candidates.get(item.id));
     const node = document.querySelector(`.freeform-object[data-object-id="${cssEscape(item.id)}"]`);
     if (node) {
       node.classList.add('freeform-rotating');
+      node.style.left=item.x+'px';node.style.top=item.y+'px';
       node.style.transform = `rotate(${item.rotation}deg)`;
     }
   });
@@ -4589,6 +4658,13 @@ function finishFreeformPointerRotation(event) {
   rotation.handle?.releasePointerCapture?.(event.pointerId);
   document.querySelectorAll('.freeform-object.freeform-rotating').forEach(node => node.classList.remove('freeform-rotating'));
   uiState.freeformRotation = null;
+  if(event.type==='pointercancel'&&rotation.changed){
+    for(const o of rotation.originals){
+      const item=state.freeformLayout.objects.find(it=>it.id===o.id);
+      if(item)Object.assign(item,{x:o.x,y:o.y,rotation:o.rotation});
+    }
+    renderFreeformLayout();return;
+  }
   if (!rotation.active) {
     if (event.type === 'pointercancel') return;
     event.preventDefault();
@@ -4634,8 +4710,10 @@ function beginFreeformPointerDrag(event, id) {
   if (!alreadySelected || event.shiftKey || event.altKey || (obj.groupId && !selectionCoversGroup)) {
     selectFreeformObject(id, event.shiftKey, event.altKey);
   }
-  const selectedIds = resize ? new Set([id]) : new Set(uiState.freeformSelectedObjectIds || [id]);
-  const dragObjects = (state.freeformLayout?.objects || []).filter(item => selectedIds.has(item.id) && !item.locked);
+  const connected=freeformMotionTargets(id);
+  if(!connected.length)return;
+  const dragObjects=resize?[obj]:connected;
+  if(!resize)uiState.freeformSelectedObjectIds=new Set(connected.map(o=>o.id));
   if (!dragObjects.length) return;
   const originals = new Map(dragObjects.map(item => [item.id, { x:item.x, y:item.y, width:item.width, height:item.height, zIndex:item.zIndex }]));
   uiState.freeformDrag = {
@@ -4720,8 +4798,8 @@ function updateFreeformPointerDrag(event) {
     const minOriginalY = Math.min(...originalSelection.map(entry => entry.original.y));
     const maxOriginalRight = Math.max(...originalSelection.map(entry => entry.original.x + (Number(entry.item.width) || DEFAULT_FREEFORM_SEAT_WIDTH)));
     const maxOriginalBottom = Math.max(...originalSelection.map(entry => entry.original.y + (Number(entry.item.height) || DEFAULT_FREEFORM_SEAT_HEIGHT)));
-    const desiredPrimaryX = layout.snap === false ? originalPrimary.x + dx : freeformSnap(originalPrimary.x + dx);
-    const desiredPrimaryY = layout.snap === false ? originalPrimary.y + dy : freeformSnap(originalPrimary.y + dy);
+    const desiredPrimaryX = !useGridSnap ? originalPrimary.x + dx : freeformSnap(originalPrimary.x + dx);
+    const desiredPrimaryY = !useGridSnap ? originalPrimary.y + dy : freeformSnap(originalPrimary.y + dy);
     let deltaX = desiredPrimaryX - originalPrimary.x;
     let deltaY = desiredPrimaryY - originalPrimary.y;
     deltaX = clampNumber(deltaX, -minOriginalX, canvasWidth - maxOriginalRight);
@@ -4754,11 +4832,16 @@ function updateFreeformPointerDrag(event) {
       }
     }
   }
-  const externalObjects = objects.filter(item => !drag.ids.has(item.id));
+  if(!drag.resize){
+    const proposed=objects.filter(o=>drag.ids.has(o.id)).map(o=>({...o,...candidates.get(o.id)}));
+    if(!StudioModel.constrain(proposed,layout))return;
+    candidates=new Map(proposed.map(o=>[o.id,{x:o.x,y:o.y}]));
+  }
+  const externalObjects = objects.filter(item => !drag.ids.has(item.id)&&!ClassroomEngine.soft(item));
   let blockingOverlap = null;
   for (const [objectId, candidate] of candidates) {
     const item = objects.find(value => value.id === objectId);
-    blockingOverlap = findFreeformOverlap(item, candidate, externalObjects, { phase:'drag', excludeIds:drag.ids });
+    blockingOverlap = !ClassroomEngine.soft(item)&&findFreeformOverlap(item, candidate, externalObjects, { phase:'drag', excludeIds:drag.ids });
     if (blockingOverlap) break;
   }
   if (blockingOverlap) {
@@ -4776,7 +4859,7 @@ function updateFreeformPointerDrag(event) {
   let dropInvalid = false;
   for (const objectId of drag.ids) {
     const item = objects.find(value => value.id === objectId);
-    if (findFreeformOverlap(item, null, externalObjects, { phase:'drop', excludeIds:drag.ids })) { dropInvalid = true; break; }
+    if (!ClassroomEngine.soft(item)&&findFreeformOverlap(item, null, externalObjects, { phase:'drop', excludeIds:drag.ids })) { dropInvalid = true; break; }
   }
   drag.dropInvalid = dropInvalid;
   if (!dropInvalid) {
@@ -4904,23 +4987,23 @@ function addFreeformObject(type = null, overrides = {}) {
 }
 
 function duplicateSelectedFreeformObject() {
-  const selected = (state.freeformLayout?.objects || []).filter(obj => uiState.freeformSelectedObjectIds?.has(obj.id) && !obj.locked);
-  if (!selected.length) return;
-  pushUndoSnapshot('Before freeform duplicate');
-  const groupMap = new Map();
-  const copies = selected.map(obj => {
-    let groupId = '';
-    if (obj.groupId) {
-      if (!groupMap.has(obj.groupId)) groupMap.set(obj.groupId, uid('freeform-group'));
-      groupId = groupMap.get(obj.groupId);
-    }
-    return normalizeFreeformObject({ ...deepClone(obj), id: uid('freeform-object'), cellKey: '', x: obj.x + DEFAULT_FREEFORM_GRID_GAP, y: obj.y + DEFAULT_FREEFORM_GRID_GAP, zIndex: state.freeformLayout.nextZ++, assignedStudentId: null, manual: false, locked: false, groupId }, state.freeformLayout.objects.length);
+  const layout=state.freeformLayout;
+  const selected=StudioModel.expand(layout,layout.objects.filter(o=>uiState.freeformSelectedObjectIds?.has(o.id)),{tablesOnly:true,infer:true});
+  if(!selected.length||StudioModel.locked(layout,selected))return;
+  const ids=new Map(selected.map(o=>[o.id,uid('freeform-object')]));
+  const groupMap=new Map();
+  const copies=selected.map((o,i)=>{
+    if(o.groupId&&!groupMap.has(o.groupId))groupMap.set(o.groupId,uid('freeform-group'));
+    return normalizeFreeformObject({...deepClone(o),id:ids.get(o.id),tableRef:ids.get(o.tableRef)||'',
+      groupId:groupMap.get(o.groupId)||'',cellKey:'',zIndex:layout.nextZ+i,assignedStudentId:null,manual:false,locked:false});
   });
+  if(!StudioModel.freePosition(copies,layout))return setLiveStatusMessage('There is no open area big enough to duplicate this set. Make space and try again.');
+  pushUndoSnapshot('Before freeform duplicate');
+  layout.nextZ+=copies.length;
   groupMap.forEach((newId, oldId) => {
     const oldGroup = state.freeformLayout.groups?.find(group => group.id === oldId);
     state.freeformLayout.groups.push({ id:newId, name:`${oldGroup?.name || 'Group'} Copy`, color:oldGroup?.color || defaultGroupColor(state.freeformLayout.groups.length), locked:false });
   });
-  copies.forEach(copy => positionFreeformObjectWithoutOverlap(copy, { startX:copy.x, startY:copy.y }));
   state.freeformLayout.objects.push(...copies);
   uiState.freeformSelectedObjectIds = new Set(copies.map(copy => copy.id));
   rememberFreeformGeometry(copies);
@@ -4932,7 +5015,8 @@ function deleteSelectedFreeformObject() {
   ensureFreeformLayout();
   const selectedIds = new Set(uiState.freeformSelectedObjectIds || []);
   if (!selectedIds.size) return;
-  const removableIds = new Set((state.freeformLayout.objects || []).filter(obj => selectedIds.has(obj.id) && !obj.locked).map(obj => obj.id));
+  const targets=StudioModel.expand(state.freeformLayout,state.freeformLayout.objects.filter(o=>selectedIds.has(o.id)),{tablesOnly:true});
+  const removableIds=new Set(StudioModel.locked(state.freeformLayout,targets)?[]:targets.map(o=>o.id));
   if (!removableIds.size) {
     setLiveStatusMessage('The selected Freeform objects are locked. Unlock them before deleting.');
     return;
@@ -4980,18 +5064,14 @@ function rotateFreeformObject(id, degrees = 15) {
   if (eyeModeBlocksRoomEditing()) return blockEyeModeAction('room');
   const targets = freeformRotationTargets(id);
   if (!targets.length) return;
-  pushUndoSnapshot('Before freeform rotation');
-  const originals = new Map(targets.map(item => [item.id, Number(item.rotation) || 0]));
-  targets.forEach(item => { item.rotation = ((Number(item.rotation) || 0) + degrees) % 360; });
-  const targetIds = new Set(targets.map(item => item.id));
-  const external = (state.freeformLayout?.objects || []).filter(item => !targetIds.has(item.id));
-  const overlap = targets.find(item => findFreeformOverlap(item, null, external, { phase:'drop', excludeIds:targetIds }));
-  if (overlap) {
-    targets.forEach(item => { item.rotation = originals.get(item.id); });
-    setLiveStatusMessage('Rotation was blocked because it would overlap another room object.');
-    renderFreeformLayout();
+  const candidates=freeformRotationPreview(targets,degrees);
+  if(!candidates){
+    setLiveStatusMessage('The selection needs more room to rotate. Move nearby furniture or enlarge the room.');
     return;
   }
+  pushUndoSnapshot('Before freeform rotation');
+  for(const item of targets)Object.assign(item,candidates.get(item.id));
+  uiState.freeformSelectedObjectIds=new Set(candidates.keys());
   rememberFreeformGeometry(targets);
   commitFreeformLayoutChange('freeform-rotate-object', { render: true, syncToGrid: false });
 }
@@ -5104,7 +5184,7 @@ function updateFreeformCanvasSettings() {
   layout.canvas.gridSize = clampNumber(el('freeformGridSizeInput')?.value ?? layout.canvas.gridSize, 5, 80);
   const frontSide = String(el('freeformFrontSideSelect')?.value || layout.canvas.frontSide || 'top').toLowerCase();
   layout.canvas.frontSide = ['top','right','bottom','left'].includes(frontSide) ? frontSide : 'top';
-  layout.canvas.zoom = clampNumber((Number(el('seatViewZoomSlider')?.value || Math.round((layout.canvas.zoom || 1) * 100)) / 100), 0.35, 1.75);
+  layout.canvas.zoom = clampNumber((Number(el('seatViewZoomSlider')?.value || Math.round((layout.canvas.zoom || 1) * 100)) / 100), 0.1, 2.5);
   layout.canvas.snap = Boolean(el('freeformSnapToggle')?.checked);
   layout.canvas.allowSeatPassThrough = Boolean(el('freeformSeatPassThroughToggle')?.checked);
   layout.canvas.allowSeatOverlapOnDrop = Boolean(el('freeformSeatOverlapToggle')?.checked);
@@ -5319,7 +5399,7 @@ function evaluateCurrentRuleViolations(options = {}) {
   const seen = new Set();
   const students = studentsWithEffectiveRuleRequirements();
   const studentById = new Map(students.map(student => [String(student.id), student]));
-  const seats = currentRuleSeatDescriptors();
+  const seats = options.seats ?? currentRuleSeatDescriptors();
   const seatByKey = new Map(seats.map(seat => [String(seat.key), seat]));
   const seatsByStudent = new Map(seats.filter(seat => seat.assignedStudentId).map(seat => [String(seat.assignedStudentId), seat]));
   const label = student => student ? studentDisplay(student) : 'Unknown student';
@@ -5342,7 +5422,7 @@ function evaluateCurrentRuleViolations(options = {}) {
     const id = String(student.id);
     const req = effectiveStudentRequirements(student);
     const seat = seatsByStudent.get(id);
-    const configured = req.front !== 'none' || req.side !== 'none' || req.nearTeacher || req.aisle || req.ada || req.awayDoor || req.awayWindow || req.preferredZoneIds.length || req.excludedZoneIds.length || req.minDistanceStudentIds.length;
+    const configured = req.surface!=='any' || req.front !== 'none' || req.side !== 'none' || req.nearTeacher || req.aisle || req.ada || req.awayDoor || req.awayWindow || req.preferredZoneIds.length || req.excludedZoneIds.length || req.minDistanceStudentIds.length;
     if (!seat) {
       if (includeUnseated && configured) add(`student:${id}:unseated-needs`, req.front === 'require' || req.ada ? 'bad' : 'warn', `${label(student)} is unseated, so the configured individual seating needs cannot be satisfied.`, [id], 'student');
       return;
@@ -5359,6 +5439,7 @@ function evaluateCurrentRuleViolations(options = {}) {
       if (Number(seat.teacherDistance) < 999 && Number(seat.teacherDistance) > 2.5) add(`student:${id}:near-teacher`, 'warn', `${label(student)} needs a seat near the teacher, but ${seatLabel(seat)} is outside the nearby teacher area.`, [id], 'student');
     }
     if (req.aisle && !seat.edge) add(`student:${id}:aisle`, 'warn', `${label(student)} needs an aisle or room-edge seat, but ${seatLabel(seat)} is not one.`, [id], 'student');
+    if(req.surface!=='any' && (seat.surface||'standard')!==req.surface) add('student:'+id+':height','bad',label(student)+' needs a '+(req.surface==='high'?'high-top':'standard-height')+' surface at '+seatLabel(seat)+'.',[id],'student');
     if (req.ada && !seat.nearAda) add(`student:${id}:ada`, 'bad', `${label(student)} requires an ADA/accessibility area, but ${seatLabel(seat)} is not in one.`, [id], 'student');
     if (req.awayDoor) {
       noteMissingObject('away-door', 'doorDistance', 'door object');
@@ -5795,7 +5876,7 @@ function normalizeStudent(raw) {
   const firstName = String(raw.firstName || raw.firstname || raw.first || raw['first name'] || raw['First Name'] || '').trim();
   const lastName = String(raw.lastName || raw.lastname || raw.last || raw['last name'] || raw['Last Name'] || '').trim();
   const nickName = String(raw.nickName || raw.nickname || raw.nick || raw['nickname'] || raw['Nickname'] || raw['Nickname'] || '').trim();
-  const grade = String(raw.grade || raw.Grade || '').trim();
+  const grade = String(raw.grade ?? raw.Grade ?? '').trim();
   const fallbackNotes = String(raw.notes || raw.note || raw['student notes'] || raw['Student Notes'] || raw['Notes'] || '').trim();
   const noteBucket = raw.noteCategories && typeof raw.noteCategories === 'object' ? raw.noteCategories : {};
   const notesPrivate = String(raw.notesPrivate || raw.privateNotes || raw['private notes'] || raw['Private Notes'] || noteBucket.private || fallbackNotes || '').trim();
@@ -5810,6 +5891,7 @@ function normalizeStudent(raw) {
     nearTeacher: Boolean(requirementsSource.nearTeacher),
     aisle: Boolean(requirementsSource.aisle),
     ada: Boolean(requirementsSource.ada),
+    surface: ['high','standard'].includes(requirementsSource.surface) ? requirementsSource.surface : 'any',
     awayDoor: Boolean(requirementsSource.awayDoor),
     awayWindow: Boolean(requirementsSource.awayWindow),
     preferredZoneIds: Array.isArray(requirementsSource.preferredZoneIds) ? Array.from(new Set(requirementsSource.preferredZoneIds.map(String))) : [],
@@ -5928,6 +6010,7 @@ function normalizeCellsRecord(cells) {
       row: Number(cell.row) || 1,
       col: Number(cell.col) || 1,
       type: cell.type || 'seat',
+      accessible: cell.accessible===true, surface: cell.surface==='high'?'high':'standard',
       assignedStudentId: cell.assignedStudentId ? String(cell.assignedStudentId) : null,
       manual: Boolean(cell.manual),
       anchorGroupIds: Array.from(new Set((Array.isArray(cell.anchorGroupIds) ? cell.anchorGroupIds : Array.isArray(cell[LEGACY_SCHEMA_12_GROUP_FIELDS.anchorIds]) ? cell[LEGACY_SCHEMA_12_GROUP_FIELDS.anchorIds] : []).map(String))),
@@ -7435,7 +7518,7 @@ function calculateCellHeight(lookups = buildLookupMaps()) {
     const labelRows = 1 + (cell.manual ? 1 : 0) + Math.ceil(anchorCount / 3);
     const groupPadding = Math.max(0, groupRows) * 8;
     const estimate = 82 + (labelRows * 12) + (nameRows * 17) + (actionRows * 29) + groupPadding;
-    needed = Math.max(needed, estimate);
+    needed = Math.max(needed, estimate * gridViewScale());
   });
   return Math.max(normalCellFloor(), Math.ceil(needed));
 }
@@ -8010,10 +8093,23 @@ function objectLabel(type) {
 }
 
 function renderStatus() {
-  const seats = seatCells();
-  const placed = assignedStudentIds().size;
-  const groupsByStudent = buildLookupMaps().groupsByStudent;
-  const assignedSeats = assignedSeatsByStudent();
+  // Grid cells also hold a mirror of Freeform assignments. Only count the active
+  // floor plan, including seats that have no corresponding cell in a small grid.
+  const freeform = state.layoutMode === 'freeform';
+  const seats = freeform ? freeformObjectsSorted(state.freeformLayout.objects.filter(o=>o.type==='seat')) : seatCells();
+  const lookups = buildLookupMaps();
+  const groupsByStudent = lookups.groupsByStudent;
+  const assignedSeats = new Map();
+  seats.forEach((seat,index)=>{
+    const id=freeform ? freeformObjectStudent(seat,lookups)?.id : seat.assignedStudentId;
+    if(!id || assignedSeats.has(String(id)))return;
+    const cell=freeform && freeformSeatFallbackCell(seat);
+    assignedSeats.set(String(id),freeform ? {
+      row:cell?.row||index+1,col:cell?.col||1,manual:!!(seat.manual||seat.locked),
+      name:seat.label||('Seat '+(index+1))
+    } : seat);
+  });
+  const placed = assignedSeats.size;
   el('statStudents').textContent = state.students.length;
   el('statSeats').textContent = seats.length;
   el('statPlaced').textContent = placed;
@@ -8039,7 +8135,7 @@ function renderStatus() {
               <button class="tiny secondary" data-clear-student-assignment="${escapeHtml(student.id)}">Unassign</button>
             </span>
           </div>
-          <div class="student-meta">Seat ${seat.row},${seat.col}${seat.manual ? ' · locked for generate/randomize' : ''}</div>
+          <div class="student-meta">${freeform ? escapeHtml(seat.name) : 'Seat '+seat.row+','+seat.col}${seat.manual ? ' · locked for generate/randomize' : ''}</div>
         </div>
       `).join('') : '<div class="hint">No assigned students yet.</div>';
   unassigned.sort((a,b) => studentDisplay(a).localeCompare(studentDisplay(b)));
@@ -8051,7 +8147,7 @@ function renderStatus() {
           </div>
           <div class="student-meta">${escapeHtml(studentMetaText(student))}</div>
         </div>
-      `).join('') : '<div class="successbox">Everyone is assigned.</div>';
+      `).join('') : state.students.length ? '<div class="successbox">Everyone is assigned.</div>' : '<div class="hint">Add students to start assigning seats.</div>';
 
   const blocked = Object.values(state.cells).filter(cell => cell.type === 'blocked').length;
   const openSeats = Math.max(seats.length - placed, 0);
@@ -8074,13 +8170,25 @@ function runAnalyzeReport() {
   setLiveStatusMessage(`Analysis refreshed ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}. Rule report is current.`);
 }
 
+function seatingNeedCount(student) {
+  const r = effectiveStudentRequirements(student || {});
+  return [
+    r.front && r.front !== 'none', r.side && r.side !== 'none', r.nearTeacher, r.aisle,
+    r.ada, r.surface !== "any", r.awayDoor, r.awayWindow,
+    Array.isArray(r.preferredZoneIds) && r.preferredZoneIds.length,
+    Array.isArray(r.excludedZoneIds) && r.excludedZoneIds.length,
+    Array.isArray(r.minDistanceStudentIds) && r.minDistanceStudentIds.length
+  ].reduce((sum, value) => sum + (value ? 1 : 0), 0);
+}
+
+function hasSeatingNeeds(student) {
+  return seatingNeedCount(student) > 0;
+}
+
 function renderRuleReport() {
   const report = el('ruleReport');
   const findings = analyzeRules();
-  const hasNeeds = (state.students || []).some(student => {
-    const r = effectiveStudentRequirements(student);
-    return r.front !== 'none' || r.side !== 'none' || r.nearTeacher || r.aisle || r.ada || r.awayDoor || r.awayWindow || r.preferredZoneIds.length || r.excludedZoneIds.length || r.minDistanceStudentIds.length;
-  });
+  const hasNeeds = state.students.some(hasSeatingNeeds);
   const hasZoneLinks = (state.zones || []).some(zone => (zone.studentIds || []).length || (zone.groupIds || []).length);
   if (!state.groups.length && !hasNeeds && !hasZoneLinks) {
     const duplicates = duplicateStudentFindings();
@@ -8335,6 +8443,7 @@ function renderAll() {
   updateSaveHealthPanel();
   ModernizationSuite.enhanceRenderedWorkspace();
   ClassroomWorkflowV53?.enhanceRenderedWorkspace?.();
+  window.Classroom?.refresh();
 }
 
 
@@ -8356,6 +8465,7 @@ function renderTargeted(targets = ['all'], options = {}) {
   if (options.autosave !== false) scheduleLinkedAutoSave(options.reason || 'targeted-render');
   ModernizationSuite.enhanceRenderedWorkspace();
   ClassroomWorkflowV53?.enhanceRenderedWorkspace?.();
+  window.Classroom?.refresh();
 }
 
 
@@ -9005,6 +9115,7 @@ function enterVisibilityMode() {
     applyDesignModeUi();
   }
   uiState.visibilityMode = true;
+  window.Classroom?.conceal();
   document.getElementById('v4CommandPalette')?.classList.remove('show');
   ProductExperience?.setWorkflow?.('review', { silent: true, presentation: true });
   if (isMobileViewport()) setMobileRoomPanActive(true);
@@ -9050,6 +9161,7 @@ function exitVisibilityMode() {
   refreshNamesOnlyToggle();
   applyVisibilityClasses();
   renderGrid();
+  window.Classroom?.refresh();
   setLiveStatusMessage('Presentation Mode disabled. The previous workflow and hidden controls were restored.');
 }
 

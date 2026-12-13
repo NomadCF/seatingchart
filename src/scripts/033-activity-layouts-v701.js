@@ -10,7 +10,7 @@ window.ActivityLayoutsV701 = (() => {
   const RUNTIME_STORE = Symbol('activityLayoutsV701RuntimeStore');
   const SHARED_PHYSICAL_TYPES = new Set([
     'door', 'wall', 'window', 'projector', 'board', 'carpet', 'ada', 'blocked',
-    'shelf', 'cabinet', 'lab', 'sink', 'station', 'walkway'
+    'plant', 'light', 'teacherArea', 'shelf', 'cabinet', 'lab', 'sink', 'station', 'walkway'
   ]);
   const PRESETS = Object.freeze([
     Object.freeze({ id:'direct', name:'Direct Instruction', short:'Rows', description:'Front-facing rows for whole-group instruction and demonstrations.' }),
@@ -50,7 +50,7 @@ window.ActivityLayoutsV701 = (() => {
   }
 
   function isSharedPhysicalObject(object) {
-    return Boolean(object && SHARED_PHYSICAL_TYPES.has(String(object.type || '')));
+    return Boolean(object && !object.tableRef && SHARED_PHYSICAL_TYPES.has(String(object.type || '')));
   }
 
   function normalizeObject(object, index = 0) {
@@ -236,7 +236,13 @@ window.ActivityLayoutsV701 = (() => {
     const store = ensureStore({ reconcileActive:false });
     if (!layout || !store || !entry) return false;
     const liveObjects = list(layout.objects);
-    const sharedObjects = liveObjects.filter(isSharedPhysicalObject).map((object, index) => normalizeObject(clone(object), index));
+    // A shared fixture can be attached in one arrangement and loose in another.
+    // A saved placement takes precedence. Never materialize a second object with
+    // the same ID when the teacher detaches it before switching activities.
+    const targetIds = new Set(entry.objects.map(o=>o.id));
+    const sharedObjects = liveObjects
+      .filter(o=>SHARED_PHYSICAL_TYPES.has(o.type)&&!targetIds.has(o.id))
+      .map((o,i)=>normalizeObject(o.tableRef?{...clone(o),tableRef:'',groupId:''}:clone(o),i));
     const seatState = seatStateMaps(liveObjects);
     const arrangementObjects = carrySeatState(entry.objects, seatState);
     layout.objects = [...sharedObjects, ...arrangementObjects].map((object, index) => normalizeObject(object, index));
@@ -383,12 +389,29 @@ window.ActivityLayoutsV701 = (() => {
   function applyPresetToObjects(objects, presetId) {
     const next = list(objects).map((object, index) => normalizeObject(clone(object), index));
     const bounds = canvasBounds();
-    if (presetId === 'group') arrangeGroupWork(next, bounds);
-    else if (presetId === 'discussion') arrangeDiscussion(next, bounds);
-    else if (presetId === 'lab') arrangeLab(next, bounds);
-    else if (presetId === 'independent') arrangeRows(next, bounds, { paddingX:0.13, paddingY:0.15, stagger:false, density:0.88 });
-    else if (presetId === 'testing') arrangeRows(next, bounds, { paddingX:0.16, paddingY:0.18, stagger:true, density:0.82 });
-    else arrangeRows(next, bounds, { paddingX:0.09, paddingY:0.13, stagger:false, density:1.05 });
+    // Use one placement per rigid table. Presets may reposition independent
+    // desks but must not distribute a table's chairs as separate desks.
+    const sets=StudioModel.units({objects:next}).filter(set=>set.length>1&&set.some(o=>o.type==='table'));
+    const linked=new Set(sets.flat());
+    const mobile=next.filter(o=>!linked.has(o));
+    const guides=sets.map(set=>{
+      const anchor=set.find(o=>o.type==='table');
+      const box=StudioModel.bounds(set);
+      return {...anchor,type:'seat',width:box.width,height:box.height};
+    });
+    mobile.push(...guides);
+    if (presetId === 'group') arrangeGroupWork(mobile, bounds);
+    else if (presetId === 'discussion') arrangeDiscussion(mobile, bounds);
+    else if (presetId === 'lab') arrangeLab(mobile, bounds);
+    else if (presetId === 'independent') arrangeRows(mobile, bounds, { paddingX:0.13, paddingY:0.15, stagger:false, density:0.88 });
+    else if (presetId === 'testing') arrangeRows(mobile, bounds, { paddingX:0.16, paddingY:0.18, stagger:true, density:0.82 });
+    else arrangeRows(mobile, bounds, { paddingX:0.09, paddingY:0.13, stagger:false, density:1.05 });
+    sets.forEach((items,i)=>{
+      if(StudioModel.locked(activeLayout(),items))return;
+      const source=StudioModel.bounds(items),target=StudioModel.center(guides[i]);
+      StudioModel.move(items,target.x-source.x,target.y-source.y);
+      if(!StudioModel.constrain(items,bounds))StudioModel.move(items,source.x-target.x,source.y-target.y);
+    });
     next.forEach((object, index) => { object.zIndex = Math.max(1, number(object.zIndex, index + 1)); });
     return next;
   }

@@ -794,8 +794,6 @@ const SharedDriveCollaborationV64 = (() => {
   }
 
   function installEntryPoint() {
-    const shareGrid = document.querySelector('.v4-share-grid');
-    if (shareGrid && !node('openSharedDriveManagerBtn')) shareGrid.insertAdjacentHTML('afterbegin', `<article class="v4-share-card v4-share-card-primary"><div class="v4-share-icon">☁</div><span class="v4-eyebrow">Google Drive collaboration</span><h3>Share Drive save with people</h3><p>Choose a Google-account email, assign a Drive role, then hide, show, or make individual planner areas editable for that person.</p><button id="openSharedDriveManagerBtn" type="button" class="secondary">Choose people and access</button></article>`);
     const saveMenu = node('saveLoadMenu');
     if (saveMenu && !saveMenu.querySelector('[data-save-menu-action="drive-share-manager"]')) saveMenu.insertAdjacentHTML('beforeend', '<button type="button" data-save-menu-action="drive-share-manager">Share Drive Save with People...</button>');
   }

@@ -110,7 +110,7 @@ const ProductExperience = (() => {
     const headerActions = header.querySelector('.header-actions');
     const toggleSlot = header.querySelector('.header-toggle-slot');
 
-    const brand = createElement('div', 'v4-brand', `${svg('logo')}<div><strong>Classroom Seating Planner</strong><span>Plan rooms, place students, and share safely</span></div>`);
+    const brand = createElement('div', 'v4-brand', `<div class="studio-logo" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div><strong>Classroom Seating Planner</strong><span>Plan rooms, place students, and share safely</span></div>`);
     const classDock = createElement('div', 'v4-class-dock');
     const quickDock = createElement('div', 'v4-quick-dock');
     const utilityDock = createElement('div', 'v4-utility-dock');
@@ -155,6 +155,8 @@ const ProductExperience = (() => {
     const commandButton = createElement('button', 'secondary v4-command-button', `${svg('search')}<span>Find a command</span><kbd>Ctrl K</kbd>`);
     commandButton.id = 'v4CommandButton';
     commandButton.type = 'button';
+    commandButton.setAttribute('aria-label', 'Find a command');
+    commandButton.title = 'Find a command (Ctrl or Command + K)';
     utilityDock.appendChild(commandButton);
 
     const help = document.getElementById('helpGuideBtn');
@@ -211,7 +213,7 @@ const ProductExperience = (() => {
     });
     const context = createElement('section', 'v4-workflow-context');
     context.id = 'v4WorkflowContext';
-    context.innerHTML = `<div class="v4-context-copy"><span id="v4ContextKicker">Step 01</span><h2 id="v4ContextTitle"></h2><p id="v4ContextDescription"></p></div><div class="v4-context-actions"><button id="v4ContextSecondary" class="secondary" type="button"></button><button id="v4ContextPrimary" type="button"></button></div>`;
+    context.innerHTML = `<div class="v4-context-copy"><span id="v4ContextKicker">Step 01</span><h2 id="v4ContextTitle"></h2><p id="v4ContextDescription"></p></div><div class="v4-context-actions"><button id="openStudio" type="button">Room studio</button><button id="v4ContextSecondary" class="secondary" type="button"></button><button id="v4ContextPrimary" type="button"></button></div>`;
     shell.append(nav, context);
     header.after(shell);
   }
@@ -225,31 +227,7 @@ const ProductExperience = (() => {
     if (!main || document.getElementById('v4SetupDashboard')) return;
     const panel = createElement('section', 'panel v4-dashboard v4-setup-dashboard');
     panel.id = 'v4SetupDashboard';
-    panel.innerHTML = `
-          <div class="v4-dashboard-header">
-            <div><span class="v4-eyebrow">Class readiness</span><h2>Set up the class</h2><p>Add the roster first, then define only the seating rules and zones you actually need.</p></div>
-            <div class="v4-readiness-ring" id="v4ReadinessRing"><strong id="v4ReadinessPercent">0%</strong><span>ready</span></div>
-          </div>
-          <div class="v4-metric-grid">
-            <article><span>Students</span><strong id="v4SetupStudents">0</strong><small id="v4SetupStudentsNote">Add or import a roster</small></article>
-            <article><span>Seating rules</span><strong id="v4SetupRules">0</strong><small>Groups and individual needs</small></article>
-            <article><span>Zones</span><strong id="v4SetupZones">0</strong><small>Optional room preferences</small></article>
-            <article><span>Room seats</span><strong id="v4SetupSeats">0</strong><small>Designed in the next step</small></article>
-          </div>
-          <div class="v4-dashboard-grid">
-            <article class="v4-feature-card v4-feature-primary">
-              <div class="v4-feature-icon">${svg('setup')}</div><div><span class="v4-eyebrow">Start here</span><h3>Add the roster</h3><p>Add students individually or reconcile a CSV export while preserving existing notes and requirements.</p><div class="button-row"><button type="button" data-v4-action="focus-add-student">Add student</button><button type="button" class="secondary" data-v4-action="import-roster">Import roster</button></div></div>
-            </article>
-            <article class="v4-feature-card">
-              <div class="v4-feature-icon">${svg('review')}</div><div><h3>Define groups and seating rules</h3><p>Create shared together, apart, location, and support rules. Use Student Needs for individual requirements.</p><button type="button" class="secondary" data-v4-action="open-rules">Open Groups &amp; Rules</button></div>
-            </article>
-            <article class="v4-feature-card">
-              <div class="v4-feature-icon">${svg('room')}</div><div><h3>Prepare room zones</h3><p>Name meaningful areas such as Front Left, Near Teacher, or Quiet Work before generating seats.</p><button type="button" class="secondary" data-v4-action="open-zones">Open zones</button></div>
-            </article>
-            <article class="v4-feature-card">
-              <div class="v4-feature-icon">${svg('share')}</div><div><h3>Reuse a previous class</h3><p>Roll over a roster, room, or rules without copying assignments you no longer need.</p><button type="button" class="secondary" data-v4-action="class-tools">Class rollover</button></div>
-            </article>
-          </div>`;
+    PlannerWorkspace.mount(panel, svg, setWorkflow);
     main.appendChild(panel);
   }
 
@@ -258,19 +236,7 @@ const ProductExperience = (() => {
     if (!main || document.getElementById('v4ShareDashboard')) return;
     const panel = createElement('section', 'panel v4-dashboard v4-share-dashboard');
     panel.id = 'v4ShareDashboard';
-    panel.innerHTML = `
-          <div class="v4-dashboard-header">
-            <div><span class="v4-eyebrow">Save & share</span><h2>Save the working file, then choose an output</h2><p>Keep the editable planner separate from printouts and audience-specific exports.</p></div>
-            <div class="v4-security-badge">${svg('shield')}<span><strong>Privacy first</strong><small>Review included fields before export</small></span></div>
-          </div>
-          <div class="v4-share-summary" id="v4ShareSummary"><strong id="v4ShareClassName">Current class</strong><span id="v4ShareCounts">0 students · 0 placed</span><span id="v4ShareSaveState">Checking save status…</span></div>
-          <div class="v4-share-grid">
-            <article class="v4-share-card v4-share-card-primary"><div class="v4-share-icon">${svg('save')}</div><span class="v4-eyebrow">Working file</span><h3>Save the editable planner</h3><p>Use encrypted browser storage, a linked file, or Google Drive for the complete working copy.</p><button type="button" data-v4-action="save">Open save options</button></article>
-            <article class="v4-share-card"><div class="v4-share-icon">${svg('snapshot')}</div><span class="v4-eyebrow">Recovery</span><h3>Create a snapshot</h3><p>Capture a restore point before a major roster, room, or seating change.</p><button type="button" class="secondary" data-v4-action="snapshot">Take snapshot</button></article>
-            <article class="v4-share-card"><div class="v4-share-icon">${svg('print')}</div><span class="v4-eyebrow">Paper or PDF</span><h3>Print a purpose-built chart</h3><p>Choose names-only, substitute, notes, details, paper size, and Freeform page handling.</p><button type="button" class="secondary" data-v4-action="print">Open print options</button></article>
-            <article class="v4-share-card"><div class="v4-share-icon">${svg('share')}</div><span class="v4-eyebrow">Controlled export</span><h3>Share only what is needed</h3><p>Create teacher, substitute, student-facing, support-team, anonymous, or room-only files.</p><button type="button" class="secondary" data-v4-action="safe-share">Safe sharing presets</button></article>
-          </div>
-          <section class="v4-privacy-checklist"><div><span class="v4-eyebrow">Before distributing</span><h3>Quick privacy check</h3></div><ul><li>Use an encrypted save for the full editable file.</li><li>Keep private and substitute notes out of student-facing copies.</li><li>Verify the recipient and included fields before sending.</li><li>Create a snapshot before replacing a shared or linked file.</li></ul><button type="button" class="ghost" data-v4-action="diagnostics">Storage diagnostics</button></section>`;
+    SharingWorkspace.mount(panel, svg);
     main.appendChild(panel);
   }
 
@@ -279,21 +245,21 @@ const ProductExperience = (() => {
     const list = document.getElementById('studentList');
     const section = list?.closest('.section');
     if (!list || !section) return;
-    const search = createElement('div', 'v4-student-search', `${svg('search')}<input id="v4StudentSearch" type="search" autocomplete="off" placeholder="Find a student…" aria-label="Filter student list"><button id="v4StudentSearchClear" class="ghost v4-icon-button" type="button" aria-label="Clear student search">${svg('close')}</button>`);
+    const search = createElement('div', 'v4-student-search', `${svg('search')}<input id="v4StudentSearch" type="search" autocomplete="off" placeholder="Search name, ID, grade or group…" aria-label="Filter student list"><button id="v4StudentSearchClear" class="ghost v4-icon-button" type="button" aria-label="Clear student search">${svg('close')}</button>`);
     section.insertBefore(search, list);
-    const apply = () => {
-      const term = String(document.getElementById('v4StudentSearch')?.value || '').trim().toLowerCase();
-      list.querySelectorAll('.student-card').forEach(card => {
-        card.hidden = Boolean(term && !card.textContent.toLowerCase().includes(term));
-      });
-    };
+    const message = createElement('div', 'roster-matches');
+    message.id = 'rosterMatches';
+    message.setAttribute('role', 'status');
+    message.hidden = true;
+    list.before(message);
+    const apply = () => window.PlanningToolsV66.refreshStudentFilters();
     document.getElementById('v4StudentSearch')?.addEventListener('input', apply);
     document.getElementById('v4StudentSearchClear')?.addEventListener('click', () => {
       const input = document.getElementById('v4StudentSearch');
       if (input) { input.value = ''; input.focus(); }
       apply();
     });
-    new MutationObserver(apply).observe(list, { childList: true, subtree: true });
+    apply();
   }
 
   function buildCommandPalette() {
@@ -308,7 +274,30 @@ const ProductExperience = (() => {
   }
 
   function commandDefinitions() {
+    const openFreeform = feature => {
+      setWorkflow('room');
+      if (state.layoutMode === 'freeform') return feature.open();
+      const mode = document.getElementById('layoutModeSelect');
+      if (document.getElementById('layoutToolsPanel')?.classList.contains('collapsed')) document.getElementById('toggleLayoutToolsBtn')?.click();
+      mode?.focus();
+      setLiveStatusMessage('Select Freeform under Layout mode to use this tool.');
+    };
     const commands = [
+      ['Room studio', 'Drag furniture, arrange pods and divide the room into zones', 'room', () => RoomStudio.open(), 'room'],
+      ['Split student groups', 'Create subgroups by grade, rule or student need', 'setup', () => TeamBuilder.open(), 'setup'],
+      ['Classroom Intelligence', 'Explore scenarios, repair conflicts and compare plans', 'review', () => {
+        document.getElementById('openPlanningToolsBtn')?.click();
+        document.querySelector('[data-intelligence-tab]')?.click();
+      }, 'seating'],
+      ['Planner Packs', 'Import or create reusable templates and presets', 'room', () => window.PlannerPacksV720.open(), 'room'],
+      ['Activity layouts', 'Freeform • Save different arrangements for the same room', 'room', () => openFreeform(window.ActivityLayoutsV701), 'room'],
+      ['Station rotations', 'Freeform • Teams, stations and round timers', 'room', () => openFreeform(window.StationRotationsV702), 'room'],
+      ['Testing mode', 'Freeform • Preview exam spacing', 'room', () => openFreeform(window.TestingModeV703), 'room'],
+      ['Roster connections', 'OneRoster, Microsoft Education and SIS imports', 'setup', () => document.getElementById('openInteroperabilityV69MenuBtn')?.click(), 'setup'],
+      ['Export chart or data', 'Image, CSV, blank room and support bundle', 'share', () => document.getElementById('openExportSupportBtn')?.click(), 'share'],
+      ['Groups and rules', 'Keep students together or apart', 'setup', () => runAction('open-rules'), 'setup'],
+      ['Room zones', 'Create named areas and seating preferences', 'setup', () => runAction('open-zones'), 'setup'],
+
       ['Go to Class Setup', 'Roster, students, rules, and zones', 'setup', () => setWorkflow('setup'), 'setup'],
       ['Go to Room Design', 'Grid and Freeform layout tools', 'room', () => setWorkflow('room'), 'room'],
       ['Go to Seat Students', 'Manual placement and generated seating options', 'seating', () => setWorkflow('seating'), 'seating'],
@@ -330,9 +319,9 @@ const ProductExperience = (() => {
       ['Open settings', 'Security, defaults, appearance, saving, and Drive', 'settings', () => document.getElementById('settingsBtn')?.click(), 'settings'],
       ['Open help guide', 'Search all features and workflows', 'help', () => document.getElementById('helpGuideBtn')?.click()],
       ['Lock workspace', 'Protect the active chart', 'security', () => document.getElementById('pageLockBtn')?.click(), 'settings'],
-      ['Focus workspace', 'Hide workflow guidance and maximize the active working area', 'room', () => WorkspaceLayoutV41.toggleFocusMode(), 'room'],
-      ['Minimize workflow guidance', 'Replace the workflow header with a compact stage ribbon', 'room', () => WorkspaceLayoutV41.toggleWorkflow(), 'room'],
-      ['Reset workspace layout', 'Restore expanded headers, panels, and dashboard summaries', 'settings', () => WorkspaceLayoutV41.resetLayout(), 'settings']
+      ['Focus workspace', 'Hide workflow guidance and maximize the active working area', 'room', () => workspaceCommand(()=>WorkspaceLayoutV41.toggleFocusMode()), 'room'],
+      ['Minimize workflow guidance', 'Replace the workflow header with a compact stage ribbon', 'room', () => workspaceCommand(()=>WorkspaceLayoutV41.toggleWorkflow()), 'room'],
+      ['Reset workspace layout', 'Restore expanded headers, panels, and dashboard summaries', 'settings', () => workspaceCommand(()=>WorkspaceLayoutV41.resetLayout()), 'settings']
     ].map((item, index) => ({ id: `command-${index}`, title: item[0], description: item[1], category: item[2], run: item[3], accessArea: item[4] || '' }));
     return commands.filter(command => !command.accessArea || document.body.dataset[`collab${command.accessArea[0].toUpperCase()}${command.accessArea.slice(1)}`] !== 'none');
   }
@@ -341,11 +330,16 @@ const ProductExperience = (() => {
     const results = document.getElementById('v4CommandResults');
     if (!results) return;
     const term = String(query || '').trim().toLowerCase();
-    const commands = commandDefinitions().filter(item => !term || `${item.title} ${item.description} ${item.category}`.toLowerCase().includes(term));
+    const words = term.split(/\s+/);
+    const commands = commandDefinitions().filter(item => {
+      const text = [item.title, item.description, item.category].join(' ').toLowerCase();
+      return words.every(word => text.includes(word));
+    });
     results.innerHTML = commands.length ? commands.map((item, index) => `<button type="button" class="v4-command-result${index === 0 ? ' active' : ''}" data-command-id="${item.id}"><span class="v4-command-result-icon">${svg(item.category === 'seating' ? 'seating' : (ICONS[item.category] ? item.category : 'arrow'))}</span><span><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.description)}</small></span><kbd>Enter</kbd></button>`).join('') : '<div class="v4-command-empty">No matching commands.</div>';
   }
 
   function openCommandPalette() {
+    if (uiState.pageLocked || document.querySelector('.modal-backdrop.show:not(#v4CommandPalette)')) return;
     if (uiState.visibilityMode) {
       setLiveStatusMessage('Command search is hidden in Presentation mode. Exit Presentation mode to use editing commands.');
       return;
@@ -360,6 +354,11 @@ const ProductExperience = (() => {
 
   function closeCommandPalette() {
     document.getElementById('v4CommandPalette')?.classList.remove('show');
+  }
+
+  function workspaceCommand(action) {
+    if(document.body.classList.contains('cp-live'))setWorkflow(activeWorkflow);
+    action();
   }
 
   function executeCommand(id) {
@@ -414,7 +413,6 @@ const ProductExperience = (() => {
     if (action === 'setup-students' || action === 'focus-add-student') {
       setWorkflow('setup');
       ClassSetupWorkspaceV54?.setSection?.('students');
-      document.getElementById('studentsSideTabBtn')?.click();
       const expand = document.getElementById('toggleAddStudentBtn');
       if (document.getElementById('addStudentBody')?.classList.contains('collapsed')) expand?.click();
       setTimeout(() => document.getElementById('firstName')?.focus(), 40);
@@ -423,7 +421,6 @@ const ProductExperience = (() => {
     if (action === 'import-roster') {
       setWorkflow('setup');
       ClassSetupWorkspaceV54?.setSection?.('import');
-      document.getElementById('studentsSideTabBtn')?.click();
       const body = document.getElementById('csvImportBody');
       if (body?.classList.contains('collapsed')) document.getElementById('toggleCsvImportBtn')?.click();
       setTimeout(() => document.getElementById('csvFile')?.focus(), 40);
@@ -432,13 +429,11 @@ const ProductExperience = (() => {
     if (action === 'open-rules') {
       setWorkflow('setup');
       ClassSetupWorkspaceV54?.setSection?.('rules');
-      document.getElementById('groupsSideTabBtn')?.click();
       return;
     }
     if (action === 'open-zones') {
       setWorkflow('setup');
       ClassSetupWorkspaceV54?.setSection?.('zones');
-      document.getElementById('zonesSideTabBtn')?.click();
     }
   }
 
@@ -471,6 +466,9 @@ const ProductExperience = (() => {
     }
     activeWorkflow = key;
     document.body.dataset.workflow = key;
+    // Links, search results, keyboard shortcuts and guided lessons all enter
+    // the same classroom shell. Restoring a background preference stays silent.
+    if(!options.silent||options.guided)window.Classroom?.showTask(key);
     safeStorageSet('sessionStorage', 'seatingPlannerWorkflow', key)
     applyMobileLayoutToolsPreference(key);
     if (isMobileViewport()) setMobilePanel('layout');
@@ -501,37 +499,13 @@ const ProductExperience = (() => {
     }
   }
 
-  function readiness() {
-    const studentCount = Number(document.getElementById('statStudents')?.textContent || state?.students?.length || 0);
-    const seatCount = Number(document.getElementById('statSeats')?.textContent || 0);
-    const placedCount = Number(document.getElementById('statPlaced')?.textContent || 0);
-    const groupCount = Number(document.getElementById('groupCount')?.textContent || state?.groups?.length || 0);
-    const zoneCount = Number(document.getElementById('zoneCount')?.textContent || state?.zones?.length || 0);
-    const individualRuleCount = Array.isArray(state?.students) ? state.students.filter(student => student.requirements && Object.values(student.requirements).some(value => Array.isArray(value) ? value.length : Boolean(value))).length : 0;
-    const rules = groupCount + individualRuleCount;
-    const setupReady = studentCount > 0;
-    const roomReady = studentCount > 0 && seatCount >= studentCount;
-    const seatingReady = studentCount > 0 && placedCount >= studentCount;
-    const reviewReady = seatingReady && !document.querySelector('#ruleReport .violation');
-    const percent = Math.round(([setupReady, roomReady, seatingReady, reviewReady].filter(Boolean).length / 4) * 100);
-    return { studentCount, seatCount, placedCount, groupCount, zoneCount, rules, setupReady, roomReady, seatingReady, reviewReady, percent };
-  }
-
   function updateExperience() {
-    const data = readiness();
-    const ring = document.getElementById('v4ReadinessRing');
-    if (ring) ring.style.setProperty('--readiness', `${data.percent * 3.6}deg`);
-    const values = {
-      v4ReadinessPercent: `${data.percent}%`,
-      v4SetupStudents: String(data.studentCount),
-      v4SetupRules: String(data.rules),
-      v4SetupZones: String(data.zoneCount),
-      v4SetupSeats: String(data.seatCount)
+    const data = PlannerWorkspace.snapshot();
+    PlannerWorkspace.update(data);
+    const completion = {
+      setup: data.setupReady, room: data.roomReady, seating: data.seatingReady,
+      review: data.reviewReady, share: document.getElementById('inlineSaveStatus')?.classList.contains('durable')
     };
-    Object.entries(values).forEach(([id, value]) => { const node = document.getElementById(id); if (node) node.textContent = value; });
-    const note = document.getElementById('v4SetupStudentsNote');
-    if (note) note.textContent = data.studentCount ? `${data.studentCount} roster record${data.studentCount === 1 ? '' : 's'}` : 'Add or import a roster';
-    const completion = { setup: data.setupReady, room: data.roomReady, seating: data.seatingReady, review: data.reviewReady, share: Boolean(document.getElementById('inlineSaveStatus')?.textContent && !/not saved/i.test(document.getElementById('inlineSaveStatus').textContent)) };
     document.querySelectorAll('.v4-workflow-step').forEach(button => {
       button.classList.toggle('complete', Boolean(completion[button.dataset.workflow]));
       const stateNode = button.querySelector('.v4-step-state');
@@ -942,6 +916,8 @@ const ProductExperience = (() => {
     buildTopbar();
     buildWorkflowNavigation();
     buildSetupDashboard();
+    document.getElementById('openStudio').onclick = () => RoomStudio.open(activeWorkflow === "seating" ? "seat" : "build");
+    document.getElementById('teamBuilderBtn').onclick = TeamBuilder.open;
     buildShareDashboard();
     buildStudentSearch();
     buildCommandPalette();
@@ -960,6 +936,6 @@ const ProductExperience = (() => {
     updateExperience();
   }
 
-  return Object.freeze({ install, afterReady, setWorkflow, updateExperience, openCommandPalette, syncMobileRoomActions, setMobileLayoutOptionsOpen });
+  return Object.freeze({ install, afterReady, setWorkflow, runAction, updateExperience, openCommandPalette, syncMobileRoomActions, setMobileLayoutOptionsOpen });
 })();
 

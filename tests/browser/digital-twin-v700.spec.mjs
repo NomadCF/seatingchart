@@ -1,28 +1,8 @@
 import { test, expect } from '@playwright/test';
 
-async function completeFreshSecuritySetupIfNeeded(page) {
-  const modal = page.locator('#welcomeSecurityModal.show');
-  if (await modal.count() === 0) return;
-  const passphrase = 'browser regression secure classroom passphrase 2026';
-  await page.locator('#welcomeEncryptionKeyInput').fill(passphrase);
-  await page.locator('#welcomeEncryptionKeyConfirmInput').fill(passphrase);
-  await page.locator('#welcomeSecurityStartBtn').click();
-  await expect(page.locator('#welcomeSecurityModal')).not.toHaveClass(/\bshow\b/, { timeout: 15000 });
-}
+import { ready } from './ready.mjs';
 
-async function closeAutomaticGettingStartedIfNeeded(page) {
-  const modal = page.locator('#gettingStartedModal');
-  try { await expect(modal).toHaveClass(/\bshow\b/, { timeout: 4000 }); }
-  catch (_) { return; }
-  await page.locator('#gettingStartedCloseBtn').click();
-  await expect(modal).not.toHaveClass(/\bshow\b/, { timeout: 10000 });
-}
 
-async function ready(page) {
-  await page.goto('/index.html', { waitUntil: 'domcontentloaded' });
-  await completeFreshSecuritySetupIfNeeded(page);
-  await closeAutomaticGettingStartedIfNeeded(page);
-}
 
 async function seedFreeform(page) {
   await page.evaluate(() => {

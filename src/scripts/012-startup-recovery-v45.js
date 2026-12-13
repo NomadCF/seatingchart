@@ -61,16 +61,16 @@ const StartupRecoveryV45 = (() => {
     const recovery = isRecoveryMode();
     n.modal.dataset.startupMode = recovery ? 'recovery' : 'fresh';
     if (n.step) n.step.textContent = recovery ? 'Existing browser save found' : 'First-time setup';
-    if (n.title) n.title.textContent = recovery ? 'Unlock your saved seating charts' : 'Welcome to Classroom Seating Planner';
+    if (n.title) n.title.textContent = recovery ? 'Unlock your saved seating charts' : 'Set up your planner';
     if (n.badge) n.badge.textContent = recovery ? 'Password required' : 'About 1 minute';
-    if (n.introTitle) n.introTitle.textContent = recovery ? 'Encrypted local data is waiting' : 'Protect your seating charts';
+    if (n.introTitle) n.introTitle.textContent = recovery ? 'Encrypted local data is waiting' : 'Encrypted by default';
     if (n.description) n.description.textContent = recovery
       ? 'This browser already contains an encrypted seating-chart save. Enter the password previously used for that save. Nothing is changed until it unlocks successfully.'
-      : 'Create one password for encrypted browser autosaves, backups, and save files. The app keeps student data on this device unless you choose another save location.';
+      : 'Your charts stay in this browser unless you save them elsewhere. One password protects autosaves, backups and files.';
     if (n.headingStrong) n.headingStrong.textContent = recovery ? 'Enter the existing encryption password' : 'Create your encryption password';
     if (n.headingSpan) n.headingSpan.textContent = recovery
       ? 'A wrong password does not erase or replace the saved data. You can retry as many times as needed.'
-      : 'Use a memorable passphrase. The app cannot recover it unless you later create and separately store an optional recovery package.';
+      : 'Keep this password safe. To reset it later, you’ll need a recovery package created in Settings.';
     if (n.required) n.required.textContent = recovery ? 'Existing password' : 'Required';
     if (n.input) {
       n.input.autocomplete = recovery ? 'current-password' : 'new-password';
@@ -79,14 +79,14 @@ const StartupRecoveryV45 = (() => {
     if (n.confirmField) n.confirmField.hidden = recovery;
     if (n.strength) n.strength.hidden = recovery;
     if (n.primary) n.primary.textContent = recovery ? 'Unlock saved data' : 'Create password and continue';
-    if (n.existingStrong) n.existingStrong.textContent = recovery ? 'Cannot open this browser save?' : 'Already have a seating chart?';
+    if (n.existingStrong) n.existingStrong.textContent = recovery ? 'Cannot open this browser save?' : 'Open an existing chart';
     if (n.existingSpan) n.existingSpan.textContent = recovery
       ? 'Retry with another password, open a different backup, use Google Drive, or erase this browser’s local planner data and begin again.'
-      : 'Open an existing encrypted save instead of creating a new workspace.';
+      : 'Use the password that protected the original file.';
     if (n.startFresh) n.startFresh.hidden = !recovery;
     if (n.footnote) n.footnote.innerHTML = recovery
       ? '<strong>Start Fresh permanently removes this browser’s local charts, snapshots, Settings, and saved PIN hashes.</strong> Downloaded files and Google Drive files are not deleted.'
-      : 'Additional lock, privacy, and auto-lock options are available later under <strong>Settings → Security &amp; Data</strong>.';
+      : 'Manage privacy and automatic locking in <strong>Settings → Security &amp; Data</strong>.';
     clearWelcomeSecurityError();
     if (recovery && pendingParseError) {
       showWelcomeSecurityError(pendingParseError || 'The browser save could not be read. Open another backup or erase the local planner data and start fresh.');

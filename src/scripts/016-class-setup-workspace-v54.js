@@ -6,7 +6,7 @@ const ClassSetupWorkspaceV54 = (() => {
   let observer = null;
   const STORAGE_KEY = 'classroomSeatingPlannerClassSetupV6';
   const SECTIONS = [
-    { id: 'overview', label: 'Overview', short: 'Overview', description: 'Readiness, next steps, and class summary.' },
+    { id: 'overview', label: 'Overview', short: 'Overview', description: 'Your roster, room and next steps.' },
     { id: 'import', label: 'Import Roster', short: 'Import', description: 'Upload, map, preview, and reconcile roster files.' },
     { id: 'students', label: 'Students', short: 'Students', description: 'Add, edit, search, archive, and manage the roster.' },
     { id: 'rules', label: 'Groups & Rules', short: 'Groups & Rules', description: 'Create together, apart, location, and support rules.' },
@@ -139,17 +139,6 @@ const ClassSetupWorkspaceV54 = (() => {
     });
   }
 
-  function requirementCount(student) {
-    const r = effectiveStudentRequirements(student || {});
-    return [
-      r.front && r.front !== 'none', r.side && r.side !== 'none', r.nearTeacher, r.aisle,
-      r.ada, r.awayDoor, r.awayWindow,
-      Array.isArray(r.preferredZoneIds) && r.preferredZoneIds.length,
-      Array.isArray(r.excludedZoneIds) && r.excludedZoneIds.length,
-      Array.isArray(r.minDistanceStudentIds) && r.minDistanceStudentIds.length
-    ].reduce((sum, value) => sum + (value ? 1 : 0), 0);
-  }
-
   function noteCount(student) {
     return ['notesPrivate', 'notesSubstitute', 'notesPublic'].reduce((sum, key) => sum + (String(student?.[key] || '').trim() ? 1 : 0), 0);
   }
@@ -163,8 +152,8 @@ const ClassSetupWorkspaceV54 = (() => {
     const students = state.students || [];
     const groups = state.groups || [];
     const zones = state.zones || [];
-    const requirements = students.reduce((sum, student) => sum + requirementCount(student), 0);
-    const studentsWithRequirements = students.filter(student => requirementCount(student) > 0).length;
+    const requirements = students.reduce((sum, student) => sum + seatingNeedCount(student), 0);
+    const studentsWithRequirements = students.filter(student => seatingNeedCount(student) > 0).length;
     const missingNames = students.filter(student => !String(student.firstName || student.lastName || student.nickName || '').trim());
     const duplicateNames = new Map();
     students.forEach(student => {
@@ -195,7 +184,7 @@ const ClassSetupWorkspaceV54 = (() => {
     nav.className = 'class-setup-rail no-print';
     nav.innerHTML = `
           <div class="class-setup-rail-summary">
-            <div><span class="class-setup-eyebrow">Setup progress</span><strong id="classSetupRailPercent">0%</strong></div>
+            <div><span class="class-setup-eyebrow">Roster readiness</span><strong id="classSetupRailPercent">0%</strong></div>
             <div class="class-setup-progress-track" aria-hidden="true"><span id="classSetupProgressFill"></span></div>
             <span id="classSetupRailSummary">Start with the roster</span>
           </div>
@@ -213,8 +202,8 @@ const ClassSetupWorkspaceV54 = (() => {
           <header class="class-setup-header">
             <div class="class-setup-title-block">
               <span class="class-setup-eyebrow">Class Setup</span>
-              <h2 id="classSetupTitle">Overview</h2>
-              <p id="classSetupDescription">Readiness, next steps, and class summary.</p>
+              <h2 id="classSetupTitle" tabindex="-1">Overview</h2>
+              <p id="classSetupDescription">Your roster, room and next steps.</p>
             </div>
             <div class="class-setup-header-actions no-print">
               <button id="toggleClassSetupHeaderBtn" class="secondary class-setup-collapse-button" type="button" aria-expanded="false">Show details</button>
@@ -303,7 +292,7 @@ const ClassSetupWorkspaceV54 = (() => {
       if (heading) heading.textContent = 'Add a Student';
       if (!addSection.querySelector('.class-setup-card-intro')) {
         const headingRow = heading?.closest('.section-header-row');
-        (headingRow || heading)?.insertAdjacentHTML('afterend', '<p class="class-setup-card-intro">Enter the information you have. First and last name are enough to begin; a stable ID helps future imports match the same student.</p>');
+        (headingRow || heading)?.insertAdjacentHTML('afterend', '<p class="class-setup-card-intro">Enter a name or ID. Use the same ID for future roster imports.</p>');
       }
     }
     if (listSection) {
@@ -312,7 +301,7 @@ const ClassSetupWorkspaceV54 = (() => {
       const heading = listSection.querySelector(':scope > h3');
       if (heading?.firstChild) heading.firstChild.textContent = 'Students ';
       const hint = node('studentListContextHint');
-      if (hint) hint.innerHTML = 'Manage names, notes, attendance, and requirements here. Use <strong>Seat Students</strong> later to place students because that screen shows the room and roster together.';
+      if (hint) hint.innerHTML = 'To place students on the chart, open <strong>Seat Students</strong>.';
     }
     refreshAddStudentCollapse();
   }
@@ -543,14 +532,14 @@ const ClassSetupWorkspaceV54 = (() => {
     const summary = node('classSetupRequirementsSummary');
     if (!list || !summary) return;
     const students = state.students || [];
-    const configured = students.filter(student => requirementCount(student) > 0);
-    summary.innerHTML = `<article><strong>${configured.length}</strong><span>Students with needs</span></article><article><strong>${students.reduce((sum, student) => sum + requirementCount(student), 0)}</strong><span>Configured requirements</span></article><article><strong>${students.length - configured.length}</strong><span>Using normal defaults</span></article>`;
+    const configured = students.filter(student => seatingNeedCount(student) > 0);
+    summary.innerHTML = `<article><strong>${configured.length}</strong><span>Students with needs</span></article><article><strong>${students.reduce((sum, student) => sum + seatingNeedCount(student), 0)}</strong><span>Configured requirements</span></article><article><strong>${students.length - configured.length}</strong><span>Using normal defaults</span></article>`;
     if (!students.length) {
       list.innerHTML = '<div class="class-setup-empty"><strong>No students yet</strong><span>Add or import the roster before configuring individual seating requirements.</span><button type="button" data-class-setup-section="students">Add students</button></div>';
       return;
     }
     list.innerHTML = students.map(student => {
-      const count = requirementCount(student);
+      const count = seatingNeedCount(student);
       const notes = noteCount(student);
       const r = effectiveStudentRequirements(student);
       const labels = [
@@ -592,10 +581,10 @@ const ClassSetupWorkspaceV54 = (() => {
     const data = setupSnapshot();
     if (node('classSetupRailPercent')) node('classSetupRailPercent').textContent = `${data.completion}%`;
     if (node('classSetupProgressFill')) node('classSetupProgressFill').style.width = `${data.completion}%`;
-    if (node('classSetupRailSummary')) node('classSetupRailSummary').textContent = data.students.length ? `${data.students.length} students · ${data.groups.length} rules · ${data.zones.length} zones` : 'Start by adding or importing students.';
+    if (node('classSetupRailSummary')) node('classSetupRailSummary').textContent = data.students.length ? data.completion === 100 ? 'Roster checks complete.' : 'Open Review to check roster details.' : 'Start by adding or importing students.';
     if (node('classSetupStudentCount')) node('classSetupStudentCount').textContent = String(data.students.length);
     const navMeta = {
-      overview: `${data.completion}% ready`, students: `${data.students.length} student${data.students.length === 1 ? '' : 's'}`,
+      overview: 'Room and roster', students: `${data.students.length} student${data.students.length === 1 ? '' : 's'}`,
       import: 'CSV and roster updates', rules: `${data.groups.length} rule${data.groups.length === 1 ? '' : 's'}`,
       requirements: `${data.studentsWithRequirements} configured`, zones: `${data.zones.length} zone${data.zones.length === 1 ? '' : 's'}`,
       manager: `${data.groups.length} groups · ${data.zones.length} zones`,

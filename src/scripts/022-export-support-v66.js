@@ -293,15 +293,8 @@ window.ExportSupportV66 = (() => {
       (el('v4MoreMenu') || document.querySelector('.center-panel > .panel-header .button-row'))?.appendChild(button);
       button.addEventListener('click', open);
     }
-    const shareGrid = document.querySelector('.v4-share-grid');
-    if (shareGrid && !el('exportSupportShareCard')) {
-      const card = document.createElement('article');
-      card.id = 'exportSupportShareCard';
-      card.className = 'v4-share-card';
-      card.innerHTML = '<div class="v4-share-icon" aria-hidden="true">⇩</div><h3>Data, image, and support exports</h3><p>Export current assignments, rule findings, a chart image, a blank room, or a privacy-sanitized support bundle.</p><button type="button" data-open-export-support>Open export tools</button>';
-      card.querySelector('[data-open-export-support]')?.addEventListener('click', open);
-      shareGrid.appendChild(card);
-    }
+    document.querySelector('[data-open-export-support]')?.addEventListener('click', open);
+
   }
 
   function install() {

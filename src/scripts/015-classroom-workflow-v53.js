@@ -304,29 +304,68 @@ const ClassroomWorkflowV53 = (() => {
 
   function selectedObjects() { const ids=uiState.freeformSelectedObjectIds||new Set();return (state.freeformLayout?.objects||[]).filter(obj=>ids.has(obj.id)); }
 
+  function inspectorItem(items){
+    const table=items.find(o=>o.type==='table');
+    if(!table)return items.length===1?items[0]:null;
+    const members=StudioModel.expand(state.freeformLayout,[table],{tablesOnly:true,infer:true});
+    return items.every(o=>members.includes(o))&&members.filter(o=>o.type==='table').length===1?table:null;
+  }
   function renderInspector() {
     const selected=selectedObjects();const inspector=el('freeformObjectInspector');const multi=el('freeformMultiSelectionTools');
     if(multi)multi.hidden=selected.length<2;
     if(!inspector)return;
-    inspector.hidden=selected.length!==1;
-    if(selected.length!==1)return;
-    const obj=selected[0];if(el('freeformInspectorName'))el('freeformInspectorName').textContent=obj.label||objectLabel(obj.type);
+    const obj=inspectorItem(selected);
+    inspector.hidden=!obj;
+    if(!obj)return;
+    if(el('freeformInspectorName'))el('freeformInspectorName').textContent=obj.label||objectLabel(obj.type);
     const values={freeformInspectorX:obj.x,freeformInspectorY:obj.y,freeformInspectorWidth:obj.width,freeformInspectorHeight:obj.height,freeformInspectorRotation:obj.rotation||0};
     Object.entries(values).forEach(([id,value])=>{if(el(id)&&document.activeElement!==el(id))el(id).value=Math.round(Number(value)||0);});
   }
 
-  function applyInspector() {
-    const selected=selectedObjects();if(selected.length!==1)return;const obj=selected[0];pushUndoSnapshot('Before editing freeform object geometry');
-    obj.x=freeformSnap(Number(el('freeformInspectorX')?.value)||0);obj.y=freeformSnap(Number(el('freeformInspectorY')?.value)||0);
-    obj.width=Math.max(obj.type==='seat'?MIN_FREEFORM_SEAT_WIDTH:20,Number(el('freeformInspectorWidth')?.value)||obj.width);obj.height=Math.max(obj.type==='seat'?MIN_FREEFORM_SEAT_HEIGHT:20,Number(el('freeformInspectorHeight')?.value)||obj.height);obj.rotation=Number(el('freeformInspectorRotation')?.value)||0;
-    commitFreeformLayoutChange('freeform-inspector',{render:true});
+  function commitMotion(items,next,reason,action){
+    if(!StudioModel.constrain(next,state.freeformLayout.canvas)){
+      setLiveStatusMessage('These items need more room. Enlarge the room or reduce the selection.');
+      return;
+    }
+    pushUndoSnapshot(reason);
+    items.forEach((o,i)=>Object.assign(o,next[i]));
+    rememberFreeformGeometry(items);
+    commitFreeformLayoutChange(action,{render:true,syncToGrid:false});
   }
 
-  function nudgeSelection(dx,dy,{raw=false}={}) {
-    const selected=selectedObjects().filter(obj=>!obj.locked);if(!selected.length)return;
-    pushUndoSnapshot('Before nudging freeform selection');const canvas=state.freeformLayout?.canvas||{};
-    selected.forEach(obj=>{const maxX=Math.max(0,(Number(canvas.width)||2800)-obj.width);const maxY=Math.max(0,(Number(canvas.height)||1800)-obj.height);const nx=obj.x+dx,ny=obj.y+dy;obj.x=clampNumber(raw?nx:freeformSnap(nx),0,maxX);obj.y=clampNumber(raw?ny:freeformSnap(ny),0,maxY);});
-    commitFreeformLayoutChange('freeform-keyboard-nudge',{render:true});
+  function applyInspector(){
+    const source=inspectorItem(selectedObjects());
+    if(!source)return;
+    const items=freeformMotionTargets(source.id);
+    if(!items.length)return;
+    const next=items.map(o=>({...o})),obj=next.find(o=>o.id===source.id);
+    // Values are rounded for display. Editing one field must not snap every other
+    // coordinate or introduce drift when an attached item has a fractional offset.
+    const change=(key,stored)=>{
+      const field=el('freeformInspector'+key);
+      if(!field||field.value===''||Number(field.value)===Math.round(stored))return 0;
+      return Number(field.value)-stored;
+    };
+    const dx=change('X',obj.x),dy=change('Y',obj.y);
+    const dw=change('Width',obj.width),dh=change('Height',obj.height);
+    const turn=change('Rotation',obj.rotation);
+    if(!(dx||dy||dw||dh||turn))return;
+    StudioModel.move(next,dx?freeformSnap(obj.x+dx)-obj.x:0,dy?freeformSnap(obj.y+dy)-obj.y:0);
+    if(dw||dh)ClassroomEngine.resizeAround(obj,
+      Math.max(obj.type==='seat'?MIN_FREEFORM_SEAT_WIDTH:20,obj.width+dw),
+      Math.max(obj.type==='seat'?MIN_FREEFORM_SEAT_HEIGHT:20,obj.height+dh));
+    if(turn)StudioModel.turn(next,turn);
+    commitMotion(items,next,'Before editing freeform object geometry','freeform-inspector');
+  }
+
+  function nudgeSelection(dx,dy){
+    const focus=selectedObjects()[0];
+    if(!focus)return;
+    const items=freeformMotionTargets(focus.id);
+    if(!items.length)return;
+    const next=items.map(o=>({...o}));
+    StudioModel.move(next,dx,dy);
+    commitMotion(items,next,'Before nudging freeform selection','freeform-keyboard-nudge');
   }
 
   function syncMarqueeMode() {
@@ -407,12 +446,13 @@ const ClassroomWorkflowV53 = (() => {
   function renderSearch(query='') {
     const term=String(query||'').trim().toLowerCase();const results=[];
     (state.classes||[]).forEach(cls=>results.push({kind:'Class',title:cls.name,detail:`${(cls.students||[]).length} students`,run:()=>{persistActiveClass();state.activeClassId=cls.id;applyClassToState(cls.id);renderAll();ProductExperience?.setWorkflow?.('setup');}}));
-    (state.students||[]).forEach(student=>results.push({kind:'Student',title:studentDisplay(student),detail:[student.grade,student.id].filter(Boolean).join(' · '),run:()=>{ProductExperience?.setWorkflow?.('setup');ClassSetupWorkspaceV54?.setSection?.('students');setSideTab('students');setTimeout(()=>{const card=document.querySelector(`.student-card[data-student-id="${cssEscape(student.id)}"]`);scrollElementWithinContainer(card,el('classSetupContent'));card?.classList.add('keyboard-selected');setTimeout(()=>card?.classList.remove('keyboard-selected'),1800);},80);}}));
+    (state.students||[]).forEach(student=>results.push({kind:'Student',student,title:studentDisplay(student),detail:[student.grade,student.id].filter(Boolean).join(' · '),run:()=>{ProductExperience?.setWorkflow?.('setup');ClassSetupWorkspaceV54?.setSection?.('students');setSideTab('students');setTimeout(()=>{const card=document.querySelector(`.student-card[data-student-id="${cssEscape(student.id)}"]`);scrollElementWithinContainer(card,el('classSetupContent'));card?.classList.add('keyboard-selected');setTimeout(()=>card?.classList.remove('keyboard-selected'),1800);},80);}}));
     (state.groups||[]).forEach(item=>results.push({kind:'Rule',title:item.name,detail:objectLabel(item.type)||item.type,run:()=>{ProductExperience?.setWorkflow?.('setup');ClassSetupWorkspaceV54?.setSection?.('rules');setSideTab('groups');}}));
     (state.zones||[]).forEach(item=>results.push({kind:'Zone',title:item.name,detail:`${(item.studentIds||[]).length} linked students`,run:()=>{ProductExperience?.setWorkflow?.('setup');ClassSetupWorkspaceV54?.setSection?.('zones');setSideTab('zones');}}));
     (state.roomTemplates||[]).forEach(item=>results.push({kind:'Template',title:item.name,detail:'Room template',run:()=>el('openRoomTemplatesBtn')?.click()}));
     (state.seatingPlans||[]).forEach(item=>results.push({kind:'Plan',title:item.name,detail:item.reason||item.status,run:()=>{renderSeatingPlans();el('seatingPlansModal')?.classList.add('show');}}));
-    const filtered=results.filter(item=>!term||`${item.kind} ${item.title} ${item.detail}`.toLowerCase().includes(term)).slice(0,80);const box=el('globalSearchResults');if(!box)return;
+    const matchStudent=rosterMatcher(term);
+    const filtered=results.filter(item=>!term||(item.student&&matchStudent(item.student))||`${item.kind} ${item.title} ${item.detail}`.toLowerCase().includes(term)).slice(0,80);const box=el('globalSearchResults');if(!box)return;
     box.innerHTML=filtered.length?filtered.map((item,index)=>`<button type="button" class="global-search-result" data-global-result="${index}"><span class="result-kind">${escapeHtml(item.kind)}</span><span class="result-copy"><strong>${escapeHtml(item.title)}</strong><small>${escapeHtml(item.detail||'')}</small></span><span>Open</span></button>`).join(''):'<div class="restore-empty">No matching classes, students, rules, zones, templates, or plans.</div>';box._results=filtered;
   }
 
@@ -491,12 +531,33 @@ const ClassroomWorkflowV53 = (() => {
     el('saveCsvImportProfileBtn')?.addEventListener('click',saveImportProfile);el('applyCsvImportProfileBtn')?.addEventListener('click',applyImportProfile);el('deleteCsvImportProfileBtn')?.addEventListener('click',deleteImportProfile);
     el('openRecoveryKitBtn')?.addEventListener('click',()=>{el('saveSetupModal')?.classList.remove('show');el('recoveryKitModal')?.classList.add('show');});el('closeRecoveryKitBtn')?.addEventListener('click',()=>el('recoveryKitModal')?.classList.remove('show'));el('createRecoveryKitBtn')?.addEventListener('click',createRecoveryKit);
     el('seatGrid')?.addEventListener('pointerdown',beginMarquee,true);el('seatGrid')?.addEventListener('pointerdown',beginPan,true);
-    document.addEventListener('keydown',event=>{if(state.layoutMode!=='freeform'||event.target.closest('input,textarea,select,[contenteditable=true]')||document.querySelector('.modal-backdrop.show'))return;if(event.key==='Escape'&&marqueeMode){event.preventDefault();marqueeMode=false;syncMarqueeMode();return;}const selected=selectedObjects();if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key)&&selected.length){event.preventDefault();const base=event.altKey?1:(event.shiftKey?Math.max(10,Number(state.freeformLayout?.canvas?.gridSize)||40)*5:Math.max(5,Number(state.freeformLayout?.canvas?.gridSize)||40));nudgeSelection(event.key==='ArrowLeft'?-base:event.key==='ArrowRight'?base:0,event.key==='ArrowUp'?-base:event.key==='ArrowDown'?base:0,{raw:event.altKey});}else if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='d'&&selected.length){event.preventDefault();duplicateSelectedFreeformObject();}else if(event.key.toLowerCase()==='l'&&selected.length){event.preventDefault();el('lockFreeformObjectBtn')?.click();}else if(event.key.toLowerCase()==='r'&&selected.length===1){event.preventDefault();rotateFreeformObject(selected[0].id,event.shiftKey?-15:15);}else if((event.key==='Delete'||event.key==='Backspace')&&selected.length){event.preventDefault();deleteSelectedFreeformObject();}else if(event.key.toLowerCase()==='p'&&event.altKey){event.preventDefault();togglePan();}else if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='f'){event.preventDefault();el('globalSearchBtn')?.click();}},true);
+    document.addEventListener('keydown',event=>{
+      if(event.defaultPrevented||state.layoutMode!=='freeform'||uiState.visibilityMode||uiState.pageLocked||
+         document.body.classList.contains('cp-live')||event.target.closest('input,textarea,select,[contenteditable=true],#classroom')||
+         document.querySelector('.modal-backdrop.show'))return;
+      if(event.key==='Escape'&&marqueeMode){event.preventDefault();marqueeMode=false;syncMarqueeMode();return;}
+      const selected=selectedObjects(),key=event.key.toLowerCase();
+      const ctrl=event.ctrlKey||event.metaKey;
+      const directions={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+      if(ctrl&&key==='f'){event.preventDefault();el('globalSearchBtn')?.click();return;}
+      if(key==='p'&&event.altKey){event.preventDefault();togglePan();return;}
+      if(!selected.length)return;
+      if(Object.hasOwn(directions,event.key)){
+        // A focused furniture node has its own keyboard handler.
+        if(event.target.closest('.freeform-object'))return;
+        event.preventDefault();
+        const step=event.altKey?1:(Number(state.freeformLayout.canvas.gridSize)||40)*(event.shiftKey?5:1);
+        nudgeSelection(...directions[event.key].map(value=>value*step));
+      }else if(ctrl&&key==='d'){event.preventDefault();duplicateSelectedFreeformObject();}
+      else if(key==='l'){event.preventDefault();el('lockFreeformObjectBtn')?.click();}
+      else if(key==='r'&&!ctrl){event.preventDefault();rotateFreeformObject(selected[0].id,event.shiftKey?-15:15);}
+      else if(event.key==='Delete'||event.key==='Backspace'){event.preventDefault();deleteSelectedFreeformObject();}
+    },true);
     ['input','change'].forEach(type=>document.addEventListener(type,event=>{if(event.target.closest('input,textarea,select'))scheduleJournal();},true));document.addEventListener('click',event=>{if(event.target.closest('button'))scheduleJournal();},true);
   }
 
   function install(){if(installed)return;installed=true;installEvents();syncMarqueeMode();document.body.dataset.classroomWorkflow=APP_REVISION;}
   function afterReady(){enhanceRenderedWorkspace();renderSeatingPlans();renderImportProfiles();}
-  return Object.freeze({install,afterReady,enhanceRenderedWorkspace,openTodayMode,openSeatingPlans:()=>{renderSeatingPlans();el('seatingPlansModal')?.classList.add('show');},openGlobalSearch:()=>el('globalSearchBtn')?.click(),openPresets:()=>el('openFreeformPresetsBtn')?.click()});
+  return Object.freeze({install,afterReady,enhanceRenderedWorkspace,renderInspector,openTodayMode,openSeatingPlans:()=>{renderSeatingPlans();el('seatingPlansModal')?.classList.add('show');},openGlobalSearch:()=>el('globalSearchBtn')?.click(),openPresets:()=>el('openFreeformPresetsBtn')?.click()});
 })();
 

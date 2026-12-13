@@ -7,6 +7,7 @@
   <meta name="spdx-license-identifier" content="MIT" />
   <meta name="copyright" content="Copyright (c) 2026 Chris L. Franklin" />
   <meta name="app-version" content="7.2.3" />
+  <meta name="build-channel" content="Classroom edition" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' https://accounts.google.com https://apis.google.com https://www.paypalobjects.com https://www.googletagmanager.com; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
   <meta name="application-name" content="Classroom Seating Planner" />
@@ -16,11 +17,16 @@
   <link rel="apple-touch-icon" href="./app-icon-192.png" />
   <meta name="mobile-web-app-capable" content="yes" />
   
-  <meta name="build-date" content="2026-09-05T12:20:00Z" />
-  <title>Classroom Seating Planner</title>
+  <meta name="build-date" content="2026-12-12" />
+  <title>Classroom Seating Planner · Classroom edition</title>
   <style>/* @source:style-001.css */</style>
+  <style>/* @source:style-002.css */</style>
+  <style>/* @source:style-003.css */</style>
+  <style>/* @source:style-004.css */</style>
 </head>
-<body class="left-collapsed">
+<body class="left-collapsed cp-boot">
+  <div id="classroom" class="no-print" hidden></div>
+  <div id="cpNotice" class="no-print" role="status" hidden></div>
   <a class="skip-link" href="#mainWorkspace">Skip to planner workspace</a>
   <header>
     <div class="header-title">
@@ -358,8 +364,9 @@
             <textarea id="studentNotesSubstitute" autocomplete="off" aria-label="Substitute student notes"></textarea>
             <textarea id="studentNotesPublic" autocomplete="off" aria-label="Public student notes"></textarea>
           </div>
+          <div id="studentEntryError" role="alert" hidden></div>
           <div class="button-row">
-            <button type="button" id="addStudentBtn">Add Student</button>
+            <button type="button" id="addStudentBtn">Add student</button>
             <button type="button" id="clearStudentsBtn" class="danger">Clear Students</button>
           </div>
         </section>
@@ -435,6 +442,7 @@
             <div id="groupMemberPicker" class="group-members"></div>
           </div>
           <div class="button-row">
+            <button type="button" id="teamBuilderBtn" class="secondary">Split into groups</button>
             <button type="button" id="addGroupBtn">Create Rule</button>
             <button type="button" id="cancelGroupEditBtn" class="secondary" hidden>Cancel Edit</button>
             <button type="button" id="clearGroupsBtn" class="danger">Delete All Rules</button>
@@ -496,6 +504,7 @@
               <input id="seatTextSizeSlider" type="range" min="70" max="200" step="5" value="100" title="Change the size of student and object text inside seats." />
               <output id="seatTextSizeValue" class="pill" for="seatTextSizeSlider">100%</output>
             </div>
+            <button id="studioArtToggle" class="secondary tiny" type="button" aria-pressed="false" title="Switch between illustrated furniture and classic tiles">Room art</button>
             <button id="mobileRoomPanBtn" class="secondary mobile-room-pan-button" type="button" aria-pressed="false" title="On mobile, turn this on to drag the room viewport without moving seats or objects.">Pan room</button>
           </div>
           <button type="button" id="generateBtn">Generate Chart</button>
@@ -970,7 +979,7 @@
       <div class="modal-body settings-body">
         <nav id="settingsPageNav" class="settings-page-nav" role="tablist" aria-label="Settings pages">
           <button id="settingsPageChartBtn" class="settings-page-tab active" type="button" role="tab" aria-selected="true" aria-controls="settingsPageChart" data-settings-nav="chart"><span class="settings-page-title">Chart</span><span class="settings-page-desc">Title, date, room, and printable chart identity.</span></button>
-          <button id="settingsPageAppearanceBtn" class="settings-page-tab" type="button" role="tab" aria-selected="false" aria-controls="settingsPageAppearance" data-settings-nav="appearance"><span class="settings-page-title">Appearance</span><span class="settings-page-desc">Theme, default layout state, and hint behavior.</span></button>
+          <button id="settingsPageAppearanceBtn" class="settings-page-tab" type="button" role="tab" aria-selected="false" aria-controls="settingsPageAppearance" data-settings-nav="appearance"><span class="settings-page-title">Appearance</span><span class="settings-page-desc">Default layout state, and hint behavior.</span></button>
           <button id="settingsPageHelpBtn" class="settings-page-tab" type="button" role="tab" aria-selected="false" aria-controls="settingsPageHelp" data-settings-nav="help"><span class="settings-page-title">Help &amp; Guides</span><span class="settings-page-desc">Start focused lessons, resume practice, or search the reference guide.</span></button>
           <button id="settingsPageEyeBtn" class="settings-page-tab" type="button" role="tab" aria-selected="false" aria-controls="settingsPageEye" data-settings-nav="eye"><span class="settings-page-title">Presentation Mode</span><span class="settings-page-desc">Locked review display, selected details, and hidden-data protection.</span></button>
           <button id="settingsPageSavingBtn" class="settings-page-tab" type="button" role="tab" aria-selected="false" aria-controls="settingsPageSaving" data-settings-nav="saving"><span class="settings-page-title">Saving</span><span class="settings-page-desc">Linked save file, auto-save, backups, and save/download encryption.</span></button>
@@ -999,27 +1008,12 @@
           <div id="settingsPageAppearance" class="settings-page" role="tabpanel" data-settings-panel="appearance" aria-label="Appearance settings">
             <div class="settings-page-header">
               <strong>Appearance and defaults</strong>
-              Theme, default layout state, hints, and visibility-mode display choices.
+              Default layout state, hints, and visibility-mode display choices.
             </div>
             <section class="section settings-section">
-                      <h3>Visual Theme</h3>
-                      <div class="field">
-                        <label for="settingTheme">Theme</label>
-                        <select id="settingTheme">
-                          <option value="default">Default</option>
-                          <option value="gradient">Gradient Sky</option>
-                          <option value="shimmer">Shimmer</option>
-                          <option value="prismatic">Prismatic Flow</option>
-                          <option value="aurora">Aurora Focus</option>
-                          <option value="highContrast">High Contrast</option>
-                          <option value="windowsXp">Windows XP</option>
-                          <option value="windows11">Windows 11</option>
-                          <option value="macos">macOS Frosted</option>
-                          <option value="linux">Linux Terminal</option>
-                        </select>
-                      </div>
+                      <h3>Room labels</h3>
                       <label class="checkline" for="settingHideObjectTypeLabels"><input id="settingHideObjectTypeLabels" type="checkbox" /> <span>Hide Seat and room-object type labels on the workspace</span></label>
-                      <div class="hint">Themes change the overall feel and colors without changing seating data. Prismatic Flow adds animated jewel-tone gradients and glass surfaces; reduced-motion settings automatically calm the animation. The object-label option hides the small Seat, Teacher Desk, Table, and custom-object type indicators without hiding student names or custom seat labels.</div>
+                      <div class="hint">The object-label option hides the small Seat, Teacher Desk, Table, and custom-object type indicators without hiding student names or custom seat labels.</div>
                     </section>
             <section class="section settings-section">
                       <h3>Page Load Defaults</h3>
@@ -1321,7 +1315,8 @@
             <div class="field"><label for="editRequirementSide">Room side</label><select id="editRequirementSide"><option value="none">No preference</option><option value="left">Prefer left</option><option value="right">Prefer right</option></select></div>
             <label class="checkline"><input id="editRequirementNearTeacher" type="checkbox" /> Near teacher</label>
             <label class="checkline"><input id="editRequirementAisle" type="checkbox" /> Prefer aisle / edge</label>
-            <label class="checkline"><input id="editRequirementAda" type="checkbox" /> Require ADA-marked seat</label>
+            <label>Required desk height<select id="editRequirementSurface"><option value="any">Any height</option><option value="standard">Standard</option><option value="high">High top</option></select></label>
+          <label class="checkline"><input id="editRequirementAda" type="checkbox" /> Require ADA-marked seat</label>
             <label class="checkline"><input id="editRequirementAwayDoor" type="checkbox" /> Away from door</label>
             <label class="checkline"><input id="editRequirementAwayWindow" type="checkbox" /> Away from window</label>
           </div>
@@ -1569,6 +1564,7 @@
 
   <div id="welcomeSecurityModal" class="modal-backdrop welcome-security-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcomeSecurityTitle" aria-describedby="welcomeSecurityDescription">
     <div class="modal welcome-security-modal">
+      <div class="studio-cover" id="cpCover"></div>
       <div class="panel-header welcome-security-header">
         <div>
           <span class="welcome-step-label">First-time setup</span>

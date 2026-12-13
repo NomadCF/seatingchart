@@ -1,3 +1,5 @@
+> **Classroom edition** · [Get started, design a room and seat a class](docs/CLASSROOM.md). Open `dist/Classroom-Seating-Planner.html` to try this version. Tables carry their chairs, students and attached furnishings when moved or turned. Use the classroom sidebar and searchable **Teaching tools** to reach detailed controls. The hosted link below opens the production site.
+
 <div align="center">
   <img src="app-icon.svg" alt="Classroom Seating Planner icon" width="96" height="96">
 
@@ -245,7 +247,7 @@ Read the public [Privacy](PRIVACY.md), [Security](SECURITY.md), and [Data Handli
 - Focus-managed dialogs and screen-reader announcements
 - Reduced-motion support
 - Responsive/reflow-oriented layouts, collapsible panels, and focus mode
-- Adjustable display preferences, themes, seat text sizing, workspace zoom, shortcuts, and localization infrastructure
+- Adjustable display preferences, a unified blue interface, seat text sizing, workspace zoom, shortcuts, and localization infrastructure
 - Quick Start, searchable reference help, guided lessons, practice classes, contextual Guide Me tools, diagnostics, and troubleshooting
 
 </details>

@@ -29,6 +29,7 @@ const ModernizationSuite = (() => {
     if (el('editRequirementSide')) el('editRequirementSide').value = requirements.side || 'none';
     if (el('editRequirementNearTeacher')) el('editRequirementNearTeacher').checked = Boolean(requirements.nearTeacher);
     if (el('editRequirementAisle')) el('editRequirementAisle').checked = Boolean(requirements.aisle);
+    if (el('editRequirementSurface')) el('editRequirementSurface').value = requirements.surface;
     if (el('editRequirementAda')) el('editRequirementAda').checked = Boolean(requirements.ada);
     if (el('editRequirementAwayDoor')) el('editRequirementAwayDoor').checked = Boolean(requirements.awayDoor);
     if (el('editRequirementAwayWindow')) el('editRequirementAwayWindow').checked = Boolean(requirements.awayWindow);
@@ -43,6 +44,7 @@ const ModernizationSuite = (() => {
       side: el('editRequirementSide')?.value || 'none',
       nearTeacher: Boolean(el('editRequirementNearTeacher')?.checked),
       aisle: Boolean(el('editRequirementAisle')?.checked),
+      surface: el('editRequirementSurface')?.value || 'any',
       ada: Boolean(el('editRequirementAda')?.checked),
       awayDoor: Boolean(el('editRequirementAwayDoor')?.checked),
       awayWindow: Boolean(el('editRequirementAwayWindow')?.checked),
@@ -54,7 +56,7 @@ const ModernizationSuite = (() => {
 
   function requirementCount(student) {
     const r = normalizeStudent(student || {}).requirements;
-    return [r.front !== 'none', r.side !== 'none', r.nearTeacher, r.aisle, r.ada, r.awayDoor, r.awayWindow, r.preferredZoneIds.length, r.excludedZoneIds.length, r.minDistanceStudentIds.length].reduce((sum, value) => sum + (value ? 1 : 0), 0);
+    return [r.front !== 'none', r.side !== 'none', r.nearTeacher, r.aisle, r.ada, r.surface!=='any', r.awayDoor, r.awayWindow, r.preferredZoneIds.length, r.excludedZoneIds.length, r.minDistanceStudentIds.length].reduce((sum, value) => sum + (value ? 1 : 0), 0);
   }
 
   function studentRequirementPills(student) {
@@ -79,7 +81,7 @@ const ModernizationSuite = (() => {
   }
 
   function nearAda(cell) {
-    return nearestObjectDistance(cell, 'ada') <= 1.5 || (cell.zoneIds || []).some(id => /ada|access/i.test(zoneById(id)?.name || ''));
+    return !!cell.accessible || nearestObjectDistance(cell, 'ada') <= 1.5 || (cell.zoneIds || []).some(id => /ada|access/i.test(zoneById(id)?.name || ''));
   }
 
   function requirementScore(studentId, cell, details = null) {
@@ -99,6 +101,7 @@ const ModernizationSuite = (() => {
       add(d * 85, d <= 2 ? 'Near the teacher area.' : 'Not especially close to the teacher area.', d <= 2 ? 'good' : 'warn');
     }
     if (r.aisle) add(isAisleSeat(cell) ? -120 : 180, isAisleSeat(cell) ? 'Located on an aisle or room edge.' : 'Not located on an aisle or room edge.', isAisleSeat(cell) ? 'good' : 'warn');
+    if (r.surface && r.surface!=='any') add((cell.surface||'standard')===r.surface?-260:7000, 'Desk height '+((cell.surface||'standard')===r.surface?'matches':'does not match')+' the requirement.',(cell.surface||'standard')===r.surface?'good':'bad');
     if (r.ada) add(nearAda(cell) ? -260 : 7000, nearAda(cell) ? 'Meets the ADA/accessibility area requirement.' : 'Does not meet the ADA/accessibility area requirement.', nearAda(cell) ? 'good' : 'bad');
     if (r.awayDoor) {
       const d = nearestObjectDistance(cell, 'door');
@@ -126,7 +129,7 @@ const ModernizationSuite = (() => {
     return score;
   }
 
-  function buildGeneratorSeats() {
+  function buildGeneratorSeats(preview = null) {
     const median = values => {
       const sorted = values.filter(Number.isFinite).sort((a,b) => a-b);
       if (!sorted.length) return 1;
@@ -135,11 +138,11 @@ const ModernizationSuite = (() => {
     };
     const pointDistance = (a, b, scale = 1) => Math.hypot(Number(a.x || 0) - Number(b.x || 0), Number(a.y || 0) - Number(b.y || 0)) / Math.max(1, scale);
 
-    if (state.layoutMode === 'freeform') {
-      ensureFreeformLayout();
-      const layout = state.freeformLayout;
+    if (preview || state.layoutMode === 'freeform') {
+      if (!preview) ensureFreeformLayout();
+      const layout = preview || state.freeformLayout;
       const canvas = layout.canvas || {};
-      const seatObjects = freeformSeatObjectsSorted();
+      const seatObjects = freeformObjectsSorted(layout.objects.filter(obj => obj.type === 'seat'));
       const referenceScale = Math.max(60, median(seatObjects.map(obj => ((Number(obj.width) || DEFAULT_FREEFORM_SEAT_WIDTH) + (Number(obj.height) || DEFAULT_FREEFORM_SEAT_HEIGHT)) / 2)));
       const roomObjects = (layout.objects || []).filter(obj => obj.type !== 'seat').map(obj => ({
         ...obj,
@@ -149,8 +152,8 @@ const ModernizationSuite = (() => {
         const targets = roomObjects.filter(obj => obj.type === type);
         return targets.length ? Math.min(...targets.map(target => pointDistance(center, target.center, referenceScale))) : 999;
       };
-      const frontSide = freeformRoomFrontSide();
-      const accessibleZoneIds = new Set((state.zones || []).filter(zone => /\b(ada|access|accessible|mobility)\b/i.test(String(zone.name || ''))).map(zone => String(zone.id)));
+      const frontSide = canvas.frontSide || 'top';
+      const accessibleZoneIds = new Set((preview?.zones || state.zones || []).filter(zone => /\b(ada|access|accessible|mobility)\b/i.test(String(zone.name || ''))).map(zone => String(zone.id)));
       const width = Math.max(1, Number(canvas.width) || 2800);
       const height = Math.max(1, Number(canvas.height) || 1800);
       return seatObjects.map((obj, index) => {
@@ -183,7 +186,7 @@ const ModernizationSuite = (() => {
           boardDistance: Math.min(distanceToType(center, 'board'), distanceToType(center, 'projector')),
           doorDistance: distanceToType(center, 'door'),
           windowDistance: distanceToType(center, 'window'),
-          nearAda: distanceToType(center, 'ada') <= 1.5 || (obj.zoneIds || []).some(id => accessibleZoneIds.has(String(id))),
+          surface:obj.surface||'standard',nearAda: !!obj.accessible || distanceToType(center, 'ada') <= 1.5 || (obj.zoneIds || []).some(id => accessibleZoneIds.has(String(id))),
           freeform: true
         };
       });
@@ -215,7 +218,7 @@ const ModernizationSuite = (() => {
       boardDistance: boardCells.length ? Math.min(...boardCells.map(target => distance(cell, target))) : 999,
       doorDistance: doorCells.length ? Math.min(...doorCells.map(target => distance(cell, target))) : 999,
       windowDistance: windowCells.length ? Math.min(...windowCells.map(target => distance(cell, target))) : 999,
-      nearAda: (adaCells.length ? Math.min(...adaCells.map(target => distance(cell, target))) <= 1.5 : false) || (cell.zoneIds || []).some(id => accessibleZoneIds.has(String(id))),
+      surface:cell.surface||"standard",nearAda: !!cell.accessible || (adaCells.length ? Math.min(...adaCells.map(target => distance(cell, target))) <= 1.5 : false) || (cell.zoneIds || []).some(id => accessibleZoneIds.has(String(id))),
       freeform: false
     }));
   }
@@ -247,6 +250,7 @@ const ModernizationSuite = (() => {
               if(r.side==='right')penalty+=(1-sideRatio)*90;
               if(r.nearTeacher)penalty+=Math.min(20,seat.teacherDistance)*85;
               if(r.aisle&&!seat.edge)penalty+=180;
+              if(r.surface && r.surface!=='any' && r.surface!==seat.surface)penalty+=7000;
               if(r.ada&&!seat.nearAda)penalty+=7000;
               if(r.awayDoor&&seat.doorDistance<3)penalty+=(3-seat.doorDistance)*180;
               if(r.awayWindow&&seat.windowDistance<3)penalty+=(3-seat.windowDistance)*150;
@@ -286,6 +290,7 @@ const ModernizationSuite = (() => {
                 if(r.side==='right')check(student,'Preferred right side',side>=.55,false);
                 if(r.nearTeacher)check(student,'Near teacher area',seat.teacherDistance<=2.5,false);
                 if(r.aisle)check(student,'Aisle or room-edge seat',Boolean(seat.edge),false);
+                if(r.surface&&r.surface!=='any')check(student,'Desk height',r.surface===seat.surface,true);
                 if(r.ada)check(student,'ADA/accessibility area',Boolean(seat.nearAda),true);
                 if(r.awayDoor)check(student,'Away from door',seat.doorDistance>=3,false);
                 if(r.awayWindow)check(student,'Away from window',seat.windowDistance>=3,false);
@@ -812,11 +817,17 @@ const ModernizationSuite = (() => {
     const fine = event.altKey ? 1 : Math.max(1, Number(state.freeformLayout?.canvas?.gridSize || pageSettings().freeformGridSize || 10));
     const step = event.shiftKey ? fine * 5 : fine;
     selectFreeformObject(id, false, true);
+    const targets=freeformMotionTargets(id);
+    if(!targets.length)return true;
     pushUndoSnapshot('Before keyboard Freeform edit');
-    if (event.key === 'ArrowLeft') obj.x = Math.max(0, Number(obj.x || 0) - step);
-    if (event.key === 'ArrowRight') obj.x = Math.max(0, Number(obj.x || 0) + step);
-    if (event.key === 'ArrowUp') obj.y = Math.max(0, Number(obj.y || 0) - step);
-    if (event.key === 'ArrowDown') obj.y = Math.max(0, Number(obj.y || 0) + step);
+    if(event.key.startsWith('Arrow')){
+      const dx=(event.key==='ArrowRight'?step:event.key==='ArrowLeft'?-step:0);
+      const dy=(event.key==='ArrowDown'?step:event.key==='ArrowUp'?-step:0);
+      const candidates=targets.map(o=>({...o,x:o.x+dx,y:o.y+dy}));
+      if(StudioModel.constrain(candidates,state.freeformLayout.canvas)){
+        targets.forEach((o,i)=>{o.x=candidates[i].x;o.y=candidates[i].y;});
+      }
+    }
     if (event.key === '+' || event.key === '=') {
       obj.width = Math.max(40, Number(obj.width || 0) + step);
       obj.height = Math.max(40, Number(obj.height || 0) + step);
@@ -825,7 +836,7 @@ const ModernizationSuite = (() => {
       obj.width = Math.max(obj.type === 'seat' ? MIN_FREEFORM_SEAT_WIDTH : 40, Number(obj.width || 0) - step);
       obj.height = Math.max(obj.type === 'seat' ? MIN_FREEFORM_SEAT_HEIGHT : 40, Number(obj.height || 0) - step);
     }
-    rememberFreeformGeometry([obj]);
+    rememberFreeformGeometry(targets);
     commitFreeformLayoutChange('freeform-keyboard-edit', { render: true, syncToGrid: false });
     setLiveStatusMessage(`Updated ${freeformObjectLabel(obj)} with keyboard controls.`);
     return true;
@@ -856,7 +867,7 @@ const ModernizationSuite = (() => {
     if (freeformNode && ['Enter',' '].includes(event.key) && uiState.keyboardCarryStudentId && freeformNode.classList.contains('seat')) {
       event.preventDefault(); assignStudentToFreeformObject(uiState.keyboardCarryStudentId,freeformNode.dataset.objectId,true,true); setKeyboardCarry(''); freeformButton?.focus(); return;
     }
-    if (freeformNode && keyboardEditFreeformObject(freeformNode, event)) {
+    if (freeformNode && !event.ctrlKey && !event.metaKey && keyboardEditFreeformObject(freeformNode, event)) {
       event.preventDefault();
       event.stopPropagation();
     }
@@ -1451,23 +1462,37 @@ The schema-compatible payload parsed successfully${encrypted ? ' and decrypted w
   }
 
   function applyFreeformArrange(action) {
-    const objects=freeformSelectedObjects({includeLocked:false});
-    if(objects.length<2){setLiveStatusMessage('Select at least two unlocked objects for alignment or matching.');return;}
+    const layout=state.freeformLayout;
+    const chosen=uiState.freeformSelectedObjectIds||new Set();
+    const sets=StudioModel.units(layout,{infer:true}).flatMap(items=>items.some(o=>o.type==='table')?[items]:items.map(o=>[o]))
+      .filter(items=>items.some(o=>chosen.has(o.id))&&!StudioModel.locked(layout,items));
+    if(sets.length<2){setLiveStatusMessage('Select two or more unlocked desks, tables or furnishings to arrange them.');return;}
+    const objects=sets.flat();
     pushUndoSnapshot(`Before freeform ${action}`);
     const selection=selectedFreeformBounds(objects);
-    if(action==='align-left')objects.forEach(obj=>{obj.x+=selection.x-freeformObjectBounds(obj).x;});
-    if(action==='align-right')objects.forEach(obj=>{const b=freeformObjectBounds(obj);obj.x+=selection.right-(b.x+b.width);});
-    if(action==='align-top')objects.forEach(obj=>{obj.y+=selection.y-freeformObjectBounds(obj).y;});
-    if(action==='align-bottom')objects.forEach(obj=>{const b=freeformObjectBounds(obj);obj.y+=selection.bottom-(b.y+b.height);});
-    if(action==='center-horizontal')objects.forEach(obj=>{const b=freeformObjectBounds(obj);obj.x+=(selection.x+selection.width/2)-(b.x+b.width/2);});
-    if(action==='center-vertical')objects.forEach(obj=>{const b=freeformObjectBounds(obj);obj.y+=(selection.y+selection.height/2)-(b.y+b.height/2);});
-    if(action==='match-width'){const width=objects[0].width;objects.slice(1).forEach(obj=>{obj.width=width;});}
-    if(action==='match-height'){const height=objects[0].height;objects.slice(1).forEach(obj=>{obj.height=height;});}
-    if(action==='distribute-horizontal'){
-      const sorted=[...objects].sort((a,b)=>freeformObjectBounds(a).x-freeformObjectBounds(b).x);const first=freeformObjectBounds(sorted[0]);const last=freeformObjectBounds(sorted.at(-1));const total=sorted.reduce((sum,obj)=>sum+freeformObjectBounds(obj).width,0);const gap=(last.x+last.width-first.x-total)/(sorted.length-1);let cursor=first.x;sorted.forEach(obj=>{const b=freeformObjectBounds(obj);obj.x+=cursor-b.x;cursor+=b.width+gap;});
-    }
-    if(action==='distribute-vertical'){
-      const sorted=[...objects].sort((a,b)=>freeformObjectBounds(a).y-freeformObjectBounds(b).y);const first=freeformObjectBounds(sorted[0]);const last=freeformObjectBounds(sorted.at(-1));const total=sorted.reduce((sum,obj)=>sum+freeformObjectBounds(obj).height,0);const gap=(last.y+last.height-first.y-total)/(sorted.length-1);let cursor=first.y;sorted.forEach(obj=>{const b=freeformObjectBounds(obj);obj.y+=cursor-b.y;cursor+=b.height+gap;});
+    const boxes=sets.map(items=>({items,...StudioModel.bounds(items)}));
+    const horizontal=action==='distribute-horizontal',start=horizontal?'left':'top',size=horizontal?'width':'height';
+    boxes.sort((a,b)=>a[start]-b[start]);
+    const gap=(selection[size]-boxes.reduce((sum,b)=>sum+b[size],0))/(boxes.length-1);
+    let cursor=boxes[0][start];
+    for(const b of boxes){
+      let dx=0,dy=0;
+      if(action==='align-left')dx=selection.x-b.left;
+      if(action==='align-right')dx=selection.right-b.right;
+      if(action==='align-top')dy=selection.y-b.top;
+      if(action==='align-bottom')dy=selection.bottom-b.bottom;
+      if(action==='center-horizontal')dx=selection.x+selection.width/2-b.x;
+      if(action==='center-vertical')dy=selection.y+selection.height/2-b.y;
+      if(action==='distribute-horizontal')dx=cursor-b.left;
+      if(action==='distribute-vertical')dy=cursor-b.top;
+      cursor+=b[size]+gap;
+      StudioModel.move(b.items,dx,dy);
+      if(action==='match-width'||action==='match-height'){
+        const anchor=items=>items.find(o=>o.type==='table')||items[0];
+        const o=anchor(b.items),source=anchor(sets[0]);
+        ClassroomEngine.resizeAround(o,action==='match-width'?source.width:o.width,action==='match-height'?source.height:o.height);
+      }
+      if(!StudioModel.constrain(b.items,layout.canvas)){undoLastChange();return;}
     }
     const targetIds=new Set(objects.map(obj=>obj.id));const external=(state.freeformLayout.objects||[]).filter(obj=>!targetIds.has(obj.id));
     const collision=objects.find(obj=>findFreeformOverlap(obj,null,external,{phase:'drop',excludeIds:targetIds}));
@@ -1526,6 +1551,13 @@ The schema-compatible payload parsed successfully${encrypted ? ' and decrypted w
     pairs.forEach(([first,second])=>{
       let target=second.locked&&!first.locked?first:second;
       if(target.locked||moved.has(target.id))return;
+      const layout=state.freeformLayout;
+      const items=StudioModel.expand(layout,[target],{tablesOnly:true,infer:true});
+      if(items.length>1){
+        if(StudioModel.locked(layout,items)||items.includes(first)&&items.includes(second))return;
+        if(StudioModel.freePosition(items,layout,{exclude:new Set(items.map(o=>o.id))}))items.forEach(o=>moved.add(o.id));
+        return;
+      }
       const start={x:target.x,y:target.y};
       positionFreeformObjectWithoutOverlap(target,{startX:target.x,startY:target.y,forceSeatCollision:true});
       if(findFreeformOverlap(target,null,state.freeformLayout.objects,{phase:'drop',forceSeatCollision:true})){
@@ -1555,10 +1587,10 @@ The schema-compatible payload parsed successfully${encrypted ? ' and decrypted w
   }
 
   function fitFreeformRoom() {
-    const wrap=freeformScroller();if(!wrap)return;const canvas=state.freeformLayout.canvas;const zoom=Math.min((wrap.clientWidth-32)/canvas.width,(wrap.clientHeight-32)/canvas.height);canvas.zoom=clampNumber(zoom,0.2,2.5);wrap.scrollTo({left:0,top:0,behavior:'smooth'});commitFreeformLayoutChange('freeform-fit-room',{render:true});
+    const wrap=freeformScroller();if(!wrap)return;const canvas=state.freeformLayout.canvas;const zoom=Math.min((wrap.clientWidth-32)/canvas.width,(wrap.clientHeight-32)/canvas.height);canvas.zoom=clampNumber(zoom,0.1,2.5);wrap.scrollTo({left:0,top:0,behavior:'smooth'});commitFreeformLayoutChange('freeform-fit-room',{render:true});
   }
   function fitFreeformSelection() {
-    const bounds=selectedFreeformBounds();const wrap=freeformScroller();if(!bounds||!wrap){setLiveStatusMessage('Select one or more Freeform objects first.');return;}const zoom=Math.min((wrap.clientWidth-60)/Math.max(1,bounds.width),(wrap.clientHeight-60)/Math.max(1,bounds.height));state.freeformLayout.canvas.zoom=clampNumber(zoom,0.2,2.5);renderFreeformLayout();const z=freeformCanvasZoom();wrap.scrollTo({left:Math.max(0,bounds.x*z-30),top:Math.max(0,bounds.y*z-30),behavior:'smooth'});updateFreeformMinimap();
+    const bounds=selectedFreeformBounds();const wrap=freeformScroller();if(!bounds||!wrap){setLiveStatusMessage('Select one or more Freeform objects first.');return;}const zoom=Math.min((wrap.clientWidth-60)/Math.max(1,bounds.width),(wrap.clientHeight-60)/Math.max(1,bounds.height));state.freeformLayout.canvas.zoom=clampNumber(zoom,0.1,2.5);renderFreeformLayout();const z=freeformCanvasZoom();wrap.scrollTo({left:Math.max(0,bounds.x*z-30),top:Math.max(0,bounds.y*z-30),behavior:'smooth'});updateFreeformMinimap();
   }
   function resetFreeformView(){state.freeformLayout.canvas.zoom=1;renderFreeformLayout();const canvas=state.freeformLayout.canvas;requestAnimationFrame(()=>centerFreeformCanvasPoint(canvas.width/2,canvas.height/2,'smooth'));updateFreeformMinimap();}
   function centerFreeformObject(id){const obj=(state.freeformLayout?.objects||[]).find(item=>item.id===id);const wrap=freeformScroller();if(!obj||!wrap)return;const b=freeformObjectBounds(obj);centerFreeformCanvasPoint(b.x+b.width/2,b.y+b.height/2,'smooth');selectFreeformObject(obj.id,false,true);}
@@ -1641,7 +1673,9 @@ The schema-compatible payload parsed successfully${encrypted ? ' and decrypted w
     el('cancelKeyboardCarryBtn')?.addEventListener('click',()=>setKeyboardCarry(''));
     document.addEventListener('keydown',onKeyboardPlacement,true);
     document.addEventListener('keydown',event=>{
-      if(state.layoutMode!=='freeform'||event.target.closest('input,textarea,select,[contenteditable=true]'))return;
+      if(event.defaultPrevented||document.body.classList.contains('cp-live')||uiState.visibilityMode||uiState.pageLocked||
+         state.layoutMode!=='freeform'||event.target.closest('#classroom,input,textarea,select,[contenteditable=true]')||
+         document.querySelector('.modal-backdrop.show'))return;
       if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='g'){event.preventDefault();event.shiftKey?ungroupFreeformSelection():createFreeformGroup();}
       if((event.ctrlKey||event.metaKey)&&event.key===']'){event.preventDefault();moveFreeformLayer(event.shiftKey?'front':'forward');}
       if((event.ctrlKey||event.metaKey)&&event.key==='['){event.preventDefault();moveFreeformLayer(event.shiftKey?'back':'backward');}

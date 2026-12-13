@@ -1,5 +1,5 @@
 {
-  "styleFiles": 1,
+  "styleFiles": 4,
   "scriptFiles": [
     "000-core.js",
     "001-crc-table.js",
@@ -8,6 +8,13 @@
     "004-cross-tab-coordinator.js",
     "005-dialog-manager.js",
     "006-modernization-suite.js",
+    "studio-model.js",
+    "studio-drawing.js",
+    "studio-seating.js",
+    "room-studio.js",
+    "team-builder.js",
+    "workspace.js",
+    "sharing.js",
     "007-product-experience.js",
     "008-workspace-layout-v41.js",
     "009-product-polish-v42.js",
@@ -37,6 +44,9 @@
     "035-testing-mode-v703.js",
     "037-planner-packs-v720.js",
     "025-classroom-feature-pack-v66.js",
+    "classroom-engine.js",
+    "classroom-floor.js",
+    "classroom.js",
     "026-guided-learning.js"
   ],
   "applicationBundle": "application"

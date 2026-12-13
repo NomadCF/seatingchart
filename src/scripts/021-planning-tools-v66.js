@@ -418,13 +418,14 @@ window.PlanningToolsV66 = (() => {
 
   function requirementsEditorMarkup(prefix) {
     const zoneOptions = (state.zones || []).map(zone => `<option value="${escapeHtml(zone.id)}">${escapeHtml(zone.name)}</option>`).join('');
-    return `<div class="requirements-grid"><div class="field"><label for="${prefix}Front">Front</label><select id="${prefix}Front"><option value="none">No front requirement</option><option value="prefer">Prefer front</option><option value="require">Require front</option></select></div><div class="field"><label for="${prefix}Side">Side</label><select id="${prefix}Side"><option value="none">No side preference</option><option value="left">Prefer left</option><option value="right">Prefer right</option></select></div><label class="checkline"><input id="${prefix}NearTeacher" type="checkbox"> Near teacher</label><label class="checkline"><input id="${prefix}Aisle" type="checkbox"> Aisle access</label><label class="checkline"><input id="${prefix}Ada" type="checkbox"> Accessibility area</label><label class="checkline"><input id="${prefix}AwayDoor" type="checkbox"> Away from door</label><label class="checkline"><input id="${prefix}AwayWindow" type="checkbox"> Away from window</label><div class="field"><label for="${prefix}PreferredZones">Preferred zones</label><select id="${prefix}PreferredZones" multiple>${zoneOptions}</select></div><div class="field"><label for="${prefix}ExcludedZones">Excluded zones</label><select id="${prefix}ExcludedZones" multiple>${zoneOptions}</select></div><label class="checkline"><input id="${prefix}SeparateSelected" type="checkbox"> Keep the selected students separated from one another</label></div>`;
+    return `<div class="requirements-grid"><div class="field"><label for="${prefix}Front">Front</label><select id="${prefix}Front"><option value="none">No front requirement</option><option value="prefer">Prefer front</option><option value="require">Require front</option></select></div><div class="field"><label for="${prefix}Side">Side</label><select id="${prefix}Side"><option value="none">No side preference</option><option value="left">Prefer left</option><option value="right">Prefer right</option></select></div><div class="field"><label for="${prefix}Surface">Desk height</label><select id="${prefix}Surface"><option value="any">Any height</option><option value="standard">Standard</option><option value="high">High top</option></select></div><label class="checkline"><input id="${prefix}NearTeacher" type="checkbox"> Near teacher</label><label class="checkline"><input id="${prefix}Aisle" type="checkbox"> Aisle access</label><label class="checkline"><input id="${prefix}Ada" type="checkbox"> Accessibility area</label><label class="checkline"><input id="${prefix}AwayDoor" type="checkbox"> Away from door</label><label class="checkline"><input id="${prefix}AwayWindow" type="checkbox"> Away from window</label><div class="field"><label for="${prefix}PreferredZones">Preferred zones</label><select id="${prefix}PreferredZones" multiple>${zoneOptions}</select></div><div class="field"><label for="${prefix}ExcludedZones">Excluded zones</label><select id="${prefix}ExcludedZones" multiple>${zoneOptions}</select></div><label class="checkline"><input id="${prefix}SeparateSelected" type="checkbox"> Keep the selected students separated from one another</label></div>`;
   }
 
   function readRequirementsEditor(prefix) {
     const requirements = normalizeStudent({ requirements: {
       front: el(`${prefix}Front`)?.value,
       side: el(`${prefix}Side`)?.value,
+      surface: el(`${prefix}Surface`)?.value,
       nearTeacher: el(`${prefix}NearTeacher`)?.checked,
       aisle: el(`${prefix}Aisle`)?.checked,
       ada: el(`${prefix}Ada`)?.checked,
@@ -445,6 +446,7 @@ window.PlanningToolsV66 = (() => {
     if (req.nearTeacher) parts.push('Near teacher');
     if (req.aisle) parts.push('Aisle');
     if (req.ada) parts.push('Accessibility');
+    if (req.surface!=='any') parts.push(req.surface==='high'?'High top':'Standard height');
     if (req.awayDoor) parts.push('Away door');
     if (req.awayWindow) parts.push('Away window');
     if (req.preferredZoneIds.length) parts.push(`${req.preferredZoneIds.length} preferred zone${req.preferredZoneIds.length === 1 ? '' : 's'}`);
@@ -689,40 +691,57 @@ window.PlanningToolsV66 = (() => {
     list.parentElement?.insertBefore(filters, list);
     filters.addEventListener('change', applyStudentFilters);
     el('clearStudentAdvancedFiltersBtn')?.addEventListener('click', () => {
+      if (el('v4StudentSearch')) el('v4StudentSearch').value = '';
       filters.querySelectorAll('input').forEach(input => { input.checked = false; });
       applyStudentFilters();
     });
   }
 
   function applyStudentFilters() {
-    const cards = [...document.querySelectorAll('.student-card[data-student-id]')];
+    const cards = [...document.querySelectorAll('#studentList .student-card[data-student-id]')];
     const filters = new Set([...document.querySelectorAll('#studentAdvancedFilters input:checked')].map(input => input.value));
-    if (!filters.size) {
+    const query = el('v4StudentSearch')?.value.trim().toLowerCase() || '';
+    const matches = rosterMatcher(query);
+    const results = el('rosterMatches');
+    if (results) results.hidden = !filters.size && !query;
+    if (results?.hidden) {
       cards.forEach(card => { card.hidden = false; });
       return;
     }
-    const assigned = filters.has('unseated') ? assignedStudentIds() : new Set();
+    const students = new Map(state.students.map(student => [String(student.id),student]));
+    const freeform = state.layoutMode === 'freeform';
+    const seats = freeform ? state.freeformLayout?.objects || [] : Object.values(state.cells);
+    const assigned = new Set();
+    const locked = new Set();
+    for (const seat of seats) {
+      if (seat.type !== 'seat') continue;
+      const linked = freeform ? freeformSeatFallbackCell(seat) : null;
+      const id = String(seat.assignedStudentId || linked?.assignedStudentId || '');
+      if (!id) continue;
+      assigned.add(id);
+      if (seat.manual || seat.locked || (linked?.manual && String(linked.assignedStudentId) === id)) locked.add(id);
+    }
     const conflicts = filters.has('conflict')
       ? new Set(evaluateCurrentRuleViolations().flatMap(item => item.studentIds || []).map(String))
       : new Set();
-    const locked = filters.has('locked')
-      ? new Set(Object.values(state.cells || {}).filter(cell => cell.manual && cell.assignedStudentId).map(cell => String(cell.assignedStudentId)))
-      : new Set();
-    if (filters.has('locked')) {
-      (state.freeformLayout?.objects || []).filter(object => object.type === 'seat' && object.locked && object.assignedStudentId).forEach(object => locked.add(String(object.assignedStudentId)));
-    }
     const absent = filters.has('absent') ? new Set((state.todaySession?.absentStudentIds || []).map(String)) : new Set();
     cards.forEach(card => {
-      const student = filters.has('notes') ? getStudent(card.dataset.studentId) : null;
+      const student = students.get(card.dataset.studentId);
+
       const id = String(card.dataset.studentId);
       const notes = Boolean(student?.notesPrivate || student?.notesSubstitute || student?.notesPublic);
-      const visible = (!filters.has('unseated') || !assigned.has(id))
+      const visible = matches(student, card.querySelector('.pill-row')?.textContent)
+        && (!filters.has('unseated') || !assigned.has(id))
         && (!filters.has('conflict') || conflicts.has(id))
         && (!filters.has('notes') || notes)
         && (!filters.has('locked') || locked.has(id))
         && (!filters.has('absent') || absent.has(id));
       card.hidden = !visible;
     });
+    if (results) {
+      const count = cards.filter(card => !card.hidden).length;
+      results.textContent = count ? count + ' of ' + cards.length + ' students shown' : 'No matches. Try another name or clear filters.';
+    }
   }
 
   function installEntryPoint() {

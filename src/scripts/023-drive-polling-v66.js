@@ -206,15 +206,8 @@ window.DrivePollingV66 = (() => {
       (el('v4MoreMenu') || document.querySelector('.center-panel > .panel-header .button-row'))?.appendChild(button);
       button.addEventListener('click', open);
     }
-    const shareGrid = document.querySelector('.v4-share-grid');
-    if (shareGrid && !el('drivePollingShareCard')) {
-      const card = document.createElement('article');
-      card.id = 'drivePollingShareCard';
-      card.className = 'v4-share-card';
-      card.innerHTML = '<div class="v4-share-icon" aria-hidden="true">↻</div><h3>Shared-file change checks</h3><p>Check a linked Google Drive save for newer collaborator revisions and open the existing merge workflow. No server or live cursor service is required.</p><button type="button" data-open-drive-polling>Configure Drive checks</button>';
-      card.querySelector('[data-open-drive-polling]')?.addEventListener('click', open);
-      shareGrid.appendChild(card);
-    }
+    document.querySelector('[data-open-drive-polling]')?.addEventListener('click', open);
+
   }
 
   function install() {

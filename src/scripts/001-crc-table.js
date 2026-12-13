@@ -761,8 +761,8 @@ const HELP_GUIDE_SECTIONS = [
         "text": "Title, date, period, room, and teacher/owner. These appear in print views and save with the class."
       },
       {
-        "title": "Visual Theme and object labels",
-        "text": "Choose the application color and surface treatment. Prismatic Flow uses flowing jewel-tone animation on the background, top strip, and primary controls while keeping panels, dialogs, seats, and room cards vivid but stable for reliable browser rendering. Operating-system reduced-motion preferences automatically disable its animation. The Appearance page can also hide the small Seat and room-object type indicators without hiding student names or custom labels."
+        "title": "Classroom appearance and object labels",
+        "text": "The planner uses one blue interface. You can hide seat and object indicators in Appearance while keeping student names and custom labels visible."
       },
       {
         "title": "Session Timeout / Local Data",
@@ -1773,7 +1773,7 @@ function installHistoryCapture() {
   if (document.body.dataset.historyCaptureInstalled === 'true') return;
   document.body.dataset.historyCaptureInstalled = 'true';
   const clickSelector = [
-    '#addStudentBtn','#clearStudentsBtn','#addGroupBtn','#clearGroupsBtn','#buildGridBtn','#makeAllSeatsBtn','#emptyGridBtn',
+    '#clearStudentsBtn','#addGroupBtn','#clearGroupsBtn','#buildGridBtn','#makeAllSeatsBtn','#emptyGridBtn',
     '#generateBtn','#randomizeAllBtn','#clearAssignmentsBtn','#clearAnchorsBtn','#saveClassNameBtn','#duplicateClassBtn','#deleteClassBtn',
     '#seatEditAssignStudentBtn','#seatEditClearStudentBtn','#seatEditLockBtn','#seatEditAddGroupBtn','#seatEditClearGroupsBtn','#seatEditApplyTypeBtn',
     '#saveStudentEditBtn','#settingsSampleBtn','#saveZoneFromSelectionBtn','#applyZoneToSelectionBtn','#clearZonesFromSelectionBtn',
@@ -2337,7 +2337,9 @@ function studentPrintSeatHtml(student) {
 }
 
 function seatStudentHtml(student) {
-  if (!student) return '<span class="seat-empty">Drop student here</span>';
+  if (!student) return gridViewScale() < 0.75
+    ? '<span class="seat-empty" aria-label="Drop student here">Open</span>'
+    : '<span class="seat-empty">Drop student here</span>';
   if (document.body.classList.contains('print-preview-active')) return studentPrintSeatHtml(student);
   return escapeHtml(studentDisplay(student));
 }
@@ -3670,6 +3672,24 @@ function wireEvents() {
 
   el('addStudentBtn').addEventListener('click', () => {
     if (eyeModeBlocksStudentEditing()) return blockEyeModeAction('student');
+    const first = el('firstName').value.trim();
+    const last = el('lastName').value.trim();
+    const id = el('studentId').value.trim();
+    const error = el('studentEntryError');
+    if (!first && !last && !id) {
+      error.textContent = 'Enter a first name, last name or student ID.';
+      error.hidden = false;
+      el('firstName').focus();
+      return;
+    }
+    if (id && state.students.some(student => String(student.id) === id)) {
+      error.textContent = 'This ID is already in use. Edit the existing student or enter a different ID.';
+      error.hidden = false;
+      el('studentId').focus();
+      return;
+    }
+    error.hidden = true;
+    pushUndoSnapshot('Add student');
     const sensitiveDraft = noteDraftFromFields('studentNotes');
     if (sensitiveNotesNeedEncryptionWarning(sensitiveDraft)) warnSensitiveNotesNeedEncryption(sensitiveDraft);
     addStudent({
@@ -3677,7 +3697,7 @@ function wireEvents() {
       lastName: el('lastName').value,
       nickName: el('nickName').value,
       grade: el('grade').value,
-      id: el('studentId').value || uid('student'),
+      id: id || uid('student'),
       notesPrivate: el('studentNotesPrivate').value,
       notesSubstitute: el('studentNotesSubstitute').value,
       notesPublic: el('studentNotesPublic').value
@@ -3687,11 +3707,17 @@ function wireEvents() {
     renderAll();
     const dups = duplicateStudentFindings();
     if (dups.length) setLiveStatusMessage(dups[0].message);
+    else setLiveStatusMessage('Student added. ' + state.students.length + ' on the roster.');
+    el('firstName').focus();
   });
 
   ['firstName','lastName','nickName','grade','studentId','studentNotesPrivate','studentNotesSubstitute','studentNotesPublic'].forEach(id => {
+    el(id).addEventListener('input', () => { el('studentEntryError').hidden = true; });
     el(id).addEventListener('keydown', event => {
-      if (event.key === 'Enter') el('addStudentBtn').click();
+      if (event.key === 'Enter' && !event.isComposing && event.target.tagName !== 'TEXTAREA') {
+        event.preventDefault();
+        el('addStudentBtn').click();
+      }
     });
   });
 
@@ -4182,6 +4208,11 @@ function wireEvents() {
     setLiveStatusMessage(pageSettings().hideUnassignedSeatTitles ? 'Empty seat titles hidden.' : 'Empty seat titles shown.');
   });
 
+  el('studioArtToggle')?.addEventListener('click', () => {
+    if(state.layoutMode!=='freeform'||!studioAccess('room'))return;
+    state.freeformLayout.canvas.roomArt = !state.freeformLayout.canvas.roomArt;
+    commitFreeformLayoutChange('freeform-room-art');
+  });
   el('seatViewZoomSlider')?.addEventListener('input', event => setSeatViewZoom(event.target.value));
   el('seatViewZoomSlider')?.addEventListener('change', event => setSeatViewZoom(event.target.value, { announce: true }));
   el('seatTextSizeSlider')?.addEventListener('input', event => setSeatTextScale(event.target.value));

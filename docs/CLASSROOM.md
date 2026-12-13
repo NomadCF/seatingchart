@@ -1,0 +1,83 @@
+# Classroom Seating Planner · Classroom edition
+
+Open `dist/Classroom-Seating-Planner.html` in a current desktop browser. The portable build works offline for local tasks. A downloaded copy has its own browser storage. Before moving a real class from the hosted site, make an encrypted backup there, then use **Open save or backup** on the welcome screen. Keep the original backup. Older versions do not know about the new furniture fields.
+
+## Start with the task at hand
+
+- **Quick shuffle** works before password setup. Paste one name per line and choose random seats, a single name, or groups. Group size is an upper limit. The picker balances the groups. A temporary list does not change a saved chart or check its rules. Choose **Clear list** or **Back** when finished.
+- **Add students** accepts First Last or Last, First, one student per line. Use the grade field for a whole list, or import a file if you have mixed grades and existing student IDs. **Add & seat** shuffles all unlocked placements.
+- **Try a sample class** creates a saved example with 24 fictional students in an empty class. Use the class menu to make a separate class for your own roster.
+- **Table groups**, **Individual desks**, **Mixed seating**, **Discussion circle** and **Empty room** are editable starting points. For a simple chart, pick **Use 5 × 6 grid**.
+
+## Build the room
+
+1. Open **Room designer**. Drag a piece from the palette or tap the piece and then its location. Use **Room settings** to choose the front wall, canvas dimensions and grid spacing. For a measured drawing and an optional floor-plan image, open **Room measurements**. Canvas units are relative until the room is calibrated.
+2. Add walls, a door, windows and aisles. Mark teacher space, then place the teacher desk and whiteboard. Add bookcases, carpets, cushioned seats, plants and lighting. The overlap check is a visual planning aid. Check actual clearances on site.
+3. Add desks individually or place a row, pairs, split rows, a horseshoe or a circle with **Add a set of desks**. Choose quantity, spacing and rotation before placing the set. Use Shift-click or the multiple-selection button to move, rotate, duplicate or remove a selection. Arrow keys move the selection by a grid step. Hold Shift for smaller adjustments.
+4. Select a table and set its name, shape, capacity, height and accessibility. Press **Apply changes**. Each table has 1 to 16 places. Occupied, locked, reserved or annotated seats are protected when you lower capacity. A copied table starts empty.
+5. Select desks or tables and choose **Create zone** to name an area. Use **Groups & rules** for preferences and reservations. **Done** returns to the chart. Changes apply as you work. Undo and redo are available in the header.
+
+## Move a table and its chairs together
+
+1. In **Room designer**, select a table or one of its chairs. Chairs already belong to their table.
+2. To include a plant, light or another furnishing, place it in the room first. Choose **Attach an item**. The list puts nearby items first and the preview highlights the table and the chosen item. Choose **Attach item** to confirm. To attach several pieces, use multiple selection, select one table and the pieces, then choose **Attach to** followed by the table name.
+3. Drag any attached piece to move the set. Use the rotate button for 15° steps or enter an angle and choose **Apply changes**. Chairs, occupants and furnishings stay in the same positions relative to the tabletop. You can rotate a selection of several tables together.
+4. To move an accessory separately, select the table and choose **Detach** beside its name. To add or remove chairs, change **Capacity**. Copying a table gives you its furniture and empty places.
+5. If the set cannot move, check for a locked piece and make sure the full set fits in the room. In Freeform, also check for other furniture in the way. Use **Undo** to reverse a move.
+
+In the detailed Freeform view, drag a corner rotation handle, or hold Shift while turning for 15° steps. The square bracket keys also rotate a selection. **Room Studio** previews changes until you choose **Apply room**. Activity layouts preserve the arrangement of each table. Testing mode keeps attached chairs in their positions and checks the spacing.
+
+![Table 3 rotated with four students and a plant selected together](classroom/Table-attachments.png)
+
+## Seat the class
+
+- Select a student, then a desk, a chair or a table with a free place. You can also use the destination list. On desktop, drag from the roster or move a seated student between places. Select two occupied seats to swap them. Select a student and **Lock** to keep that placement on future shuffles.
+- In **Students**, choose **Edit** for grade, student ID, notes, access, required surface height, distance and location preferences. Search by name, ID or grade. For example, `grade:5` also finds grade 05. Combine a grade with a surname to narrow the results.
+- **Groups & rules → Split into groups** starts from the class or an existing group. Filter by grade or seating need and select the matches. Adjust the resulting teams before creating them. The original group stays intact.
+- **Seat waiting** uses the current roster filters. Pick the whole room, one table or a zone. Existing assignments stay in place. **Shuffle seats** uses the entire active roster. Check **Teaching tools → Attendance** for absences and guests.
+- The main shuffle matches students to eligible places first, including required front placement, height, access, excluded zones and seat reservations. An accessible place can be a teacher-marked desk or table, a seat in an accessible zone, or one near a designated access area. An unmatched student stays on the waiting list. Aisle, side, distance, location and group preferences are best effort. A teacher can confirm a manual placement that conflicts with a requirement. Review the result before using it.
+- **Print & share → Print the room** starts with numbers. Choose names or empty seats, then print or save an SVG. These copies omit private notes, photos used as floor backgrounds, access tags and locks. Check furniture labels for identifying information. Exported images and printed copies are unencrypted.
+
+![The same room and students in the detailed seating view](classroom/Seat-options.png)
+
+## Find the right tool
+
+**Teaching tools** has a search field and four categories. Try “grade”, “testing”, “Drive” or “rotation”. **Find planner data** looks up actual students, classes, rules, plans and zones. **Commands** also opens with Ctrl+K or Command+K.
+
+| What you want to do | Where to go |
+| --- | --- |
+| Switch between Grid and Freeform or adjust layout controls | **Room designer → Room views** |
+| Position desks, arrange pods and preview changes | **Teaching tools → Room Studio** |
+| Manage individual placements, locks and swaps | **Seating chart → Seat options** |
+| Import a class or search an existing roster | **Students → Import** or **Roster tools** |
+| Review needs, create subgroups or manage room areas | **Groups & rules** |
+| Check attendance or switch the room for an activity | **Teaching tools → Daily tasks** |
+| Check conflicts or compare seating scenarios | **Review → Full report** or **Planning tools** |
+| Present the chart, save a backup, export or print | **Print & share** |
+
+The sidebar stays available as you move between tasks. On a phone, tap the menu at the upper left. **Chart** takes you directly to the current seating chart. If a grid and a separate Freeform room are already saved, switch to the room you want in **Room views** before editing it. Restricted accounts continue to use the controls allowed by their access profile.
+
+![Search and category filters in Teaching tools](classroom/Teaching-tools.png)
+
+## Implementation and verification
+
+The classroom shell and interaction code live in `src/scripts/classroom.js`, the seating and furniture model in `classroom-engine.js`, and the SVG renderer in `classroom-floor.js`. The editor shares the original class records, encrypted storage, undo system, rule review, advanced workflows and import/export code. Version 7.2.3 is the compatibility baseline. This edition intentionally has one interface palette.
+
+The browser suite includes desktop Chromium and emulated mobile Chromium. It checks named controls from the original Grid, Freeform, review, sharing and presentation workflows. New cases cover capacity, drag and tap placement, height, accessibility, filtered placement, print privacy, undo, encrypted reopening and narrow layouts. Furniture checks compare positions, orientation and student assignments across keyboard moves, pointer rotation, duplication, accessory dragging, saved layouts and Room Studio. A separate migration check used an encrypted class created by revision `62ce2d5`. Names, IDs, grades, private notes, seating requirements, placements, lock state, zone, group and seat geometry were checked across the upgrade.
+
+Test signed-in integrations, physical touch devices, other browsers and district-specific imports in your environment before a production rollout. Accessibility tags record a teacher's assessment. The program cannot certify the physical room.
+
+## Build and test
+
+Use Node 24 or newer and run these commands from the project root.
+
+```sh
+npm install
+npx playwright install chromium
+npm run build
+cp dist/Classroom-Seating-Planner.html index.html
+npm test
+npm run test:browser
+```
+
+The source manifest controls assembly. The release check rebuilds the HTML and checks it against the root copy. The earlier Room Studio workflow remains documented in [Studio preview notes](WORKSPACE-PREVIEW.md).

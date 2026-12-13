@@ -408,15 +408,17 @@ window.TestingModeV703 = (() => {
     const allSeats = list(layout.objects).filter(object => object?.type === 'seat').map(clone);
     const primary = primarySeats(layout).map(clone);
     const primaryIds = new Set(primary.map(seat => String(seat.id)));
-    const locked = config.preserveLocked ? primary.filter(seat => seat.locked) : [];
-    const movable = primary.filter(seat => !config.preserveLocked || !seat.locked).sort((a,b) => seatImportance(b) - seatImportance(a));
+    const attached=new Set(StudioModel.units(layout).filter(items=>items.some(o=>o.type==='table')).flat().map(o=>o.id));
+    const stays=seat=>attached.has(seat.id)||(config.preserveLocked&&seat.locked);
+    const locked = primary.filter(stays);
+    const movable = primary.filter(seat => !stays(seat)).sort((a,b) => seatImportance(b) - seatImportance(a));
     const placedPrimary = locked.map(clone);
-    const placedAll = locked.map(clone);
+    const placedAll = [...locked.map(clone),...allSeats.filter(s=>!primaryIds.has(String(s.id))&&stays(s))];
     const proposals = new Map(locked.map(seat => [String(seat.id), clone(seat)]));
     const impossibleReasons = [];
     const adaNeeded = movable.some(seat => requirements(seat.assignedStudentId).ada) || locked.some(seat => requirements(seat.assignedStudentId).ada);
     const adaAreas = list(layout.objects).filter(object => object?.type === 'ada');
-    if (adaNeeded && !adaAreas.length) impossibleReasons.push('At least one active student requires an accessibility area, but the room has no Accessibility Area object to target.');
+    if (adaNeeded && !adaAreas.length && !primary.filter(s=>requirements(s.assignedStudentId).ada).every(s=>s.accessible)) impossibleReasons.push('At least one active student requires an accessibility area, but the room has no Accessibility Area object to target.');
 
     movable.forEach((seat, index) => {
       const candidates = candidatePositions(seat, layout);
@@ -428,7 +430,7 @@ window.TestingModeV703 = (() => {
       placedAll.push(next);
     });
 
-    const extras = allSeats.filter(seat => !primaryIds.has(String(seat.id)));
+    const extras = allSeats.filter(seat => !primaryIds.has(String(seat.id))&&!stays(seat));
     extras.forEach(seat => {
       const candidates = candidatePositions(seat, layout)
         .filter(position => !collidesWithSeats(seat, position, placedAll))
@@ -456,7 +458,7 @@ window.TestingModeV703 = (() => {
       const short = Number.isFinite(achieved) ? achieved.toFixed(achieved < 10 ? 1 : 0) : 'unknown';
       impossibleReasons.push(`The requested ${config.spacing} ${roomMetrics.unit} separation cannot be reached everywhere with the current room, fixed furniture, locked seats, and active roster. Best generated minimum: ${short} ${roomMetrics.unit}.`);
     }
-    if (locked.length > 1 && seatPairConflicts(locked, config.spacing, roomMetrics).length) impossibleReasons.push('Two or more locked testing seats are already closer together than the requested spacing. Unlock or move them manually to improve separation.');
+    if (locked.length > 1 && seatPairConflicts(locked, config.spacing, roomMetrics).length) impossibleReasons.push('Two or more locked or table-mounted seats are already closer together than the requested spacing. Unlock or move them manually to improve separation.');
     if (needIssues.length) impossibleReasons.push('Some required accessibility/front/aisle needs still need teacher review after the spacing pass.');
 
     const steps = transitionSteps(allSeats, proposedSeats, roomMetrics, layout);
@@ -635,7 +637,7 @@ window.TestingModeV703 = (() => {
 
   function modalMarkup() {
     return `<div id="${MODAL_ID}" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="testingModeV703Title"><div class="modal v703-modal"><div class="panel-header"><div><span class="v703-kicker">V7.0.3 Classroom Digital Twin</span><h2 id="testingModeV703Title">Testing Mode</h2></div><button id="testingModeV703CloseBtn" class="tiny secondary" type="button">Close</button></div><div class="modal-body v703-modal-body">
-      <div class="v703-intro"><strong>Build a testing arrangement without reseating the class.</strong><span>Testing Mode moves the existing seat objects, preserves matching student assignments, honors locked positions, checks accessibility/front/aisle needs, and explains when the requested spacing cannot physically fit.</span></div>
+      <div class="v703-intro"><strong>Build a testing arrangement without reseating the class.</strong><span>Testing Mode keeps chairs with their tables, moves independent desks, preserves matching student assignments, honors locked positions, checks accessibility/front/aisle needs, and explains when the requested spacing cannot physically fit.</span></div>
       <section class="section v703-section"><div class="v703-section-head"><div><h3>Generate testing layout</h3><p>The preview is non-destructive. Apply creates a separate Activity Layout so the normal room stays intact.</p></div></div><div id="testingModeV703Config"></div><div class="button-row"><button id="testingModeV703GenerateBtn" type="button">Generate preview</button><button id="testingModeV703ClearBtn" class="secondary" type="button">Clear preview</button></div></section>
       <section class="section v703-section"><div class="v703-section-head"><div><h3>Feasibility</h3><p>Spacing is center-to-center. Physical units are used when the Digital Twin has real room dimensions; otherwise the planner uses approximate seat widths.</p></div></div><div id="testingModeV703Report"></div></section>
       <section class="section v703-section"><div class="v703-section-head"><div><h3>Transition plan</h3><p>Move the room deliberately rather than scattering desks and hoping geometry develops a conscience.</p></div></div><div id="testingModeV703Transition"></div></section>
