@@ -125,3 +125,21 @@ body.cp-detail .v4-workflow-shell {display:none!important}
  #classroomHub section{padding:14px}
  #classroomHub .hubBar>button{flex:1 1 auto}
 }
+#audiencePreview svg.cf-floor{width:100%!important;height:min(38vh,330px)!important;min-height:0!important}
+#endAudience{position:fixed;z-index:2147483646;bottom:18px;right:18px;background:#9a2334;color:white;box-shadow:0 3px 8px #14243942}
+@media screen and (min-width:900px){
+ #classroomHub{resize:both;overflow:auto;min-width:min(580px,92vw);max-width:96vw}
+}
+#classroomHub .discardPrompt{padding:12px;background:#fff3db;color:#5d3206;margin:0}
+@media screen{
+ body.reduceMotion *,body.reduceMotion *::before,body.reduceMotion *::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}
+ body[data-classroom-view=light]{--cp-sea:#dceaf5;--cp-sheet:#fff;--cp-steel:#eff6ff}
+ body[data-classroom-view=light] #classroom .cp-heading :is(h1,p){color:#112c44}
+ body[data-classroom-view=night],body[data-classroom-view=contrast]{--cp-sea:#091829;--cp-nav:#0b2033;--cp-steel:#1d3753;--cp-sheet:#14283e;--cp-line:#9bbad9;--cp-ink:#f2f8ff;--cp-sub:#cfdef0;--cp-shadow:none}
+ body[data-classroom-view=contrast]{--cp-sea:#000;--cp-nav:#000;--cp-sheet:#000;--cp-line:#fff;--cp-steel:#000;--cp-ink:#fff;--cp-sub:#fff}
+ body:is([data-classroom-view=night],[data-classroom-view=contrast]) :is(#classroom,#cpPopover,#classroomHub) :is(.cp-panel,.cp-dialog,.cp-tile,.cp-stat,article,button,input:not([type=color],[type=checkbox],[type=radio]),textarea,select,fieldset,summary,th,td),
+ body:is([data-classroom-view=night],[data-classroom-view=contrast]) #classroomHub{background:var(--cp-sheet)!important;color:var(--cp-ink)!important;border-color:var(--cp-line)!important;color-scheme:dark}
+ body:is([data-classroom-view=night],[data-classroom-view=contrast]) :is(#classroom,#cpPopover,#classroomHub) :is(label,strong,p,small,b,h2,h3,legend){color:var(--cp-ink)!important}
+ body:is([data-classroom-view=night],[data-classroom-view=contrast]) :is(#classroom,#cpPopover,#classroomHub) button:is(:hover,.primary,.current,[aria-pressed=true]){background:#095da6!important;color:#fff!important}
+ body[data-classroom-view=contrast] :focus-visible{outline:4px solid #ffda22!important;outline-offset:2px}
+}

@@ -1,15 +1,20 @@
 # Classroom Seating Planner
 
-**Classroom edition 10.0.0** · [Open the planner](https://nomadcf.github.io/seatingchart/) · [Teacher guide](docs/CLASSROOM.md) · [Offline file](dist/Classroom-Seating-Planner.html) · [What changed](CHANGELOG.md)
+**Classroom edition 11.0.0** · [Open the planner](https://nomadcf.github.io/seatingchart/) · [Teacher guide](docs/CLASSROOM.md) · [Offline file](dist/Classroom-Seating-Planner.html) · [What changed](CHANGELOG.md)
 
 Pick a student at random, make groups for a lesson, or build a seating chart that matches your classroom. The planner runs in your browser. You can try it without a Google account or a student roster.
 
 ![Sample seating chart with 24 fictional students at six tables, a central aisle, a reading area and a searchable roster](docs/classroom/Seating-chart.webp)
 
+Before upgrading, keep an encrypted backup. Ask co-teachers to open version 11 before editing a shared file. Older copies may discard new fields. Use a fresh limited export for recipients who only need a chart. Earlier downloads remain unchanged.
+
 ## Start with what you need
 
 | I want to… | Start here |
 | --- | --- |
+| Find a student across periods | Open **My classrooms → Student directory**. |
+| Project a chart or prepare a substitute file | Open **Print & share → Project & substitute**. |
+| Recover a deleted class, student or design | Open **My classrooms → Data & recovery → Deleted items**. |
 | Make furniture or decorations | Use [Item designer](docs/CLASSROOM.md#design-your-own-item). Start with a built-in item, layer artwork, and place or reuse the result. |
 | Share a physical room across periods | Use **My classrooms → Periods & schedules → Rooms & bell times**. |
 | Restore a withdrawn student | Open **Periods & schedules → Withdrawn students**. |

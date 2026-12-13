@@ -1,6 +1,6 @@
 // Only structured geometry is stored. No user-supplied SVG markup or references.
 const ItemDesigner=(()=>{
-  const shapes=['Rectangle','Ellipse','Triangle','Diamond','Line','Star','Leaf','Freehand'];
+  const shapes=['Rectangle','Ellipse','Triangle','Diamond','Line','Star','Leaf','Freehand','Text'];
   const iconType=kind=>typeof kind==='string'&&kind.startsWith('icon-')&&Object.hasOwn(StudioModel.catalog,kind.slice(5))?kind.slice(5):'';
   const number=(v,min,max,fallback)=>Number.isFinite(+v)?Math.min(max,Math.max(min,+v)):fallback;
   const color=v=>/^#[a-f0-9]{6}$/i.test(String(v))?String(v):'#397cba';
@@ -15,14 +15,21 @@ const ItemDesigner=(()=>{
         material:['oak','blue','marine','glass','grain'].includes(p?.material)?p.material:'',
         kind:p?.kind==='Image'&&raster(p.src)?'Image':shapes.includes(p?.kind)||iconType(p?.kind)?p.kind:'Rectangle',fill:color(p?.fill),
         x:number(p?.x,0,100,50),y:number(p?.y,0,100,50),w:number(p?.w,1,100,40),h:number(p?.h,1,100,40),
+        text:String(p?.text||'Text').slice(0,60),opacity:number(p?.opacity,5,100,100),vertical:p?.vertical===true,
         flip:p?.flip===true,points:p?.kind==='Freehand'&&Array.isArray(p.points)?p.points.slice(0,256).map(pt=>[0,1].map(i=>Math.round(number(pt?.[i],-50,50,0)))):[],
         angle:number(p?.angle,-360,360,0),radius:number(p?.radius,0,50,8)
+      }))};
+  }
+  function furnitureData(raw){
+    return {heightCm:number(raw?.heightCm,0,400,0),
+      chairPlan:(Array.isArray(raw?.chairPlan)?raw.chairPlan:[]).slice(0,16).map(p=>({
+        dx:number(p?.dx,-1000,1000,0),dy:number(p?.dy,-1000,1000,0),turn:number(p?.turn,-360,360,0),accessible:p?.accessible===true
       }))};
   }
   function recipe(raw){
     const kind=Object.hasOwn(StudioModel.catalog,raw?.kind)?raw.kind:'plant';
     const [,w,h]=StudioModel.catalog[kind];
-    return {kind,width:Math.round(number(raw.width,kind==='seat'?160:28,2000,w)),
+    return {kind,...furnitureData(raw),width:Math.round(number(raw.width,kind==='seat'?160:28,2000,w)),
       height:Math.round(number(raw.height,kind==='seat'?100:24,2000,h)),
       capacity:Math.round(number(raw.capacity,1,16,4)),art:art(raw.art)};
   }
@@ -34,6 +41,7 @@ const ItemDesigner=(()=>{
       return '<g transform="translate(-50 -50) scale('+100/obj.width+' '+100/obj.height+')">'+ClassroomFloor.symbol(obj)+'</g>';
     }
     switch(p.kind){
+      case 'Text':return '<text x="0" y="10" font-size="30" text-anchor="middle" textLength="96" lengthAdjust="spacingAndGlyphs" '+fill+'>'+escapeHtml(p.text)+'</text>';
       case 'Image':return '<image x="-50" y="-50" width="100" height="100" href="'+p.src+'"/>';
       case 'Freehand':return '<polygon points="'+(p.points.length>2?p.points.join(' '):'-40,40 0,-40 40,40')+'" '+fill+'/>';
       case 'Ellipse':return '<circle r="50" '+fill+'/>';
@@ -57,7 +65,7 @@ const ItemDesigner=(()=>{
       return tag.replace(tag.includes('fill="none"')?/stroke="[^"]*"/:/fill="[^"]*"/,attr=>attr.split('=')[0]+'="'+v+'"');
     });
     return base+'<svg x="0" y="0" width="'+w+'" height="'+h+'" overflow="hidden">'+a.layers.map((p,i)=>
-      `<g data-layer="${i}" transform="translate(${w*p.x/100} ${h*p.y/100}) rotate(${p.angle}) scale(${(p.flip?-1:1)*w*p.w/10000} ${h*p.h/10000})">${shape(p)}${i===selected?'<rect x="-50" y="-50" width="100" height="100" fill="none" stroke="#075ea8" stroke-dasharray="5 3" stroke-width="2" vector-effect="non-scaling-stroke"/>':''}</g>`).join('')+'</svg>';
+      `<g data-layer="${i}" opacity="${p.opacity/100}" transform="translate(${w*p.x/100} ${h*p.y/100}) rotate(${p.angle}) scale(${(p.flip?-1:1)*w*p.w/10000} ${(p.vertical?-1:1)*h*p.h/10000})">${shape(p)}${(i===selected||selected?.has?.(i))?'<rect x="-50" y="-50" width="100" height="100" fill="none" stroke="#075ea8" stroke-dasharray="5 3" stroke-width="2" vector-effect="non-scaling-stroke"/>':''}</g>`).join('')+'</svg>';
   }
   function open({item=null,apply,refresh,guard,updateArtwork}){
     const E=ClassroomEngine,F=ClassroomFloor,esc=escapeHtml,catalog=StudioModel.catalog;
@@ -69,13 +77,15 @@ const ItemDesigner=(()=>{
     const legacy=item&&!Object.hasOwn(catalog,original);
     const iconOptions=Object.entries(catalog).map(([id,[label]])=>'<option value="icon-'+id+'">'+esc(label)+'</option>').join('');
     const options=Object.entries(catalog).map(([id,[label]])=>'<option value="'+id+'">'+esc(label)+'</option>').join('');
-    const fields=[['x','Across',0,100],['y','Down',0,100],['w','Width',1,100],['h','Height',1,100],['angle','Angle °',-360,360],['radius','Corners',0,50]];
+    const fields=[['x','Across',0,100],['y','Down',0,100],['w','Width',1,100],['h','Height',1,100],['angle','Angle °',-360,360],['radius','Corners',0,50],['opacity','Opacity %',5,100]];
     const node=ClassroomHome.panel('Item designer',`
       <div id="itemStudio">
       <div><label>Saved designs<select id="itemLibrary"><option value="">New design</option>${copies.map((s,i)=>'<option value="copy'+i+'">Copy · '+esc(s.from)+' / '+esc(s.label)+'</option>').join('')}${saved.map((s,i)=>'<option value="'+i+'">'+esc(s.label)+'</option>').join('')}</select></label>
       <label>Name<input id="itemName" maxlength="28" placeholder="My reading table"></label>
       <label>Behaves like<select id="itemKind">${options}</select></label>
       <div class="itemPair"><label>Width<input type="number" id="itemW" min="28" max="2000"></label><label>Depth<input type="number" id="itemH" min="24" max="2000"></label></div>
+      <label>Physical height (cm) · 0 unknown<input type="number" id="itemHeightCm" min="0" max="400"></label>
+      <details id="chairSettings"><summary>Adjust individual chairs</summary><p>Offsets from standard positions in drawing units. Check spacing after placement.</p><div id="chairRows"></div></details>
       <label id="itemPlaces">Places<input type="number" id="itemCount" min="1" max="16"></label>
       <label><input type="checkbox" id="itemBase"> Show original artwork</label>
       <div class="hubBar"><label><input type="checkbox" id="itemTint"> Recolor</label><input aria-label="Base color" type="color" id="itemColor" value="#387ba5"></div>
@@ -88,24 +98,40 @@ const ItemDesigner=(()=>{
       <div><div class="hubBar"><select id="itemShape" aria-label="New shape"><optgroup label="Shapes">${shapes.map(s=>'<option>'+s+'</option>').join('')}</optgroup><optgroup label="Artwork only">${iconOptions}</optgroup></select><button data-hub="addLayer">Add layer</button></div>
       <details><summary>Add an image</summary><label>PNG or JPEG · saved in the room<input type="file" id="artFile" accept="image/png,image/jpeg"></label><p>Use artwork without student information. Images are reduced to 96 pixels.</p></details>
       <label>Layer<select id="itemLayers"></select></label>
+      <details id="artBatch"><summary>Work with multiple layers</summary>
+      <p>Check layers to drag together. Copy keeps them here until this designer closes.</p>
+      <label><input type="checkbox" id="artSnap"> Snap dragging to 5% steps</label>
+      <div id="artSelection"></div><div class="hubBar">
+      <button data-hub="batchCopy">Copy checked</button><button data-hub="batchPaste">Paste layers</button>
+      <button data-hub="batchSpace">Space evenly</button><button data-hub="batchClear">Clear selection</button></div></details>
       <fieldset id="itemProps"><legend>Layer properties</legend><label>Fill <input type="color" id="layerFill"></label>
-      <label>Material<select id="artMaterial"><option value="">Solid fill</option><option value="oak">Oak</option><option value="blue">Blue</option><option value="marine">Teal</option><option value="glass">Glass</option><option value="grain">Grain</option></select></label>
+      <label id="artTextRow">Text<input id="artText" maxlength="60"></label><label>Material<select id="artMaterial"><option value="">Solid fill</option><option value="oak">Oak</option><option value="blue">Blue</option><option value="marine">Teal</option><option value="glass">Glass</option><option value="grain">Grain</option></select></label>
       <div class="itemPair">${fields.map(([k,label,min,max])=>'<label>'+label+'<input type="number" id="layer'+k+'" min="'+min+'" max="'+max+'"></label>').join('')}</div>
-      <div class="hubBar">${[['mirror','Mirror'],['center','Center'],['left','Align left'],['top','Align top'],['back','Lower'],['front','Raise'],['clone','Copy'],['remove','Remove']].map(([k,v])=>'<button class="secondary" data-hub="'+k+'">'+v+'</button>').join('')}</div></fieldset></div></div>
+      <div class="hubBar">${[['vertical','Flip vertically'],['spread','Distribute across'],['mirror','Mirror'],['center','Center'],['left','Align left'],['top','Align top'],['back','Lower'],['front','Raise'],['clone','Copy'],['remove','Remove']].map(([k,v])=>'<button class="secondary" data-hub="'+k+'">'+v+'</button>').join('')}</div></fieldset></div></div>
       <div class="hubBar"><button data-hub="place">${item?'Apply to item':'Save & place'}</button><button class="secondary" data-hub="saveDesign">Save as new design</button>
       <button class="secondary" data-hub="replace" hidden>Update saved design</button><button class="danger" data-hub="deleteDesign" hidden>Delete design</button></div>
       <label id="artUpdateRow" hidden><input id="artUpdate" type="checkbox"> Also update linked artwork in this room. Keep sizes and assignments.</label>
       <small>Saved designs belong to this class. By default, updating a design keeps placed items unchanged. Customizing an individual item detaches it.</small>`,action);
     const $=id=>node.querySelector('#'+id),canvas=$('itemCanvas');
-    let draft;
+    let draft,clipboard=[];
+    const selection=new Set();
+    function checked(){
+      return draft.art.layers.filter((p,i)=>selection.has(i));
+    }
+    $('artSelection').onchange=e=>{
+      const index=Number(e.target.dataset.pick);
+      if(e.target.checked)selection.add(index);else selection.delete(index);
+      preview();
+    };
     function remember(){
-      history.push(deepClone(draft));if(history.length>40)history.shift();future.length=0;
+      node.dataset.dirty='yes';history.push(deepClone(draft));if(history.length>40)history.shift();future.length=0;
     }
     function load(data,label){
-      draft=recipe(data);active=draft.art.layers.length-1;
+      selection.clear();draft=recipe(data);active=draft.art.layers.length-1;
       $('itemKind').value=legacy?'legacy':draft.kind;$('itemName').value=label||'';
       $('itemW').min=draft.kind==='seat'?160:28;$('itemH').min=draft.kind==='seat'?100:24;
       $('itemW').value=draft.width;$('itemH').value=draft.height;$('itemCount').value=draft.capacity;
+      $('itemHeightCm').value=draft.heightCm;
       $('itemBase').checked=draft.art.base;$('itemTint').checked=!!draft.art.tint;
       $('itemColor').value=draft.art.tint||'#387ba5';
       for(const a of ['replace','deleteDesign'])node.querySelector('[data-hub='+a+']').hidden=!source;
@@ -119,8 +145,15 @@ const ItemDesigner=(()=>{
       const list=draft.art.layers,p=list[active];
       $('itemLayers').innerHTML=list.map((v,i)=>'<option value="'+i+'">'+(i+1)+' · '+(catalog[iconType(v.kind)]?.[0]||v.kind)+'</option>').join('');
       $('itemLayers').selectedIndex=active;
+      const choices=$('artSelection'),key=JSON.stringify(list.map(p=>p.kind));
+      if(choices.dataset.items!==key){
+        choices.dataset.items=key;
+        choices.innerHTML=list.map((v,i)=>'<label><input type="checkbox" data-pick="'+i+'"> '+(i+1)+' · '+esc(catalog[iconType(v.kind)]?.[0]||v.kind)+'</label>').join('');
+      }
+      Array.from(choices.children).forEach((label,i)=>label.firstChild.checked=selection.has(i));
       $('itemProps').disabled=!p;
       if(p){
+        $('artTextRow').hidden=p.kind!=='Text';$('artText').value=p.text;
         $('layerFill').disabled=!!iconType(p.kind)||p.kind==='Image';
         $('artMaterial').disabled=$('layerFill').disabled||p.kind==='Line';
         $('artMaterial').value=p.material;
@@ -133,18 +166,51 @@ const ItemDesigner=(()=>{
       node.querySelector('[data-hub=undoArt]').disabled=!history.length;
       node.querySelector('[data-hub=redoArt]').disabled=!future.length;
       const kind=draft.kind,table=['table','round'].includes(kind);
-      $('itemPlaces').hidden=!table;
+      $('itemPlaces').hidden=$('chairSettings').hidden=!table;
+      if(table&&$('chairRows').dataset.signature!==JSON.stringify([draft.capacity,draft.chairPlan])){
+        const plan=draft.chairPlan;
+        $('chairRows').innerHTML=Array.from({length:draft.capacity},(_,i)=>{
+          const p=plan[i]||{};
+          return '<fieldset><legend>Place '+(i+1)+'</legend>'+['dx','dy','turn'].map((k,j)=>'<label>'+['Across','Down','Turn °'][j]+'<input type="number" data-chair="'+i+'" data-field="'+k+'" value="'+(p[k]||0)+'" min="'+(j===2?-360:-1000)+'" max="'+(j===2?360:1000)+'"></label>').join('')+'<label><input type="checkbox" data-chair="'+i+'" data-field="accessible" '+(p.accessible?'checked':'')+'> Accessible</label></fieldset>';
+        }).join('');
+        $('chairRows').dataset.signature=JSON.stringify([draft.capacity,plan]);
+      }
       const o=E.make(legacy?original:kind,0,0);
       Object.assign(o,{width:draft.width,height:draft.height});
-      if(table)E.table({objects:[o],groups:[]},o,draft.capacity);
+      const scene={objects:[o],groups:[]};
+      o.chairPlan=draft.chairPlan;
+      if(table)E.table(scene,o,draft.capacity);
       canvas.setAttribute('viewBox',[-10,-10,o.width+20,o.height+20].join(' '));
-      canvas.innerHTML=(F.defs+draw({...o,art:draft.art},F.symbol(o),active)).replaceAll('id="cf','id="editcf').replaceAll('url(#cf','url(#editcf');
+      canvas.innerHTML=(F.defs+draw({...o,art:draft.art},F.symbol(o),selection.size?selection:active)).replaceAll('id="cf','id="editcf').replaceAll('url(#cf','url(#editcf');
+      if(table&&$('chairSettings').open){
+        const box=StudioModel.bounds(scene.objects);
+        canvas.setAttribute('viewBox',[box.left-o.x-12,box.top-o.y-12,box.width+24,box.height+24].join(' '));
+        canvas.insertAdjacentHTML('beforeend',E.chairs(scene,o).map((s,i)=>'<g transform="translate('+(s.x-o.x+89)+' '+(s.y-o.y+56)+')"><rect x="-89" y="-56" width="178" height="112" rx="18" transform="rotate('+s.rotation+')" fill="'+(s.accessible?'#11705b':'#144471')+'"/><text text-anchor="middle" fill="white" y="20" font-size="60">'+(i+1)+'</text></g>').join(''));
+      }
       $('itemInfo').textContent=(legacy?'Custom object':catalog[kind][0])+' · '+o.width+' × '+o.height+(table?' · '+draft.capacity+' places (chairs added on placement)':'');
     }
-    function action(a,b){
+    async function action(a,b){
       if(cls!==activeClassRecord()||!node.open||uiState.pageLocked||uiState.visibilityMode)throw Error('Reopen the room.');
       guard();
       const layers=draft.art.layers;
+      if(a.startsWith('batch')){
+        const parts=checked();
+        if(a==='batchClear')selection.clear();
+        else if(a==='batchPaste'){
+          if(!clipboard.length)throw Error('Copy checked layers first.');
+          if(layers.length+clipboard.length>40)throw Error('Use up to 40 layers.');
+          remember();selection.clear();
+          for(const layer of deepClone(clipboard)){selection.add(layers.length);layers.push(layer);}
+          active=layers.length-1;
+        }else if(!parts.length)throw Error('Check layers first.');
+        else if(a==='batchCopy'){
+          clipboard=deepClone(parts);el('hubStatus').textContent='Copied '+parts.length+' layers.';
+        }else if(a==='batchSpace'){
+          remember();parts.sort((a,b)=>a.x-b.x).forEach((p,i)=>p.x=100*(i+.5)/parts.length);
+        }
+        controls();preview();return;
+      }
+      if(['front','back','remove','addLayer','clone'].includes(a))selection.clear();
       if(a==='undoArt'||a==='redoArt'){
         const [from,to]=a==='undoArt'?[history,future]:[future,history];
         if(from.length){to.push(deepClone(draft));load(from.pop(),$('itemName').value);}
@@ -158,9 +224,11 @@ const ItemDesigner=(()=>{
         else draft.art.parts[key]=a==='hidePart'?'hide':$('partColor').value;
         preview();return;
       }
-      if(['mirror','center','left','top','addLayer','clone','remove','front','back'].includes(a))remember();
+      if(['vertical','spread','mirror','center','left','top','addLayer','clone','remove','front','back'].includes(a))remember();
       const p=layers[active];
-      if(a==='mirror')p.flip=!p.flip;
+      if(a==='vertical')p.vertical=!p.vertical;
+      else if(a==='spread')layers.forEach((part,i)=>part.x=100*(i+.5)/layers.length);
+      else if(a==='mirror')p.flip=!p.flip;
       else if(a==='center')p.x=p.y=50;
       else if(a==='left')p.x=p.w/2;
       else if(a==='top')p.y=p.h/2;
@@ -176,6 +244,11 @@ const ItemDesigner=(()=>{
         if(a==='deleteDesign'){
           if(!source)return;
           if(!b.dataset.confirm){b.textContent='Confirm deletion';b.dataset.confirm='yes';return;}
+          const deleting=source;
+          await Recycle.before('design');
+          if(deleting!==source)throw Error('Design selection changed. Confirm again.');
+          if(!node.open||cls!==activeClassRecord())return;
+          guard();
           pushUndoSnapshot('Remove design');state.customObjects=state.customObjects.filter(v=>v.type!==source);
         }else{
           if(!draft.art.base&&!layers.length)throw Error('Show the original artwork or add a shape.');
@@ -228,9 +301,22 @@ const ItemDesigner=(()=>{
         active=draft.art.layers.length-1;controls();preview();
       }catch{if(node.open)el('hubStatus').textContent='Use a PNG or JPEG up to 3 MB with fewer than 40 existing layers.';}
     };
+    $('chairSettings').ontoggle=preview;
     node.oninput=e=>{
+      if(e.target.id==='artSnap'||e.target.hasAttribute('data-pick'))return;
+      if(e.target.id==='itemName')node.dataset.dirty='yes';
       if(e.target.tagName!=='INPUT'||['itemName','artFile','partColor','artUpdate'].includes(e.target.id))return;
       remember();const p=draft.art.layers[active];
+      if(e.target.dataset.chair!==undefined){
+        const {chair,field}=e.target.dataset;
+        const plan=draft.chairPlan;
+        while(plan.length<=+chair)plan.push({});
+        plan[chair][field]=field==='accessible'?e.target.checked:+e.target.value;
+        draft.chairPlan=furnitureData(draft).chairPlan;
+        $('chairRows').dataset.signature=JSON.stringify([draft.capacity,draft.chairPlan]);preview();return;
+      }
+      draft.heightCm=+$('itemHeightCm').value;
+      if(p&&e.target.id==='artText')p.text=e.target.value;
       if(p){
         p.fill=$('layerFill').value;
         for(const [k,,min,max] of fields)if(e.target.id==='layer'+k)p[k]=number(e.target.value,min,max,p[k]);
@@ -242,7 +328,7 @@ const ItemDesigner=(()=>{
     };
     canvas.onpointerdown=e=>{
       const current=draft.art.layers[active];
-      if(current?.kind==='Freehand'){
+      if(current?.kind==='Freehand'&&!selection.size){
         remember();current.points=[];current.w=current.h=100;current.x=current.y=50;current.angle=0;current.flip=false;
         drag={pen:true,matrix:canvas.getScreenCTM().inverse()};canvas.setPointerCapture(e.pointerId);
         canvas.onpointermove(e);return;
@@ -250,7 +336,9 @@ const ItemDesigner=(()=>{
       const layer=e.target.closest('[data-layer]');if(!layer)return;
       active=Number(layer.dataset.layer);const p=draft.art.layers[active];
       const matrix=canvas.getScreenCTM().inverse(),pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix);
-      remember();drag={matrix,pt,x:p.x,y:p.y};canvas.setPointerCapture(e.pointerId);controls();preview();
+      if(!selection.has(active))selection.clear();
+      const moving=selection.size?checked():[p];
+      remember();drag={matrix,pt,x:p.x,y:p.y,moving:moving.map(layer=>({layer,x:layer.x,y:layer.y}))};canvas.setPointerCapture(e.pointerId);controls();preview();
     };
     canvas.onpointermove=e=>{
       if(!drag)return;
@@ -259,8 +347,14 @@ const ItemDesigner=(()=>{
         if(p.points.length<256)p.points.push([pt.x,pt.y].map((v,i)=>Math.round(number(v*100/(i?draft.height:draft.width)-50,-50,50,0))));
         controls();preview();return;
       }
-      p.x=number(drag.x+100*(pt.x-drag.pt.x)/(canvas.viewBox.baseVal.width-20),0,100,50);
-      p.y=number(drag.y+100*(pt.y-drag.pt.y)/(canvas.viewBox.baseVal.height-20),0,100,50);
+      for(const axis of ['x','y']){
+        const size=axis==='x'?draft.width:draft.height;
+        const target=drag[axis]+100*(pt[axis]-drag.pt[axis])/size;
+        const delta=($('artSnap').checked?Math.round(target/5)*5:target)-drag[axis];
+        const positions=drag.moving.map(m=>m[axis]);
+        const shift=number(delta,-Math.min(...positions),100-Math.max(...positions),0);
+        for(const m of drag.moving)m.layer[axis]=m[axis]+shift;
+      }
       controls();preview();
     };
     canvas.onpointerup=canvas.onpointercancel=()=>{drag=null;};
@@ -270,7 +364,7 @@ const ItemDesigner=(()=>{
       $('itemKind').disabled=true;$('itemLibrary').disabled=true;
       node.querySelector('[data-hub=saveDesign]').hidden=true;
     }
-    load(item?{kind:original,width:item.width,height:item.height,capacity:item.capacity,art:item.art}:{kind:'plant'},item?.label||catalog[original]?.[0]);
+    load(item?{...furnitureData(item),kind:original,width:item.width,height:item.height,capacity:item.capacity,art:item.art}:{kind:'plant'},item?.label||catalog[original]?.[0]);
   }
-  return {open,art,recipe,draw};
+  return {open,art,recipe,draw,furnitureData};
 })();

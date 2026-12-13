@@ -113,6 +113,7 @@ window.Classroom=(()=>{
   // @include:interface/classroom/actions.js
   // @include:interface/classroom/input.js
   function install(){
+    WorkspaceOptions.apply();
     if(installed)return;
     installed=true;root=el('classroom');showCover();
     const fit=document.createElement('button');

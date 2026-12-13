@@ -81,10 +81,12 @@ const ClassroomEngine=(()=>{
       const a=i*2*Math.PI/n;
       const x=round?Math.sin(a)*(w/2+64):((i%count+.5)/m-.5)*w;
       const y=round?-Math.cos(a)*(w/2+64):(upper?-1:1)*(t.height/2+60);
-      const angle=t.rotation+(round?180+360*i/n:upper?180:0);
+      const adjustment=t.chairPlan?.[i];
+      const px=x+(adjustment?.dx||0),py=y+(adjustment?.dy||0);
+      const angle=t.rotation+(adjustment?.turn||0)+(round?180+360*i/n:upper?180:0);
       Object.assign(s,{width:178,height:112,rotation:angle%360,tableRef:t.id,groupId:t.groupId,
-        x:c.x+x*Math.cos(rad)-y*Math.sin(rad)-89,y:c.y+y*Math.cos(rad)+x*Math.sin(rad)-56,
-        surface:t.surface,accessible:t.accessible});
+        x:c.x+px*Math.cos(rad)-py*Math.sin(rad)-89,y:c.y+py*Math.cos(rad)+px*Math.sin(rad)-56,
+        surface:t.surface,accessible:t.accessible||!!adjustment?.accessible});
     });
     t.capacity=n;
   }
@@ -166,6 +168,7 @@ const ClassroomEngine=(()=>{
   function arrange(l,filter=null,repeat=null){
     const roster=seatingStudents(),pool=new Set(roster.map(s=>s.id));
     const all=freeformObjectsSorted(seats(l)),info=rules(l);
+    const separate=separationIndex(roster);
     const at=new Map(),assigned=new Map(),open=[];
     const req=new Map(roster.map(s=>[s.id,effectiveStudentRequirements(s)]));
     const groups=new Map(roster.map(s=>[s.id,state.groups.filter(g=>g.studentIds.includes(s.id))]));
@@ -187,7 +190,10 @@ const ClassroomEngine=(()=>{
       if(r.awayDoor&&d.doorDistance<3)v+=9;
       if(r.awayWindow&&d.windowDistance<3)v+=9;
       if(r.preferredZoneIds.length&&!d.zoneIds.some(z=>r.preferredZoneIds.includes(z)))v+=14;
-      for(const other of r.minDistanceStudentIds)if(assigned.has(other)&&ruleSeatDistance(d,info[assigned.get(other)])<3)v+=80;
+      for(const [other,limit] of separate.get(id)||[]){
+        const j=assigned.get(other);
+        if(j!==undefined&&(ruleSeatDistance(d,info[j])<limit||all[i].tableRef&&all[i].tableRef===all[j].tableRef))v+=10000;
+      }
       for(const g of groups.get(id)){
         if(g.zoneId&&!d.zoneIds.includes(g.zoneId))v+=45;
         if(g.type==='awayDoor'&&d.doorDistance<3||g.type==='awayWindow'&&d.windowDistance<3)v+=12;
@@ -234,6 +240,14 @@ const ClassroomEngine=(()=>{
         }
       }
     }
+    // Recheck both sides after swaps. Leave unresolved students waiting rather than forcing an invalid seat.
+    for(const i of open){
+      const id=at.get(i);
+      if(!id||!separate.get(id)?.size||cost(id,i)<10000)continue;
+      const free=open.find(j=>!at.has(j)&&eligible(id,j)&&cost(id,j)<10000);
+      at.delete(i);assigned.delete(id);
+      if(free!==undefined){at.set(free,id);assigned.set(id,free);}
+    }
     for(const i of open)all[i].assignedStudentId=at.get(i)||null;
     return waiting.filter(id=>!assigned.has(id)).length;
   }
@@ -241,6 +255,7 @@ const ClassroomEngine=(()=>{
     const ss=seats(l),ids=ss.map(o=>o.assignedStudentId).filter(Boolean);
     if(ss.length>900)throw Error('The room supports up to 900 places.');
     if(new Set(ids).size!==ids.length)throw Error('A student appears twice. Check the seating chart.');
+    if(!geometry)ClassroomTeam.checkItems(l);
     if(geometry){ClassroomTeam.assertFree();ClassPeriods.validate(l);}
     pushUndoSnapshot(reason);
     ClassroomTeam.record(l,reason);

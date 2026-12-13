@@ -66,7 +66,7 @@ function commitPreparedSave(prepared) {
 
 async function exportPayload(scope = 'all') {
   const prepared = await prepareExportPayload(scope);
-  commitPreparedSave(prepared);
+  if(scope!=='current')commitPreparedSave(prepared);
   return prepared.payload;
 }
 

@@ -121,7 +121,7 @@ async function downloadRoomLayoutJsonCore() {
       row: cell.row,
       col: cell.col,
       type: cell.type,
-      anchorGroupIds: [...(cell.anchorGroupIds || [])],
+      anchorGroupIds: [],
       zoneIds: [...(cell.zoneIds || [])]
     };
   });
@@ -141,10 +141,10 @@ async function downloadRoomLayoutJsonCore() {
       cells: cleanedCells,
       layoutMode: state.layoutMode === 'freeform' ? 'freeform' : 'grid',
       freeformLayout: roomOnlyFreeformLayout(state.freeformLayout),
-      zones: deepClone(state.zones || []),
+      zones: geometryZones(state.zones),
       customObjects: deepClone(state.customObjects || [])
     },
-    roomTemplates: deepClone(state.roomTemplates || [])
+    roomTemplates: (state.roomTemplates||[]).map(geometryTemplate)
   };
   try {
     if (!currentSessionEncryptionKey()) throw new Error('A session encryption password is required before exporting room layout data.');

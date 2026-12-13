@@ -169,7 +169,7 @@ window.GroupedSeatingVisualsV681 = (() => {
 
   function seatStatus(object, node, findings = findingSets()) {
     const studentId = String(object?.assignedStudentId || '');
-    const absent = Boolean(state?.todaySession?.active) && array(state?.todaySession?.absentStudentIds).map(String).includes(studentId);
+    const absent = Boolean(todaySessionActive()) && array(state?.todaySession?.absentStudentIds).map(String).includes(studentId);
     if (node?.classList?.contains('seat-validity-invalid') || node?.classList?.contains('seat-validity-blocked')) return { kind: 'invalid', label: 'Conflict' };
     if (node?.classList?.contains('seat-validity-caution')) return { kind: 'caution', label: 'Check' };
     if (node?.classList?.contains('seat-validity-valid')) return { kind: 'valid', label: 'Valid' };

@@ -18,7 +18,7 @@
     const layouts=room.activityLayouts?.layouts||[];
     const active=layouts.find(l=>l.id===room.activityLayouts.activeId);
     return {
-      today:today.active?`${today.date===classroomDay()?'':today.date+' · '}${people} present · ${today.absentStudentIds.length} absent`:`${people} on roster`,
+      today:todaySessionActive()?`${today.date===classroomDay()?'':today.date+' · '}${people} present · ${today.absentStudentIds.length} absent`:`${people} on roster`,
       plans:plans?`${plans} saved`:'Save your first plan',
       generate:!people?'No students to seat':`${people} students · ${places} places`,
       activities:active?active.name:'Current room',
@@ -32,7 +32,7 @@
   function generateSeating(){
     dismiss();
     if(!seatingStudents().length){
-      if(state.todaySession.active&&state.todaySession.absentStudentIds.length)
+      if(todaySessionActive()&&state.todaySession.absentStudentIds.length)
         return emptyTask('No students marked present','Check attendance or add a guest before generating seats.','today','Review attendance','students');
       return emptyTask('Add students first','Paste a class list, then compare seating options for the students in this class.','add','Add students','plus');
     }

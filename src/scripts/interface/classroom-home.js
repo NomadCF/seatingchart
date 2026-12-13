@@ -25,11 +25,28 @@ const ClassroomHome = (() => {
     node.innerHTML='<header><h2 id="hubTitle">'+esc(title)+'</h2><button type="button" class="secondary" data-hub="close">Close</button></header><section>'+body+'<p role="status" id="hubStatus"></p></section>';
     document.body.appendChild(node);
     dialog=node;
-    node.oncancel=event=>{event.preventDefault();close();};
+    const exit=(proceed=close)=>{
+      if(node.dataset.dirty==='yes'){
+        if(!node.querySelector('[data-discard]')){
+          const warning=document.createElement('div');warning.className='hubBar discardPrompt';warning.dataset.discard='';
+          warning.innerHTML='<strong>Discard unsaved changes?</strong><button type="button" class="danger">Discard</button><button type="button">Keep editing</button>';
+          node.querySelector('header').after(warning);
+          const [discard,keep]=warning.querySelectorAll('button');
+          discard.onclick=()=>{delete node.dataset.dirty;warning.remove();proceed();};keep.onclick=()=>{warning.remove();node.querySelector('[data-hub=close]').focus();};keep.focus();
+        }
+        node.scrollTop=0;return;
+      }
+      proceed();
+    };
+    node.addEventListener('input',e=>{
+      if(e.target.matches('#teamMessage,#dailyJobs,#dirSay,#dirAccess,#dirUntil,[data-note],#bellOverride,[id^=bell][type=time]'))node.dataset.dirty='yes';
+    });
+    node.oncancel=event=>{event.preventDefault();exit();};
     node.onclick=async event=>{
       const button=event.target.closest('[data-hub]');
       if(!button)return;
-      if(button.dataset.hub==='close')return close();
+      if(button.dataset.hub==='close')return exit();
+      if(node.dataset.dirty==='yes'&&['directory','attendance','reviewDay','bells','focus'].includes(button.dataset.hub))return exit(()=>button.click());
       button.disabled=true;
       try{await action(button.dataset.hub,button,node);}
       catch(error){if(dialog===node)el('hubStatus').textContent=error.message;else setLiveStatusMessage(error.message);}
@@ -42,12 +59,15 @@ const ClassroomHome = (() => {
   function open(){
     persistActiveClass();
     const filters=['All','Favorites','My classrooms','Shared with me','Recently opened','Archived','Needs attention'];
-    const node=panel('My classrooms',`<div class="hubBar"><input type="search" id="hubFind" placeholder="Find a class or owner" aria-label="Find a class or owner"><select id="hubFilter" aria-label="Classroom list">${filters.map(s=>'<option>'+s+'</option>').join('')}</select><button data-hub="connect">Refresh Drive</button><button class="secondary" data-hub="browse">Open Drive file</button><button class="secondary" data-hub="periods">Periods &amp; schedules</button><button class="secondary" data-hub="recovery">Data &amp; recovery</button><button data-hub="new">New class</button></div>
+    const node=panel('My classrooms',`<div class="hubBar"><input type="search" id="hubFind" placeholder="Find a class or owner" aria-label="Find a class or owner"><select id="hubFilter" aria-label="Classroom list">${filters.map(s=>'<option>'+s+'</option>').join('')}</select><button data-hub="connect">Refresh Drive</button><button class="secondary" data-hub="browse">Open Drive file</button><button class="secondary" data-hub="periods">Periods &amp; schedules</button><button class="secondary" data-hub="recovery">Data &amp; recovery</button><button class="secondary" data-hub="options">Workspace options</button><button class="secondary" data-hub="day">Today</button><button class="secondary" data-hub="directory">Student directory</button><button data-hub="new">New class</button></div>
       <div id="hubCards"></div>`,async(action,button)=>{
         const item=shown[Number(button.dataset.index)];
         if(action==='connect')return refresh();
         if(action==='browse'){close();return openGoogleDriveFileChooser();}
         if(action==='recovery')return RecoveryCenter.open();
+        if(action==='options')return WorkspaceOptions.open();
+        if(action==='day')return DailyClass.open();
+        if(action==='directory')return StudentDirectory.open();
         if(action==='periods')return ClassPeriods.open();
         if(['new','archive'].includes(action)&&!SharedDriveCollaborationV64.currentUserCanEdit('classes'))throw Error('Class management access required.');
         if(action==='new'){close();return newClass();}

@@ -7,6 +7,7 @@ const ClassPrivacy=(()=>{
     return {expirationTime:when.toISOString()};
   }
   async function restrict(cls,mode,secret,teamPassword,details=false){
+    if(cls.protectedNotes&&mode!=='omit')throw Error('This class has separately protected notes. Choose Leave out to create a copy without them, or share the existing protected file.');
     cls.rosterArchive=[];
     const guests=new Set(cls.todaySession?.guestStudentIds||[]);
     if(!details)cls.students=cls.students.filter(s=>!s.todayGuest&&!guests.has(s.id));
@@ -36,7 +37,7 @@ const ClassPrivacy=(()=>{
       cls.seatingPlans=[];
       cls.freeformLayout.testingMode=cls.freeformLayout.stationRotations=cls.freeformLayout.activityLayouts=null;
       for(const o of cls.freeformLayout.objects)o.comment='';
-      cls.students=cls.students.map(s=>normalizeStudent({...s,notesPublic:'',notesSubstitute:'',noteCategories:{},sourceIdentifiers:{},sourceCourseId:'',sourceUserId:''}));
+      cls.students=cls.students.map(s=>normalizeStudent({...s,personKey:'',pronunciation:'',notesPublic:'',notesSubstitute:'',noteCategories:{},sourceIdentifiers:{},sourceCourseId:'',sourceUserId:''}));
       const enrolled=new Set(cls.students.map(s=>s.id));
       for(const o of [...Object.values(cls.cells),...cls.freeformLayout.objects]) {
         if(!enrolled.has(o.assignedStudentId))o.assignedStudentId=null;

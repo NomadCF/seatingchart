@@ -11,6 +11,7 @@
       ensureGrid();
     }
     const seats = buildGeneratorSeats();
+    uiState.generatedFor=seatingInputSignature();
     uiState.seatingGeneratorSeats = deepClone(seats);
     if (!seatingStudents().length || !seats.length) { setLiveStatusMessage('Add students and usable seats first.'); return false; }
 
@@ -133,6 +134,17 @@
   function applySelectedCandidate() {
     const candidate = uiState.seatingCandidates[selectedCandidateIndex];
     if (!candidate) return;
+    if(uiState.generatedFor!==seatingInputSignature()){
+      showInAppConfirm('Attendance, room or rules changed. Generate new options?',()=>startCandidateGeneration());return;
+    }
+    const trial=buildGeneratorSeats().map(s=>s.manual?s:{...s,assignedStudentId:candidate.assignment[s.key]||null});
+    const errors=evaluateCurrentRuleViolations({seats:trial,includeUnseated:false}).filter(f=>f.severity==='bad');
+    if(errors.length){showInAppConfirm('This plan cannot be applied. '+errors.slice(0,3).map(f=>f.message).join(' ')+' Review seating instead?',()=>{el('seatingCandidateModal').classList.remove('show');SeatReview.open();});return;}
+    try{
+      const copy=ClassroomEngine.fresh();
+      for(const o of ClassroomEngine.seats(copy))if(!o.manual&&!o.locked)o.assignedStudentId=candidate.assignment[o.cellKey]||null;
+      ClassroomTeam.checkItems(copy);
+    }catch(e){setLiveStatusMessage(e.message);return;}
     pushUndoSnapshot('Before applying seating option');
     Object.values(state.cells).forEach(cell => {
       if (cell.type !== 'seat' || cell.manual) return;

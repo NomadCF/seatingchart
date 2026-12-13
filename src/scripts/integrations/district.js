@@ -690,50 +690,9 @@ const DistrictIntegrationsV57 = (() => {
   }
 
   function safeStudentPackage(preset) {
-    persistActiveClass();
-    const profile = readOnlyPackageProfile(preset);
-    const source = deepClone(activeClassRecord() || {});
-    const idMap = new Map();
-    source.students = (source.students || []).map((student, index) => {
-      const nextId = profile.anonymous ? `student-${index + 1}` : `shared-${index + 1}`;
-      idMap.set(String(student.id), nextId);
-      const publicNote = profile.publicNotes ? studentNoteValue(student, 'public') : '';
-      const substituteNote = profile.substituteNotes ? studentNoteValue(student, 'substitute') : '';
-      return {
-        id: nextId,
-        firstName: profile.anonymous ? 'Student' : student.firstName,
-        lastName: profile.anonymous ? String(index + 1) : student.lastName,
-        nickName: profile.anonymous ? '' : student.nickName,
-        grade: profile.grade ? student.grade : '',
-        notesPublic: publicNote,
-        notesSubstitute: substituteNote,
-        notesPrivate: '',
-        noteCategories: { public: publicNote, substitute: substituteNote, private: '' }
-      };
-    });
-    Object.values(source.cells || {}).forEach(cell => {
-      if (cell.assignedStudentId) cell.assignedStudentId = idMap.get(String(cell.assignedStudentId)) || null;
-      cell.anchorGroupIds = [];
-      cell.zoneIds = [];
-    });
-    (source.freeformLayout?.objects || []).forEach(object => {
-      if (object.assignedStudentId) object.assignedStudentId = idMap.get(String(object.assignedStudentId)) || null;
-      object.anchorGroupIds = [];
-      object.zoneIds = [];
-      object.groupId = '';
-    });
-    source.groups = [];
-    source.zones = [];
-    source.rosterArchive = [];
-    source.seatingPlans = [];
-    source.importProfiles = [];
-    source.snapshots = [];
-    if (profile.roomOnly) {
-      source.students = [];
-      Object.values(source.cells || {}).forEach(cell => { cell.assignedStudentId = null; });
-      (source.freeformLayout?.objects || []).forEach(object => { object.assignedStudentId = null; });
-    }
-    return source;
+    const cls=ModernizationSuite.sanitizedShareDocument(preset).class;
+    cls.students.forEach(s=>{s.notesPrivate='';s.noteCategories={public:s.notesPublic||'',substitute:s.notesSubstitute||'',private:''};});
+    return cls;
   }
 
   function readOnlyClassToken(value, fallback = 'empty') {

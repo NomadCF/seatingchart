@@ -89,7 +89,7 @@ const ClassroomWorkflowV53 = (() => {
       : `${roster.length} on roster · Attendance off`;
     el('todayDate').textContent = new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
     el('todayEarlier').textContent = priorDay
-      ? `Attendance from ${saved.date} is still active. End that day to start fresh, or save these marks for today.` : '';
+      ? `Attendance from ${saved.date} is from a previous day. End that day to start fresh, or save these marks for today.` : '';
     el('todayFeedback').textContent = message;
     el('restoreMasterFromTodayBtn').disabled = !saved.active || !saved.masterAssignments;
     el('clearTodayModeBtn').disabled = !(saved.active || saved.guestStudentIds.length || saved.absentStudentIds.length || saved.note);
@@ -188,6 +188,7 @@ const ClassroomWorkflowV53 = (() => {
     }
     today.active = enabled;
     state.todaySession = today;
+    if(enabled)DailyClass.recordAttendance(today);
     const feedback = message || (enabled ? 'Attendance saved. Absent students are excluded from seating.' : 'Attendance paused. Saved marks are kept until you end the day.');
     renderAll();
     renderTodayModal(feedback);

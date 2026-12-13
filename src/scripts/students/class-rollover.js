@@ -57,7 +57,7 @@
       rosterArchive: [], archived: false, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
     });
     next.roomLink='';next.nextRotation='';next.rotationDays=0;next.rotationHistory=[];next.temporarySeats=null;
-    next.teamLog=[];next.teamReservation=null;next.protectedNotes='';
+    next.teamLog=[];next.itemHolds=[];next.bell=null;next.daily=null;next.teamReservation=null;next.protectedNotes='';
     if(!copyRoster){
       next.seatingPlans=[];next.snapshots=[];next.rosterSourceGroups=[];next.rosterImportHistory=[];
       next.todaySession=normalizeTodaySession({});next.freeformLayout=ClassPeriods.cleanRoom(next.freeformLayout);

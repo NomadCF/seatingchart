@@ -83,12 +83,13 @@ function normalizeImportProfile(value, index = 0) {
 }
 
 function todaySessionActive() {
-  return Boolean(state.todaySession?.active);
+  const session=state.todaySession;
+  return Boolean(session?.active&&(!session.date||session.date===classroomDay()));
 }
 
 function seatingStudents() {
   const excluded = todaySessionActive() ? state.todaySession?.absentStudentIds : state.todaySession?.guestStudentIds;
   const absent = new Set((excluded || []).map(String));
-  return (state.students || []).filter(student => !student.archived && !absent.has(String(student.id)));
+  return (state.students || []).filter(student => !student.archived && (!student.todayGuest||todaySessionActive()) && !absent.has(String(student.id)));
 }
 

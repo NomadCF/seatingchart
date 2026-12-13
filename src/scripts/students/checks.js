@@ -3,7 +3,7 @@ function duplicateStudentFindings() {
   const byId = new Map();
   const byName = new Map();
   state.students.forEach(student => {
-    const id = String(student.id || '').trim().toLowerCase();
+    const id = String(student.schoolId || student.id || '').trim().toLowerCase();
     const name = studentFullName(student).trim().toLowerCase();
     if (id) byId.set(id, [...(byId.get(id) || []), student]);
     if (name) byName.set(name, [...(byName.get(name) || []), student]);

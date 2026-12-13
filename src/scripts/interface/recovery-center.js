@@ -23,7 +23,7 @@ const RecoveryCenter=(()=>{
       const now=byId.get(old.id);byId.delete(old.id);
       if(!now){rows.push(old.name+' · copy only');continue;}
       const changes=[];
-      for(const [label,fields] of Object.entries({Class:['name','bell','roomLink'],Roster:['students','rosterArchive'],Room:['freeformLayout','cells','customObjects'],Rules:['groups','zones'],Team:['teamLog'],Protected:['protectedNotes']})){
+      for(const [label,fields] of Object.entries({Attendance:['todaySession','daily'],Plans:['seatingPlans','temporarySeats','rotationHistory','rotationDays','nextRotation'],Class:['name','bell','roomLink','archived','academicYear','term','chartMeta'],Roster:['students','rosterArchive'],Room:['freeformLayout','cells','customObjects'],Rules:['groups','zones'],Team:['teamLog'],Protected:['protectedNotes']})){
         if(fields.some(k=>stableJsonStringify(now[k]??null)!==stableJsonStringify(old[k]??null)))changes.push(label);
       }
       if(changes.length)rows.push(now.name+' · '+changes.join(', '));
@@ -32,6 +32,8 @@ const RecoveryCenter=(()=>{
     return rows.join(' | ')||'No differences in the compared sections.';
   }
   async function open(){
+    await ensureAppSnapshotsLoaded();
+    const removed=appSnapshots().filter(r=>r.reason?.startsWith('recycle:'));
     const rows=await BrowserDataStore.recoveryRecords();
     const estimate=await navigator.storage?.estimate?.().catch(()=>null);
     const size=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.ceil(n/1024)+' KB';
@@ -52,8 +54,12 @@ const RecoveryCenter=(()=>{
       <p>Last Drive save · ${cfg.lastSavedAt?esc(new Date(cfg.lastSavedAt).toLocaleString()):'Unknown'}</p>
       <p>${rows.length} encrypted Drive copies · ${size(rows.reduce((n,r)=>n+r.size,0))}${estimate?.quota?' · '+size(Math.max(0,estimate.quota-estimate.usage))+' available for this site':''}</p>
       <p>Download a copy, then use Open save or backup to restore it. Files remain encrypted. Verification leaves your current class unchanged.</p>
+      <details><summary>Deleted items (${removed.length})</summary>
+      <p>Recover a whole period as an unlinked copy in this file. It includes roster data. Your snapshot limit applies.</p>
+      ${removed.map((r,i)=>`<p>${esc(r.name)} · ${new Date(r.createdAt).toLocaleString()} <button data-hub="recoverClass" data-i="${i}">Recover as copy</button></p>`).join('')}</details>
       <label>Copy password <input type="password" autocomplete="off" id="recoverySecret"></label>
       <div id="verifyStatus" role="status"></div><div class="hubCards">${cards||'No Drive recovery files on this device.'}</div>`,async(a,b)=>{
+      if(a==='recoverClass')return Recycle.recover(removed[b.dataset.i]?.id);
       if(a==='retry'){DriveRecovery.resume();return;}
       const row=rows[Number(b.dataset.i)],record=await DriveRecovery.read(row.id);
       if(!record||record.at!==row.at)throw Error('This copy changed. Reopen Data & recovery.');

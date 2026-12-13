@@ -3,13 +3,18 @@ function exportState(scope = 'all', options = {}) {
   const allClasses = deepClone(state.classes || []);
   const active = allClasses.find(cls => cls.id === state.activeClassId) || allClasses[0] || createClassRecord('Class 1');
   const classesToExport = scope === 'current' ? [active] : allClasses;
+  const roomTemplates=scope==='current'?[]:deepClone(state.roomTemplates||[]);
+  if(scope==='current'){
+    Object.assign(active,{roomLink:'',roomRevision:0,snapshots:[],itemHolds:[],teamReservation:null});
+    for(const student of [...active.students,...(active.rosterArchive||[])])student.personKey='';
+  }
   const activeId = scope === 'current' ? active.id : state.activeClassId;
   const activeForExport = classesToExport.find(cls => cls.id === activeId) || classesToExport[0] || active;
-  const collaborationAccess = collaborationAccessDocument();
-  const saveIdentity = nextSaveIdentity({ classes: classesToExport, activeClassId: activeForExport.id, roomTemplates: state.roomTemplates || [], collaborationAccess }, {
+  const collaborationAccess = scope==='current'?normalizeCollaborationAccess(null):collaborationAccessDocument();
+  const saveIdentity = nextSaveIdentity({ classes: classesToExport, activeClassId: activeForExport.id, roomTemplates, collaborationAccess }, {
     advanceRevision: options.advanceRevision === true,
-    baseIdentity: Object.prototype.hasOwnProperty.call(options, 'saveIdentityBase') ? options.saveIdentityBase : undefined,
-    commitIdentity: options.commitIdentity !== false
+    baseIdentity: scope==='current'?{}:Object.prototype.hasOwnProperty.call(options, 'saveIdentityBase') ? options.saveIdentityBase : undefined,
+    commitIdentity: scope!=='current'&&options.commitIdentity !== false
   });
   return JSON.stringify({
     format: SAVE_DOCUMENT_FORMAT,
@@ -23,17 +28,18 @@ function exportState(scope = 'all', options = {}) {
     saveIdentity,
     activeClassId: activeForExport.id,
     classes: classesToExport,
-    roomTemplates: deepClone(state.roomTemplates || []),
+    roomTemplates,
     collaborationAccess,
-    appSnapshots: appSnapshots(),
-    pageSettings: mergePageSettings(uiState.pageSettings),
-    preferences: { dismissedHintKeys: Array.from(loadDismissedHintKeys()) }
+    appSnapshots: scope==='current'?[]:appSnapshots(),
+    pageSettings: scope==='current'?{}:mergePageSettings(uiState.pageSettings),
+    preferences: scope==='current'?{}:{ dismissedHintKeys: Array.from(loadDismissedHintKeys()) }
   }, null, 2);
 }
 
 function importStateCore(json) {
   assertImportTextWithinLimits(json, 'save data');
   const parsed = assertSupportedSaveDocument(JSON.parse(json), 'save data');
+  Audience.stop();
   uiState.saveIdentity = parsed.saveIdentity || null;
   uiState.previewSaveIdentity = null;
   state.roomTemplates = (parsed.roomTemplates || []).map(normalizeRoomTemplateRecord);

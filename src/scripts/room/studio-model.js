@@ -152,7 +152,7 @@ const StudioModel = (() => {
     if(custom?.design){
       const spec=ItemDesigner.recipe(custom.design);
       const piece=make(spec.kind,x,y,rotation);
-      return Object.assign(piece,{designId:custom.type,label:custom.label,art:spec.art,width:spec.width,height:spec.height,
+      return Object.assign(piece,{...ItemDesigner.furnitureData(spec),designId:custom.type,label:custom.label,art:spec.art,width:spec.width,height:spec.height,
         x:x-spec.width/2,y:y-spec.height/2,capacity:piece.type==='table'?spec.capacity:0});
     }
     const [label,width,height]=furniture(kind) || [objectLabel(kind),180,112];

@@ -21,7 +21,7 @@ const SeatReview=(()=>{
     const {canvas,objects,physicalRoom:m}=room,w=canvas.width,h=canvas.height;
     const board=objects.find(o=>o.type==='board');
     const target=board?StudioModel.center(board):({left:{x:0,y:h/2},right:{x:w,y:h/2},bottom:{x:w/2,y:h}}[canvas.frontSide]||{x:w/2,y:0});
-    const tall=objects.filter(o=>['shelf','cabinet','wall'].includes(o.type));
+    const tall=objects.filter(o=>o.heightCm?o.heightCm>=120:['shelf','cabinet','wall'].includes(o.type));
     const paths=objects.filter(o=>['walkway','door','ada'].includes(o.type)).map(o=>({...StudioModel.bounds([o]),type:o.type}));
     return ClassroomEngine.seats(room).map((seat,i)=>{
       const center=StudioModel.center(seat),box=StudioModel.bounds([seat]),flags=[];
@@ -44,13 +44,20 @@ const SeatReview=(()=>{
     const info=E.rules(original);
     const descriptors=new Map(freeformObjectsSorted(before.slice()).map((s,i)=>[s.id,info[i]]));
     let proposed=null,choices=[];
+    const counts=roster.map(s=>[s,info.filter(d=>E.eligible(s,d)).length]);
+    const noSeats=counts.filter(([,count])=>!count).map(([s])=>esc(studentDisplay(s)));
+    const historyIds=new Map((activeClassRecord().rotationHistory?.at(-1)?.places||[]).map(p=>[p.id,p.student]));
+    const repeats=before.filter(o=>o.assignedStudentId&&historyIds.get(o.id)===o.assignedStudentId).length;
     const node=ClassroomHome.panel('Review seating',`
+      <p>${roster.length-waiting.length}/${roster.length} seated · ${alerts.filter(a=>a.severity==='bad').length} conflicts · ${alerts.filter(a=>a.severity!=='bad').length} warnings · ${repeats} repeated seats</p>
+      ${noSeats.length?'<p role="alert">No suitable desk in this room for '+noSeats.join(', ')+'. Review height, front, access and reserved places.</p>':''}
+      ${before.length<roster.length?'<p>Short by '+(roster.length-before.length)+' places.</p>':''}
       <div class="hubBar"><button data-hub="fix">Fix only conflicts & waiting</button>
       <select id="seatGroup" aria-label="Group to reshuffle"><option value="">Choose a group</option>${state.groups.map((g,i)=>'<option value="'+i+'">'+esc(g.name)+'</option>').join('')}</select>
       <button class="secondary" data-hub="subset">Preview group shuffle</button></div>
       <p>Locked places stay fixed. The repair preview keeps unaffected students in place.</p>
       <details id="roomInspection"><summary>Room access & sightlines</summary>
-      <p>Estimates to the first board or front midpoint. Check wall, cabinet and shelf heights in person. Door and route checks use bounding boxes. Confirm all clearances on site.</p>
+      <p>Estimates to the first board or front midpoint. Objects marked 120 cm or taller, plus walls, cabinets and shelves of unknown height, are flagged for review. Check in person. Door and route checks use bounding boxes. Confirm all clearances on site.</p>
       <div></div></details>
       <label>Student <select id="seatPerson">${roster.map((s,i)=>'<option value="'+i+'" '+(s.id===studentId?'selected':'')+'>'+esc(studentDisplay(s))+'</option>').join('')}</select></label>
       <div id="seatAlternatives"></div><section id="seatDiff" aria-live="polite"></section>

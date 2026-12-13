@@ -13,6 +13,7 @@ const BellSchedule=(()=>{
     persistActiveClass();
     const cls=activeClassRecord(),bell=normalize(cls.bell),esc=escapeHtml;
     const rooms=state.roomTemplates||[],classes=state.classes.filter(c=>!c.archived);
+    const physical=rooms.find(r=>r.id===cls.roomLink);
     const today=classes.map(c=>({c,at:start(c,date)})).filter(v=>v.at).sort((a,b)=>a.at.localeCompare(b.at));
     ClassroomHome.panel('Rooms & bell times',`<h3>${esc(cls.name)}</h3>
       <div class="hubBar"><label>School day<input type="date" id="bellDate" value="${esc(date)}"></label><button data-hub="day">Show day</button></div>
@@ -22,7 +23,9 @@ const BellSchedule=(()=>{
       <button data-hub="week">Save week</button></article>
       <article><h3>Exception for ${esc(date)}</h3><label>Start time · blank cancels class<input type="time" id="bellOverride" value="${bell.exceptions[date]??start(cls,date)}"></label>
       <button data-hub="exception">Set exception</button><button class="secondary" data-hub="reset">Use weekly time</button>
-      <h3>Shared rooms</h3><p>Linked periods share furniture. Each keeps its own roster and seats. Unlink in Periods & schedules.</p>
+      <h3>Shared rooms</h3>
+      ${physical?'<strong>'+esc(physical.name)+' · revision '+(physical.roomRevision||0)+'</strong><p>'+classes.filter(c=>c.roomLink===physical.id).map(c=>esc(c.name)).join(' · ')+'</p>'+
+        (physical.roomVersions||[]).map((v,i)=>'<button class="secondary" data-hub="prior" data-i="'+i+'">Restore revision '+v.revision+' · '+ClassroomEngine.seats(v.layout).length+' seats</button>').join(''):''}<p>Linked periods share furniture. Each keeps its own roster and seats. Unlink in Periods & schedules.</p>
       <label>Room name<input id="bellRoomName" maxlength="60"></label><button data-hub="create">Save current room and link</button>
       ${rooms.length?'<label>Start a new period in<select id="bellRoom">'+rooms.map((r,i)=>'<option value="'+i+'">'+esc(r.name)+' · '+classes.filter(c=>c.roomLink===r.id).length+' linked</option>').join('')+'</select></label><label>New class name<input id="bellName" maxlength="80"></label><button data-hub="join">Create in room</button>':''}</article></div>`,(a,b)=>{
       if(cls!==activeClassRecord()||uiState.visibilityMode||uiState.pageLocked)throw Error('Reopen the class.');
@@ -30,6 +33,10 @@ const BellSchedule=(()=>{
       if(a==='go'){ClassroomHome.close();switchClass(today[b.dataset.i].c.id);Classroom.navigate('chart');return;}
       const can=k=>SharedDriveCollaborationV64.currentUserCanEdit(k);
       if(!can('classes'))throw Error('Class management access required.');
+      if(a==='prior'){
+        if(!b.dataset.confirm){b.dataset.confirm='yes';b.textContent='Confirm restore for linked periods';return;}
+        ClassPeriods.restoreRoom(Number(b.dataset.i));return open(date);
+      }
       if(a==='create'||a==='join'){
         if(!can('room'))throw Error('Room access required.');
         ClassroomTeam.assertFree();
@@ -38,12 +45,12 @@ const BellSchedule=(()=>{
           if(!name||cls.roomLink)throw Error('Enter a room name and unlink any existing room first.');
           const id=uid('room-template');
           (state.roomTemplates??=[]).unshift(normalizeRoomTemplateRecord({id,name,layoutMode:'freeform',freeformLayout:ClassPeriods.cleanRoom(state.freeformLayout)}));
-          cls.roomLink=id;ClassPeriods.publish();
+          cls.roomLink=id;cls.roomRevision=0;ClassPeriods.publish();
         }else{
           const room=rooms[el('bellRoom').value];
           const next=ClassPeriods.create(el('bellName').value,'',false);
           state.customObjects=[];
-          applyRoomTemplate(room.id);next.roomLink=room.id;
+          applyRoomTemplate(room.id);next.roomLink=room.id;next.roomRevision=room.roomRevision||0;
         }
       }else{
         if(date!==el('bellDate').value)throw Error('Choose Show day after changing the date.');

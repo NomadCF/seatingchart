@@ -37,7 +37,7 @@
       const copy=E.fresh(),o=copy.objects.find(v=>v.id===item.id);
       if(!o)throw Error('The item changed. Reopen the designer.');
       locked(E.linked(copy,o));
-      E.resizeAround(o,draft.width,draft.height);o.label=label;o.art=draft.art;delete o.designId;
+      E.resizeAround(o,draft.width,draft.height);o.label=label;o.art=draft.art;Object.assign(o,ItemDesigner.furnitureData(draft));delete o.designId;
       if(o.type==='table')E.table(copy,o,draft.capacity);
       if(!StudioModel.constrain(E.linked(copy,o),copy.canvas))throw Error('Choose a smaller size or enlarge the room.');
       E.commit(copy,'Customize room item',true);room=E.fresh();select(get(o.id));render();
@@ -66,7 +66,7 @@
       const n=Number($('Capacity').value);
       if(resized||o.shape!==$('Shape').value||n!==E.chairs(room,o).length){
         o.shape=$('Shape').value;E.table(room,o,n);
-      }else for(const chair of E.chairs(room,o)){chair.surface=o.surface;chair.accessible=o.accessible;}
+      }else for(const chair of E.chairs(room,o)){chair.surface=o.surface;chair.accessible=o.accessible||!!o.chairPlan?.[E.chairs(room,o).indexOf(chair)]?.accessible;}
       select(o);
     }
     adjust(current());saveEdit('Edit room item');notify('Changes applied.');

@@ -73,7 +73,9 @@ function normalizeClassRecord(record, index = 0) {
     requirementPresets: Array.isArray(cls.requirementPresets) ? cls.requirementPresets.map(normalizeRequirementPreset) : [],
     ruleOverrides: Array.isArray(cls.ruleOverrides) ? cls.ruleOverrides.map(normalizeRuleOverride).filter(item => item.id) : [],
     retiredKeys:Array.from(new Set((Array.isArray(cls.retiredKeys)?cls.retiredKeys:[]).map(String))),
+    daily:DailyClass.normalize(cls.daily),
     bell:BellSchedule.normalize(cls.bell),
+    roomRevision:Math.max(0,Number(cls.roomRevision)||0),
     roomLink:String(cls.roomLink||'').slice(0,120),
     nextRotation:/^\d{4}-\d{2}-\d{2}$/.test(cls.nextRotation)?cls.nextRotation:'',
     rotationDays: Number.isInteger(cls.rotationDays)&&cls.rotationDays>0&&cls.rotationDays<=365?cls.rotationDays:0,
@@ -81,6 +83,7 @@ function normalizeClassRecord(record, index = 0) {
     temporarySeats:Array.isArray(cls.temporarySeats?.places)?deepClone(cls.temporarySeats):null,
     protectedNotes: typeof cls.protectedNotes==='string'?cls.protectedNotes:'',
     teamLog: Array.isArray(cls.teamLog)?cls.teamLog.filter(e=>e&&typeof e.text==='string'&&typeof e.author==='string').slice(-80):[],
+    itemHolds:(Array.isArray(cls.itemHolds)?cls.itemHolds:[]).filter(h=>h&&typeof h.id==='string'&&h.until>Date.now()&&h.until<=Date.now()+600000),
     teamReservation: cls.teamReservation?.until>Date.now()?cls.teamReservation:null,
     guidedPractice: Boolean(cls.guidedPractice),
     guidedLessonId: String(cls.guidedLessonId || '').slice(0, 80),
@@ -136,6 +139,7 @@ function persistActiveClass() {
 }
 
 function applyClassToState(classId, { restoreGeometrySession = true } = {}) {
+  if(classId!==state.activeClassId)Audience.stop();
   const cls = (state.classes || []).find(item => item.id === classId) || state.classes?.[0];
   if (!cls) return;
   state.activeClassId = cls.id;
@@ -296,8 +300,8 @@ function duplicateActiveClass() {
   if (!cls) return;
   const copy = normalizeClassRecord(deepClone(cls));
   copy.id = uid('class');
-  Object.assign(copy,{bell:null,roomLink:'',nextRotation:'',rotationDays:0,rotationHistory:[],temporarySeats:null,
-    teamLog:[],teamReservation:null,archived:false});
+  Object.assign(copy,{daily:null,bell:null,roomLink:'',nextRotation:'',rotationDays:0,rotationHistory:[],temporarySeats:null,
+    teamLog:[],itemHolds:[],teamReservation:null,archived:false});
   copy.name = `${cls.name} Copy`;
   copy.createdAt = new Date().toISOString();
   copy.updatedAt = new Date().toISOString();
@@ -313,13 +317,15 @@ function deleteActiveClass() {
   }
   const cls = activeClassRecord();
   if (!cls) return;
-  showInAppConfirm(`Delete "${cls.name}" and everything inside it? Students, groups, seats, locks, anchors, and placements.`, () => {
+  showInAppConfirm(`Delete "${cls.name}" and everything inside it? Students, groups, seats, locks, anchors, and placements. An encrypted snapshot will be retained.`, async () => {
+    try{await Recycle.before('class');}catch(err){setLiveStatusMessage(err.message);return;}
+    pushUndoSnapshot('Delete class');
     const currentIndex = state.classes.findIndex(item => item.id === cls.id);
     state.classes = state.classes.filter(item => item.id !== cls.id);
     const next = state.classes[Math.max(0, currentIndex - 1)] || state.classes[0];
     applyClassToState(next.id);
     renderAll();
-    setLiveStatusMessage('Class deleted.');
+    scheduleLinkedAutoSave();setLiveStatusMessage('Class deleted.');
   }, {
     title: 'Delete Class?',
     confirmText: 'Delete Class',

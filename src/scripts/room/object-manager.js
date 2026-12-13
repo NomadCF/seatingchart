@@ -40,7 +40,14 @@ function renameCustomObject(type, newLabel) {
 function deleteCustomObject(type) {
   const item = state.customObjects.find(obj => obj.type === type);
   if (!item) return;
-  showInAppConfirm(`Delete custom object "${item.label}"? Any cells using it will become empty space.`, () => {
+  showInAppConfirm(`Delete custom object "${item.label}"? Any cells using it will become empty space. An encrypted recovery snapshot will be kept.`, async () => {
+    try{
+      ClassroomTeam.assertFree();
+      await Recycle.before('design');
+      if(!state.customObjects.includes(item))return;
+      ClassroomTeam.assertFree();
+    }catch(err){setLiveStatusMessage(err.message);return;}
+    pushUndoSnapshot('Delete custom object');
     state.customObjects = state.customObjects.filter(obj => obj.type !== type);
     Object.values(state.cells).forEach(cell => {
       if (cell.type === type) {
@@ -52,6 +59,7 @@ function deleteCustomObject(type) {
     });
     renderAll();
     renderCustomObjectManager();
+    scheduleLinkedAutoSave();
     setLiveStatusMessage(`Deleted custom object ${item.label}.`);
   }, {
     title: 'Delete Custom Object?',

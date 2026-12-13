@@ -28,6 +28,7 @@
         <p>${E.hits(room).size} items overlap. Check walking space and accessibility in the actual classroom.</p></div>`;
     }
     if(page==='share')return cards([
+      ['audience','Project & substitute','Preview a separate window or encrypted copy.','share'],
       ['drive-files','Drive classrooms','Open my classrooms and files shared with me.','save'],
       ['team-log','Team activity','Comments, suggestions, room reservations and seating history.','list'],
       ['drive-team','Work together','Follow saved changes, see editors or review a conflict.','share'],
@@ -117,6 +118,7 @@
       const group=index?String(index-1):'';
       return btn('filterTools-'+group,name,'','',`aria-pressed="${toolGroup===group}"`);
     }).join('');
-    return `<div class="cp-panel cp-tool-filters">${find('ToolSearch','Search tools, e.g. grade or testing')}<div class="cp-actions">${filters}</div></div>
+    const pins=WorkspaceOptions.pins().map(a=>entries.get(a)).filter(Boolean);
+    return `${!toolQuery&&!toolGroup&&pins.length?'<section class="cp-panel"><h2>Shortcuts</h2>'+cards(pins)+'</section>':''}<div class="cp-panel cp-tool-filters">${find('ToolSearch','Search tools, e.g. grade or testing')}<div class="cp-actions">${filters}</div></div>
       <div id="cpToolList" aria-live="polite">${toolResults()}</div>`;
   }

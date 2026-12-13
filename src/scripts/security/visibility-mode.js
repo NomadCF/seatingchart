@@ -112,6 +112,7 @@ function enterVisibilityMode() {
     hideDesignModeTooltip();
     applyDesignModeUi();
   }
+  Audience.stop();
   uiState.visibilityMode = true;
   window.Classroom?.conceal();
   document.getElementById('v4CommandPalette')?.classList.remove('show');

@@ -65,12 +65,13 @@ test('Screen and dialog geometry',async({browser,baseURL},info)=>{
    openStudentEditModal('123456789',{needsOnly});scan(needsOnly?'needs':'editor',el('studentEditModal'));closeStudentEditModal();
   }
   activeClassRecord().protectedNotes=await encryptTextWithSecret('[]','geometry-key','private-notes');
-  for(const [name,open] of Object.entries({daily:()=>DailyClass.open(),bells:()=>BellSchedule.open(),profile:()=>Enrollment.open('123456789'),archive:()=>Enrollment.open(),home:()=>ClassroomHome.open(),team:()=>ClassroomTeam.open(),review:()=>SeatReview.open(),roll:()=>RollCall.open(),periods:()=>ClassPeriods.open(),recovery:()=>RecoveryCenter.open(),designer:()=>ItemDesigner.open({guard(){}}),privacy:()=>ClassPrivacy.view()})){
+  for(const [name,open] of Object.entries({directory:()=>StudentDirectory.open(),linkedProfile:()=>StudentDirectory.profile(state.activeClassId,'123456789'),audience:()=>Audience.open(),preferences:()=>WorkspaceOptions.open(),daily:()=>DailyClass.open(),bells:()=>BellSchedule.open(),profile:()=>Enrollment.open('123456789'),archive:()=>Enrollment.open(),home:()=>ClassroomHome.open(),team:()=>ClassroomTeam.open(),review:()=>SeatReview.open(),roll:()=>RollCall.open(),periods:()=>ClassPeriods.open(),recovery:()=>RecoveryCenter.open(),designer:()=>ItemDesigner.open({guard(){}}),privacy:()=>ClassPrivacy.view()})){
    await open();
    if(name==='designer'){
     for(const d of document.querySelectorAll('#itemStudio details'))d.open=true;
     el('itemShape').value='Rectangle';document.querySelector('[data-hub=addLayer]').click();
    }
+   if(name==='preferences'||name==='recovery'||name==='audience')for(const d of document.querySelectorAll('#classroomHub details'))d.open=true;
    scan(name+'Dialog',document.querySelector('dialog[open]')||document);ClassroomHome.close();
   }
   const launch={

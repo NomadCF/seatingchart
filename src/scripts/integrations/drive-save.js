@@ -79,7 +79,7 @@ async function createDriveClassCopy() {
     copy.roomTemplates = [];
     copy.appSnapshots = [];
     copy.classes[0].snapshots = [];
-    Object.assign(copy.classes[0],{retiredKeys:[],bell:null,roomLink:'',rotationHistory:[],temporarySeats:null,nextRotation:'',rotationDays:0});
+    Object.assign(copy.classes[0],{retiredKeys:[],daily:null,itemHolds:[],bell:null,roomLink:'',rotationHistory:[],temporarySeats:null,nextRotation:'',rotationDays:0});
     copy.classes[0].teamLog=[];
     copy.classes[0].teamReservation=null;
     copy.classes[0].rosterArchive = [];

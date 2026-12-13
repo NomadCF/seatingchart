@@ -439,25 +439,10 @@ const SharedDriveCollaborationV64 = (() => {
   }
 
   function viewerClassData(preset = 'substitute') {
-    persistActiveClass();
-    const source = cloneJsonValue(activeClassRecord() || {});
-    const includeNames = preset !== 'anonymous' && preset !== 'room';
-    const includeSubNotes = preset === 'substitute';
-    const students = preset === 'room' ? [] : (source.students || []).map((student, index) => ({
-      id: String(student.id || `student-${index + 1}`),
-      firstName: includeNames ? String(student.firstName || '') : `Student ${index + 1}`,
-      lastName: includeNames ? String(student.lastName || '') : '',
-      nickname: includeNames ? String(student.nickname || '') : '',
-      grade: '', studentId: '', notesPublic: '', notesPrivate: '',
-      notesSubstitute: includeSubNotes ? String(student.notesSubstitute || '') : ''
-    }));
-    return {
-      format: VIEWER_FORMAT, app: APP_NAME, version: APP_REVISION, createdAt: new Date().toISOString(), preset,
-      class: {
-        id: source.id, name: source.name, rows: source.rows, cols: source.cols, layoutMode: source.layoutMode,
-        cells: cloneJsonValue(source.cells || {}), freeformLayout: cloneJsonValue(source.freeformLayout || {}), students
-      }
-    };
+    const cls=ModernizationSuite.sanitizedShareDocument(preset).class;
+    cls.students=cls.students.map(s=>({id:s.id,firstName:s.firstName,lastName:s.lastName,nickname:s.nickName,
+      notesSubstitute:preset==='substitute'?s.notesSubstitute:''}));
+    return {format:VIEWER_FORMAT,app:APP_NAME,version:APP_REVISION,createdAt:new Date().toISOString(),preset,class:cls};
   }
 
   async function encryptedViewerPayload(password, preset) {
@@ -472,7 +457,7 @@ const SharedDriveCollaborationV64 = (() => {
     const secret = DistrictIntegrationsV57.confirmedViewerPassword(password, confirm);
     const folderId = await ensureGoogleDriveAppFolder();
     const payload = await encryptedViewerPayload(secret, preset);
-    const classPart = String(activeClassName() || 'class').replace(/[^a-z0-9._ -]+/gi, '-').replace(/\s+/g, '-').slice(0, 50);
+    const classPart = String(['room','anonymous'].includes(preset)?'room':activeClassName() || 'class').replace(/[^a-z0-9._ -]+/gi, '-').replace(/\s+/g, '-').slice(0, 50);
     const metadata = { name: `${classPart}-encrypted-viewer.json`, mimeType: 'application/json', parents: folderId ? [folderId] : undefined, appProperties: { app: GOOGLE_DRIVE_APP_PROPERTY, kind: VIEWER_KIND, encrypted: 'true', viewerFormat: VIEWER_FORMAT, appVersion: APP_REVISION } };
     if (!metadata.parents) delete metadata.parents;
     const { boundary, body } = googleDriveMultipartBody(metadata, payload, 'application/json');

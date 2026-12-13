@@ -132,6 +132,7 @@ async function secureLockWithSecret(secret, source = 'page-pin') {
     uiState.lockedSnapshotEncrypted = encrypted;
     wipeInMemoryChartDataForLock();
     if (activeEncryptionKey) clearSessionEncryptionKeyFromMemory();
+    Audience.stop();
     uiState.pageLocked = true;
     document.body.classList.add('page-locked');
     clearPageLockError();

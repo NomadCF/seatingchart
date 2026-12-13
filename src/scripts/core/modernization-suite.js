@@ -152,6 +152,7 @@ const ModernizationSuite = (() => {
     quickCreateFreeformGroup,
     ungroupFreeformSelection,
     toggleSelectedFreeformGroupLock,
+    sanitizedShareDocument,
     openSafeShare: () => { renderSafeSharePresets(); el('safeShareModal')?.classList.add('show'); }
   });
 })();

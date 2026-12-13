@@ -719,7 +719,7 @@ window.PlanningToolsV66 = (() => {
     const conflicts = filters.has('conflict')
       ? new Set(evaluateCurrentRuleViolations().flatMap(item => item.studentIds || []).map(String))
       : new Set();
-    const absent = filters.has('absent') ? new Set((state.todaySession?.absentStudentIds || []).map(String)) : new Set();
+    const absent = filters.has('absent') && todaySessionActive() ? new Set((state.todaySession?.absentStudentIds || []).map(String)) : new Set();
     cards.forEach(card => {
       const student = students.get(card.dataset.studentId);
 

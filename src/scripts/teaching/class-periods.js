@@ -20,28 +20,74 @@ const ClassPeriods=(()=>{
     next.freeformLayout=cleanRoom(source.freeformLayout);
     next.cells=Object.fromEntries(Object.entries(source.cells).map(([k,v])=>[k,{row:v.row,col:v.col,type:v.type,assignedStudentId:null,manual:false,anchorGroupIds:[],zoneIds:[]}]));
     next.customObjects=deepClone(source.customObjects);
-    if(linked)next.roomLink=source.roomLink ||= uid('space');
+    if(linked){
+      if(!source.roomLink)source.roomLink=uid('space');
+      const room=ensureRoom(source);
+      next.roomLink=room.id;next.roomRevision=source.roomRevision;
+    }
     state.classes.push(next);
     switchClass(next.id);
     return next;
+  }
+  function ensureRoom(cls){
+    const rooms=state.roomTemplates??=[];
+    let room=rooms.find(r=>r.id===cls.roomLink);
+    if(!room){
+      room=normalizeRoomTemplateRecord({id:cls.roomLink,name:cls.name+' room',layoutMode:'freeform',
+        freeformLayout:cleanRoom(cls.freeformLayout),rows:cls.rows,cols:cls.cols,customObjects:cls.customObjects});
+      rooms.push(room);cls.roomRevision=0;
+    }
+    return room;
+  }
+  function restoreRoom(index){
+    const cls=activeClassRecord();
+    if(!cls?.roomLink||!SharedDriveCollaborationV64.currentUserCanEdit('room'))throw Error('Room access required.');
+    const version=ensureRoom(cls).roomVersions[index];
+    if(!version)throw Error('Reopen room history.');
+    const layout=cleanRoom(version.layout),live=engine().fresh();
+    const byId=new Map(live.objects.map(o=>[o.id,o]));
+    const ids=new Set(engine().seats(layout).map(o=>o.id));
+    if(engine().seats(live).some(o=>o.assignedStudentId&&!ids.has(o.id)))throw Error('Clear affected seats before restoring.');
+    overlay(layout,live,byId);layout.zones=state.zones;
+    engine().commit(layout,'Restore physical room',true);
+  }
+  function overlay(copy,dest,existing){
+    for(const o of copy.objects){
+      const prev=existing.get(o.id);
+      if(prev)for(const key of ['assignedStudentId','manual','locked','comment','anchorGroupIds','zoneIds'])o[key]=deepClone(prev[key]??o[key]);
+    }
+    for(const key of ['activityLayouts','testingMode','stationRotations','roomHistory'])copy[key]=dest[key];
   }
   function peers(cls){
     return cls?.roomLink?state.classes.filter(other=>!other.archived&&other!==cls&&other.roomLink===cls.roomLink):[];
   }
   function validate(layout) {
+    ClassroomTeam.checkItems(layout);
+    const cls=activeClassRecord(),room=state.roomTemplates?.find(r=>r.id===cls?.roomLink);
+    if(cls?.roomLink&&cls.archived)throw Error('Restore or unlink this archived period first.');
+    if(room&&Number(cls.roomRevision||0)!==Number(room.roomRevision||0))throw Error('Room revision changed. Reopen the current planner or unlink this period.');
     const ids=new Set(engine().seats(layout).map(o=>o.id));
     for(const other of peers(activeClassRecord())) {
-      ClassroomTeam.assertFree(other);
+      ClassroomTeam.assertFree(other);ClassroomTeam.checkItems(layout,other,true);
       if(engine().seats(other.freeformLayout).some(s=>s.assignedStudentId&&!ids.has(s.id)))throw Error('A desk is occupied in '+other.name+'. Clear it there or unlink that period first.');
     }
   }
   function publish(){
     const cls=activeClassRecord(),others=peers(cls);
-    const room=state.roomTemplates?.find(t=>t.id===cls.roomLink);
+    if(cls.roomLink)for(const c of state.classes){
+      if(c.archived&&c.roomLink===cls.roomLink)c.roomLink='';
+    }
+    const room=cls.roomLink?ensureRoom(cls):null;
     if(!others.length&&!room)return;
     validate(state.freeformLayout);
     if(room){
-      room.freeformLayout=cleanRoom(state.freeformLayout);
+      const layout=cleanRoom(state.freeformLayout);
+      if(stableJsonStringify(layout)!==stableJsonStringify(room.freeformLayout)){
+        room.roomVersions=[...(room.roomVersions||[]),{revision:room.roomRevision||0,time:Date.now(),layout:cleanRoom(room.freeformLayout)}].slice(-3);
+        room.roomRevision=(room.roomRevision||0)+1;
+      }
+      cls.roomRevision=room.roomRevision||0;
+      room.freeformLayout=layout;
       room.rows=state.rows;room.cols=state.cols;
       room.cells=Object.fromEntries(Object.entries(state.cells).map(([k,v])=>[k,{row:v.row,col:v.col,type:v.type,assignedStudentId:null,manual:false,anchorGroupIds:[],zoneIds:[]}]));
       room.customObjects=deepClone(state.customObjects);room.zones=[];
@@ -50,11 +96,7 @@ const ClassPeriods=(()=>{
       const dest=other.freeformLayout;
       const existing=new Map(dest.objects.map(o=>[o.id,o]));
       const copy=cleanRoom(state.freeformLayout);
-      for(const o of copy.objects){
-        const prev=existing.get(o.id);
-        for(const key of ['assignedStudentId','manual','locked','comment','anchorGroupIds','zoneIds'])if(prev)o[key]=prev[key];
-      }
-      for(const key of ['activityLayouts','testingMode','stationRotations','roomHistory'])copy[key]=dest[key];
+      overlay(copy,dest,existing);other.roomRevision=cls.roomRevision;
       other.freeformLayout=copy;
       other.rows=state.rows;other.cols=state.cols;
       const seats=new Map(engine().seats(copy).map(o=>[o.cellKey,o]));
@@ -104,7 +146,7 @@ const ClassPeriods=(()=>{
       !CrossTabCoordinator.canWrite({announce:false})||!SharedDriveCollaborationV64.currentUserCanEdit('seating')||
       document.querySelector('dialog[open],.modal-backdrop.show')||document.activeElement?.matches('input,textarea,select'))return;
     const cls=activeClassRecord(),day=classroomDay();
-    if(!cls||cls.archived||state.todaySession?.active)return;
+    if(!cls||cls.archived||todaySessionActive())return;
     try{
       if(cls.temporarySeats){
         if(cls.temporarySeats.end<day){restore();setLiveStatusMessage('Regular seating restored.');}
@@ -164,7 +206,7 @@ const ClassPeriods=(()=>{
       if(a==='hold')temporary(el('periodEnd').value);
       if(a==='restore')restore();
       if(a==='keep')cls.temporarySeats=null;
-      if(a==='rotate'){if(held||state.todaySession?.active)throw Error('End temporary seating and attendance first.');rotate();}
+      if(a==='rotate'){if(held||todaySessionActive())throw Error('End temporary seating and attendance first.');rotate();}
       if(a==='off'){cls.nextRotation='';cls.rotationDays=0;}
       if(a==='schedule'){
         const days=Number(el('rotateDays').value),date=el('rotateDate').value;
@@ -177,5 +219,5 @@ const ClassPeriods=(()=>{
   }
   window.addEventListener('focus',()=>setTimeout(check,1000));
   setInterval(check,60000);
-  return {open,create,validate,publish,check,temporary,restore,rotate,carry,cleanRoom};
+  return {open,create,restoreRoom,validate,publish,check,temporary,restore,rotate,carry,cleanRoom};
 })();

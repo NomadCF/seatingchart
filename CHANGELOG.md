@@ -1,3 +1,51 @@
+## 11.0.0 - 2026-12-13
+
+Connect student profiles, attendance, room revisions, seating rules, daily teaching, projection and recovery across the planner.
+
+## 10.9.0 - 2026-12-13
+
+Recover deletions into independent periods and check linked rooms before partial restores.
+
+## 10.8.0 - 2026-12-13
+
+Add device display preferences, shortcuts, recent undo history, resizable panels and unsaved draft warnings.
+
+## 10.7.0 - 2026-12-13
+
+Preview a separate audience window, hide it instantly and create encrypted read-only substitute charts using current attendance.
+
+## 10.6.0 - 2026-12-13
+
+Connect daily attendance, bell times, safe partners, persistent jobs, timed activities and participation history.
+
+## 10.5.0 - 2026-12-13
+
+Honor one-way separation rules in either order. Check capacity and hard constraints before applying generated placements.
+
+## 10.4.0 - 2026-12-13
+
+Add numbered custom table places, per-chair accessibility, physical height, text, opacity, vertical reflection and layer distribution.
+
+## 10.3.0 - 2026-12-13
+
+Find students across periods, link profiles explicitly and review needs before enrollment. Keep local notes separate.
+
+## 10.2.0 - 2026-12-13
+
+Reserve individual room items, identify your own moves, check version differences and use one privacy filter for Drive viewers.
+
+## 10.1.0 - 2026-12-13
+
+Version physical rooms separately from assignments, retain three geometry revisions and block stale edits.
+
+## 10.0.2 - 2026-12-13
+
+Build limited shares from explicit fields, preview recipient data and keep class downloads independent of the live save revision.
+
+## 10.0.1 - 2026-12-13
+
+Isolate single-class and room downloads, protect archived rooms and sealed notes, honor attendance dates and compare plans and attendance.
+
 ## 10.0.0 - 2026-12-13
 
 Bring room scheduling, design tools, daily teaching, enrollment and recovery into the classroom workflow. Keep the single-file offline build.

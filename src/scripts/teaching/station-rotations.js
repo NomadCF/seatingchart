@@ -610,7 +610,7 @@ window.StationRotationsV702 = (() => {
       : selected > 24 ? 'Choose up to 24 stations per rotation.' : '';
     modal.querySelector('#stationRotationsV702CreateBtn').disabled = Boolean(reason);
     modal.querySelector('#rotationSetupHelp').innerHTML = reason ?
-      `${reason} ${!count || candidates.length<2 ? `<button type="button" id="rotationSetupBtn" class="secondary">${!count?(state.todaySession.active?'Attendance':'Add students'):'Room designer'}</button>`:''}` :
+      `${reason} ${!count || candidates.length<2 ? `<button type="button" id="rotationSetupBtn" class="secondary">${!count?(todaySessionActive()?'Attendance':'Add students'):'Room designer'}</button>`:''}` :
       `${count} present · ${selected} stations selected · up to ${max} team${max===1?'':'s'}`;
     modal.querySelector('#rotationSetupFields').hidden = !count || candidates.length<2;
   }
@@ -640,7 +640,7 @@ window.StationRotationsV702 = (() => {
       if (event.target === modal) { closeModal(); return; }
       if (event.target?.id === 'rotationSetupBtn') {
         closeModal();
-        const action = activeStudents().length?'nav-design':state.todaySession.active?'today':'add';
+        const action = activeStudents().length?'nav-design':todaySessionActive()?'today':'add';
         if (!window.Classroom.dailyAction(action)) ProductExperience.setWorkflow(action==='nav-design'?'room':'setup');
         return;
       }

@@ -48,6 +48,7 @@ function pushUndoSnapshotCore(reason = 'change') {
   const snap = createHistorySnapshot();
   if (uiState.undoStack[uiState.undoStack.length - 1] === snap) return;
   uiState.lastUndoReason = reason;
+  WorkspaceOptions.describe(snap,reason);
   uiState.undoStack.push(snap);
   if (uiState.undoStack.length > 60) uiState.undoStack.shift();
   uiState.redoStack = [];

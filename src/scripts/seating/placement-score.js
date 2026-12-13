@@ -121,7 +121,7 @@
           doorDistance: distanceToType(center, 'door'),
           windowDistance: distanceToType(center, 'window'),
           surface:obj.surface||'standard',nearAda: !!obj.accessible || distanceToType(center, 'ada') <= 1.5 || (obj.zoneIds || []).some(id => accessibleZoneIds.has(String(id))),
-          freeform: true
+          tableRef:obj.tableRef||'',freeform: true
         };
       });
     }

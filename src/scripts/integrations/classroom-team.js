@@ -7,12 +7,27 @@ const ClassroomTeam=(()=>{
   const log=()=>activeClassRecord().teamLog ||= [];
   function add(entry){
     const items=log();
-    items.push({id:uid('entry'),author:actor(),at:Date.now(),...entry});
+    items.push({id:uid('entry'),author:actor(),by:token(),at:Date.now(),...entry});
     if(items.length>80)items.splice(0,items.length-80);
   }
   function assertFree(cls=activeClassRecord()){
     const lock=cls?.teamReservation;
     if(lock?.until>Date.now()&&lock.by!==token())throw Error('Room reserved by '+lock.author+' until '+new Date(lock.until).toLocaleTimeString());
+  }
+  const held=cls=>(cls?.itemHolds||[]).filter(h=>h.until>Date.now());
+  function checkItems(layout,cls=activeClassRecord(),geometryOnly=false){
+    const locks=held(cls).filter(h=>h.by!==token());
+    if(!locks.length)return;
+    const old=cls===activeClassRecord()?state.freeformLayout:cls.freeformLayout;
+    const index=new Map(layout.objects.map(o=>[o.id,o]));
+    for(const lock of locks){
+      const before=old.objects.find(o=>o.id===lock.id),after=index.get(lock.id);
+      if(!before)continue;
+      const keys=['x','y','width','height','rotation','type','tableRef','label','capacity','art','shape','heightCm','chairPlan','accessible','surface','designId','groupId'];
+      if(!geometryOnly)keys.push('assignedStudentId','locked','manual');
+      if(!after||keys.some(k=>stableJsonStringify(before[k]??null)!==stableJsonStringify(after[k]??null)))
+        throw Error('Item reserved by '+lock.author+'. Reopen Team activity after release.');
+    }
   }
   function record(layout,reason){
     if(uiState.visibilityMode||!activeClassRecord())return;
@@ -51,23 +66,41 @@ const ClassroomTeam=(()=>{
     const items=[...log()].reverse();
     const lock=cls.teamReservation?.until>Date.now()?cls.teamReservation:null;
     const node=ClassroomHome.panel('Team activity',`<h3>${esc(cls.name)}</h3>
+      <p>${esc(googleDriveConfig().fileName||'Local planner')} · ${esc(uiState.driveSyncLabel||'No active transfer')} · ${esc(uiState.driveVersionNotice||APP_REVISION)}</p>
+      <div class="hubBar"><button class="secondary" data-hub="access">Sharing & permissions</button><button class="secondary" data-hub="follow">Work together</button></div>
       ${cls.protectedNotes?'<button data-hub="notes">Protected notes</button>':''}
       <p>Editing access · ${['classes','setup','room','seating','save'].filter(k=>SharedDriveCollaborationV64.currentUserCanEdit(k)).join(', ')||'View only'}. Decisions record agreement. Apply agreed changes in the chart.</p>
       <p>${lock?'Room reserved by '+esc(lock.author)+' until '+new Date(lock.until).toLocaleTimeString():'Reserve the layout for 10 minutes during a redesign. Other editors see the reservation after syncing.'}</p>
       <button data-hub="reserve">${lock?'Release reservation':'Reserve room'}</button>
       <label>Discuss <select id="teamTarget">${targets.map(([,label],i)=>'<option value="'+i+'">'+esc(label)+'</option>').join('')}</select></label>
+      <button class="secondary" data-hub="itemHold">Reserve or release selected room item</button>
+      <p>${held(cls).map(h=>esc(h.author)+' · '+esc(targets.find(([k])=>k==='Room:'+h.id)?.[1]||'Item')+' until '+new Date(h.until).toLocaleTimeString()).join(' / ')||'Select a Room item above to reserve it for 10 minutes. Reservations follow saved changes.'}</p>
       <textarea id="teamMessage" maxlength="500" placeholder="Leave a comment for the teaching team"></textarea>
       <div class="hubBar"><button data-hub="comment">Post comment</button><button class="secondary" data-hub="suggestion">Suggest a change</button></div>
       <p>Comments are included in the encrypted planner. Save to Drive to share them.</p>
       <div class="hubBar"><input id="teamSearch" type="search" placeholder="Search team activity" aria-label="Search team activity"><label><input type="checkbox" id="teamOpenOnly"> Unresolved discussions</label></div>
-      <div class="hubCards" id="teamEntries">${items.map((e,i)=>`<article><strong style="color:${color(String(e.author))}">${esc(e.author)}</strong><small>${new Date(e.at).toLocaleString()}</small><b>${esc(e.subject||'Chart')}</b><span>${esc(e.text)}</span>
+      <div class="hubCards" id="teamEntries">${items.map((e,i)=>`<article><strong style="color:${color(String(e.author))}">${esc(e.author)}${e.by===token()?" · You":""}</strong><small>${new Date(e.at).toLocaleString()}</small><b>${esc(e.subject||'Chart')}</b><span>${esc(e.text)}</span>
       ${e.text.startsWith('Suggestion · ')&&!e.resolved?'<button data-hub="accept" data-index="'+i+'">Accept</button><button class="secondary" data-hub="decline" data-index="'+i+'">Decline</button>':''}
       ${comparison(e)}${e.changes?.length?'<button class="secondary" data-hub="undo" data-index="'+i+'">Undo this move</button>':''}
       ${e.target?'<button class="secondary" data-hub="resolve" data-index="'+i+'">'+(e.resolved?'Reopen':'Resolve')+'</button>':''}</article>`).join('')}</div>`,async(a,b)=>{
       if(cls!==activeClassRecord()||uiState.pageLocked||uiState.visibilityMode)throw Error('Reopen this class.');
+      if(a==='access'||a==='follow'){
+        ClassroomHome.close();
+        return a==='access'?SharedDriveCollaborationV64.openManager():DrivePollingV66.open();
+      }
       if(a==='notes')return ClassPrivacy.view();
       if(!SharedDriveCollaborationV64.currentUserCanEdit('save'))throw Error('Editor access required.');
-      if(a==='undo')revert(items[b.dataset.index]);
+      if(a==='itemHold'){
+        if(!SharedDriveCollaborationV64.currentUserCanEdit('room'))throw Error('Room editor access required.');
+        assertFree();
+        const [key,label]=targets[el('teamTarget').value];
+        if(!key.startsWith('Room:'))throw Error('Choose a room item first.');
+        const id=key.slice(5),lock=held(cls).find(h=>h.id===id);
+        if(lock&&lock.by!==token())throw Error('Already reserved by '+lock.author);
+        cls.itemHolds=held(cls).filter(h=>h.id!==id);
+        if(!lock)cls.itemHolds.push({id,by:token(),author:actor(),until:Date.now()+600000});
+        add({text:(lock?'Released ':'Reserved ')+label});
+      }else if(a==='undo')revert(items[b.dataset.index]);
       else if(a==='accept'||a==='decline'){
         const entry=items[b.dataset.index];
         if(!log().includes(entry)||entry.resolved)throw Error('Reopen team activity.');
@@ -85,7 +118,7 @@ const ClassroomTeam=(()=>{
         if(!text)throw Error('Enter a message first.');
         add({target,subject:label,text:(a==='suggestion'?'Suggestion · ':'')+text});
       }
-      renderAll();open();
+      renderAll();scheduleLinkedAutoSave();open();
     });
     const filter=()=>{
       const query=el('teamSearch').value.trim().toLowerCase();
@@ -109,5 +142,5 @@ const ClassroomTeam=(()=>{
       });
     }));
   }
-  return {open,record,revert,highlight,assertFree,color};
+  return {open,checkItems,record,revert,highlight,assertFree,color};
 })();

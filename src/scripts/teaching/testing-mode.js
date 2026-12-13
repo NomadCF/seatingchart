@@ -47,7 +47,7 @@ window.TestingModeV703 = (() => {
     try {
       if (typeof seatingStudents === 'function') return list(seatingStudents());
     } catch (_) { /* fallback below */ }
-    const absent = state?.todaySession?.active ? new Set(list(state.todaySession.absentStudentIds).map(String)) : new Set();
+    const absent = todaySessionActive() ? new Set(list(state.todaySession.absentStudentIds).map(String)) : new Set();
     return list(state?.students).filter(student => !student?.archived && !absent.has(String(student?.id || '')));
   }
 

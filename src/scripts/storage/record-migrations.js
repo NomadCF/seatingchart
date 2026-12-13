@@ -135,6 +135,9 @@ function normalizeRoomTemplateRecord(template, index = 0) {
   const source = template && typeof template === 'object' ? template : {};
   return {
     id: source.id || uid('room-template'),
+    roomRevision:Math.max(0,Number(source.roomRevision)||0),
+    roomVersions:(Array.isArray(source.roomVersions)?source.roomVersions:[]).slice(-3).filter(v=>v?.layout?.objects).map(v=>({
+      time:Number(v.time)||0,revision:Number(v.revision)||0,layout:roomOnlyFreeformLayout(v.layout)})),
     name: String(source.name || `Room Template ${index + 1}`).trim().slice(0, 60) || `Room Template ${index + 1}`,
     rows: Math.max(1, Math.min(30, Number(source.rows) || 5)),
     cols: Math.max(1, Math.min(30, Number(source.cols) || 6)),

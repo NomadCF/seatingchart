@@ -14,28 +14,50 @@
 
   function sanitizedShareDocument(preset) {
     persistActiveClass();
-    const cls = deepClone(activeClassRecord() || {});
+    const source=activeClassRecord();
+    const cls={name:['anonymous','room'].includes(preset)?'Room':source.name,rows:source.rows,cols:source.cols,
+      layoutMode:source.layoutMode,students:[],zones:[],groups:[],cells:{},customObjects:[],
+      freeformLayout:roomOnlyFreeformLayout(source.freeformLayout)};
+    const room=preset==='room';
+    if(room){cls.zones=geometryZones(source.zones);cls.customObjects=source.customObjects.map(normalizeCustomObject).filter(Boolean);}
+    const ids=new Map(),visible=preset==='substitute'?seatingStudents():source.students.filter(s=>!s.archived&&!s.todayGuest);
+    const anonymous=preset==='anonymous';
     const include = {
-      ids: preset === 'support' ? Boolean(el('shareIncludeIds')?.checked) : preset === 'substitute',
+      ids: preset === 'support' ? Boolean(el('shareIncludeIds')?.checked) : false,
       grades: preset === 'support' ? Boolean(el('shareIncludeGrades')?.checked) : preset === 'substitute',
       publicNotes: preset === 'support' ? Boolean(el('shareIncludePublicNotes')?.checked) : preset === 'substitute',
       subNotes: preset === 'support' ? Boolean(el('shareIncludeSubNotes')?.checked) : preset === 'substitute',
       privateNotes: preset === 'support' ? Boolean(el('shareIncludePrivateNotes')?.checked) : false,
       requirements: preset === 'support' ? Boolean(el('shareIncludeRequirements')?.checked) : false
     };
-    if (preset === 'room') {
-      cls.students=[]; cls.groups=[]; Object.values(cls.cells||{}).forEach(cell=>{cell.assignedStudentId=null;cell.manual=false;cell.anchorGroupIds=[];}); (cls.freeformLayout?.objects||[]).forEach(obj=>{if(obj.type==='seat'){obj.assignedStudentId=null;obj.manual=false;obj.locked=false;obj.anchorGroupIds=[];}});
-    } else {
-      const idMap = new Map();
-      cls.students = (cls.students || []).map((student,index) => {
-        const anonymous = preset === 'anonymous'; const id = anonymous ? `student-${index+1}` : (include.ids ? student.id : `shared-${index+1}`); idMap.set(String(student.id),id);
-        return { id, firstName:anonymous?'Student':student.firstName, lastName:anonymous?String(index+1):student.lastName, nickName:anonymous?'':student.nickName, grade:include.grades?student.grade:'', notesPrivate:include.privateNotes?student.notesPrivate:'', notesSubstitute:include.subNotes?student.notesSubstitute:'', notesPublic:include.publicNotes?student.notesPublic:'', noteCategories:{private:include.privateNotes?student.notesPrivate:'',substitute:include.subNotes?student.notesSubstitute:'',public:include.publicNotes?student.notesPublic:''}, requirements:include.requirements?student.requirements:normalizeStudent({}).requirements };
+    if(!room){
+      visible.forEach((s,i)=>ids.set(s.id,'shared-'+(i+1)));
+      cls.students=visible.map((s,i)=>{
+        const row={id:ids.get(s.id),firstName:anonymous?'Student':s.firstName,lastName:anonymous?String(i+1):s.lastName,nickName:anonymous?'':s.nickName};
+        if(include.ids)row.schoolId=s.schoolId??s.id;
+        if(include.grades)row.grade=s.grade;
+        if(include.publicNotes)row.notesPublic=s.notesPublic;
+        if(include.subNotes)row.notesSubstitute=s.notesSubstitute;
+        if(include.privateNotes)row.notesPrivate=s.notesPrivate;
+        if(include.requirements){
+          row.requirements=deepClone(normalizeStudent(s).requirements);
+          row.requirements.minDistanceStudentIds=row.requirements.minDistanceStudentIds.map(k=>ids.get(k)).filter(Boolean);
+          row.requirements.excludedZoneIds=[];row.requirements.preferredZoneIds=[];
+        }
+        return row;
       });
-      Object.values(cls.cells||{}).forEach(cell=>{if(cell.assignedStudentId)cell.assignedStudentId=idMap.get(String(cell.assignedStudentId))||null;if(['student','anonymous'].includes(preset)){cell.anchorGroupIds=[];cell.zoneIds=[];}});
-      (cls.freeformLayout?.objects||[]).forEach(obj=>{if(obj.assignedStudentId)obj.assignedStudentId=idMap.get(String(obj.assignedStudentId))||null;if(['student','anonymous'].includes(preset)){obj.anchorGroupIds=[];obj.zoneIds=[];}});
-      if (['student','anonymous'].includes(preset)) { cls.groups=[]; cls.zones=[]; }
-      else cls.groups=(cls.groups||[]).map(b=>({...b,studentIds:(b.studentIds||[]).map(id=>idMap.get(String(id))).filter(Boolean)}));
     }
+    for(const [key,c] of Object.entries(source.cells)){
+      cls.cells[key]={row:c.row,col:c.col,type:c.type,assignedStudentId:ids.get(c.assignedStudentId)||null,zoneIds:room?c.zoneIds:[]};
+    }
+    const objects=new Map(source.freeformLayout.objects.map(o=>[o.id,o]));
+    for(const o of cls.freeformLayout.objects){
+      o.assignedStudentId=ids.get(objects.get(o.id)?.assignedStudentId)||null;
+      if(!room){o.label='';o.zoneIds=[];delete o.designId;}
+      if(!room)delete o.art;
+    }
+    cls.freeformLayout.groups.forEach((g,i)=>g.name='Set '+(i+1));
+    if(!room)cls.freeformLayout.physicalRoom=null;
     return { format:SAFE_SHARE_FORMAT,app:APP_NAME,version:APP_REVISION,dataSchemaVersion:DATA_SCHEMA_VERSION,minimumReaderSchemaVersion:MIN_SUPPORTED_DATA_SCHEMA_VERSION,encryptionEnvelopeVersion:ENCRYPTION_ENVELOPE_VERSION,sharePreset:preset,exportedAt:new Date().toISOString(),class:cls };
   }
 
@@ -53,13 +75,16 @@
     if (el('safeSharePreview')) el('safeSharePreview').textContent = safeShareDescription(preset);
     if (preset === 'teacher') { await downloadSavePackage(); return; }
     const document = sanitizedShareDocument(preset);
-    const sensitive = preset === 'support' && (el('shareIncludePrivateNotes')?.checked || el('shareIncludeSubNotes')?.checked || el('shareIncludeRequirements')?.checked);
+    const summary=safeShareDescription(preset)+'\n\n'+document.class.students.length+' students. This JSON file is unencrypted. Check the recipient and review artwork and room labels before continuing.';
+    const classId=state.activeClassId;
     const perform = async () => {
       const text = await addBackupManifest(JSON.stringify(document,null,2), 'safe-share');
       downloadText(backupFilename(`share-${preset}`,'json'),text,'application/json');
       await recordBackupVerification(text, `${SHARE_PRESETS.find(item=>item.id===preset)?.title || preset} export`);
       setLiveStatusMessage(`${SHARE_PRESETS.find(item=>item.id===preset)?.title || preset} downloaded.`);
     };
-    if (sensitive) showInAppConfirm('This custom support-team export includes sensitive student information. Confirm that the destination and recipient are approved.',perform,{title:'Export Sensitive Student Data?',confirmText:'Export Approved Copy',cancelText:'Cancel'});
-    else await perform();
+    showInAppConfirm(summary,()=>{
+      if(classId!==state.activeClassId||uiState.pageLocked||uiState.visibilityMode)return;
+      return perform();
+    },{title:'Review sharing',confirmText:'Download copy'});
   }

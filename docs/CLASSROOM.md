@@ -1,4 +1,4 @@
-# Classroom Seating Planner · 10.0.0
+# Classroom Seating Planner · 11.0.0
 
 Open the [hosted planner](https://nomadcf.github.io/seatingchart/) or download the [portable HTML file](../dist/Classroom-Seating-Planner.html) and open it in a current desktop browser. The portable build works offline for local tasks. A downloaded copy has its own browser storage. Before moving a real class from the hosted site, make an encrypted backup there, then use **Open save or backup** on the welcome screen. Keep the original backup. Older versions do not know about the new furniture fields.
 
@@ -15,7 +15,13 @@ Use **My classrooms** in the sidebar to find a class by name or owner. Select **
 
 Use **Needs attention** to check pending saves. If the connection drops, keep the browser data intact and reconnect. Reopen the same file to compare pending edits with the latest saved version. Choose **Download recovery** on the Drive card to keep a separate encrypted copy. Open it with the original password. Keep a backup before clearing site data.
 
+**Workspace options** lets you save up to six Teaching tools shortcuts, choose colors or reduce motion on this device. Review recent undo actions before stepping back. When you see an unsaved changes warning, choose **Keep editing** to return to the draft.
+
 ### Data & recovery
+
+Expand **Deleted items** after deleting a class, removing a student through Profile & enrollment, or deleting a custom design. **Recover as copy** adds the period as it was before deletion, including its roster, to the open file. Check the destination and who can access it first. The recovered period has its own room and no active reservation. It does not roll back other periods.
+
+Deletion snapshots use the session password and share the snapshot retention limit. Older entries can expire. A complete backup can contain students who have since been removed. Removing an entry here cannot retract earlier downloads or Drive versions.
 
 Open **My classrooms → Data & recovery** even when disconnected. The active Drive file shows its name. Other files show a short ID suffix so class names are not stored in a separate index. Use **Recovery version** to choose an earlier confirmed copy when available. Enter that copy’s password and select **Verify** to check decryption, structure and the backup manifest without opening it. Download the version you want before using **Open save or backup**.
 
@@ -27,6 +33,8 @@ Choose a recovery version, enter its password and select **Compare with open pla
 
 Open **My classrooms → Periods & schedules → Rooms & bell times**. Enter the weekly start times for the open class and choose **Save week**. Leave nonmeeting days blank. For a special schedule, pick the date, select **Show day**, enter the new time and choose **Set exception**. A blank exception cancels that class for the day. **Use weekly time** removes the exception. Select a period in the day list to switch. The planner waits for your selection so it won't interrupt a lesson.
 
+The linked room shows its revision and periods. **Restore revision** reuses an earlier room layout and keeps assignments on matching desks. Check all affected classes first. The last three room layouts are retained. A stale revision, another teacher’s reservation or a missing occupied desk can block the change. Reopen the latest file before trying again.
+
 To use one physical room across periods, open an unlinked class, enter a room name and choose **Save current room and link**. The room stays in the planner's saved rooms. Select that room and **Create in room** to start a new class without copying the roster. Linked periods share changes made in Room designer. Check other periods before removing desks. A desk occupied in another linked period must be cleared there first. To keep a separate layout, select **Unlink this period**.
 
 - Choose **My classrooms → Periods & schedules → Create linked period** for another class in the same physical room. Room designer changes follow linked active periods within this file. Rosters and seating stay separate. Clear occupied desks in the affected periods before removing them.
@@ -36,6 +44,10 @@ To use one physical room across periods, open an unlinked class, enter a room na
 
 ## Student profiles and withdrawal
 
+Use **My classrooms → Student directory** to search active periods in this planner. Open the destination period first, then find a student in another period and choose **Enroll or link in current class**. Verify the school ID and name before confirming. Carry over seating needs only when appropriate. Zone preferences, separation links and notes stay local. Check the destination’s seating review.
+
+Use **Other periods & temporary needs** from the profile to set an incoming or current need through a selected date. A preferred name and pronunciation can be copied to linked records on request. There is no automatic merge by name.
+
 Correct the **ID** under **Students → Edit**. Attendance, notes and seat history use the student's original record key. Check school numbers before importing. For reconciliation, an explicit number takes priority over a name. Review duplicate rows and names before accepting any missing-student list.
 
 Save edits before opening **Profile & enrollment**. Optional photos are temporary previews on this device. Reloading the record clears the photo. The photo is excluded from saved and shared files.
@@ -43,6 +55,8 @@ Save edits before opening **Profile & enrollment**. Optional photos are temporar
 **Withdraw** retains an archived record in the planner. **Remove from roster** skips the archive. Both require a second click. They clear current seating and links, but earlier saves, activity, separately protected notes and snapshots can retain information. To restore, choose **Periods & schedules → Withdrawn students**. Check the student's needs, group membership and seat afterward.
 
 ## Team activity
+
+Choose **Reserve or release selected room item** to coordinate changes to one object for ten minutes. Save and wait for the other editor to see the reservation. A reservation is advisory between devices until both have synced. If versions differ, update both planners before continuing. A downloaded single class has its own save identity and drops reservations and cross-period links.
 
 **Accept** and **Decline** record the team's decision on a suggestion. Apply any agreed seating or room changes separately. The access line shows which actions the current session allows. Save to Drive so other editors can receive the update.
 
@@ -78,9 +92,15 @@ If **Create a Safer Save File?** appears, you can check **Don’t remind me agai
 
 ## Daily classroom
 
-From **Teaching tools → Daily classroom**, check the students present and enter classroom jobs separated by commas. Choose **Next round** for new partners and jobs. With an odd number, one student works independently each round. The daily starting round changes with the date. Preview rounds and custom job text last until you close the dialog. Check pairs against student needs before using them.
+From **Teaching tools → Daily classroom**, check the students present and enter classroom jobs separated by commas. Choose **Next round** for new partners and jobs. Separation rules apply in either direction. Some students may need to work independently even with an even class size. Review the results before starting. Choose **Save jobs & round** to keep the list with the class. Open **Activity timer & recent participation** to time an activity. **Pick least called** uses the recent history for this period. Attendance and participation share a limit of 60 entries. End the attendance session after class to restore regular seats.
 
 Choose **Show name** to spotlight a student. Check the projected screen before closing it. **Desk labels** print display names and seat numbers. **Substitute list** includes substitute notes only if selected. Both are unencrypted printouts. Review the preview and collect printed copies.
+
+### Project a chart or prepare a substitute copy
+
+Open **Print & share → Project & substitute**. Start with seat numbers, or choose preferred or first names and last initials. Review the preview and select **Open display**. Move only that window to the projector. It follows current seats and attendance. Press Escape in either window to close it. A lock or class switch ends the display.
+
+For a substitute, check attendance first. Review the included students, grades and public and substitute notes. Use a separate password and send it through a different channel. Anyone with this copy and password can keep opening it. For a reusable blank room, check labels, images and artwork for identifying information before exporting. A full backup or editable class contains more information than a viewer copy.
 
 ## Daily tasks
 
@@ -108,6 +128,10 @@ Daily tasks use the current room. Open a saved chart from an earlier version and
 5. Select desks or tables and choose **Create zone** to name an area. Use **Groups & rules** for preferences and reservations. **Done** returns to the chart. Changes apply as you work. Undo and redo are available in the header.
 
 ## Design your own item
+
+Open **Work with multiple layers**, check two or more layers and drag a checked layer to move them together. Use **Space evenly** to distribute just those layers, or copy and paste them before closing the designer. Enable snapping to move in 5% steps.
+
+Add text layers, adjust opacity, flip shapes vertically or distribute them. Set the physical height separately from the top-down dimensions. On a table, expand the numbered places to adjust each chair’s position, rotation and accessibility. Verify the path and actual clearance before assigning a student.
 
 Choose **Room designer → Item designer**. If the side panel shows a selected item, use **Back to furniture** first.
 
@@ -200,6 +224,14 @@ The [developer guide](DEVELOPMENT.md) links to the classroom controls, seating e
 The browser suite checks the desktop and mobile interfaces, including loading older room data, opening encrypted saves, editing seating needs, dismissing reminders, following every lesson and using the same furniture in the designer and draft. It also covers drag and tap placement, print privacy, undo, testing arrangements, saved layouts and group assignments.
 
 Test signed-in integrations, physical touch devices, other browsers and district-specific imports in your environment before a production rollout. Accessibility tags record a teacher's assessment. The program cannot certify the physical room.
+
+### Pilot checklist for a shared classroom
+
+1. Use a fictional roster and two staff accounts. Open the same file from the owner’s list and **Shared with me**. Compare versions and permissions.
+2. Have each teacher move a different desk. Confirm the two changes survive saving and reopening. Then edit the same seat and verify conflict review.
+3. Disconnect one device, change attendance, reconnect and confirm the latest roster and recovery choices before uploading.
+4. Try an expired invitation and a read-only account. Verify that the wrong person cannot save to the shared file. Review any downloaded copy independently.
+5. Test Escape on the actual projector, keyboard navigation at increased zoom, a touch device and the printed chart before using a real roster.
 
 ## Build and test
 

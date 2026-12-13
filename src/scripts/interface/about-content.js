@@ -69,6 +69,11 @@ const RELEASE_HISTORY = [
     date: APP_LAST_UPDATED,
     title: 'One classroom',
     current: true,
+    changes: ['Link student records across periods, manage shared room revisions and reserve furniture.', 'Use attendance in daily activities and projection. Recover a deleted record in an independent period.']
+  },
+  {
+    version:'10.0.0',
+    title:'One classroom',
     changes: ['Schedule rooms, draw custom layers, review sightlines, manage enrollment and run daily classroom activities.', 'Compare recovery versions and track decisions on team suggestions.']
   },
   {

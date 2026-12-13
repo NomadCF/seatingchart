@@ -1,6 +1,10 @@
 function effectiveStudentRequirements(student) {
   const normalized = normalizeStudent(student || {});
   const requirements = deepClone(normalized.requirements || {});
+  if(normalized.accessUntil>=classroomDay()&&normalized.temporaryAccess){
+    const k=normalized.temporaryAccess;
+    requirements[k]=k==='front'?'require':true;
+  }
   const preferred = new Set((requirements.preferredZoneIds || []).map(String));
   (state.zones || []).forEach(zone => {
     if ((zone.studentIds || []).map(String).includes(String(student?.id || ''))) preferred.add(String(zone.id));
@@ -141,9 +145,9 @@ function evaluateCurrentRuleViolations(options = {}) {
       const otherSeat = seatsByStudent.get(String(otherId));
       if (!other || !otherSeat) return;
       const pair = [id, String(otherId)].sort();
-      if (pair[0] !== id) return;
+
       const d = ruleSeatDistance(seat, otherSeat);
-      if (d < 3) add(`student-distance:${pair.join('|')}`, 'bad', `${label(student)} and ${label(other)} need to be seated apart, but their current seats are ${describeRuleSeparation(d)}.`, pair, 'student');
+      if (d < 3 || (seat.tableRef&&seat.tableRef===otherSeat.tableRef)) add(`student-distance:${pair.join('|')}`, 'bad', `${label(student)} and ${label(other)} need to be seated apart, but their current seats are ${describeRuleSeparation(d)}.`, pair, 'student');
     });
   });
 
@@ -159,7 +163,7 @@ function evaluateCurrentRuleViolations(options = {}) {
     if (['avoid', 'spread'].includes(group.type)) {
       pairs.forEach(([a, b]) => {
         const d = ruleSeatDistance(a.seat, b.seat);
-        if (d < 2) add(`group:${groupId}:apart:${[a.id,b.id].sort().join('|')}`, 'bad', `${group.name}: ${label(a.student)} and ${label(b.student)} are ${describeRuleSeparation(d)}, which breaks this separation rule.`, [a.id,b.id], 'group');
+        if (d < 2 || (group.type==='avoid'&&a.seat.tableRef&&a.seat.tableRef===b.seat.tableRef)) add(`group:${groupId}:apart:${[a.id,b.id].sort().join('|')}`, 'bad', `${group.name}: ${label(a.student)} and ${label(b.student)} are ${describeRuleSeparation(d)}, which breaks this separation rule.`, [a.id,b.id], 'group');
         else if (d < 3) add(`group:${groupId}:apart:${[a.id,b.id].sort().join('|')}`, 'warn', `${group.name}: ${label(a.student)} and ${label(b.student)} are ${describeRuleSeparation(d)}, so this separation preference is not being met.`, [a.id,b.id], 'group');
       });
     }
@@ -230,3 +234,22 @@ function evaluateCurrentRuleViolations(options = {}) {
   return findings.filter(item => !ignored.has(String(item.id)));
 }
 
+
+function seatingInputSignature(){
+  return hashString(stableJsonStringify([state.activeClassId,state.groups,state.zones,seatingStudents(),currentRuleSeatDescriptors(),classroomDay()]));
+}
+
+function separationIndex(people){
+  const graph=new Map(people.map(s=>[s.id,new Map()]));
+  function pair(a,b,distance){
+    if(a===b||!graph.has(a)||!graph.has(b))return;
+    const limit=Math.max(distance,graph.get(a).get(b)||0);
+    graph.get(a).set(b,limit);graph.get(b).set(a,limit);
+  }
+  for(const s of people)for(const id of s.requirements?.minDistanceStudentIds||[])pair(s.id,id,3);
+  for(const g of state.groups)if(g.type==='avoid'||g.type==='spread'){
+    const ids=g.studentIds.filter(id=>graph.has(id));
+    for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)pair(ids[i],ids[j],2);
+  }
+  return graph;
+}

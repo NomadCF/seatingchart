@@ -41,6 +41,7 @@ function normalizeFreeformObject(object, index = 0) {
   const isSeat = type === 'seat';
   return {
     ...(/^custom-[a-z0-9-]{1,35}$/.test(source.designId)?{designId:source.designId}:{}),
+    ...(source.heightCm||source.chairPlan?.length?ItemDesigner.furnitureData(source):{}),
     ...(source.art?{art:ItemDesigner.art(source.art)}:{}),
     id: source.id || uid('freeform-object'),
     cellKey: source.cellKey ? String(source.cellKey) : '',

@@ -177,9 +177,10 @@ function layoutOnlyCellsFromImport(sourceCells = {}, existingCells = {}) {
   Object.entries(sourceCells || {}).forEach(([key, cell]) => {
     const imported = normalizeCellsRecord({ [key]: cell })[key] || { row: 1, col: 1, type: 'seat', anchorGroupIds: [], zoneIds: [] };
     const existing = existingCells[key] || {};
-    const assigned = existing.assignedStudentId && (state.students || []).some(student => String(student.id) === String(existing.assignedStudentId)) ? String(existing.assignedStudentId) : '';
+    const assigned = imported.type==='seat' && existing.assignedStudentId && (state.students || []).some(student => String(student.id) === String(existing.assignedStudentId)) ? String(existing.assignedStudentId) : '';
     output[key] = {
       ...imported,
+      comment:existing.comment||'',anchorGroupIds:existing.anchorGroupIds||[],
       assignedStudentId: assigned || null,
       manual: Boolean(assigned && existing.manual)
     };
@@ -188,17 +189,21 @@ function layoutOnlyCellsFromImport(sourceCells = {}, existingCells = {}) {
 }
 
 function layoutOnlyFreeformFromImport(sourceLayout = null, existingLayout = null) {
-  const imported = normalizeFreeformLayout(sourceLayout);
+  const imported = roomOnlyFreeformLayout(sourceLayout);
   const existing = normalizeFreeformLayout(existingLayout);
+  const assignedIds=new Set();
+  const seatIds=new Set(ClassroomEngine.seats(imported).map(o=>o.id));
   const existingById = new Map((existing.objects || []).map(obj => [String(obj.id), obj]));
   const existingByCell = new Map((existing.objects || []).filter(obj => obj.cellKey).map(obj => [String(obj.cellKey), obj]));
   const validStudents = new Set((state.students || []).map(student => String(student.id)));
   imported.objects = (imported.objects || []).map((obj, index) => {
     const normalized = normalizeFreeformObject(obj, index);
     const prior = existingById.get(String(normalized.id)) || (normalized.cellKey ? existingByCell.get(String(normalized.cellKey)) : null);
-    const assigned = prior?.assignedStudentId && validStudents.has(String(prior.assignedStudentId)) ? String(prior.assignedStudentId) : null;
+    const assigned = seatIds.has(normalized.id)&&!assignedIds.has(prior?.assignedStudentId)&&prior?.assignedStudentId && validStudents.has(String(prior.assignedStudentId)) ? String(prior.assignedStudentId) : null;
+    if(assigned)assignedIds.add(assigned);
     return {
       ...normalized,
+      comment:prior?.comment||'',anchorGroupIds:prior?.anchorGroupIds||[],
       assignedStudentId: assigned,
       manual: Boolean(assigned && prior?.manual),
       locked: Boolean(assigned && prior?.locked)
@@ -268,6 +273,12 @@ function restoreEntireImportedFile() {
 }
 
 function applySelectedRestoreChanges(draft, source) {
+  if(el('restoreRoomTemplatesToggle')?.checked&&draft.roomTemplates.some(r=>state.classes.some(c=>c.roomLink===r.id)))
+    throw Error('Uncheck room templates to keep rooms linked to existing periods.');
+  if(el('restoreRoomLayoutToggle')?.checked){
+    ClassroomTeam.assertFree();
+    ClassPeriods.validate(layoutOnlyFreeformFromImport(source.freeformLayout,state.freeformLayout));
+  }
   const studentIds = new Set(selectedRestoreIds('students'));
   const groupIds = new Set(selectedRestoreIds('groups'));
   const zoneIds = new Set(selectedRestoreIds('zones'));
@@ -283,6 +294,7 @@ function applySelectedRestoreChanges(draft, source) {
     state.cells = layoutOnlyCellsFromImport(source.cells || {}, state.cells || {});
     state.freeformLayout = layoutOnlyFreeformFromImport(source.freeformLayout, state.freeformLayout);
     ensureGrid();
+    ClassPeriods.publish();
   }
   if (el('restoreChartDetailsToggle')?.checked) state.chartMeta = normalizeChartMeta(source.chartMeta || {});
   const selectedSnapshots = (source.snapshots || []).filter(item => snapshotIds.has(String(item.id))).map(normalizeSnapshotRecord);

@@ -8,11 +8,12 @@ const Enrollment=(()=>{
       <p>Groups · ${teams.map(g=>esc(g.name)).join(', ')||'None'}</p>
       <img id="profileThumb" width="96" height="96" alt="Profile" hidden>
       <label>Temporary photo · cleared when the record is reloaded<input type="file" accept="image/png,image/jpeg" id="profileFile"></label>
-      <button data-hub="edit">Edit details & needs</button>
-      <p>Withdrawal saves this record in the class archive and clears seating, group membership, current attendance and distance links. Removal skips the archive. Earlier saves, history and separately protected notes may retain data.</p>
+      <div class="hubBar"><button data-hub="edit">Edit details & needs</button><button data-hub="directory">Other periods & temporary needs</button></div>
+      <p>Withdrawal saves this record in the class archive and clears seating, group membership, current attendance and distance links. Removal skips the archive and keeps an encrypted recovery snapshot. Earlier saves, history and separately protected notes may retain data.</p>
       <div class="hubBar"><button data-hub="withdraw">Withdraw</button><button class="danger" data-hub="remove">Remove from roster</button></div>`:
-      '<p>Restore a record to the waiting list. Review needs and groups before reseating.</p>'+ (archived.map((s,i)=>'<p>'+esc(studentFullName(s))+' <button data-hub="restore" data-i="'+i+'">Restore</button></p>').join('')||'No withdrawn students.'),(a,b)=>{
+      '<p>Restore a record to the waiting list. Review needs and groups before reseating.</p>'+ (archived.map((s,i)=>'<p>'+esc(studentFullName(s))+' <button data-hub="restore" data-i="'+i+'">Restore</button></p>').join('')||'No withdrawn students.'),async(a,b)=>{
       if(uiState.pageLocked||uiState.visibilityMode||cls!==activeClassRecord()||eyeModeBlocksStudentEditing()||!SharedDriveCollaborationV64.currentUserCanEdit('setup'))throw Error('Reopen with roster access.');
+      if(a==='directory')return StudentDirectory.profile(cls.id,id);
       if(a==='edit'){ClassroomHome.close();openStudentEditModal(id);return;}
       if(a==='restore'){
         const s=archived[b.dataset.i];
@@ -21,6 +22,10 @@ const Enrollment=(()=>{
       }else{
         if(!student||student!==getStudent(id))throw Error('Reopen this record.');
         if(!b.dataset.confirm){b.dataset.confirm='yes';b.textContent=a==='remove'?'Confirm removal':'Confirm withdrawal';return;}
+        if(a==='remove'){
+          await Recycle.before('student');
+          if(student!==getStudent(id)||!panel.open)throw Error('Reopen this record.');
+        }
         pushUndoSnapshot('Update enrollment');
         if(a==='withdraw')(state.rosterArchive??=[]).push(deepClone(student));
         photos.delete(student);deleteStudent(id);

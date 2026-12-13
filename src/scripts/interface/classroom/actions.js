@@ -51,6 +51,7 @@
     switch(a){
       case 'print':return mapDialog();
       case 'printMap':return printMap();
+      case 'audience':return Audience.open();
       case 'rollCall':return RollCall.open();
       case 'saveMap':return downloadText('Room-plan.svg',$('Map').firstElementChild.outerHTML,'image/svg+xml;charset=utf-8');
       case 'printOptions':dismiss();return el('printBtn').click();
