@@ -1,0 +1,307 @@
+  <div id="settingsModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal settings-modal">
+      <div class="panel-header">
+        <h2 id="settingsModalTitle">Settings</h2>
+        <button id="closeSettingsBtn" class="tiny secondary" type="button">Close</button>
+      </div>
+      <div class="modal-body settings-body">
+        <nav id="settingsPageNav" class="settings-page-nav" role="tablist" aria-label="Settings pages">
+          <button id="settingsPageChartBtn" class="settings-page-tab active" type="button" role="tab" aria-selected="true" aria-controls="settingsPageChart" data-settings-nav="chart"><span class="settings-page-title">Chart</span><span class="settings-page-desc">Title, date, room, and printable chart identity.</span></button>
+          <button id="settingsPageAppearanceBtn" class="settings-page-tab" type="button" role="tab" aria-selected="false" aria-controls="settingsPageAppearance" data-settings-nav="appearance"><span class="settings-page-title">Appearance</span><span class="settings-page-desc">Default layout state, and hint behavior.</span></button>
+          <button id="settingsPageHelpBtn" class="settings-page-tab" type="button" role="tab" aria-selected="false" aria-controls="settingsPageHelp" data-settings-nav="help"><span class="settings-page-title">Help &amp; Guides</span><span class="settings-page-desc">Start focused lessons, resume practice, or search the reference guide.</span></button>
+          <button id="settingsPageEyeBtn" class="settings-page-tab" type="button" role="tab" aria-selected="false" aria-controls="settingsPageEye" data-settings-nav="eye"><span class="settings-page-title">Presentation Mode</span><span class="settings-page-desc">Locked review display, selected details, and hidden-data protection.</span></button>
+          <button id="settingsPageSavingBtn" class="settings-page-tab" type="button" role="tab" aria-selected="false" aria-controls="settingsPageSaving" data-settings-nav="saving"><span class="settings-page-title">Saving</span><span class="settings-page-desc">Linked save file, auto-save, backups, and save/download encryption.</span></button>
+          <button id="settingsPageSecurityBtn" class="settings-page-tab" type="button" role="tab" aria-selected="false" aria-controls="settingsPageSecurity" data-settings-nav="security"><span class="settings-page-title">Security &amp; Data</span><span class="settings-page-desc">Auto-lock, Settings access, PINs, local data cleanup, and full reset.</span></button>
+          <button id="settingsPageRoomBtn" class="settings-page-tab" type="button" role="tab" aria-selected="false" aria-controls="settingsPageRoom" data-settings-nav="room"><span class="settings-page-title">Room Objects</span><span class="settings-page-desc">Custom right-click room objects and sample classroom data.</span></button>
+          <button id="settingsPageAboutBtn" class="settings-page-tab" type="button" role="tab" aria-selected="false" aria-controls="settingsPageAbout" data-settings-nav="about"><span class="settings-page-title">About</span><span class="settings-page-desc">Revision, license, project features, and change history.</span></button>
+        </nav>
+        <div class="settings-page-content">
+          <div id="settingsPageChart" class="settings-page active" role="tabpanel" data-settings-panel="chart" aria-label="Chart settings">
+            <div class="settings-page-header">
+              <strong>Chart details</strong>
+              Title, date, room, and printable chart identity.
+            </div>
+            <section class="section settings-section">
+                      <h3>Seating Chart Details</h3>
+                      <div class="settings-grid two-col">
+                        <div class="field"><label for="chartTitleInput">Chart Title</label><input id="chartTitleInput" autocomplete="off" placeholder="Seating Chart" /></div>
+                        <div class="field"><label for="chartDateInput">Chart Date</label><input id="chartDateInput" type="date" /></div>
+                        <div class="field"><label for="chartPeriodInput">Period / Section</label><input id="chartPeriodInput" autocomplete="off" placeholder="Period 1" /></div>
+                        <div class="field"><label for="chartRoomInput">Room</label><input id="chartRoomInput" autocomplete="off" placeholder="Room 104" /></div>
+                        <div class="field"><label for="chartTeacherInput">Teacher / Owner</label><input id="chartTeacherInput" autocomplete="off" /></div>
+                      </div>
+                      <button id="saveChartDetailsBtn" class="secondary" type="button">Save Chart Details</button>
+                    </section>
+          </div>
+          <div id="settingsPageAppearance" class="settings-page" role="tabpanel" data-settings-panel="appearance" aria-label="Appearance settings">
+            <div class="settings-page-header">
+              <strong>Appearance and defaults</strong>
+              Default layout state, hints, and visibility-mode display choices.
+            </div>
+            <section class="section settings-section">
+                      <h3>Room labels</h3>
+                      <label class="checkline" for="settingHideObjectTypeLabels"><input id="settingHideObjectTypeLabels" type="checkbox" /> <span>Hide Seat and room-object type labels on the workspace</span></label>
+                      <div class="hint">The object-label option hides the small Seat, Teacher Desk, Table, and custom-object type indicators without hiding student names or custom seat labels.</div>
+                    </section>
+            <section class="section settings-section">
+                      <h3>Page Load Defaults</h3>
+                      <div class="settings-grid two-col">
+                        <label class="checkline" for="settingDefaultNamesOnly"><input id="settingDefaultNamesOnly" type="checkbox" /> <span>Start/load in Names Only mode</span></label>
+                        <label class="checkline" for="settingHeaderCollapsed"><input id="settingHeaderCollapsed" type="checkbox" /> <span>Minimize workflow guidance on load/import</span></label>
+                        <label class="checkline" for="settingLeftCollapsed"><input id="settingLeftCollapsed" type="checkbox" /> <span>Collapse the student roster panel in Seating on load/import</span></label>
+                        <label class="checkline" for="settingRightCollapsed"><input id="settingRightCollapsed" type="checkbox" /> <span>Collapse Chart Status in Review on load/import</span></label>
+                        <label class="checkline" for="settingLayoutToolsCollapsed"><input id="settingLayoutToolsCollapsed" type="checkbox" /> <span>Collapse Layout Tools on load/import</span></label>
+                        <label class="checkline" for="settingCsvCollapsed"><input id="settingCsvCollapsed" type="checkbox" /> <span>Collapse CSV Import on load/import</span></label>
+                        <label class="checkline" for="settingAddStudentCollapsed"><input id="settingAddStudentCollapsed" type="checkbox" /> <span>Collapse Add Student when students exist</span></label>
+                        <label class="checkline" for="settingHideHints"><input id="settingHideHints" type="checkbox" /> <span>Hide all text hints</span></label>
+                      </div>
+                      <div class="button-row" style="margin-top:8px;">
+                        <button id="applyPageLoadDefaultsNowBtn" class="secondary tiny" type="button">Apply Defaults to Current View</button>
+                        <button id="resetDismissedHintsBtn" class="secondary tiny" type="button">Reset Closed Hints</button>
+                      </div>
+                      <div class="field" style="margin-top:10px; max-width:320px;">
+                        <label for="settingDesignCellSize">Default Design Mode cell size</label>
+                        <input id="settingDesignCellSize" type="number" min="20" max="72" step="1" />
+                      </div>
+                      <div class="hint">These defaults save with linked, downloaded, and uploaded class files. They apply when a save is loaded or when you select Apply Defaults to Current View, so changing a checkbox does not rearrange the open Settings window. If there are no students, Add Student opens automatically even when its default is collapsed.</div>
+                    </section>
+          </div>
+          <div id="settingsPageHelp" class="settings-page" role="tabpanel" data-settings-panel="help" aria-label="Help and guides">
+            <div class="settings-page-header">
+              <strong>Help and guides</strong>
+              Search the reference guide, start Quick Start, or open a focused hands-on lesson from one reliable place on desktop and mobile.
+            </div>
+            <section class="section settings-section">
+              <h3>Help Tools</h3>
+              <div class="hint">On smaller screens, use this page instead of hunting for a header icon. Every help route remains available here.</div>
+              <div class="button-row settings-help-actions">
+                <button id="settingsHelpGuideBtn" type="button">Open Help &amp; Lessons</button>
+                <button id="settingsQuickStartBtn" class="secondary" type="button">Start Quick Start</button>
+                <button id="settingsDriveSharingGuideBtn" class="secondary" type="button" data-guided-start="drive-collaboration" data-guided-mode="explain">Drive Sharing Guide</button>
+                <button id="settingsSecurityGuideBtn" class="secondary" type="button" data-guided-start="security-privacy" data-guided-mode="explain">Security Setup Guide</button>
+                <button id="settingsResumeLessonBtn" class="ghost" type="button">Resume lesson</button>
+              </div>
+            </section>
+            <section class="section settings-section">
+              <h3>What each tool does</h3>
+              <div class="feature-list">
+                <div class="feature-card"><strong>Quick Start</strong><span>An eight-step overview of creating a class, building the room, seating students, reviewing, saving, and sharing.</span></div>
+                <div class="feature-card"><strong>Hands-on lessons</strong><span>Practice Freeform tools, manual placement, random seating, candidate generation, groups, zones, snapshots, printing, imports, Google connections, security setup, and Drive collaboration.</span></div>
+                <div class="feature-card"><strong>Practice classes</strong><span>Lessons can create a clearly labeled temporary class so users can learn without modifying a real roster or room.</span></div>
+                <div class="feature-card"><strong>Reference guide</strong><span>Search explanations, examples, security guidance, sharing roles, password-protected read-only packages, printing help, and troubleshooting without starting a lesson.</span></div>
+                <div class="feature-card"><strong>Wizard and workflow index</strong><span>Lists every major guided flow, where it starts, what it changes, and which recovery or cancel path protects existing data.</span></div>
+              </div>
+            </section>
+          </div>
+          <div id="settingsPageEye" class="settings-page" role="tabpanel" data-settings-panel="eye" aria-label="Presentation Mode settings">
+            <div class="settings-page-header">
+              <strong>Presentation Mode visibility and protection</strong>
+              A locked Review view with encrypted hidden-detail protection and adjustable on-screen seat size.
+            </div>
+            <section class="section settings-section">
+                      <h3>Presentation Mode</h3>
+                      <div class="hint">Presentation Mode switches to Review, hides workflow guidance, rosters, chart-review details, undo/redo, Help, snapshots, and editing tools, and keeps only the room display plus its Zoom and Text sliders. The full original chart is encrypted into session storage, the visible in-memory chart is sanitized, and exiting restores the original with the Presentation PIN, Lock PIN, or current encryption key.</div>
+                      <div class="settings-grid two-col">
+                        <label class="checkline" for="visHidePrint"><input id="visHidePrint" type="checkbox" /> <span>Hide Print controls</span></label>
+                        <label class="checkline" for="visForceNamesOnly"><input id="visForceNamesOnly" type="checkbox" /> <span>Force Names Only while presentation mode is active</span></label>
+                        <label class="checkline" for="visHideGroupDetails"><input id="visHideGroupDetails" type="checkbox" /> <span>Hide group/zone details and markers</span></label>
+                        </div>
+                      <div id="visibilityCredentialNote" class="hint"></div>
+                    </section>
+          </div>
+          <div id="settingsPageSaving" class="settings-page" role="tabpanel" data-settings-panel="saving" aria-label="Saving settings">
+            <div class="settings-page-header">
+              <strong>Saving and backups</strong>
+              Linked save file, auto-save, backups, and save/download encryption.
+            </div>
+            <section class="section settings-section">
+                      <h3>Save / Download Encryption</h3>
+                      <label class="checkline" for="settingsEncryptionEnabled">
+                        <input id="settingsEncryptionEnabled" type="checkbox" />
+                        <span>Encrypt saved/downloaded classes files</span>
+                      </label>
+                      <div class="encryption-key-row" style="margin-top:8px;">
+                        <label for="settingsEncryptionKey">New / updated encryption password</label>
+                        <input id="settingsEncryptionKey" type="password" autocomplete="new-password" placeholder="At least 8 characters" />
+                      </div>
+                      <div id="settingsPasswordStrength" class="password-strength-meter" aria-live="polite"></div>
+                      <div class="button-row" style="margin-top:8px;"><button id="settingsApplyEncryptionKeyBtn" class="secondary" type="button">Update Session Encryption Password</button></div>
+                      <div class="iteration-control-row">
+                        <div>
+                          <label for="settingPbkdf2Iterations">PBKDF2 iterations for future encryption</label>
+                          <div class="muted">Higher values slow password guessing but may make saves/loads slower on older devices. Existing saves/backups keep the iteration count they were created with.</div>
+                        </div>
+                        <input id="settingPbkdf2Iterations" type="number" min="150000" max="2000000" step="50000" value="310000" />
+                      </div>
+                      <div class="encryption-note">The Welcome screen requires an encryption password before first use. For security, the active session key is not prefilled here after entry. Updating the password changes future local saves, linked saves, backups, and new snapshots only. Older downloaded saves/backups/snapshots remain encrypted with the password used when they were created. The key is not written into exported save files; while Lock or Presentation Mode is active, it can be stored only as an encrypted wrapped key protected by the Lock or Presentation Mode PIN/password.</div>
+                    </section>
+            <section class="section settings-section">
+                      <h3>Saving</h3>
+                      <div class="hint">Browser local auto-save starts by default. Choose a real save file for safer long-term storage; use downloads for portable backups or selected-data transfers.</div>
+                      <div id="saveHealthPanel" class="save-health-grid compact" aria-live="polite">
+                        <div class="save-health-card"><strong>Save method</strong><span id="saveHealthMethod">Checking...</span></div>
+                        <div class="save-health-card"><strong>Save file</strong><span id="saveHealthFile">Browser local save active.</span></div>
+                        <div class="save-health-card"><strong>Last save</strong><span id="saveHealthLastLinked">Never</span></div>
+                        <div class="save-health-card"><strong>Backup</strong><span id="saveHealthLastBackup">Never</span></div>
+                        <div class="save-health-card"><strong>Security</strong><span id="saveHealthEncryption">Checking...</span></div>
+                        <div class="save-health-card"><strong>Google Drive</strong><span id="saveHealthGoogleDriveStatus">Not connected.</span></div>
+                        <div class="save-health-card"><strong>Status</strong><span id="saveHealthLinkedStatus">Ready</span></div>
+                      </div>
+                      <div class="autosave-setting-row">
+                        <div>
+                          <label for="settingAutoSaveMinutes">Auto-save interval</label>
+                          <div class="muted">Minutes between saves. If no save file is chosen, the app auto-saves to browser local storage and creates local full-app snapshots. Use 0 to turn auto-save off.</div>
+                        </div>
+                        <input id="settingAutoSaveMinutes" type="number" min="0" max="120" step="1" value="0" />
+                      </div>
+                      <div class="save-settings-actions">
+                        <button id="settingsOpenSaveSetupBtn" class="secondary" type="button">Open Save Options</button>
+                        <button id="settingsForgetLinkedFileBtn" class="ghost" type="button">Forget Save File</button>
+                      </div>
+                    </section>
+                    <section class="section settings-section">
+                      <h3>Google Drive Storage</h3>
+                      <div class="hint">Optional cloud storage for encrypted saves. This public build uses the app's built-in Google OAuth Client ID. The page still must be hosted from an authorized HTTPS origin for Google Drive sign-in to work.</div>
+                      <div class="field">
+                        <label for="settingPreferredStorage">Preferred Save Now location</label>
+                        <select id="settingPreferredStorage">
+                          <option value="browser">Browser local autosave / downloads</option>
+                          <option value="linked">Linked save file when available</option>
+                          <option value="googleDrive">Google Drive</option>
+                        </select>
+                      </div>
+                      <div class="field"><label for="settingGoogleDriveClientId">Google OAuth Client ID</label><input id="settingGoogleDriveClientId" autocomplete="off" placeholder="Optional deployment-specific OAuth client ID" /></div>
+                      <div class="field"><label for="settingGoogleDriveFolderName">Drive folder name</label><input id="settingGoogleDriveFolderName" maxlength="120" placeholder="Classroom Seating Planner Saves" /></div>
+                      <div id="googleDriveSettingsStatus" class="hint">Google Drive is not connected.</div>
+                      <div class="button-row">
+                        <button id="settingsGoogleDriveConnectBtn" class="secondary" type="button">Connect Google Drive</button>
+                        <button id="settingsGoogleDriveSaveBtn" class="secondary" type="button">Save Encrypted Copy</button>
+                        <button id="settingsGoogleDriveLoadBtn" class="secondary" type="button">Load from Drive</button>
+                        <button id="settingsGoogleDriveForgetBtn" class="secondary" type="button">Disconnect</button>
+                      </div>
+                    </section>
+          </div>
+          <div id="settingsPageSecurity" class="settings-page" role="tabpanel" data-settings-panel="security" aria-label="Security &amp; Data settings">
+            <div class="settings-page-header">
+              <strong>Security and local data</strong>
+              Auto-lock, Settings access, PINs, local data cleanup, and full reset.
+            </div>
+            <section class="section settings-section">
+                      <h3>Security Status</h3>
+                      <div id="securityStatusPanel" class="security-status-grid" aria-live="polite">
+                        <div class="security-status-card"><strong>Active key</strong><span id="securityStatusActiveKey" class="security-status-value warn">Checking...</span></div>
+                        <div class="security-status-card"><strong>Storage encrypted</strong><span id="securityStatusStorageEncrypted" class="security-status-value warn">Checking...</span></div>
+                        <div class="security-status-card"><strong>Settings protected</strong><span id="securityStatusSettingsProtected" class="security-status-value warn">Checking...</span></div>
+                        <div class="security-status-card"><strong>Lock PIN set</strong><span id="securityStatusLockPin" class="security-status-value warn">Checking...</span></div>
+                        <div class="security-status-card"><strong>Presentation PIN set</strong><span id="securityStatusEyePin" class="security-status-value warn">Checking...</span></div>
+                      </div>
+                    </section>
+            <section class="section settings-section">
+                      <h3>Lock Immediately After Inactivity</h3>
+                      <div class="field"><label for="settingAutoLockMinutes">Auto-lock after inactive minutes</label><input id="settingAutoLockMinutes" type="number" min="0" max="240" step="1" /></div>
+                      <div class="auto-lock-grid">
+                        <label class="checkline auto-lock-card" for="settingAutoLockOnBlur"><input id="settingAutoLockOnBlur" type="checkbox" /> <span>Lock immediately when this window loses focus</span></label>
+                        <label class="checkline auto-lock-card" for="settingAutoLockOnTabHidden"><input id="settingAutoLockOnTabHidden" type="checkbox" /> <span>Lock immediately when this tab becomes hidden/inactive</span></label>
+                        <div class="auto-lock-card">
+                          <label for="settingAutoLockOnReturnMinutes">Lock when tab returns after X inactive minutes</label>
+                          <input id="settingAutoLockOnReturnMinutes" type="number" min="0" max="240" step="1" />
+                          <div class="muted">Use 0 to disable return-lock. Example: set 10 so if the tab was hidden for 10+ minutes, it locks as soon as the user returns.</div>
+                        </div>
+                      </div>
+                      <div class="hint">Auto-lock encrypts the current chart state, scrubs visible fields, and requires a Lock PIN/password plus an active session encryption key workflow. Set a Lock PIN/password before relying on unattended auto-lock.</div>
+                      <div class="button-row" style="margin-top:8px;"><button id="clearLocalDataBtn" class="danger" type="button">Clear All Local Data</button><button id="deploymentDiagnosticsBtn" class="secondary" type="button">Deployment &amp; Storage Diagnostics</button>
+                <button id="factoryResetEverythingBtn" class="danger" type="button">Factory Reset Everything</button></div>
+                    </section>
+            <section class="section settings-section">
+                      <h3>Settings Access</h3>
+                      <div class="hint">Choose what credential is required before the Settings page opens. By default, the first-run encryption password protects Settings. You can disable the prompt, but doing so lets anyone with the unlocked page change security, visibility, save, and local-data settings. Auto uses Lock PIN first, then Presentation PIN, then the current session encryption key.</div>
+                      <div class="field" style="margin-top:8px;">
+                        <label for="settingSettingsAccessMethod">Require for Settings access</label>
+                        <select id="settingSettingsAccessMethod">
+                          <option value="auto">Auto: Lock PIN → Presentation PIN → Encryption key</option>
+                          <option value="lock">Lock/Unlock PIN only</option>
+                          <option value="eye">Presentation Mode PIN only</option>
+                          <option value="encryption">Encryption key only</option>
+                          <option value="none">No prompt / unlocked Settings</option>
+                        </select>
+                      </div>
+                      <div id="settingsAccessStatus" class="hint"></div>
+                    </section>
+            <section class="section settings-section">
+                      <h3>Lock / Presentation PINs</h3>
+                      <div class="hint">Use a PIN with 6 or more digits or a password with 8 or more characters. PINs are stored as salted PBKDF2-SHA-256 hashes, not plain text. Chart data encryption still uses the encryption key when set, otherwise the lock PIN/password is used as a fallback.</div>
+                      <div class="settings-grid two-col">
+                        <div class="security-card">
+                          <h4>Lock / Unlock PIN</h4>
+                          <div class="field"><label for="settingsLockPin">New lock PIN/password</label><input id="settingsLockPin" type="password" minlength="6" maxlength="256" autocomplete="new-password" /></div>
+                          <div class="field"><label for="settingsLockPinConfirm">Confirm lock PIN/password</label><input id="settingsLockPinConfirm" type="password" minlength="6" maxlength="256" autocomplete="new-password" /></div>
+                          <button id="settingsSaveLockPinBtn" class="secondary" type="button">Save Lock PIN</button>
+                        </div>
+                        <div class="security-card">
+                          <h4>Presentation Mode Exit PIN</h4>
+                          <div class="field"><label for="settingsVisibilityPin">New presentation mode PIN/password</label><input id="settingsVisibilityPin" type="password" minlength="6" maxlength="256" autocomplete="new-password" /></div>
+                          <div class="field"><label for="settingsVisibilityPinConfirm">Confirm Presentation Mode PIN/password</label><input id="settingsVisibilityPinConfirm" type="password" minlength="6" maxlength="256" autocomplete="new-password" /></div>
+                          <button id="settingsSaveVisibilityPinBtn" class="secondary" type="button">Save Presentation PIN</button>
+                        </div>
+                      </div>
+                      <div id="settingsPinStatus" class="hint"></div>
+                    </section>
+          </div>
+          <div id="settingsPageRoom" class="settings-page" role="tabpanel" data-settings-panel="room" aria-label="Room Objects settings">
+            <div class="settings-page-header">
+              <strong>Room tools</strong>
+              Custom right-click room objects and sample classroom data.
+            </div>
+            <section class="section settings-section">
+                      <h3>Right-Click Room Objects</h3>
+                      <div class="hint">Add, rename, or delete custom room objects used in the Click Tool and right-click cell menu. Built-in objects like Wall, Door, Board, Projector, Carpet, and ADA Space remain available.</div>
+                      <div class="inline-control settings-custom-add">
+                        <input id="settingsCustomObjectName" placeholder="Sink, counter, shelf..." maxlength="28" aria-label="Custom room object name" />
+                        <button id="settingsAddCustomObjectBtn" class="secondary" type="button">Add</button>
+                      </div>
+                      <div id="customObjectManagerList" class="settings-list"></div>
+                    </section>
+            <section class="section settings-section">
+                      <h3>Sample Data</h3>
+                      <div class="hint">Loads sample students, groups, anchors, and a starter room layout into the current class.</div>
+                      <button id="settingsSampleBtn" class="secondary" type="button">Load Sample Data</button>
+                    </section>
+          </div>
+          <div id="settingsPageAbout" class="settings-page" role="tabpanel" data-settings-panel="about" aria-label="About settings">
+            <div class="settings-page-header">
+              <strong>About this app</strong>
+              Revision, license, project features, and change history.
+            </div>
+            <section class="section settings-section settings-about-section">
+                      <h3>About</h3>
+                      <p class="muted">A privacy-conscious classroom planning workspace for building rosters, designing rooms, generating seating plans, reviewing constraints, and creating purpose-specific print and sharing outputs.</p>
+                      <div class="about-grid">
+                        <strong>Written by</strong><span>Chris L. Franklin</span>
+                        <strong>Optional support</strong>
+                        <div class="about-donation">
+                          <p class="about-donation-copy">Classroom Seating Planner is free to use. Donations are entirely optional, never expected, and do not unlock features. This button appears only in About.</p>
+                          <div id="settingsDonateButton" class="paypal-donate-button" data-paypal-donate-target role="status" aria-live="polite"><span>PayPal donation button loads when this About section is opened.</span></div>
+                        </div>
+                        <strong>Version</strong><span id="settingsRevision">Loading...</span>
+                        <strong>Release date</strong><span id="settingsUpdated">Loading...</span>
+                        <strong>Build</strong><span id="settingsBuildInfo">Loading...</span>
+                        <strong>Data format</strong><span id="settingsSchemaInfo">Loading...</span>
+                        <strong>License</strong><span id="settingsLicenseSummary">Loading...</span>
+                        <strong>Storage</strong><span>Runs locally in the browser. Use a linked save file or downloaded backup for durable storage.</span>
+                      </div>
+                      <div class="about-actions">
+                        <button id="settingsAboutGettingStartedBtn" class="secondary" type="button">Quick Start</button>
+                        <button id="settingsAboutHelpBtn" class="secondary" type="button">Open Help</button>
+                        <button id="settingsChangeLogBtn" class="secondary" type="button">View Change Log</button>
+                        <button id="settingsLicenseBtn" class="secondary" type="button">View License</button>
+                      </div>
+                      <h4>Project Features</h4>
+                      <div id="settingsFeatureList" class="feature-list"></div>
+                    </section>
+          </div>
+        </div>
+
+      </div>
+      </div>
+    </div>
+  </div>

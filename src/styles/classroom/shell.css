@@ -1,0 +1,326 @@
+/* Classroom uses a single blue finish. The floor and furnishings carry their own materials. */
+@media screen {
+  body[data-theme],body {
+    --cp-sea:radial-gradient(ellipse 72% 215% at 83% -64%,transparent 0 59%,#bcefff26 60%,#c0f3ff42 61%,transparent 65%),
+      radial-gradient(ellipse 95% 234% at 111% -67%,transparent 0 81%,#bcefff21 81.6%,transparent 84%),
+      radial-gradient(ellipse 70% 105% at 80% -16%,#9ee6ee 0%,#409fbe 38%,transparent 77%),
+      linear-gradient(150deg,#1d536e 0%,#255a79 31%,#153a56 65%,#0b2136 100%);
+    --cp-steel:repeating-linear-gradient(0deg,#fff1 0 1px,transparent 1px 3px),linear-gradient(174deg,#fcffff 1%,#e2eefb 54%,#cedfef 55%,#edf6fc 98%);
+    --cp-nav:repeating-linear-gradient(0deg,#cceeff06 0 1px,#0c274008 1px 3px),radial-gradient(ellipse 180% 57% at 0% -11%,#52869e,transparent),linear-gradient(155deg,#173958 1%,#0d223a 66%,#0a2037 87%,#20435b);
+    --cp-sheet:linear-gradient(146deg,#fcfeff,#eff6ff 54%,#e3eef9);
+    --cp-blue:linear-gradient(177deg,#438ed0,#235fa7 48%,#184d90 50%,#225d9d);
+    --cp-ink:#152e49;--cp-sub:#405e7b;--cp-line:#b7cfe5;
+    --cp-shadow:inset 0 1px 0 #fff,0 1px 0 #94adc5,0 5px 12px #02162838;
+    --accent:#205da4;--accent-dark:#134674;--v4-accent:#205da4;--v4-primary:#205da4;
+  }
+  body.cp-live {overflow:hidden!important}
+  body.cp-live > :is(header,.v4-topbar,.v4-workflow-shell,main,#appHeader,.app-header,.v4-workflow-nav,.skip-link,#mobilePanelNav),body.cp-boot>:not(.modal-backdrop,script,style){visibility:hidden}
+  body #classroom,#welcomeSecurityModal.show,body.cp-boot {background:var(--cp-sea)}
+  body #classroom,#cpCover,#cpPopover,#cpNotice {
+    font:14px/1.4 "Segoe UI",Inter,-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+    color:var(--cp-ink);text-align:left;letter-spacing:normal;
+  }
+  body #classroom {position:fixed;inset:0;z-index:10000;display:grid;grid-template-columns:222px minmax(0,1fr);overflow:auto;isolation:isolate}
+  body :is(#classroom,#cpReturn,#cpNotice)[hidden],body :is(#classroom,#cpPopover,#cpCover) [hidden] {display:none!important}
+  #cpNotice {position:fixed;bottom:30px;left:50%;transform:translateX(-50%);z-index:170000;background:#0b2844;color:#fff;border-radius:12px;padding:12px 20px;box-shadow:0 5px 22px #00172a55;max-width:min(520px,94vw);width:max-content;pointer-events:none}
+  #cpError {color:#962a22;font-weight:650}
+  :is(#classroom,#cpPopover,#cpCover) * {box-sizing:border-box;scrollbar-color:#91abc4 transparent;scrollbar-width:thin}
+  :is(#classroom,#cpPopover,#cpCover) :is(h1,h2,h3,p,ol) {margin:0;text-align:left;line-height:1.35;color:inherit}
+  :is(#classroom,#cpPopover,#cpCover) h2 {font-size:19px;font-weight:750;letter-spacing:-.035em}
+  :is(#classroom,#cpPopover,#cpCover) h3 {font-size:13px;font-weight:720;letter-spacing:0;color:#315777}
+  :is(#classroom,#cpPopover,#cpCover) small {display:block;color:var(--cp-sub);font-size:12px;line-height:1.4;font-weight:450;letter-spacing:0;overflow-wrap:anywhere}
+  :is(#classroom,#cpPopover,#cpCover) :is(button,input,textarea,select) {min-width:0;min-height:37px;height:auto;max-width:100%;border-radius:8px;margin:0;font:inherit;letter-spacing:normal;line-height:1.22;transition:background-color .14s,box-shadow .14s;white-space:normal}
+  :is(#classroom,#cpPopover,#cpCover) button {
+    display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid #a2bedd;padding:8px 12px;
+    background:linear-gradient(#fbfdff,#eff6ff 48%,#dae9fa 49%,#edf6ff);color:#123857;cursor:pointer;
+    box-shadow:inset 0 1px #fff,0 2px 3px #1438541a;font-weight:650;font-size:13px;text-transform:none;
+  }
+  :is(#classroom,#cpPopover,#cpCover) button:enabled:hover {border-color:#5b98cb;filter:brightness(.97);box-shadow:inset 0 0 0 1px #458dc733,0 3px 7px #14385426}
+  :is(#classroom,#cpPopover,#cpCover) button:disabled {opacity:.48;cursor:default}
+  :is(#classroom,#cpPopover,#cpCover) button:is(.primary,[aria-pressed="true"]),body[data-theme] #welcomeSecurityModal #welcomeSecurityStartBtn {
+    background:var(--cp-blue);border:1px solid #1b538b;color:white;text-shadow:0 1px 1px #0627496e;
+    box-shadow:inset 0 1px #ffffff60,0 1px #0b4267,0 3px 7px #00284442;
+  }
+  :is(#classroom,#cpPopover,#cpCover) button.cp-danger {color:#913a32}
+  :is(#classroom,#cpPopover,#cpCover) .cp-square {width:37px;padding:6px;flex:none}
+  .cp-icon {width:17px;height:17px;flex:none;display:block}
+  :is(#classroom,#cpPopover,#cpCover) label {display:flex;flex-direction:column;align-items:stretch;font-size:13px;font-weight:650;color:#304d67;gap:6px;min-width:0;text-transform:none;letter-spacing:0;margin:0}
+  :is(#classroom,#cpPopover,#cpCover) :is(input:not([type=checkbox]),select,textarea) {width:100%;background-color:white;color:var(--cp-ink);border:1px solid #bfcede;padding:9px 10px;font-weight:450;box-shadow:inset 0 1px 2px #17385408}
+  :is(#classroom,#cpPopover,#cpCover) textarea {resize:vertical;line-height:1.5;min-height:110px}
+  #classroom .cp-search {position:relative;flex-direction:row;align-items:center}
+  #classroom .cp-search svg {position:absolute;left:11px;color:#536c8a}
+  #classroom .cp-search input {padding-left:35px}
+  :is(#classroom,#cpPopover) .cp-check {flex-direction:row;align-items:center;font-weight:520;gap:8px}
+  :is(#classroom,#cpPopover) .cp-check input {margin:0;accent-color:#18589b;width:16px;height:16px;min-height:0}
+  :is(#classroom,#cpPopover,#cpCover) .cp-muted {font-size:13px;color:var(--cp-sub);line-height:1.5}
+  .cp-brand {display:flex;align-items:center;gap:11px;color:#fff;font-size:19px;font-weight:760;letter-spacing:-.045em;line-height:1.15;text-shadow:0 2px 4px #00172a55}
+  .cp-brand i,.cp-stats i,.cp-side i {background:linear-gradient(150deg,#f2f8ff,#c9e3ff);border-radius:11px;display:grid;place-items:center;flex:none;width:39px;height:39px;color:#154f87;box-shadow:inset 0 1px #fff,0 1px #87acd3}
+  .cp-brand i svg,.cp-stats svg {width:21px;height:21px}
+  :is(#classroom,#cpCover) .cp-brand small {font-size:10px;letter-spacing:.21em;color:#cfedff;font-weight:650;margin-top:4px}
+  #classroom .cp-rail {
+    position:sticky;top:0;height:100dvh;align-self:start;background:var(--cp-nav);border-right:1px solid #99d6f0aa;
+    display:flex;flex-direction:column;gap:20px;overflow:auto;padding:25px 12px 16px;color:#eef7ff;box-shadow:6px 0 18px #00132138;z-index:3
+  }
+  .cp-rail .cp-brand {padding:0 6px}
+  .cp-class {display:grid;grid-template-columns:minmax(0,1fr) 36px;gap:6px;padding:0 5px}
+  #classroom .cp-class label {color:#d3e6f7;grid-column:1/3;font-size:12px}
+  #classroom .cp-class select {font-size:13px;background:#f5faff;padding:7px}
+  #classroom :is(.cp-rail nav,.cp-end) {padding:0;display:flex;flex-direction:column;gap:4px}
+  #classroom .cp-end {margin-top:auto}
+  #classroom :is(.cp-rail nav,.cp-end) button {
+    background:none;border:1px solid transparent;box-shadow:none;justify-content:flex-start;padding:11px 13px;
+    color:#deedfd;min-height:42px;font-size:14px;font-weight:570;gap:13px;text-align:left
+  }
+  #classroom :is(.cp-rail nav,.cp-end) button:hover {background:#ceeaff19;border-color:#d5efff3b;color:white}
+  #classroom .cp-rail nav button.current {background:var(--cp-steel);border-color:#e5f2ff;color:#103457;box-shadow:0 3px 9px #05132280;font-weight:680}
+  .cp-rule {background:#cceaff33;height:1px;margin:8px 6px}
+  #classroom .cp-mast,#cpBackdrop {display:none}
+  #classroom .cp-main {display:flex;flex-direction:column;margin:0 auto;gap:18px;min-width:0;align-self:start;min-height:100dvh;width:100%;max-width:1920px;padding:clamp(19px,2vw,38px) clamp(20px,2.7vw,52px) 24px}
+  .cp-heading,.cp-between,.cp-actions,.cp-bar,.cp-foot {display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .cp-heading {color:white;gap:18px;text-shadow:0 2px 5px #0d253f80;flex:none}
+  #classroom .cp-heading h1 {font-size:clamp(31px,2.8vw,43px);line-height:1.15;letter-spacing:-.047em;font-weight:790;color:white}
+  #classroom .cp-heading p {margin-top:5px;font-size:14px;color:#effaff;font-weight:470}
+  .cp-actions {justify-content:flex-start;gap:8px;flex-wrap:wrap}
+  .cp-heading .cp-actions {flex:none}
+  #classroom .cp-heading button {min-height:40px}
+  #classroom .cp-heading button:not(.cp-square) {padding:10px 16px}
+  .cp-stats,.cp-layouts,.cp-cards {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+  .cp-stats>div,.cp-panel,#classroom .cp-cards button.cp-tile {
+    border:1px solid #bbd3e9;border-radius:14px;box-shadow:var(--cp-shadow);background:var(--cp-sheet);min-width:0
+  }
+  .cp-panel {overflow:hidden}
+  .cp-stats>div {display:grid;grid-template-columns:auto 1fr;gap:0 13px;align-items:center;align-content:center;padding:13px 17px;background:var(--cp-steel);min-height:75px}
+  .cp-stats i {grid-row:1/3}
+  .cp-stats strong {font-size:26px;font-weight:750;line-height:1.04;letter-spacing:-.035em}
+  .cp-stats span {color:var(--cp-sub);font-size:12px;margin-top:3px}
+  .cp-work {display:grid;grid-template-columns:minmax(0,1fr) clamp(252px,20.4vw,324px);gap:16px;flex:1 0 492px;min-height:492px;grid-template-rows:minmax(0,1fr)}
+  #classroom .cp-main:has(.cp-work) {height:100dvh;min-height:740px}
+  .cp-board,.cp-side {display:flex;flex-direction:column;min-height:0}
+  .cp-bar,.cp-foot {padding:10px 15px;background:linear-gradient(132deg,#ffffff,#e2f3fd);border-bottom:1px solid var(--cp-line);gap:7px;flex-wrap:wrap;flex:none;min-height:55px}
+  .cp-bar b {flex:1}
+  #classroom .cp-bar button {font-size:12px;min-height:33px;padding:7px 10px}
+  #classroom .cp-bar .cp-square {width:33px;padding:5px}
+  #classroom .cp-bar .cp-pct {min-width:49px;background:transparent;box-shadow:none;border-color:transparent;padding:5px}
+  .cp-foot {background:linear-gradient(#f9fcff,#e5eef9);border-bottom:0;border-top:1px solid var(--cp-line);min-height:46px;font-size:13px;color:#35516e;padding:7px 15px}
+  #classroom .cp-foot button {min-height:29px;padding:4px 9px;background:none;border-color:transparent;box-shadow:none;color:#124f89}
+  #cpViewport {min-height:0;flex:1;display:block;overflow:auto;background:radial-gradient(ellipse,#fff 30%,#e8f1f9 76%,#d4e5f3);box-shadow:inset 0 1px 9px #1b446315}
+  #cpPaper {box-sizing:border-box;position:relative;padding:10px;user-select:none}
+  .cf-floor {display:block;width:100%;height:100%;max-width:none;overflow:visible;font-family:"Segoe UI",Arial,sans-serif}
+  #cpPaper .cf-floor {filter:drop-shadow(0 4px 5px #3f556638)}
+  .cf-object {filter:drop-shadow(0px 4px 3px #3e352335)}
+  #cpPaper [data-kind=seat],#cpPaper [data-kind=table] {cursor:pointer}
+  #classroom.cp-page-design #cpPaper [data-item] {cursor:grab;touch-action:none}
+  #classroom.cp-page-design #cpPaper [data-item]:active {cursor:grabbing}
+  #classroom:has([data-kit][aria-pressed=true]) #cpPaper * {cursor:crosshair}
+  #classroom.cp-focus .cp-side,#classroom.cp-focus .cp-stats,#classroom.cp-focus .cp-rail {display:none}
+  #classroom.cp-focus,#classroom.cp-focus .cp-work {grid-template-columns:minmax(0,1fr)}
+  .cp-side {padding:15px 14px;gap:12px;overflow:auto}
+  .cp-side>* {flex:none}
+  .cp-side .cp-between {min-height:35px}
+  .cp-side i {font-size:12px;font-weight:700;width:32px;height:32px;color:#19538a;font-style:normal;text-transform:uppercase;border-radius:10px}
+  #cpList,.cp-catalog,.cp-fields {overflow:auto;min-height:75px;flex:1 1 0;width:calc(100% + 16px);margin:0 -8px;padding:0 8px}
+  #classroom #cpList button {display:grid;width:100%;grid-template-columns:auto minmax(0,1fr) auto;border:0;border-bottom:1px solid #cbdbed;background:none;box-shadow:none;border-radius:0;gap:10px;min-height:49px;text-align:left;padding:7px 3px}
+  #classroom #cpList button b {overflow-wrap:anywhere;font-size:13px;font-weight:620}
+  #classroom #cpList button:hover {background:#dfeefe}
+  #classroom #cpList button[aria-pressed=true] {background:#d2e7ff;color:#0b3c71;text-shadow:none;border-radius:8px}
+  #classroom #cpList small {font-weight:550;color:#335d7f}
+  .cp-target {padding:11px;display:grid;gap:8px;background:#deedff;border:1px solid #acceed;border-radius:9px}
+  #classroom .cp-target button {font-size:12px;min-height:31px;padding:5px 10px}
+  #classroom .cp-target .cp-square {margin-left:auto}
+  .cp-catalog>div,.cp-duo,.cp-quick-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  #classroom .cp-catalog h3 {padding:10px 0}
+  #classroom .cp-catalog button {flex-direction:column;padding:7px 2px;background:linear-gradient(155deg,white,#e9f3fe);color:var(--cp-ink);font-size:12px;gap:4px;border:1px solid #bed2e7;cursor:grab;text-shadow:none;box-shadow:0 1px 3px #1a416e14}
+  #classroom .cp-catalog button[aria-pressed=true] {background:#c3e5ff;border:2px solid #2376c2}
+  .cp-catalog button>svg {width:100%;height:51px}
+  .cp-fields {display:flex;flex-direction:column;gap:11px;padding-bottom:6px;min-height:225px}
+
+  .cp-welcome,.cp-fill,#cpPopover .cp-dialog,.cp-quick,.cp-quick-grid>div:first-child {display:flex;flex-direction:column;gap:18px}
+  .cp-welcome,.cp-fill {padding:22px}
+  :is(#classroom,#cpPopover) .cp-layouts button {
+    background:linear-gradient(159deg,#fff,#edf6ff);box-shadow:0 2px 4px #0d376415;flex-direction:column;align-items:flex-start;gap:3px;
+    font-size:16px;padding:0 0 13px;border-radius:12px;overflow:hidden
+  }
+  :is(#classroom,#cpPopover) .cp-layouts button div {width:100%;background:linear-gradient(120deg,#e2eef9,#c3dbef);border-bottom:1px solid var(--cp-line);height:clamp(130px,21vh,260px);padding:10px;margin-bottom:8px}
+  .cp-layouts :is(strong,small) {padding:0 15px}
+  :is(#classroom,#cpPopover) .cp-layouts button:hover {border-color:#2479ba;box-shadow:0 2px 12px #154f8129;filter:none}
+  .cp-layouts .cf-floor {filter:drop-shadow(0 3px 4px #11304d3d)}
+  #classroom .cp-cards button.cp-tile {justify-content:flex-start;text-align:left;gap:17px;padding:21px;align-items:flex-start}
+  .cp-cards .cp-icon {color:#1d67a3;width:24px;height:24px}
+  .cp-cards strong {font-size:17px;color:var(--cp-ink);display:block;margin-bottom:6px;letter-spacing:-.02em}
+  #classroom .cp-cards small {font-size:14px}
+  .cp-line {border-top:1px solid var(--cp-line);padding:14px 0 4px}
+  #classroom .cp-line small {margin:5px 0}
+  .cp-table {overflow:auto}
+  #classroom .cp-table table {width:100%;min-width:610px;border-collapse:collapse;color:var(--cp-ink);background:transparent;margin:0}
+  #classroom .cp-table :is(th,td) {padding:12px 17px;border:0;border-bottom:1px solid #c2d6ed;font-size:14px;text-align:left;vertical-align:middle;background:transparent}
+  #classroom .cp-table th {background:linear-gradient(#eff7fd,#dceafa);font-size:12px;color:var(--cp-sub)}
+  #classroom .cp-table tr:hover {background:#e1edff}
+  #classroom .cp-table small {margin-top:3px}
+  #classroom .cp-bar .cp-search {flex:1 0 240px}
+  #classroom .cp-table td:last-child {width:90px}
+  #cpPopover .cp-dialog {width:min(510px,94vw);max-width:100%;padding:24px;max-height:90dvh;overflow:auto;background:var(--cp-sheet);border:1px solid #d4e9ff;border-radius:17px}
+  #cpPopover .cp-dialog:has(.cp-layouts) {width:min(950px,96vw)}
+  #cpPopover .cp-actions {justify-content:flex-end}
+  .cp-quick {color:var(--cp-ink)}
+  .cp-quick-grid {gap:20px}
+  .cp-quick-grid .cp-actions {align-items:flex-end}
+  .cp-quick-grid .cp-actions label {max-width:95px}
+  #cpResults {overflow:auto;max-height:44dvh;min-height:140px;overflow-wrap:anywhere;background:#fff;border-radius:10px;border:1px solid #bed4ea;padding:15px;line-height:1.6}
+  #cpResults ol {padding-left:23px}
+  #cpResults li,#cpResults p {padding:6px 0;border-bottom:1px solid #e1edf8}
+  #cpResults h3 {margin:8px 0}
+  #welcomeSecurityModal .welcome-security-modal {display:grid;grid-template-columns:44% minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);overflow:hidden;border:1px solid #e9f7ff;border-radius:20px;
+    width:min(1060px,95vw);max-width:1060px;max-height:calc(100dvh - 46px);box-shadow:0 20px 64px #0118306b,0 2px 10px #142c4166;background:var(--cp-sheet)}
+  #welcomeSecurityModal #cpCover {display:flex;flex-direction:column;justify-content:center;align-items:stretch;padding:clamp(20px,2.3vw,37px);gap:24px;grid-row:1/3;background:var(--cp-nav);color:white}
+  #cpCover .cp-preview {filter:drop-shadow(0 8px 10px #00182d80);min-height:0;aspect-ratio:1.49}
+  #cpCover .cp-intro {display:grid;gap:6px}
+  #cpCover .cp-intro strong {font-size:22px;letter-spacing:-.035em}
+  #cpCover .cp-intro span {color:#d4e6f7;font-size:14px;line-height:1.45}
+  #cpCover>button {align-self:flex-start;padding:11px 19px;font-size:14px}
+  #welcomeSecurityModal :is(.welcome-security-header,.welcome-security-body) {background:transparent;min-width:0}
+  #welcomeSecurityModal .welcome-security-body {overflow:auto;min-height:0}
+  #welcomeSecurityModal .welcome-intro {background:#dceefd}
+  #welcomeSecurityModal #welcomeSecurityTitle {font-size:29px;color:var(--cp-ink)}
+  #welcomeSecurityModal.cp-guest .welcome-security-modal {display:block;width:min(820px,96vw);overflow:auto}
+  #welcomeSecurityModal.cp-guest :is(.welcome-security-body,.welcome-security-header) {display:none}
+  #welcomeSecurityModal.cp-guest #cpCover {background:var(--cp-sheet);color:var(--cp-ink);overflow:visible}
+  @media (max-height:820px) {
+    #classroom .cp-rail {gap:12px;padding-top:16px}
+    #classroom :is(.cp-rail nav,.cp-end) button {min-height:35px;padding:8px 12px}
+    #classroom .cp-main {gap:13px;padding-block:14px}
+    #classroom .cp-main:has(.cp-work) {min-height:668px}
+    #classroom .cp-heading h1 {font-size:31px}
+    .cp-stats>div {min-height:62px;padding:8px 15px}
+    .cp-stats strong {font-size:23px}
+    #welcomeSecurityModal #cpCover {gap:15px}
+  }
+  @media (max-width:1220px) {
+    body #classroom {grid-template-columns:196px minmax(0,1fr)}
+    #classroom .cp-main {padding-inline:19px}
+    .cp-brand {font-size:17px;gap:7px}
+    .cp-brand i {width:32px;height:34px}
+    .cp-work {gap:12px;grid-template-columns:minmax(0,1fr) 245px}
+    .cp-side {padding:13px 12px;gap:10px}
+    .cp-stats,.cp-layouts,.cp-cards {gap:12px}
+    #classroom .cp-bar {gap:4px;padding:8px 10px}
+    #classroom .cp-foot {padding:7px 10px;font-size:12px}
+    #classroom .cp-rail nav button,#classroom .cp-end button {font-size:13px;padding-inline:9px}
+  }
+  @media (max-width:1020px) {
+    body #classroom {grid-template-columns:minmax(0,1fr);grid-template-rows:57px 1fr}
+    #classroom .cp-mast {display:flex;align-items:center;justify-content:space-between;padding:9px 17px;background:var(--cp-nav);border-bottom:1px solid #78a4c5;position:sticky;top:0;z-index:4}
+    #classroom .cp-mast .cp-brand small {display:none}
+    #classroom .cp-rail {display:none;position:fixed;inset:0 auto 0 0;width:min(264px,84vw);z-index:7}
+    #classroom.cp-open .cp-rail {display:flex}
+    #classroom.cp-open #cpBackdrop {display:block;background:#031c3599;position:fixed;inset:0;z-index:6}
+    #classroom .cp-main {min-height:calc(100dvh - 57px)}
+    #classroom .cp-main:has(.cp-work) {height:calc(100dvh - 57px)}
+    #classroom.cp-focus .cp-work {grid-template-columns:minmax(0,1fr)}
+    .cp-cards {grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:810px) {
+    #classroom .cp-main,#classroom .cp-main:has(.cp-work) {height:auto;min-height:0;gap:14px;padding:18px 13px 26px}
+    #classroom .cp-heading {align-items:flex-start;flex-direction:column;gap:11px}
+    #classroom .cp-heading h1 {font-size:30px}
+    #classroom .cp-heading p {font-size:13px}
+    #classroom .cp-heading .cp-actions:empty {display:none}
+    #classroom .cp-heading button:not(.cp-square) {padding:9px 11px}
+    .cp-stats {gap:8px}
+    .cp-stats>div {display:flex;flex-wrap:wrap;align-items:center;gap:1px 9px;padding:9px 12px;min-height:65px;border-radius:11px}
+    .cp-stats i {width:24px;height:24px;border-radius:7px}
+    .cp-stats svg {width:15px;height:15px}
+    .cp-stats strong {font-size:21px}
+    .cp-stats span {flex:1 0 100%;font-size:12px}
+    #classroom .cp-work {display:flex;flex-direction:column;flex-basis:auto;min-height:auto}
+    #classroom .cp-board {min-height:0;flex:none}
+    #classroom #cpViewport {flex:none;height:clamp(244px,65vw,540px)}
+    #classroom.cp-focus #cpViewport {height:max(320px,calc(100dvh - 320px))}
+    #classroom .cp-side {height:auto;min-height:390px;padding:14px}
+    #classroom .cp-catalog,#classroom .cp-fields,#classroom #cpList {flex:auto;min-height:140px;max-height:465px}
+    .cp-catalog>div {grid-template-columns:repeat(3,minmax(0,1fr))}
+    .cp-layouts {grid-template-columns:repeat(2,minmax(0,1fr))}
+    #welcomeSecurityModal .welcome-security-modal {display:flex;flex-direction:column;overflow:auto;max-height:96dvh}
+    #welcomeSecurityModal #cpCover {flex:none;display:flex;justify-content:space-between;align-items:center;flex-direction:row;padding:12px 15px}
+    #welcomeSecurityModal #cpCover :is(.cp-preview,.cp-intro) {display:none}
+    #welcomeSecurityModal #cpCover>button {font-size:13px;padding:10px}
+    #welcomeSecurityModal :is(.welcome-security-header,.welcome-security-body) {flex:none;overflow:visible}
+    #welcomeSecurityModal #cpCover .cp-quick {width:100%}
+  }
+  @media (max-width:580px) {
+    #classroom .cp-cards,.cp-quick-grid {grid-template-columns:minmax(0,1fr)}
+    #classroom .cp-bar {padding:7px;gap:4px}
+    #classroom .cp-bar .cp-square {width:30px}
+    #classroom .cp-bar button {padding:5px 7px;gap:4px}
+    .cp-bar button:not(.cp-square) svg {display:none}
+    #classroom .cp-bar .cp-pct {min-width:37px;padding:4px}
+    #classroom .cp-foot {gap:4px}
+    #classroom .cp-foot span {flex:1}
+    #classroom .cp-foot button {padding:4px}
+    #cpPaper {padding:3px}
+    .cp-welcome,.cp-fill,#cpPopover .cp-dialog {padding:14px;gap:13px}
+    .cp-layouts {gap:9px}
+    :is(#classroom,#cpPopover) .cp-layouts button {font-size:14px}
+    :is(#classroom,#cpPopover) .cp-layouts button div {height:27vw;padding:4px}
+    .cp-layouts :is(strong,small) {padding:0 8px}
+    .cp-welcome .cp-between {flex-wrap:wrap}
+    #classroom .cp-stats>div {padding:8px}
+    #cpCover .cp-brand i {display:none}
+    #cpCover .cp-brand {font-size:15px}
+    #welcomeSecurityModal #cpCover {gap:7px}
+    .cp-quick-grid .cp-actions {gap:6px}
+    #cpCover .cp-quick-grid textarea {height:132px}
+  }
+}
+@media print {#classroom,#cpPopover,#cpReturn,#cpNotice {display:none!important}}
+@media screen {
+  #cpPopover .cp-dialog:has(#cpMap) {width:min(840px,96vw)}
+  #cpMap {height:clamp(195px,46dvh,570px);flex:none}
+  #cpPrintedRoom {display:none}
+  #classroom.cp-focus .cp-mast {display:none}
+  #classroom.cp-focus {grid-template-rows:auto}
+  #classroom .cp-side .cp-between [data-cp=fill] {flex:1}
+}
+@media print {
+  body:has(#cpPrintedRoom) {display:block!important;margin:0!important;padding:0!important;height:auto!important;width:100%!important;background:white!important;overflow:visible!important}
+  body:has(#cpPrintedRoom)>:not(#cpPrintedRoom) {display:none!important}
+  body #cpPrintedRoom,body #cpPrintedRoom svg.cf-floor {display:block!important;height:96vh!important;width:100%!important;max-width:100%!important;print-color-adjust:exact;break-inside:avoid}
+}
+
+@media screen {
+  .visibility-mode #cpReturn,.print-preview-active #cpReturn,.page-locked #cpReturn {display:none}
+  #classroom #cpStatus {font-size:11px;color:#c9e3f8;margin:-4px 12px 1px 42px;line-height:1.4}
+  #classroom .cp-person {display:flex;align-items:center;gap:12px}
+  #classroom .cp-person i {display:grid;place-items:center;width:35px;height:35px;flex:none;border-radius:11px;font-style:normal;font-size:12px;color:#23558a;background:#e1efff;box-shadow:0 1px 0 #9ebbd7;font-weight:700;text-transform:uppercase}
+  #classroom .cp-table td:last-child {width:115px}
+  #classroom .cp-table button {white-space:nowrap;min-width:78px}
+  #classroom .cp-table :is(th,td) {overflow-wrap:anywhere}
+  #classroom .cp-table tr:not(:hover) td {background:none}
+  #classroom .cp-table :is(td,th):nth-child(2) {width:78px}
+  #classroom #cpPaper [data-kind=seat] {touch-action:none}
+  #cpFloatingName {position:fixed;transform:translate(-50%,-140%);padding:8px 15px;background:#124d86;border-radius:20px;pointer-events:none;box-shadow:0 3px 10px #0a294760;color:white;z-index:10040}
+  #cpPaper .drop-here>rect:first-of-type {stroke:#1474bc;stroke-width:8;fill:#2488ff15}
+  #classroom .cp-side .cp-person {padding:6px 0}
+  body.product-v4[data-theme=default] .v4-topbar {background:var(--cp-nav)}
+  body.product-v4[data-theme=default] #v4SetupDashboard .studio-summary {background:var(--cp-sea)}
+  body.product-v4[data-theme=default] #v4SetupDashboard .studio-label {color:#e4f7ff}
+  body.product-v4[data-theme=default] #v4SetupDashboard .studio-tools button i {color:#18578f;background:#e4f1ff}
+  body.product-v4[data-theme=default] #v4SetupDashboard #studioNext {background:var(--cp-steel);color:#193d60;border-color:#cee8ff}
+  body.product-v4[data-theme=default] #studioDesign {background:var(--cp-blue);color:white}
+  body.product-v4[data-theme=default] :is(#roomStudio,#teamBuilder) .rs-head {background:var(--cp-nav)}
+  body.product-v4[data-theme=default] :is(#roomStudio,#teamBuilder) .rs-primary {background:var(--cp-steel);color:#123959}
+  @media(max-width:700px){
+    #classroom .cp-table table {min-width:0}
+    #classroom .cp-table thead {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+    #classroom .cp-table :is(table,tbody) {display:block}
+    #classroom .cp-table tbody tr {display:grid;grid-template-columns:repeat(2,minmax(0,1fr)) auto;align-items:center;gap:6px 8px;border-bottom:1px solid #bed4e9;padding:12px}
+    #classroom .cp-table tbody td {border:0;width:auto;padding:0;font-size:13px;text-align:left}
+    #classroom .cp-table tbody td:first-child {grid-column:1/3}
+    #classroom .cp-table tbody td:nth-child(2)::before {content:"Grade "}
+    #classroom .cp-table tbody td:last-child {grid-column:3;grid-row:1}
+    #classroom .cp-table tbody td:nth-child(4) {grid-column:1/4;color:#3f5a71}
+    #classroom .cp-table tbody td.cp-noNeeds {display:none}
+    #classroom .cp-table button {min-width:65px}
+    #classroom .cp-table .cp-person i {width:30px;height:30px}
+    #classroom .cp-table tbody td[colspan] {grid-column:1/4}
+  }
+}

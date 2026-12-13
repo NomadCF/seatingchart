@@ -1,0 +1,31 @@
+  <div id="studentNotesModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="studentNotesTitle">
+    <div class="modal student-notes-modal">
+      <div class="panel-header">
+        <h2 id="studentNotesTitle">Student Notes</h2>
+        <button id="closeStudentNotesBtn" class="tiny secondary" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <div id="notesEditorContextHint" class="hint">Add notes and choose a visibility category.</div>
+        <div id="notesEditorList" class="note-editor-list"></div>
+        <div class="note-editor-add-card">
+          <div class="field">
+            <label for="noteEditorCategory">Category</label>
+            <select id="noteEditorCategory">
+              <option value="private">Private</option>
+              <option value="substitute">Substitute</option>
+              <option value="public">Public</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="noteEditorText">New Note</label>
+            <textarea id="noteEditorText" rows="4" autocomplete="off" placeholder="Type the note to add. Private notes are hidden from substitute and student-facing print views."></textarea>
+          </div>
+          <button id="addStudentNoteLineBtn" type="button" class="secondary">Add Note</button>
+        </div>
+        <div class="button-row" style="margin-top:10px;">
+          <button id="saveStudentNotesBtn" type="button">Save Notes</button>
+          <button id="cancelStudentNotesBtn" class="secondary" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>

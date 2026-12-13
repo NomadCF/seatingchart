@@ -1,0 +1,141 @@
+body.product-v4{background:var(--v4-bg)
+}body.product-v4 .v4-topbar{display:grid;padding:0 20px;background:rgba(255, 255, 255, .97);border:0;border-bottom:1px solid var(--v4-border);box-shadow:0 1px 0 rgba(15, 23, 42, .02);overflow:visible
+}body.product-v4 .class-manager{display:grid;grid-template-columns:auto minmax(160px, 320px);align-items:center;gap:8px;min-width:0;width:min(100%, 420px);max-width:420px;min-height:0;height:auto;padding:0;margin:0;background:transparent;border:0;border-radius:0;box-shadow:none;overflow:visible
+}body.product-v4 .class-manager label{margin:0;color:var(--v4-muted);font-size:9.5px
+}body.product-v4 .class-manager select{display:block;width:100%;min-width:0;max-width:none;min-height:38px;height:38px;padding:7px 34px 7px 11px;color:#26344d;background:#f8fafc;border:1px solid var(--v4-border);border-radius:9px;font-size:12.5px;font-weight:720
+}body.product-v4 .v4-action-button,
+body.product-v4 .v4-icon-button{display:inline-flex;align-items:center;justify-content:center;gap:7px
+}body.product-v4 .v4-icon-button,
+body.product-v4 .v4-quick-dock > button,
+body.product-v4 .v4-utility-dock > button:not(.v4-command-button),
+body.product-v4 .v4-class-dock > .v4-icon-button{width:38px;min-width:38px;height:38px;min-height:38px;flex:0 0 38px;padding:0;border-radius:9px
+}body.product-v4 .v4-popover button{width:100%;min-width:0;min-height:36px;justify-content:flex-start;padding:8px 10px
+}body.product-v4 .app,
+body.product-v4.left-collapsed .app,
+body.product-v4.right-collapsed .app,
+body.product-v4.left-collapsed.right-collapsed .app{display:grid;gap:14px;height:calc(100vh - var(--v4-topbar-height) - var(--v4-workflow-nav-height) - var(--v4-context-height));min-height:0;padding:14px
+}body.product-v4 .left-panel,
+body.product-v4 .right-panel,
+body.product-v4 .center-panel,
+body.product-v4 .v4-dashboard{display:none
+}body.product-v4[data-workflow="setup"] .app{grid-template-columns:minmax(320px, 370px) minmax(0, 1fr)
+}body.product-v4[data-workflow="setup"] .left-panel,
+body.product-v4[data-workflow="setup"] .v4-setup-dashboard{display:flex
+}body.product-v4[data-workflow="room"] .app{grid-template-columns:minmax(0, 1fr)
+}body.product-v4[data-workflow="room"] .center-panel{display:flex
+}body.product-v4[data-workflow="seating"] .app{grid-template-columns:minmax(300px, 342px) minmax(0, 1fr)
+}body.product-v4[data-workflow="seating"] .left-panel,
+body.product-v4[data-workflow="seating"] .center-panel{display:flex
+}body.product-v4[data-workflow="review"] .app{grid-template-columns:minmax(0, 1fr) minmax(300px, 350px)
+}body.product-v4[data-workflow="review"] .center-panel,
+body.product-v4[data-workflow="review"] .right-panel{display:flex
+}body.product-v4[data-workflow="share"] .app{grid-template-columns:minmax(0, 1fr)
+}body.product-v4[data-workflow="share"] .v4-share-dashboard{display:flex
+}body.product-v4 .left-panel .panel-header-title #toggleLeftPanelBtn,
+body.product-v4 .right-panel #toggleRightPanelBtn,
+body.product-v4 #toggleHeaderBtn,
+body.product-v4 #mobilePanelNav,
+body.product-v4[data-workflow="room"] #generateBtn,
+body.product-v4[data-workflow="room"] #randomizeAllBtn,
+body.product-v4[data-workflow="room"] #clearAssignmentsBtn,
+body.product-v4[data-workflow="room"] #clearAnchorsBtn,
+body.product-v4[data-workflow="seating"] #openRoomTemplatesBtn,
+body.product-v4[data-workflow="review"] #generateBtn,
+body.product-v4[data-workflow="review"] #randomizeAllBtn,
+body.product-v4[data-workflow="review"] #clearAssignmentsBtn,
+body.product-v4[data-workflow="review"] #clearAnchorsBtn,
+body.product-v4[data-workflow="review"] #openRoomTemplatesBtn,
+body.product-v4[data-workflow="review"] #toggleLayoutToolsBtn,
+body.product-v4[data-workflow="seating"] #layoutToolsPanel,
+body.product-v4[data-workflow="review"] #layoutToolsPanel{display:none
+}body.product-v4 .cell.multi-selected{outline-color:rgba(37, 88, 216, .72);box-shadow:0 0 0 4px rgba(37, 88, 216, .12), 0 6px 18px rgba(15, 23, 42, .10)
+}body.product-v4 .freeform-object.selected{outline-color:rgba(37, 88, 216, .72);outline-offset:-2px;box-shadow:inset 0 0 0 2px rgba(37, 88, 216, .14), 0 6px 18px rgba(15, 23, 42, .10)
+}body.product-v4.print-preview-active .v4-topbar,
+body.product-v4.print-preview-active .v4-workflow-shell,
+body.product-v4.print-preview-active .v4-dashboard{display:none
+}body.product-v4.print-preview-active .app{height:auto
+}@media (max-width: 900px){body.product-v4 .v4-topbar{padding:0 9px
+  }body.product-v4 .class-manager{grid-template-columns:minmax(0, 1fr);width:100%
+  }body.product-v4 .class-manager label,
+  body.product-v4 .v4-utility-dock > #helpGuideBtn{display:none
+  }body.product-v4 .app,
+  body.product-v4.left-collapsed .app,
+  body.product-v4.right-collapsed .app,
+  body.product-v4.left-collapsed.right-collapsed .app{height:calc(100dvh - var(--v4-topbar-height) - var(--v4-context-height) - var(--v4-workflow-nav-height) - env(safe-area-inset-bottom, 0px));padding:7px
+  }body.product-v4[data-workflow="setup"] .app,
+  body.product-v4[data-workflow="seating"] .app,
+  body.product-v4[data-workflow="review"] .app,
+  body.product-v4[data-workflow="room"] .app,
+  body.product-v4[data-workflow="share"] .app{grid-template-columns:minmax(0, 1fr)
+  }body.product-v4[data-workflow="setup"] .v4-setup-dashboard,
+  body.product-v4[data-workflow="seating"] .left-panel,
+  body.product-v4[data-workflow="review"] .center-panel{display:none
+  }body.product-v4[data-workflow="setup"] .left-panel,
+  body.product-v4[data-workflow="seating"] .center-panel,
+  body.product-v4[data-workflow="review"] .right-panel,
+  body.product-v4[data-workflow="room"] .center-panel,
+  body.product-v4[data-workflow="share"] .v4-share-dashboard{display:flex
+  }body.product-v4 .modal-backdrop{padding:6px
+  }body.product-v4 .modal{max-height:calc(100dvh - 12px)
+  }
+}@media (max-width: 560px){body.product-v4 .v4-class-dock > .v4-icon-button,
+  body.product-v4 .v4-utility-dock > #settingsBtn,
+  body.product-v4 .v4-utility-dock > button:not(#v4MoreMenuBtn){display:none
+  }
+}@media print{body.product-v4 .v4-topbar,
+  body.product-v4 .v4-workflow-shell,
+  body.product-v4 .v4-command-backdrop,
+  body.product-v4 .v4-dashboard{display:none
+  }
+}body.product-v4 .v4-quick-dock .save-inline-status{display:inline-flex
+}body.product-v4 .v4-quick-dock .save-inline-status[hidden]{display:none
+}body.product-v4 .v4-topbar{grid-template-columns:minmax(230px, auto) minmax(300px, 1fr) auto auto;grid-template-areas:"brand class quick utility";align-items:center
+}body.product-v4 .v4-brand{grid-area:brand
+}body.product-v4 .v4-class-dock{grid-area:class
+}body.product-v4 .v4-quick-dock{grid-area:quick
+}body.product-v4 .v4-utility-dock{grid-area:utility
+}body.product-v4.left-collapsed .left-panel .panel-body,
+body.product-v4.right-collapsed .right-panel .panel-body{display:block
+}body.product-v4.left-collapsed .left-panel .panel-header,
+body.product-v4.right-collapsed .right-panel .panel-header{flex-direction:row;min-height:54px;padding:10px 14px;border-bottom:1px solid var(--v4-border)
+}body.product-v4.left-collapsed .left-panel .panel-header h2,
+body.product-v4.right-collapsed .right-panel .panel-header h2{writing-mode:horizontal-tb;transform:none;margin:0
+}@media (max-width: 1240px){body.product-v4 .v4-topbar{grid-template-columns:minmax(210px, auto) minmax(240px, 1fr) auto;grid-template-areas:"brand class utility"
+  }body.product-v4 .v4-quick-dock{display:none
+  }
+}@media (max-width: 900px){body.product-v4 .v4-topbar{grid-template-columns:auto minmax(150px, 1fr) auto;grid-template-areas:"brand class utility"
+  }
+}@media (max-width: 560px){body.product-v4 .v4-topbar{grid-template-columns:36px minmax(0, 1fr) auto
+  }
+}body.product-v4 .v4-student-search .v4-icon-button{width:28px;min-width:28px;height:28px;min-height:28px;padding:0
+}body.product-v4[data-workflow="room"] .generation-controls,
+body.product-v4[data-workflow="room"] #layoutToolsPanel > .toolbar-body > .hint,
+body.product-v4[data-workflow="seating"] #studentsSideTabPanel > .section:first-of-type,
+body.product-v4[data-workflow="seating"] #studentsSideTabPanel > .csv-import-section,
+body.product-v4[data-workflow="seating"] .left-panel .side-tabs,
+body.product-v4[data-workflow="seating"] .left-panel .panel-title-actions,
+body.product-v4[data-workflow="room"] #layoutNamesOnlyBtn{display:none
+}@media (max-width: 900px){body.product-v4 .v4-workflow-nav{grid-template-columns:repeat(5, minmax(0, 1fr));width:100%;max-width:100%;overflow:hidden
+  }body.product-v4[data-workflow="setup"] main.app > .center-panel,
+  body.product-v4[data-workflow="setup"] main.app > .right-panel,
+  body.product-v4[data-workflow="setup"] main.app > .v4-dashboard,
+  body.product-v4[data-workflow="room"] main.app > .left-panel,
+  body.product-v4[data-workflow="room"] main.app > .right-panel,
+  body.product-v4[data-workflow="room"] main.app > .v4-dashboard,
+  body.product-v4[data-workflow="seating"] main.app > .left-panel,
+  body.product-v4[data-workflow="seating"] main.app > .right-panel,
+  body.product-v4[data-workflow="seating"] main.app > .v4-dashboard,
+  body.product-v4[data-workflow="review"] main.app > .left-panel,
+  body.product-v4[data-workflow="review"] main.app > .center-panel,
+  body.product-v4[data-workflow="review"] main.app > .v4-dashboard,
+  body.product-v4[data-workflow="share"] main.app > .left-panel,
+  body.product-v4[data-workflow="share"] main.app > .center-panel,
+  body.product-v4[data-workflow="share"] main.app > .right-panel,
+  body.product-v4[data-workflow="share"] main.app > .v4-setup-dashboard{display:none
+  }body.product-v4[data-workflow="setup"] main.app > .left-panel,
+  body.product-v4[data-workflow="room"] main.app > .center-panel,
+  body.product-v4[data-workflow="seating"] main.app > .center-panel,
+  body.product-v4[data-workflow="review"] main.app > .right-panel,
+  body.product-v4[data-workflow="share"] main.app > .v4-share-dashboard{display:flex;position:relative;inset:auto;width:100%;height:100%;min-height:0
+  }
+}

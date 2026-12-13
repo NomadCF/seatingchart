@@ -1,0 +1,232 @@
+function effectiveStudentRequirements(student) {
+  const normalized = normalizeStudent(student || {});
+  const requirements = deepClone(normalized.requirements || {});
+  const preferred = new Set((requirements.preferredZoneIds || []).map(String));
+  (state.zones || []).forEach(zone => {
+    if ((zone.studentIds || []).map(String).includes(String(student?.id || ''))) preferred.add(String(zone.id));
+  });
+  requirements.preferredZoneIds = [...preferred];
+  requirements.excludedZoneIds = [...new Set((requirements.excludedZoneIds || []).map(String))];
+  requirements.minDistanceStudentIds = [...new Set((requirements.minDistanceStudentIds || []).map(String).filter(id => id && id !== String(student?.id || '')))];
+  return requirements;
+}
+
+function studentsWithEffectiveRuleRequirements() {
+  return seatingStudents().map(student => ({ ...deepClone(student), requirements: effectiveStudentRequirements(student) }));
+}
+
+function currentRuleSeatDescriptors() {
+  try {
+    const seats = ModernizationSuite?.buildGeneratorSeats?.();
+    if (Array.isArray(seats)) return seats;
+  } catch {
+     
+  }
+  return Object.entries(state.cells || {}).filter(([, cell]) => cell?.type === 'seat').map(([key, cell]) => ({
+    key, label: `Seat ${cell.row},${cell.col}`, row: Number(cell.row) || 1, col: Number(cell.col) || 1,
+    ruleX: Number(cell.col) || 1, ruleY: Number(cell.row) || 1,
+    frontRatio: (Number(cell.row) - 1) / Math.max(1, Number(state.rows) - 1),
+    sideRatio: (Number(cell.col) - 1) / Math.max(1, Number(state.cols) - 1),
+    zoneIds: [...(cell.zoneIds || [])], anchorGroupIds: [...(cell.anchorGroupIds || [])],
+    assignedStudentId: cell.assignedStudentId || null, manual: Boolean(cell.manual),
+    edge: Number(cell.row) === 1 || Number(cell.col) === 1 || Number(cell.row) === Number(state.rows) || Number(cell.col) === Number(state.cols),
+    teacherDistance: 999, boardDistance: 999, doorDistance: 999, windowDistance: 999, nearAda: false
+  }));
+}
+
+function ruleSeatDistance(a, b) {
+  if (!a || !b) return Infinity;
+  return Math.hypot((Number.isFinite(Number(a.ruleY)) ? Number(a.ruleY) : Number(a.row) || 0) - (Number.isFinite(Number(b.ruleY)) ? Number(b.ruleY) : Number(b.row) || 0),
+                    (Number.isFinite(Number(a.ruleX)) ? Number(a.ruleX) : Number(a.col) || 0) - (Number.isFinite(Number(b.ruleX)) ? Number(b.ruleX) : Number(b.col) || 0));
+}
+
+function describeRuleProximity(value, target) {
+  const distanceValue = Number(value);
+  if (!Number.isFinite(distanceValue)) return `too close to ${target}`;
+  if (distanceValue <= 1.15) return `directly beside ${target}`;
+  if (distanceValue <= 2) return `very close to ${target}`;
+  return `closer to ${target} than the rule allows`;
+}
+
+function describeRuleSeparation(value) {
+  const distanceValue = Number(value);
+  if (!Number.isFinite(distanceValue)) return 'too close together';
+  if (distanceValue <= 1.15) return 'next to each other';
+  if (distanceValue <= 2) return 'very close together';
+  return 'too close together';
+}
+
+function newRuleFindings(beforeFindings, afterFindings) {
+  const beforeIds = new Set((beforeFindings || []).map(item => String(item?.id || '')));
+  return (afterFindings || []).filter(item => item?.id && !beforeIds.has(String(item.id)));
+}
+
+function buildRuleFindingsWarning(findings, actionText) {
+  if (!findings?.length) return '';
+  const readable = findings.slice(0, 5).map(item => String(item.message || '').trim()).filter(Boolean);
+  if (!readable.length) return '';
+  return `${actionText} creates a new seating-rule or student-need conflict.
+
+New issue${readable.length === 1 ? '' : 's'}:
+- ${readable.join('\n- ')}`;
+}
+
+function evaluateCurrentRuleViolations(options = {}) {
+  const includeUnseated = options.includeUnseated !== false;
+  const findings = [];
+  const seen = new Set();
+  const students = studentsWithEffectiveRuleRequirements();
+  const studentById = new Map(students.map(student => [String(student.id), student]));
+  const seats = options.seats ?? currentRuleSeatDescriptors();
+  const seatByKey = new Map(seats.map(seat => [String(seat.key), seat]));
+  const seatsByStudent = new Map(seats.filter(seat => seat.assignedStudentId).map(seat => [String(seat.assignedStudentId), seat]));
+  const label = student => student ? studentDisplay(student) : 'Unknown student';
+  const seatLabel = seat => seat?.label || (seat ? `Seat ${seat.row},${seat.col}` : 'Unassigned');
+  const add = (id, severity, message, studentIds = [], category = 'rule') => {
+    const key = String(id || message);
+    if (seen.has(key)) return;
+    seen.add(key);
+    findings.push({ id: key, severity, message, studentIds: [...new Set(studentIds.map(String).filter(Boolean))], category });
+  };
+  const hasMeasuredObject = field => seats.some(seat => Number(seat[field]) < 999);
+  const roomObjectWarnings = new Set();
+  const noteMissingObject = (kind, field, description) => {
+    if (roomObjectWarnings.has(kind) || hasMeasuredObject(field)) return;
+    roomObjectWarnings.add(kind);
+    add(`room-object:${kind}`, 'warn', `The room has no ${description}, so active ${kind} rules and student needs cannot be measured.`, [], 'room');
+  };
+
+  students.forEach(student => {
+    const id = String(student.id);
+    const req = effectiveStudentRequirements(student);
+    const seat = seatsByStudent.get(id);
+    const configured = req.surface!=='any' || req.front !== 'none' || req.side !== 'none' || req.nearTeacher || req.aisle || req.ada || req.awayDoor || req.awayWindow || req.preferredZoneIds.length || req.excludedZoneIds.length || req.minDistanceStudentIds.length;
+    if (!seat) {
+      if (includeUnseated && configured) add(`student:${id}:unseated-needs`, req.front === 'require' || req.ada ? 'bad' : 'warn', `${label(student)} is unseated, so the configured individual seating needs cannot be satisfied.`, [id], 'student');
+      return;
+    }
+    const front = Number.isFinite(Number(seat.frontRatio)) ? Number(seat.frontRatio) : 0;
+    const side = Number.isFinite(Number(seat.sideRatio)) ? Number(seat.sideRatio) : 0.5;
+    const zones = new Set((seat.zoneIds || []).map(String));
+    if (req.front === 'require' && front > .42) add(`student:${id}:front-required`, 'bad', `${label(student)} is at ${seatLabel(seat)}, outside the required front area.`, [id], 'student');
+    else if (req.front === 'prefer' && front > .45) add(`student:${id}:front-preferred`, 'warn', `${label(student)} prefers the front but is at ${seatLabel(seat)} outside the front target.`, [id], 'student');
+    if (req.side === 'left' && side > .5) add(`student:${id}:side-left`, 'warn', `${label(student)} prefers the left side but is at ${seatLabel(seat)} on the opposite half.`, [id], 'student');
+    if (req.side === 'right' && side < .5) add(`student:${id}:side-right`, 'warn', `${label(student)} prefers the right side but is at ${seatLabel(seat)} on the opposite half.`, [id], 'student');
+    if (req.nearTeacher) {
+      noteMissingObject('near-teacher', 'teacherDistance', 'teacher desk object');
+      if (Number(seat.teacherDistance) < 999 && Number(seat.teacherDistance) > 2.5) add(`student:${id}:near-teacher`, 'warn', `${label(student)} needs a seat near the teacher, but ${seatLabel(seat)} is outside the nearby teacher area.`, [id], 'student');
+    }
+    if (req.aisle && !seat.edge) add(`student:${id}:aisle`, 'warn', `${label(student)} needs an aisle or room-edge seat, but ${seatLabel(seat)} is not one.`, [id], 'student');
+    if(req.surface!=='any' && (seat.surface||'standard')!==req.surface) add('student:'+id+':height','bad',label(student)+' needs a '+(req.surface==='high'?'high-top':'standard-height')+' surface at '+seatLabel(seat)+'.',[id],'student');
+    if (req.ada && !seat.nearAda) add(`student:${id}:ada`, 'bad', `${label(student)} requires an ADA/accessibility area, but ${seatLabel(seat)} is not in one.`, [id], 'student');
+    if (req.awayDoor) {
+      noteMissingObject('away-door', 'doorDistance', 'door object');
+      if (Number(seat.doorDistance) < 3) add(`student:${id}:away-door`, 'warn', `${label(student)} needs a seat away from doors, but ${seatLabel(seat)} is ${describeRuleProximity(seat.doorDistance, 'a door')}.`, [id], 'student');
+    }
+    if (req.awayWindow) {
+      noteMissingObject('away-window', 'windowDistance', 'window object');
+      if (Number(seat.windowDistance) < 3) add(`student:${id}:away-window`, 'warn', `${label(student)} needs a seat away from windows, but ${seatLabel(seat)} is ${describeRuleProximity(seat.windowDistance, 'a window')}.`, [id], 'student');
+    }
+    if (req.preferredZoneIds.length && !req.preferredZoneIds.some(zoneId => zones.has(String(zoneId)))) {
+      const names = req.preferredZoneIds.map(zoneId => zoneById(zoneId)?.name || zoneId).join(', ');
+      add(`student:${id}:preferred-zone`, 'warn', `${label(student)} is at ${seatLabel(seat)} outside the preferred zone${req.preferredZoneIds.length === 1 ? '' : 's'}: ${names}.`, [id], 'zone');
+    }
+    const excluded = req.excludedZoneIds.filter(zoneId => zones.has(String(zoneId)));
+    if (excluded.length) {
+      const names = excluded.map(zoneId => zoneById(zoneId)?.name || zoneId).join(', ');
+      add(`student:${id}:excluded-zone`, 'bad', `${label(student)} is at ${seatLabel(seat)} inside excluded zone${excluded.length === 1 ? '' : 's'}: ${names}.`, [id], 'zone');
+    }
+    req.minDistanceStudentIds.forEach(otherId => {
+      const other = studentById.get(String(otherId));
+      const otherSeat = seatsByStudent.get(String(otherId));
+      if (!other || !otherSeat) return;
+      const pair = [id, String(otherId)].sort();
+      if (pair[0] !== id) return;
+      const d = ruleSeatDistance(seat, otherSeat);
+      if (d < 3) add(`student-distance:${pair.join('|')}`, 'bad', `${label(student)} and ${label(other)} need to be seated apart, but their current seats are ${describeRuleSeparation(d)}.`, pair, 'student');
+    });
+  });
+
+  (state.groups || []).forEach(group => {
+    const groupId = String(group.id || group.name || 'group');
+    const memberIds = (group.studentIds || []).map(String).filter(id => studentById.has(id));
+    const placed = memberIds.map(id => ({ id, student: studentById.get(id), seat: seatsByStudent.get(id) })).filter(item => item.seat);
+    const missing = memberIds.filter(id => !seatsByStudent.has(id));
+    const priority = Number(group.priority || 1);
+    if (includeUnseated && missing.length && priority >= 8) add(`group:${groupId}:unseated`, 'warn', `${group.name}: ${missing.length} high-priority member${missing.length === 1 ? ' is' : 's are'} not seated.`, missing, 'group');
+    const pairs = [];
+    for (let i = 0; i < placed.length; i++) for (let j = i + 1; j < placed.length; j++) pairs.push([placed[i], placed[j]]);
+    if (['avoid', 'spread'].includes(group.type)) {
+      pairs.forEach(([a, b]) => {
+        const d = ruleSeatDistance(a.seat, b.seat);
+        if (d < 2) add(`group:${groupId}:apart:${[a.id,b.id].sort().join('|')}`, 'bad', `${group.name}: ${label(a.student)} and ${label(b.student)} are ${describeRuleSeparation(d)}, which breaks this separation rule.`, [a.id,b.id], 'group');
+        else if (d < 3) add(`group:${groupId}:apart:${[a.id,b.id].sort().join('|')}`, 'warn', `${group.name}: ${label(a.student)} and ${label(b.student)} are ${describeRuleSeparation(d)}, so this separation preference is not being met.`, [a.id,b.id], 'group');
+      });
+    }
+    if (['together', 'special'].includes(group.type) && pairs.length) {
+      const farthest = pairs.map(([a,b]) => ({ a, b, d: ruleSeatDistance(a.seat,b.seat) })).sort((a,b) => b.d-a.d)[0];
+      if (farthest.d > 4) add(`group:${groupId}:together`, priority >= 8 ? 'bad' : 'warn', `${group.name}: ${label(farthest.a.student)} and ${label(farthest.b.student)} are too far apart for this nearby-seating rule.`, [farthest.a.id,farthest.b.id], 'group');
+    }
+    placed.forEach(({ id, student, seat }) => {
+      const front = Number(seat.frontRatio || 0);
+      if (group.type === 'front' && front > .45) add(`group:${groupId}:front:${id}`, 'warn', `${group.name}: ${label(student)} is outside the front target at ${seatLabel(seat)}.`, [id], 'group');
+      if (group.type === 'back' && front < .55) add(`group:${groupId}:back:${id}`, 'warn', `${group.name}: ${label(student)} is outside the back target at ${seatLabel(seat)}.`, [id], 'group');
+      if (group.type === 'nearTeacher') {
+        noteMissingObject('near-teacher', 'teacherDistance', 'teacher desk object');
+        if (Number(seat.teacherDistance) < 999 && Number(seat.teacherDistance) > 2.5) add(`group:${groupId}:teacher:${id}`, 'warn', `${group.name}: ${label(student)} is outside the nearby teacher area.`, [id], 'group');
+      }
+      if (group.type === 'nearBoard') {
+        noteMissingObject('near-board', 'boardDistance', 'board or projector object');
+        if (Number(seat.boardDistance) < 999 && Number(seat.boardDistance) > 2.5) add(`group:${groupId}:board:${id}`, 'warn', `${group.name}: ${label(student)} is outside the nearby board or projector area.`, [id], 'group');
+      }
+      if (group.type === 'awayDoor') {
+        noteMissingObject('away-door', 'doorDistance', 'door object');
+        if (Number(seat.doorDistance) < 3) add(`group:${groupId}:door:${id}`, 'warn', `${group.name}: ${label(student)} is too close to a door at ${seatLabel(seat)}.`, [id], 'group');
+      }
+      if (group.type === 'awayWindow') {
+        noteMissingObject('away-window', 'windowDistance', 'window object');
+        if (Number(seat.windowDistance) < 3) add(`group:${groupId}:window:${id}`, 'warn', `${group.name}: ${label(student)} is too close to a window at ${seatLabel(seat)}.`, [id], 'group');
+      }
+      if ((group.type === 'zone' || group.zoneId) && group.zoneId && !(seat.zoneIds || []).map(String).includes(String(group.zoneId))) {
+        add(`group:${groupId}:zone:${id}`, 'warn', `${group.name}: ${label(student)} is outside preferred zone ${zoneById(group.zoneId)?.name || group.zoneId}.`, [id], 'zone');
+      }
+    });
+    const anchors = new Set((group.anchorSeats || []).map(String).filter(key => seatByKey.has(key)));
+    if (anchors.size && placed.length) {
+      const needed = Math.min(anchors.size, placed.length);
+      const used = placed.filter(item => anchors.has(String(item.seat.key))).length;
+      if (used < needed) add(`group:${groupId}:anchors`, 'warn', `${group.name}: only ${used} of ${needed} reserved seat${needed === 1 ? '' : 's'} are occupied by group members.`, placed.map(item => item.id), 'group');
+    }
+  });
+
+  seats.forEach(seat => {
+    const studentId = String(seat.assignedStudentId || '');
+    if (!studentId || !(seat.anchorGroupIds || []).length) return;
+    const studentGroups = new Set((state.groups || []).filter(group => (group.studentIds || []).map(String).includes(studentId)).map(group => String(group.id)));
+    const conflicting = (seat.anchorGroupIds || []).map(String).filter(groupId => !studentGroups.has(groupId));
+    conflicting.forEach(groupId => {
+      const group = getGroup(groupId);
+      if (!group || !(group.studentIds || []).some(id => !seatsByStudent.has(String(id)))) return;
+      add(`reservation:${seat.key}:${groupId}`, 'warn', `${seatLabel(seat)} is reserved for ${group.name}, but ${label(studentById.get(studentId))} is not a member while a group member remains unseated.`, [studentId, ...(group.studentIds || [])], 'group');
+    });
+  });
+
+  const pairRules = new Map();
+  (state.groups || []).forEach(group => {
+    const ids = (group.studentIds || []).map(String).filter(id => studentById.has(id)).sort();
+    for (let i=0;i<ids.length;i++) for (let j=i+1;j<ids.length;j++) {
+      const key = `${ids[i]}|${ids[j]}`;
+      if (!pairRules.has(key)) pairRules.set(key, []);
+      pairRules.get(key).push(group);
+    }
+  });
+  pairRules.forEach((rules, key) => {
+    if (!rules.some(rule => ['avoid','spread'].includes(rule.type)) || !rules.some(rule => ['together','special'].includes(rule.type))) return;
+    const ids = key.split('|');
+    add(`conflicting-rules:${key}`, 'warn', `Colliding group rules: ${label(studentById.get(ids[0]))} and ${label(studentById.get(ids[1]))} are included in both proximity and separation rules.`, ids, 'group');
+  });
+
+  const ignored = new Set((state.ruleOverrides || []).map(item => String(item.id || item)));
+  return findings.filter(item => !ignored.has(String(item.id)));
+}
+

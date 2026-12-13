@@ -1,0 +1,58 @@
+# Editing the seating planner
+
+Make changes in [src](../src). From the repository root, run `npm run build` with Node.js 24 or newer. The build uses Node's built-in modules. It checks the source, release versions, schemas, install assets and documentation before writing either file.
+
+| Generated file | Where it runs |
+| --- | --- |
+| [index.html](../index.html) | GitHub Pages. Keep the web manifest, app icons and service worker alongside it. |
+| [Classroom-Seating-Planner.html](../dist/Classroom-Seating-Planner.html) | A single downloadable file for offline classroom tasks. Google services still need a connection. |
+
+Both files contain the same HTML, CSS and JavaScript. Keep them in Git with the source. The browser loads the finished page without fetching anything from `src`.
+
+## Where to edit
+
+Start with the behavior you want to change. For example, changing a printed student's label may involve the [grid print layout](../src/scripts/printing/grid.js), while adjusting the room map on the Classroom screen starts in the [floor renderer](../src/scripts/room/classroom-floor.js).
+
+| Area | Starting points |
+| --- | --- |
+| Startup and shared state | [Configuration](../src/scripts/core/config.js), [state](../src/scripts/core/state.js), [initialization](../src/scripts/core/initialize.js), [startup](../src/scripts/core/start.js) |
+| Classroom interface | [Shell](../src/scripts/interface/classroom.js), [navigation, rendering and actions](../src/scripts/interface/classroom), [screen styles](../src/styles/classroom) |
+| Students and groups | [Roster and groups](../src/scripts/students/roster-and-groups.js), [CSV import](../src/scripts/students/csv-import.js), [student editor](../src/scripts/students/editor.js), [dialogs](../src/html/students) |
+| Seating | [Classroom engine](../src/scripts/seating/classroom-engine.js), [rules](../src/scripts/seating/rules.js), [seat actions](../src/scripts/seating/seat-actions.js), [candidate generation](../src/scripts/seating/generate-candidates.js) |
+| Room designer | [Furniture and attachments](../src/scripts/room/furniture-and-attachments.js), [drawing](../src/scripts/room/classroom-floor.js), [Room Studio](../src/scripts/room/room-studio.js), [grid and Freeform tools](../src/scripts/room) |
+| Daily tasks | [Attendance, plans and activities](../src/scripts/teaching), [dialogs](../src/html/teaching), [styles](../src/styles/classroom/daily-tasks.css) |
+| Security | [Encryption](../src/scripts/security/encryption.js), [credentials](../src/scripts/security/credentials.js), [locking](../src/scripts/security/page-lock.js), [dialogs](../src/html/security) |
+| Saving and restoring | [Autosave](../src/scripts/storage/autosave.js), [backups](../src/scripts/storage/backup-integrity.js), [restore](../src/scripts/storage/selective-restore.js), [undo](../src/scripts/storage/undo-redo.js) |
+| Integrations | [Drive](../src/scripts/integrations), [Google Classroom and district connections](../src/scripts/integrations/district.js), [roster formats](../src/scripts/integrations/roster-adapters.js) |
+| Printing | [Options dialog](../src/html/printing/options.html), [room map](../src/scripts/printing/room-map.js), [PDF](../src/scripts/printing/pdf.js), [SVG](../src/scripts/printing/svg.js) |
+| Detailed workspace | [Panels and menus](../src/html/workspace), [events](../src/scripts/interface/events.js), [base rules](../src/styles/base), [priority rules](../src/styles/priority) |
+| Help | [Topics](../src/scripts/interface/help-topics.js), [guided lessons](../src/scripts/interface/lessons), [teacher guide](CLASSROOM.md) |
+
+## Adding or moving a file
+
+The [HTML template](../src/index.template.html) controls page structure. The [manifest](../src/manifest.json) sets script and stylesheet order. Each file belongs in one place in the build. Editing an existing file needs no manifest change.
+
+- **HTML** goes in `src/html`. Put a line such as `<!-- @include:students/edit.html -->` in the template where the markup belongs. Keep the indentation in the fragment.
+- **Shared JavaScript** goes in `src/scripts`. Add its path relative to that folder to `scriptFiles`. Keep configuration first, dependencies before their callers and `core/start.js` last. The scripts share a single classic browser script. Use complete statements and end each file with a newline.
+- **Private JavaScript** belongs inside its parent function. Use a line such as `// @include:printing/room-map.js` inside the parent script. The build inserts the referenced code at that line, keeping access to private variables. Only the parent goes in `scriptFiles`. To find a fragment's parent, search `src/scripts` for its include line. Includes are one level deep.
+- **CSS** goes in `src/styles`. Add the relative path to the appropriate `styleBundles` list. Keep rules complete and preserve cascade order. The template supplies the two existing layer wrappers. The workspace, Room Studio and Classroom sheets follow them.
+
+The [assembler](../tools/assemble.mjs) rejects duplicate, missing and unused inputs. It parses each JavaScript file and the combined script to catch syntax errors and conflicting declarations. The [release checks](../tools/release.mjs) verify version and feature requirements.
+
+## Before publishing
+
+1. Run `npm run build` to generate both copies, then `npm test` to compare them with a fresh assembly and exercise the [build tests](../tests/build.test.mjs). The comparison leaves both files untouched, so a stale copy fails CI.
+2. Run the [browser tests](#browser-tests) for classroom behavior. Use fictional rosters for manual checks. Verify both the hosted page and a downloaded file when changing storage or startup.
+3. Review the source changes with `git diff -- src` and check for new files with `git status --short`. Commit the source, tests, documentation and any changed HTML outputs together. A source reorganization that preserves every byte leaves the generated files unchanged.
+
+## Browser tests
+
+Install Python 3 for the local HTTP server. Install the development dependencies and Chromium once, then run the [Playwright suite](../tests/browser).
+
+```sh
+npm install
+npx playwright install chromium
+npm run test:browser
+```
+
+The suite covers desktop and emulated mobile Chromium. The [offline check](../tests/browser/portable.spec.mjs) opens a separate copy of the downloaded file without network access, runs Quick shuffle and seats a sample class. Check signed-in Google services, district-specific imports and physical touch devices separately when those features change.

@@ -1,0 +1,94 @@
+body[data-theme="gradient"]{background:radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.24), transparent 26rem),
+        radial-gradient(circle at 78% 10%, rgba(168, 85, 247, 0.16), transparent 24rem),
+        linear-gradient(135deg, #eff6ff 0%, #fdf2f8 48%, #ecfeff 100%)
+}body[data-theme="shimmer"]{background:linear-gradient(115deg, #f8fafc, #eef2ff, #fdf2f8, #ecfeff, #f8fafc);background-size:320% 320%
+}body[data-theme="highContrast"]{background:#000
+}body[data-theme="highContrast"] input,
+body[data-theme="highContrast"] select,
+body[data-theme="highContrast"] textarea,
+body[data-theme="highContrast"] .section,
+body[data-theme="highContrast"] .student-card,
+body[data-theme="highContrast"] .group-card,
+body[data-theme="highContrast"] .modal,
+body[data-theme="highContrast"] .context-menu{background:#050505;color:#fff;border-color:#fff
+}body[data-theme="windowsXp"]{background:linear-gradient(180deg, #3b82f6 0%, #dbeafe 34%, #bbf7d0 100%)
+}body[data-theme="windowsXp"] header{background:linear-gradient(180deg, #245edb 0%, #174ea6 48%, #0f3f8f 100%)
+}body[data-theme="windowsXp"] .panel,
+body[data-theme="windowsXp"] .section,
+body[data-theme="windowsXp"] input,
+body[data-theme="windowsXp"] select,
+body[data-theme="windowsXp"] textarea,
+body[data-theme="windowsXp"] button{border-radius:5px
+}body[data-theme="windows11"]{background:radial-gradient(circle at 70% 20%, rgba(0, 120, 212, .18), transparent 30rem),
+        radial-gradient(circle at 25% 80%, rgba(99, 102, 241, .18), transparent 26rem),
+        #f8fafc
+}body[data-theme="macos"]{background:radial-gradient(circle at 15% 15%, rgba(255, 45, 85, .14), transparent 26rem),
+        radial-gradient(circle at 78% 18%, rgba(10, 132, 255, .18), transparent 28rem),
+        linear-gradient(180deg, #ffffff 0%, #edf2f7 100%)
+}body[data-theme="linux"]{background:#020617
+}body[data-theme="linux"] header{background:linear-gradient(135deg, #020617 0%, #064e3b 100%)
+}body[data-theme="linux"] input,
+body[data-theme="linux"] select,
+body[data-theme="linux"] textarea,
+body[data-theme="linux"] .section,
+body[data-theme="linux"] .student-card,
+body[data-theme="linux"] .group-card,
+body[data-theme="linux"] .modal,
+body[data-theme="linux"] .context-menu{background:#0f172a;color:#d1fae5;border-color:#166534
+}body.visibility-mode.vis-disable-seat-editing .cell-actions,
+body.visibility-mode.vis-disable-seat-editing [data-toggle-student-lock],
+body.visibility-mode.vis-disable-seat-editing [data-clear-student-assignment]{display:none
+}body.visibility-mode.vis-disable-seat-editing .student-card[draggable="true"],
+body.visibility-mode.vis-disable-seat-editing .group-card[draggable="true"],
+body.visibility-mode.vis-disable-seat-editing .seat-person[draggable="true"]{cursor:default
+}body.visibility-mode.vis-disable-room-editing #layoutToolsPanel,
+body.visibility-mode.vis-disable-room-editing #toggleLayoutToolsBtn,
+body.visibility-mode.vis-disable-room-editing #designModeBtn,
+body.visibility-mode.vis-disable-room-editing #selectCellsBtn,
+body.visibility-mode.vis-disable-room-editing #clearCellSelectionBtn,
+body.visibility-mode.vis-disable-student-editing #addStudentBody,
+body.visibility-mode.vis-disable-student-editing #toggleAddStudentBtn,
+body.visibility-mode.vis-disable-student-editing #clearStudentsBtn,
+body.visibility-mode.vis-disable-student-editing [data-edit-student-id],
+body.visibility-mode.vis-disable-student-editing [data-delete-student],
+body.visibility-mode.vis-disable-group-editing #addGroupBtn,
+body.visibility-mode.vis-disable-group-editing #clearGroupsBtn,
+body.visibility-mode.vis-disable-group-editing #openGroupManagerBtn,
+body.visibility-mode.vis-disable-group-editing #addZoneBtn,
+body.visibility-mode.vis-disable-group-editing #openZoneManagerBtn,
+body.visibility-mode.vis-disable-group-editing [data-delete-group],
+body.visibility-mode.vis-disable-group-editing [data-remove-group-member],
+body.visibility-mode.vis-disable-group-editing [data-delete-zone],
+body.visibility-mode.vis-disable-group-editing [data-toggle-student-group],
+body.visibility-mode.vis-hide-group-details .group-color-bar,
+body.visibility-mode.vis-hide-group-details .group-color-bar.reserved,
+body.visibility-mode.vis-hide-group-details .anchor-dot,
+body.visibility-mode.vis-hide-group-details .student-group-dots,
+body.visibility-mode.vis-hide-group-details .group-swatch,
+body.visibility-mode.vis-hide-group-details .cell.has-groups::after,
+body.visibility-mode.vis-hide-group-details .cell-zone-tags,
+body.visibility-mode.vis-hide-group-details .zone-tag,
+body.visibility-mode.vis-hide-group-details .group-card .group-meta,
+body.visibility-mode.vis-hide-group-details .group-card .pill-row,
+body.visibility-mode.vis-hide-group-details .group-member-list,
+body.visibility-mode.vis-hide-group-details #groupsSideTabBtn,
+body.visibility-mode.vis-hide-group-details #zonesSideTabBtn,
+body.visibility-mode.vis-hide-group-details #groupsSideTabPanel,
+body.visibility-mode.vis-hide-group-details #zonesSideTabPanel{display:none
+}body.visibility-mode.vis-hide-group-details .cell.has-groups,
+body.visibility-mode.vis-hide-group-details .cell.has-student-groups,
+body.visibility-mode.vis-hide-group-details .cell.has-anchor-groups{border-color:var(--border);box-shadow:none;padding-top:7px
+}body[data-theme="highContrast"] .note-editor-row.sensitive-note-hidden,
+body[data-theme="linux"] .note-editor-row.sensitive-note-hidden{background:var(--panel-2);border-color:var(--border)
+}.settings-modal{width:min(1040px, 96vw);max-width:1040px
+}.settings-modal{max-width:1120px;min-height:min(680px, 92vh)
+}.settings-modal .panel-header{flex:0 0 auto
+}.settings-modal .settings-body{flex:1 1 auto;min-height:0;height:auto
+}@media (max-width: 860px){.settings-modal{max-width:calc(100vw - 12px);min-height:0
+  }.settings-modal .settings-body{grid-template-rows:auto minmax(0, 1fr);align-items:stretch
+  }.settings-modal .settings-page-nav{position:relative;overflow:auto
+  }.settings-modal .settings-page-content{height:auto
+  }
+}@media (max-width: 520px){.settings-modal .settings-page-nav{grid-template-columns:1fr;max-height:min(118px, 24dvh)
+  }
+}

@@ -1,0 +1,147 @@
+/* Classroom navigation stays in place as teachers open more detailed controls. */
+#cpDetailedHead {display:none}
+@media screen {
+  #cpLinkMap {height:190px;display:flex;justify-content:center;border:1px solid var(--cp-line);background:#e4edf5;border-radius:11px;padding:7px}
+  #cpLinkMap svg {width:100%;height:100%}
+  #classroom .cp-attached {padding-block:6px;border-bottom:1px solid var(--cp-line);font-weight:550}
+  #classroom .cp-attached button {min-height:30px;padding:5px 9px;font-size:12px}
+  #classroom .cp-tool-filters {display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 18px}
+  #classroom .cp-tool-filters .cp-search {flex:1 1 248px}
+  #classroom .cp-tool-filters .cp-actions {gap:6px}
+  #classroom .cp-tool-filters button {padding:8px 11px}
+  #cpToolList {display:grid;gap:18px}
+  #classroom .cp-directory {padding:0;overflow:hidden}
+  #classroom .cp-directory h2 {padding:13px 19px;margin:0;font-size:17px;color:#183957;background:linear-gradient(#f6fbff,#d7e6f5)}
+  #classroom .cp-directory .cp-cards {gap:1px;background:#c6d9e9;border-top:1px solid #bed3e6}
+  #classroom .cp-directory button.cp-tile {
+    border-radius:0;border:0;gap:14px;box-shadow:none;padding:16px 18px;align-items:center;
+    background:linear-gradient(120deg,#fcfeff,#eef6ff);min-height:86px
+  }
+  #classroom .cp-directory button.cp-tile:hover {background:#e1f0fc;box-shadow:inset 0 0 0 2px #74a8d2}
+  #classroom .cp-directory .cp-icon {height:39px;width:39px;padding:9px;color:#185a94;background:var(--cp-steel);border-radius:11px;box-shadow:0 1px 1px #99b6d4}
+  #classroom .cp-directory button strong {font-size:15px;margin:0 0 3px}
+  #classroom .cp-directory button small {display:block;font-size:13px;font-weight:460;line-height:1.4;color:#445e78}
+  body.cp-detail {
+    --rail:222px;box-sizing:border-box!important;padding-inline-start:var(--rail)!important;
+    background:var(--cp-sea)!important;--v4-primary: #1c589c;--primary:#1b569d;--primary-hover:#124679
+  }
+  body.cp-detail #classroom.cp-integrated {
+    display:block;width:var(--rail);inset:0 auto 0 0;pointer-events:none;
+    overflow:visible;background:transparent;z-index:10000
+  }
+  #classroom.cp-integrated .cp-rail,#classroom.cp-integrated.cp-open #cpBackdrop {pointer-events:auto}
+  #classroom.cp-integrated .cp-mast {display:none}
+  #classroom .cp-dock-slot {min-width:0;padding-inline:5px}
+  #classroom .v4-class-dock {
+    display:flex!important;width:100%!important;max-width:none!important;gap:6px!important;padding:0!important;align-items:end!important;
+    border:0!important;background:none!important;box-shadow:none!important;flex-wrap:nowrap!important
+  }
+  #classroom .v4-class-dock .class-manager {
+    min-width:0!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+    height:auto!important;gap:6px!important;flex:1!important;padding:0!important;background:none!important;border:0!important;box-shadow:none!important
+  }
+  #classroom .v4-class-dock .class-manager label {
+    color:#d3e6f7!important;font-size:12px!important;letter-spacing:0!important;text-transform:none!important;display:block!important
+  }
+  #classroom .v4-class-dock #classSelect {
+    grid-column:1!important;min-width:0!important;width:100%!important;max-width:100%!important;height:37px!important;
+    font-size:13px!important;padding:7px!important;color:var(--cp-ink)!important;background-color:#f5faff!important;border-radius:8px!important
+  }
+  #classroom #v4ClassMenuBtn {background:var(--cp-steel)!important;color:var(--cp-ink)!important;height:37px!important;width:36px!important}
+  #classroom #v4ClassMenu {inset:auto 0 auto 0!important;top:calc(100% + 5px)!important;min-width:0!important;width:auto!important;max-width:100%!important;padding:5px!important}
+  #classroom #v4ClassMenu button {white-space:normal!important;text-align:left!important;font-size:12px!important}
+  body.cp-detail :is(header.v4-topbar,main#mainWorkspace) {box-sizing:border-box!important;max-width:100%!important;width:100%!important;min-width:0!important}
+  body.cp-detail header.v4-topbar {grid-template-areas:none!important;grid-template-rows:auto!important;background:transparent!important;box-shadow:none!important;border:none!important;grid-template-columns:minmax(0,1fr) auto auto!important;gap:10px!important;padding-inline:16px!important}
+  body.cp-detail header.v4-topbar .v4-brand {display:none!important}
+  body.cp-detail header.v4-topbar :is(.v4-quick-dock,.v4-utility-dock,.v4-class-dock) {grid-area:auto!important;max-width:none!important}
+  body.cp-detail #v4SetupDashboard .studio-metrics strong {white-space:nowrap}
+  body.cp-detail #cpFitRoom {padding:5px 8px!important;min-height:30px;gap:5px;align-items:center}
+  body.cp-detail #cpFitRoom[hidden] {display:none!important}
+  body.cp-detail #cpFitRoom:not([hidden]) {display:inline-flex!important}
+  body:not(.cp-detail) #cpFitRoom {display:none!important}
+  body.cp-detail #cpDetailedHead {order:-30!important;display:flex;align-items:center;gap:13px;color:white;min-width:0}
+  body.cp-detail #cpDetailTitle {font-size:clamp(20px,1.8vw,30px);font-weight:760;letter-spacing:-.04em;text-shadow:0 2px 4px #1637519e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  body.cp-detail #cpDetailedHead button {
+    display:flex;align-items:center;justify-content:center;position:static!important;gap:6px;color:var(--cp-ink)!important;background:var(--cp-steel)!important;
+    border:1px solid #accde3!important;border-radius:8px;padding:6px 10px!important;height:33px;min-height:30px;width:auto;font-size:13px;box-shadow:0 2px 4px #00182c44
+  }
+  body.cp-detail #cpDetailedHead #cpDetailMenu {display:none}
+  body.cp-detail .v4-topbar :is(.v4-utility-dock,.v4-quick-dock)>button:not(#inlineSaveStatus) {
+    border:1px solid #c0e2f879!important;background:linear-gradient(#235579b0,#0e3051d9)!important;box-shadow:inset 0 1px 1px #fff2,0 2px 3px #082b4e40!important
+  }
+  body.cp-detail .v4-topbar :is(.v4-utility-dock,.v4-quick-dock)>button:enabled:hover {filter:brightness(1.22)}
+  body.cp-detail .v4-workflow-shell.no-print {width:calc(100% - 28px)!important;margin-inline:14px!important;border-radius:11px!important;background:var(--cp-sheet)!important;box-shadow:var(--cp-shadow)!important;border:0!important}
+  body.cp-detail #v4WorkflowNav {max-width:none!important;background:transparent!important;padding:4px!important;gap:4px!important}
+  body.cp-detail #v4WorkflowNav .v4-workflow-step {background:none!important;border:0!important;border-radius:8px!important;color:#264562!important;box-shadow:none!important}
+  body.cp-detail #v4WorkflowNav .v4-workflow-step:hover {background:#d4e5f6!important}
+  body.cp-detail #v4WorkflowNav .v4-workflow-step.active {background:var(--cp-blue)!important;color:white!important;box-shadow:0 2px 4px #20456744!important}
+  body.cp-detail #v4WorkflowNav .v4-workflow-step.active :is(span,svg,strong) {color:white!important}
+  body.cp-detail #v4WorkflowNav .v4-workflow-step::after {display:none!important}
+  body.cp-detail #v4WorkflowContext {border-radius:0 0 11px 11px!important;background:transparent!important}
+  body.cp-detail #v4ContextPrimary {background:var(--cp-blue)!important;box-shadow:0 2px 4px #18416b38!important;border-color:#185997!important}
+  body.cp-detail main#mainWorkspace {background:none!important}
+  body.cp-detail #mainWorkspace>:is(.panel,#classSetupWorkspace) {border-radius:12px!important;border:1px solid var(--cp-line)!important;background:var(--cp-sheet)!important;box-shadow:var(--cp-shadow)!important}
+  body.cp-detail #mainWorkspace .panel-header {background:linear-gradient(#f9fcff,#e4effb)!important;border-color:#c7d8e9!important}
+  body.cp-detail:is(.v41-focus-mode,.visibility-mode,.print-preview-active,.page-locked) {padding-inline-start:0!important}
+  body.cp-detail:is(.v41-focus-mode,.visibility-mode,.print-preview-active,.page-locked) #classroom.cp-integrated {display:none}
+  @media (min-width:1021px) and (max-width:1330px) {
+    body.cp-detail #cpDetailedHead {gap:7px}
+    body.cp-detail #cpDetailedHead #cpReturn span {display:none}
+    body.cp-detail .v4-topbar #inlineSaveStatus {max-width:132px!important}
+  }
+  @media (min-width:1021px) {
+    body.cp-detail[data-workflow="room"].freeform-layout-mode #layoutToolsPanel .toolbar-header {display:none!important}
+    body.cp-detail[data-workflow="room"].freeform-layout-mode #layoutToolsPanel .toolbar-body {
+      display:grid!important;grid-template-columns:145px minmax(0,1fr)!important;align-items:start!important;gap:12px!important;padding:10px 12px!important
+    }
+    body.cp-detail[data-workflow="room"].freeform-layout-mode #layoutToolsPanel .layout-mode-field {min-width:0!important;width:100%!important}
+    body.cp-detail[data-workflow="room"].freeform-layout-mode #freeformTools {
+      min-width:0!important;margin:0!important;padding:0!important;border:none!important;width:auto!important
+    }
+    body.cp-detail[data-workflow="room"] #cpFitRoom:not([hidden]) {display:none!important}
+    body.cp-detail #freeformTools .freeform-status-block {min-width:110px!important}
+    body.cp-detail #freeformTools .freeform-selection-group {max-width:none!important;flex:1 1 445px!important}
+    body.cp-detail #freeformTools .freeform-command-group button {font-size:12px!important;padding:6px 9px!important;min-height:31px!important}
+    body.cp-detail #freeformTools .freeform-primary-bar {padding:0!important;gap:7px!important;align-items:end!important}
+    body.cp-detail #freeformTools .freeform-canvas-chrome {margin:0!important}
+  }
+  @media (max-width:1390px) {
+    body.cp-detail #v4CommandButton {min-width:34px!important;width:34px!important;padding:5px!important;justify-content:center!important}
+    body.cp-detail #v4CommandButton :is(span,kbd) {display:none!important}
+  }
+  @media (min-width:1021px) and (max-width:1220px) {
+    body.cp-detail #v4SetupDashboard .studio-metrics {grid-template-columns:1fr 1fr}
+    body.cp-detail #v4SetupDashboard .studio-metrics button {padding:10px;gap:8px}
+    body.cp-detail #v4SetupDashboard .studio-metrics button:nth-child(odd) {border-left:0}
+    body.cp-detail #v4WorkflowNav .v4-workflow-step {font-size:12px!important;gap:4px!important;padding-inline:6px!important}
+  }
+  @media (max-width:1220px) {
+    body.cp-detail {--rail:196px}
+    body.cp-detail #inlineSaveStatus {max-width:118px!important}
+    #classroom .cp-directory .cp-cards {grid-template-columns:repeat(2,minmax(0,1fr))}
+    #classroom .cp-heading .cp-actions {flex-shrink:1;justify-content:end}
+  }
+  @media (max-width:1020px) {
+    body.cp-detail {--rail:0px}
+    #classroom .cp-dock-slot {display:none}
+    body.cp-detail #cpDetailedHead #cpDetailMenu {display:flex}
+    body.cp-detail #cpDetailedHead {gap:5px}
+    body.cp-detail #cpDetailedHead button {width:35px!important;padding:5px!important;height:35px!important}
+    body.cp-detail #cpDetailedHead :is(#cpDetailTitle,span) {display:none}
+    body.cp-detail header.v4-topbar {gap:6px!important;grid-template-columns:auto minmax(80px,1fr) auto auto!important;padding-inline:7px!important}
+  }
+  @media (max-width:810px) {
+    #classroom .cp-heading .cp-actions {justify-content:start}
+    #classroom .cp-tool-filters {gap:10px;padding:12px}
+    #classroom .cp-tool-filters button {min-height:35px;font-size:12px;padding:6px 9px}
+    #classroom .cp-directory .cp-cards {grid-template-columns:minmax(0,1fr)}
+    #classroom .cp-directory button.cp-tile {min-height:70px;padding:12px 14px}
+    body.cp-detail .v4-workflow-shell.no-print {width:calc(100% - 12px)!important;margin-inline:6px!important}
+    body.cp-detail header.v4-topbar {grid-template-columns:auto minmax(80px,1fr) auto!important}
+    body.cp-detail.freeform-layout-mode #seatDisplayControls {display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+    body.cp-detail.freeform-layout-mode #seatDisplayControls .seat-display-control {grid-column:1/-1!important}
+    body.cp-detail.freeform-layout-mode #seatDisplayControls button {width:100%!important;grid-column:auto!important;font-size:12px!important;padding-inline:3px!important;min-width:0!important}
+    body.cp-detail #v4WorkflowNav {padding:0 3px!important;gap:1px!important;background:var(--cp-sheet)!important}
+    body.cp-detail #v4WorkflowNav .v4-workflow-step {padding-inline:2px!important}
+  }
+}

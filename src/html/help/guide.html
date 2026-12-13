@@ -1,0 +1,58 @@
+  <div id="helpGuideModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="helpGuideTitle">
+    <div class="modal help-guide-modal">
+      <div class="panel-header">
+        <div>
+          <span class="help-guide-eyebrow">Learn or look something up</span>
+          <h2 id="helpGuideTitle">Help &amp; Guided Learning</h2>
+        </div>
+        <button id="closeHelpGuideBtn" class="tiny secondary" type="button">Close</button>
+      </div>
+      <div class="modal-body help-guide-body">
+        <div class="help-guide-view-tabs" role="tablist" aria-label="Help views">
+          <button id="helpGuideLessonsTab" class="active" type="button" role="tab" aria-selected="true" aria-controls="helpGuideLessonsView" data-help-view="lessons">Guided lessons</button>
+          <button id="helpGuideReferenceTab" class="secondary" type="button" role="tab" aria-selected="false" aria-controls="helpGuideReferenceView" data-help-view="reference">Reference guide</button>
+          <button id="helpGuideProgressTab" class="secondary" type="button" role="tab" aria-selected="false" aria-controls="helpGuideProgressView" data-help-view="progress">My progress</button>
+        </div>
+
+        <section id="helpGuideLessonsView" class="help-guide-view active" role="tabpanel" aria-labelledby="helpGuideLessonsTab">
+          <div class="guided-learning-hero">
+            <div>
+              <span class="help-guide-eyebrow">Start here</span>
+              <h3>Learn only what you need</h3>
+              <p>Use the eight-step Quick Start for the whole workflow, or choose a focused lesson for Freeform, random seating, candidate generation, imports, snapshots, printing, and Google tools.</p>
+            </div>
+            <div class="guided-learning-hero-actions">
+              <button id="helpGuideQuickStartBtn" type="button">Start Quick Start</button>
+              <button id="helpGuideResumeLessonBtn" class="secondary" type="button" hidden>Resume lesson</button>
+            </div>
+          </div>
+          <div id="guidedLessonCatalog" class="guided-lesson-catalog" aria-live="polite"></div>
+        </section>
+
+        <section id="helpGuideReferenceView" class="help-guide-view" role="tabpanel" aria-labelledby="helpGuideReferenceTab" hidden>
+          <div class="help-guide-search-row">
+            <input id="helpGuideSearch" type="search" autocomplete="off" placeholder="Search students, Freeform, random seating, encryption, print, zones, recovery..." aria-label="Search help guide" />
+            <button id="clearHelpGuideSearchBtn" class="secondary" type="button">Clear</button>
+          </div>
+          <div class="help-guide-quick-actions">
+            <button id="helpGuideOpenSettingsBtn" class="secondary" type="button">Open Settings</button>
+            <button id="helpGuideOpenPrintBtn" class="secondary" type="button">Open Print Options</button>
+          </div>
+          <div class="hint">Search for a button name, setting, workflow, or problem. Reference topics explain features without changing classroom data.</div>
+          <div id="helpGuideSummary" class="muted">Loading help topics...</div>
+          <div class="help-guide-layout">
+            <nav id="helpGuideNav" class="help-guide-nav" aria-label="Help guide topics"></nav>
+            <div id="helpGuideContent" class="help-guide-content"></div>
+          </div>
+        </section>
+
+        <section id="helpGuideProgressView" class="help-guide-view" role="tabpanel" aria-labelledby="helpGuideProgressTab" hidden>
+          <div class="guided-progress-header">
+            <div><h3>Guided-learning progress</h3><p class="muted">Completed lessons stay checked on this browser. Exiting a lesson saves your place without changing normal planner workflows.</p></div>
+            <button id="resetGuidedLearningProgressBtn" class="ghost" type="button">Reset progress</button>
+          </div>
+          <div id="guidedLearningProgressList" class="guided-progress-list"></div>
+        </section>
+      </div>
+    </div>
+  </div>

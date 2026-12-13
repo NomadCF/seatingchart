@@ -1,0 +1,178 @@
+.freeform-object-meta .pill{white-space:normal;overflow-wrap:anywhere;text-align:center;line-height:1.1;max-width:100%
+}.freeform-canvas-chrome{display:none;flex-wrap:wrap;gap:7px;align-items:center;padding:7px 9px;margin-top:2px;border:1px solid var(--border);border-radius:11px;background:#f8fafc;min-width:0
+}body.freeform-layout-mode .freeform-canvas-chrome{display:flex
+}.freeform-canvas-chrome button{min-height:30px;padding:5px 9px
+}.freeform-object-inspector{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0;margin-left:auto
+}.freeform-inspector-name{max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px;font-weight:850
+}.freeform-object-inspector label{display:inline-flex;align-items:center;gap:3px;font-size:9px;font-weight:800;color:var(--muted);text-transform:uppercase
+}.freeform-object-inspector input{width:66px;min-height:30px;padding:4px 6px;font-size:11px
+}.freeform-snap-target{flex:0 1 auto;max-width:260px;padding:4px 8px;border-radius:999px;background:#eef2ff;color:#3730a3;font-size:10px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}.freeform-snap-target.active{background:#dbeafe;color:#1d4ed8
+}.freeform-marquee{position:absolute;z-index:70;border:1px solid #2563eb;background:rgba(37, 99, 235, .12);pointer-events:none;display:none
+}.freeform-marquee.show{display:block
+}body.freeform-pan-mode .seat-grid.freeform-canvas{cursor:grab
+}body.freeform-pan-mode .seat-grid.freeform-canvas:active{cursor:grabbing
+}body.freeform-pan-mode .freeform-object{pointer-events:none
+}.freeform-object.keyboard-selected{outline:3px solid #7c3aed;outline-offset:3px
+}.today-summary-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:10px;border:1px solid var(--border);border-radius:12px;background:#f8fafc
+}.today-summary-row p{margin:4px 0 0
+}.today-grid{margin-top:10px;align-items:start
+}.today-attendance-list{display:grid;gap:5px;max-height:360px;overflow:auto
+}.today-attendance-row{display:grid;grid-template-columns:minmax(0, 1fr) auto;align-items:center;gap:8px;padding:7px 8px;border:1px solid var(--border);border-radius:9px;background:#fff
+}.today-attendance-row strong,
+.today-attendance-row span{min-width:0;overflow-wrap:anywhere
+}.today-attendance-row.absent{background:#fff7ed;border-color:#fed7aa
+}.today-actions{margin-top:10px
+}body.today-mode-active #todayModeBtn{background:#f59e0b;border-color:#d97706;color:#111827
+}.today-absent-student{opacity:.55;filter:grayscale(.25)
+}.today-absent-student::after{content:'Absent today';display:inline-flex;margin-left:5px;padding:1px 5px;border-radius:999px;background:#ffedd5;color:#9a3412;font-size:9px;font-weight:850
+}.today-guest-student::after{content:'Guest';display:inline-flex;margin-left:5px;padding:1px 5px;border-radius:999px;background:#ecfeff;color:#155e75;font-size:9px;font-weight:850
+}.seating-plans-list{display:grid;gap:8px
+}.seating-plan-row{display:grid;grid-template-columns:minmax(0, 1fr) auto;gap:10px;align-items:center;padding:9px;border:1px solid var(--border);border-radius:11px;background:#fff
+}.seating-plan-main{min-width:0
+}.seating-plan-main strong,
+.seating-plan-main span,
+.seating-plan-main p{display:block;min-width:0;overflow-wrap:anywhere
+}.seating-plan-main p{margin:3px 0 0;color:var(--muted);font-size:11px
+}.seating-plan-actions{display:flex;flex-wrap:wrap;gap:5px;justify-content:flex-end
+}.plan-comparison{margin-top:8px;padding:8px;border:1px solid var(--border);border-radius:9px;background:#fff;overflow-wrap:anywhere
+}.preset-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(220px, 1fr));gap:10px;margin-top:10px
+}.preset-card{display:grid;gap:7px;padding:11px;border:1px solid var(--border);border-radius:12px;background:#fff;min-width:0
+}.preset-card h3,
+.preset-card p{margin:0;overflow-wrap:anywhere
+}.preset-card p{color:var(--muted);font-size:11px
+}.global-search-modal{width:min(760px, calc(100vw - 24px));max-width:760px;min-width:0;overflow:hidden
+}.global-search-modal .modal-body,
+.global-search-modal .v4-command-search,
+.global-search-modal input[type="search"]{width:100%;min-width:0;max-width:100%
+}.global-search-modal .modal-body{overflow:hidden
+}.global-search-results{display:grid;gap:6px;width:100%;min-width:0;margin-top:10px;max-height:min(62vh, 560px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable
+}.global-search-result{display:grid;grid-template-columns:90px minmax(0, 1fr) auto;gap:9px;align-items:center;width:100%;text-align:left;padding:9px;border:1px solid var(--border);border-radius:10px;background:#fff;color:var(--text)
+}.global-search-result .result-kind{color:var(--muted);font-size:9px;font-weight:850;text-transform:uppercase
+}.global-search-result .result-copy{min-width:0
+}.global-search-result strong,
+.global-search-result small{display:block;min-width:0;overflow-wrap:anywhere
+}.global-search-result small{color:var(--muted);margin-top:2px
+}.csv-profile-bar{display:grid;grid-template-columns:minmax(180px, 1fr) auto auto auto;gap:6px;align-items:center;margin:9px 0
+}.pill,
+.zone-tag,
+.freeform-group-chip,
+.settings-page-tab,
+.ui51-menu-item,
+.workflow-card,
+.hint,
+.warningbox,
+.successbox,
+.student-card,
+.group-card,
+.zone-card,
+.room-history-row,
+.candidate-card,
+.diagnostic-row,
+button,
+label,
+summary{min-width:0
+}.pill,
+.zone-tag,
+.freeform-group-chip{max-width:100%
+}.pill > span,
+.zone-tag,
+.freeform-group-chip,
+.student-name-text,
+.toolbar-subtitle,
+.hint,
+.warningbox,
+.successbox,
+.ui51-menu-item strong,
+.ui51-menu-item small{overflow-wrap:anywhere
+}.button-row > button,
+.freeform-command-group > button{white-space:normal;line-height:1.15
+}.toolbar-body,
+.toolbar-body > *{min-width:0
+}@media (max-width: 980px){.freeform-canvas-chrome{align-items:stretch;max-height:260px;overflow:auto
+  }.freeform-object-inspector{margin-left:0;width:100%
+  }.freeform-object-inspector label{flex:1 1 90px
+  }.freeform-object-inspector input{width:100%
+  }.today-summary-row{flex-direction:column
+  }.csv-profile-bar{grid-template-columns:1fr 1fr
+  }.global-search-result{grid-template-columns:64px minmax(0, 1fr)
+  }.global-search-result > :last-child{display:none
+  }
+}@media (max-width: 560px){.csv-profile-bar,
+  .seating-plan-row{grid-template-columns:1fr
+  }.seating-plan-actions{justify-content:flex-start
+  }.freeform-snap-target{max-width:100%;width:100%
+  }
+}@media (min-width: 981px){body.freeform-layout-mode #layoutToolsPanel{position:relative;z-index:1200
+  }body.freeform-layout-mode #layoutToolsPanel .toolbar-body{flex-wrap:nowrap;align-items:flex-end;gap:8px;overflow:visible
+  }body.freeform-layout-mode .layout-mode-field{flex:0 0 166px
+  }body.freeform-layout-mode .freeform-tools{display:block;flex:1 1 auto;width:auto;min-width:0;padding:0;border:0;background:transparent;position:relative;overflow:visible
+  }body.freeform-layout-mode .freeform-primary-bar{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:6px;width:100%;min-width:0;overflow:visible
+  }body.freeform-layout-mode .freeform-status-block{flex:0 1 126px;min-width:96px;max-width:126px;padding:0 7px 3px 0
+  }body.freeform-layout-mode .freeform-status-block span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+  }body.freeform-layout-mode .freeform-command-group{flex:0 0 auto;flex-wrap:nowrap;gap:5px;padding-bottom:1px
+  }body.freeform-layout-mode .freeform-command-group + .freeform-command-group{padding-left:6px
+  }body.freeform-layout-mode .freeform-tools button,
+  body.freeform-layout-mode .freeform-tools select,
+  body.freeform-layout-mode .freeform-tools input{min-height:32px
+  }body.freeform-layout-mode .freeform-tools button{padding:6px 9px;white-space:nowrap
+  }body.freeform-layout-mode .freeform-tools .compact-field{min-width:102px;width:102px
+  }body.freeform-layout-mode .freeform-canvas-group{display:flex
+  }body.freeform-layout-mode .freeform-advanced-tools{flex:0 0 auto;position:relative;order:initial;width:auto;margin:0;padding:0 0 1px
+  }body.freeform-layout-mode .freeform-advanced-tools[open]{flex:0 0 auto;width:auto;order:initial
+  }body.freeform-layout-mode .freeform-advanced-tools > summary{min-height:32px;padding:5px 9px;white-space:nowrap
+  }body.freeform-layout-mode .freeform-advanced-panel{position:absolute;top:calc(100% + 8px);right:0;z-index:12050;display:grid;grid-template-columns:minmax(430px, 1.25fr) minmax(300px, .9fr);gap:8px;width:min(1040px, calc(100vw - 48px));max-height:min(500px, calc(100vh - 210px));overflow:auto;margin:0;padding:9px;border:1px solid var(--border);border-radius:13px;background:rgba(248, 250, 252, .98);box-shadow:0 18px 46px rgba(15, 23, 42, .24);backdrop-filter:blur(10px)
+  }body.freeform-layout-mode .freeform-advanced-section{align-content:center;min-height:48px;padding:7px 8px
+  }body.freeform-layout-mode .freeform-canvas-settings,
+  body.freeform-layout-mode .freeform-object-inspector{grid-column:1 / -1
+  }body.freeform-layout-mode .freeform-object-inspector{display:flex;margin-left:0
+  }body.freeform-layout-mode .freeform-inspector-fields{flex:1 1 auto
+  }body.freeform-layout-mode .freeform-inspector-fields label{flex:0 0 auto
+  }body.freeform-layout-mode .freeform-layout-conversion{margin-left:0
+  }body.freeform-layout-mode .freeform-snap-target{flex:0 0 auto;max-width:106px;padding:5px 7px;margin-bottom:2px
+  }body.freeform-layout-mode .freeform-snap-target:not(.active){display:none
+  }
+}@media (min-width: 981px) and (max-width: 1320px){body.freeform-layout-mode .freeform-status-block,
+  body.freeform-layout-mode .freeform-group-label{display:none
+  }body.freeform-layout-mode .freeform-command-group + .freeform-command-group{padding-left:4px
+  }body.freeform-layout-mode .freeform-tools button{padding-inline:7px
+  }
+}@media (max-width: 980px){body.freeform-layout-mode .toolbar-body{align-items:stretch
+  }body.freeform-layout-mode .freeform-tools{flex-basis:100%
+  }body.freeform-layout-mode .freeform-primary-bar{align-items:stretch
+  }body.freeform-layout-mode .freeform-canvas-group{display:flex
+  }body.freeform-layout-mode .freeform-advanced-tools{flex:1 1 100%
+  }body.freeform-layout-mode .freeform-advanced-tools[open]{width:100%
+  }body.freeform-layout-mode .freeform-advanced-panel{position:static;display:grid;grid-template-columns:1fr;width:100%;max-height:300px;overflow:auto;margin-top:6px
+  }body.freeform-layout-mode .freeform-object-inspector{display:grid;margin-left:0
+  }
+}.freeform-object,
+.freeform-object > *,
+.student-card,
+.student-card > *,
+.group-card,
+.zone-card,
+.settings-list-row,
+.feature-card,
+.workflow-card,
+.ui51-menu-item,
+.global-search-result,
+.seating-plan-row{min-width:0
+}.freeform-object-title,
+.freeform-inspector-name,
+.student-name-text,
+.student-meta,
+.group-meta,
+.zone-tag,
+.pill,
+.freeform-group-chip,
+.toolbar-subtitle,
+.hint,
+.feature-card span,
+.ui51-menu-item strong,
+.ui51-menu-item small{overflow-wrap:anywhere
+}.freeform-object-title{max-height:2.5em;overflow:hidden
+}.freeform-object-meta .pill,
+.freeform-group-chip,
+.zone-tag{max-width:100%
+}

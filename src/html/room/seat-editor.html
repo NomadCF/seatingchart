@@ -1,0 +1,60 @@
+  <div id="seatEditModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="seatEditTitle">
+    <div class="modal seat-edit-modal">
+      <div class="panel-header">
+        <h2 id="seatEditTitle">Edit Seat</h2>
+        <button id="closeSeatEditBtn" class="tiny secondary" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <div id="seatEditSummary" class="successbox"></div>
+        <div id="seatEditBatchNotice" class="hint seat-edit-batch-notice" role="status" hidden></div>
+        <div id="seatEditLockNotice" class="warningbox seat-edit-lock-notice" role="status" hidden>
+          <strong>This seat is locked.</strong>
+          <span>Its current settings are shown read-only. Use Unlock Seat before changing the student, groups, zones, or cell type.</span>
+        </div>
+        <section id="seatEditStudentSection" class="section">
+          <h3>Assign User</h3>
+          <div class="field">
+            <label for="seatEditStudentSelect">Student</label>
+            <select id="seatEditStudentSelect"></select>
+          </div>
+          <div class="button-row">
+            <button id="seatEditAssignStudentBtn" type="button">Assign to Seat</button>
+            <button id="seatEditClearStudentBtn" class="secondary" type="button">Clear Student</button>
+            <button id="seatEditLockBtn" class="secondary" type="button">Lock / Unlock</button>
+          </div>
+        </section>
+        <section id="seatEditGroupSection" class="section">
+          <h3>Assign Group to Seat</h3>
+          <div class="field">
+            <label for="seatEditGroupSelect">Group</label>
+            <select id="seatEditGroupSelect"></select>
+          </div>
+          <div class="button-row">
+            <button id="seatEditAddGroupBtn" class="secondary" type="button">Reserve Seat for Group</button>
+            <button id="seatEditClearGroupsBtn" class="secondary" type="button">Clear Group Reservations</button>
+          </div>
+        </section>
+        <section id="seatEditZoneSection" class="section">
+          <h3>Assign Zone to Seat</h3>
+          <div class="field">
+            <label for="seatEditZoneSelect">Zone</label>
+            <select id="seatEditZoneSelect"></select>
+          </div>
+          <div class="button-row">
+            <button id="seatEditAddZoneBtn" class="secondary" type="button">Assign Zone</button>
+            <button id="seatEditClearZonesBtn" class="secondary" type="button">Clear Zone Assignments</button>
+          </div>
+        </section>
+        <section id="seatEditTypeSection" class="section">
+          <h3>Define Cell Type</h3>
+          <div class="field">
+            <label for="seatEditTypeSelect">Cell Type</label>
+            <select id="seatEditTypeSelect"></select>
+          </div>
+          <div class="button-row">
+            <button id="seatEditApplyTypeBtn" class="secondary" type="button">Apply Cell Type</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>

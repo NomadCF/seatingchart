@@ -1,0 +1,69 @@
+.cell.multi-selected{outline:3px solid rgba(47, 111, 237, 0.55)
+}body.print-preview-active header,
+body.print-preview-active .left-panel,
+body.print-preview-active .right-panel,
+body.print-preview-active #layoutToolsPanel,
+body.print-preview-active .center-panel > .panel-header,
+body.print-preview-active .cell-actions,
+body.print-preview-active .no-print{display:none
+}body.print-preview-active .print-preview-banner{display:flex
+}@media print{.print-preview-banner{display:none
+  }
+}body.print-clean .group-color-bar,
+body.print-clean .group-color-bar.reserved,
+body.print-clean .anchor-dot,
+body.print-clean .pill.locked,
+body.print-clean .cell.has-groups::after,
+body.print-clean .cell-actions,
+body.print-clean .cell-label,
+body.print-clean .blocked-note{display:none
+}body.print-clean .cell{background:#ffffff;color:#111827;border:1px solid #9aa7b8;box-shadow:none;padding:6px;display:flex;align-items:center;justify-content:center;text-align:center
+}body.print-clean .cell.has-groups,
+body.print-clean .cell.has-student-groups,
+body.print-clean .cell.has-anchor-groups{padding-top:6px
+}body.print-clean .seat-person{color:#111827;background:transparent;border:0;box-shadow:none;margin:0;padding:0;min-height:0;width:100%;font-size:12px;line-height:1.25;font-weight:800
+}body.print-clean .cell.seat .seat-empty{display:none
+}body.print-clean .cell:not(.seat) .seat-empty{display:block;color:#111827;background:transparent;margin:0;padding:0;font-size:11px;line-height:1.2;font-weight:800;text-align:center
+}body.print-clean .cell.wall,
+body.print-clean .cell.walkway,
+body.print-clean .cell.window,
+body.print-clean .cell.projector,
+body.print-clean .cell.board,
+body.print-clean .cell.carpet,
+body.print-clean .cell.ada,
+body.print-clean .cell.teacher,
+body.print-clean .cell.table,
+body.print-clean .cell.door,
+body.print-clean .cell.blocked,
+body.print-clean .cell.custom-object{background:#f3f4f6
+}body.print-clean .cell.empty{background:#ffffff;border-style:dashed
+}@media print{header,
+  .left-panel,
+  .right-panel,
+  .toolbar,
+  .cell-actions,
+  .no-print{display:none
+  }.seat-grid{transform:none
+  }body.print-clean .group-color-bar,
+  body.print-clean .group-color-bar.reserved,
+  body.print-clean .anchor-dot,
+  body.print-clean .pill.locked,
+  body.print-clean .cell.has-groups::after,
+  body.print-clean .cell-label,
+  body.print-clean .cell.seat .seat-empty{display:none
+  }body.print-clean .cell:not(.seat) .seat-empty{display:block;color:black;font-weight:800
+  }body.print-clean .cell{background:white;color:black;border:1px solid #9aa7b8
+  }body.print-clean .cell.wall,
+  body.print-clean .cell.walkway,
+  body.print-clean .cell.window,
+  body.print-clean .cell.projector,
+  body.print-clean .cell.board,
+  body.print-clean .cell.carpet,
+  body.print-clean .cell.ada,
+  body.print-clean .cell.teacher,
+  body.print-clean .cell.table,
+  body.print-clean .cell.door,
+  body.print-clean .cell.blocked,
+  body.print-clean .cell.custom-object{background:#f3f4f6
+  }
+}

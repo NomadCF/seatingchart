@@ -1,0 +1,32 @@
+    <aside class="panel right-panel">
+      <div class="panel-header">
+        <h2>Chart Status</h2>
+        <div class="button-row no-print panel-title-actions">
+          <button type="button" id="analyzeBtn" class="tiny ghost">Analyze</button>
+          <button type="button" id="toggleRightPanelBtn" class="tiny secondary icon-button" aria-label="Collapse Chart Status panel" aria-expanded="true" title="Collapse or expand the Chart Status panel">▸</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="stats">
+          <div class="stat"><div id="statStudents" class="num">0</div><div class="label">Students</div></div>
+          <div class="stat"><div id="statSeats" class="num">0</div><div class="label">Seats</div></div>
+          <div class="stat"><div id="statPlaced" class="num">0</div><div class="label">Placed</div></div>
+        </div>
+        <div id="liveUpdateNote" class="live-note">Live updates ready.</div>
+
+        <section class="section">
+          <h3>Rule Report</h3>
+          <div id="ruleReport" class="rule-summary"></div>
+        </section>
+
+        <section class="section">
+          <h3>Unassigned Students</h3>
+          <div id="unassignedList" class="list"></div>
+        </section>
+
+        <section class="section">
+          <h3>Assigned Students</h3>
+          <div id="assignedList" class="list"></div>
+        </section>
+      </div>
+    </aside>

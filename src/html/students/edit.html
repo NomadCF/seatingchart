@@ -1,0 +1,56 @@
+  <div id="studentEditModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="studentEditTitle">
+    <div class="modal student-edit-modal">
+      <div class="panel-header">
+        <h2 id="studentEditTitle">Edit Student</h2>
+        <button id="closeStudentEditBtn" class="tiny secondary" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <input id="editStudentOriginalId" type="hidden" />
+        <div class="row">
+          <div class="field"><label for="editFirstName">First Name</label><input id="editFirstName" autocomplete="off" /></div>
+          <div class="field"><label for="editLastName">Last Name</label><input id="editLastName" autocomplete="off" /></div>
+        </div>
+        <div class="row">
+          <div class="field"><label for="editNickName">Nickname</label><input id="editNickName" autocomplete="off" /></div>
+          <div class="field"><label for="editGrade">Grade</label><input id="editGrade" autocomplete="off" /></div>
+        </div>
+        <div class="field"><label for="editStudentId">ID</label><input id="editStudentId" autocomplete="off" /></div>
+        <div class="notes-control-card">
+          <div>
+            <strong>Student Notes</strong>
+            <div id="editStudentNotesSummary" class="notes-summary-text">No notes defined.</div>
+          </div>
+          <button id="openEditStudentNotesBtn" class="secondary" type="button" title="Open the notes editor to view, add, or remove Private, Substitute, and Public notes for this student." aria-label="Open notes" >📝 <span id="editStudentNotesCount" class="pill">0</span></button>
+        </div>
+        <div class="hidden-note-fields" hidden aria-hidden="true">
+          <textarea id="editStudentNotesPrivate" autocomplete="off" aria-label="Edit private student notes"></textarea>
+          <textarea id="editStudentNotesSubstitute" autocomplete="off" aria-label="Edit substitute student notes"></textarea>
+          <textarea id="editStudentNotesPublic" autocomplete="off" aria-label="Edit public student notes"></textarea>
+        </div>
+        <section class="section student-requirements-card">
+          <h3>Individual Seating Requirements</h3>
+          <div class="requirements-grid">
+            <div class="field"><label for="editRequirementFront">Front placement</label><select id="editRequirementFront"><option value="none">No preference</option><option value="prefer">Prefer front</option><option value="require">Require front area</option></select></div>
+            <div class="field"><label for="editRequirementSide">Room side</label><select id="editRequirementSide"><option value="none">No preference</option><option value="left">Prefer left</option><option value="right">Prefer right</option></select></div>
+            <label class="checkline"><input id="editRequirementNearTeacher" type="checkbox" /> Near teacher</label>
+            <label class="checkline"><input id="editRequirementAisle" type="checkbox" /> Prefer aisle / edge</label>
+            <label>Required desk height<select id="editRequirementSurface"><option value="any">Any height</option><option value="standard">Standard</option><option value="high">High top</option></select></label>
+          <label class="checkline"><input id="editRequirementAda" type="checkbox" /> Require ADA-marked seat</label>
+            <label class="checkline"><input id="editRequirementAwayDoor" type="checkbox" /> Away from door</label>
+            <label class="checkline"><input id="editRequirementAwayWindow" type="checkbox" /> Away from window</label>
+          </div>
+          <div class="row">
+            <div class="field"><label for="editRequirementPreferredZones">Preferred zones</label><select id="editRequirementPreferredZones" multiple size="4"></select></div>
+            <div class="field"><label for="editRequirementExcludedZones">Excluded zones</label><select id="editRequirementExcludedZones" multiple size="4"></select></div>
+          </div>
+          <div class="field"><label for="editRequirementDistanceStudents">Keep distance from students</label><select id="editRequirementDistanceStudents" multiple size="5"></select></div>
+          <div class="hint mini">Requirements are encrypted with the student record and evaluated by the seating generator. “Require” items are reported as hard conflicts when no valid seat is available.</div>
+        </section>
+        <div class="hint">If you change the ID, group/rule memberships and seat assignments are updated to the new ID. Categorized notes are included in encrypted saves/exports. Clean/student-facing print modes hide private and substitute notes.</div>
+        <div class="button-row" style="margin-top:10px;">
+          <button id="saveStudentEditBtn" type="button">Save Student</button>
+          <button id="cancelStudentEditBtn" class="secondary" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>

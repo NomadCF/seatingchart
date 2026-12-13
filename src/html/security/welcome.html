@@ -1,0 +1,49 @@
+  <div id="welcomeSecurityModal" class="modal-backdrop welcome-security-backdrop" role="dialog" aria-modal="true" aria-labelledby="welcomeSecurityTitle" aria-describedby="welcomeSecurityDescription">
+    <div class="modal welcome-security-modal">
+      <div class="studio-cover" id="cpCover"></div>
+      <div class="panel-header welcome-security-header">
+        <div>
+          <span class="welcome-step-label">First-time setup</span>
+          <h2 id="welcomeSecurityTitle">Welcome to Classroom Seating Planner</h2>
+        </div>
+        <span class="welcome-time-badge">About 1 minute</span>
+      </div>
+      <div class="modal-body welcome-security-body">
+        <div class="welcome-intro">
+          <div class="welcome-intro-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+          </div>
+          <div>
+            <h3>Protect your seating charts</h3>
+            <p id="welcomeSecurityDescription">Create one password for encrypted browser autosaves, backups, and save files. The app keeps student data on this device unless you choose another save location.</p>
+          </div>
+        </div>
+
+        <div class="welcome-password-card">
+          <div class="welcome-card-heading">
+            <div><strong>Create your encryption password</strong><span>Use a memorable passphrase. The app cannot recover it unless you later create and separately store an optional recovery package.</span></div>
+            <span class="welcome-required-badge">Required</span>
+          </div>
+          <div class="settings-grid two-col welcome-password-grid">
+            <div class="field password-reveal-field"><label for="welcomeEncryptionKeyInput">Password</label><input id="welcomeEncryptionKeyInput" type="password" autocomplete="new-password" placeholder="At least 8 characters" /><button id="welcomeTogglePasswordBtn" class="ghost tiny password-reveal-btn" type="button" aria-pressed="false" aria-label="Show encryption password" title="Show or hide this password">Show</button></div>
+            <div class="field password-reveal-field"><label for="welcomeEncryptionKeyConfirmInput">Confirm password</label><input id="welcomeEncryptionKeyConfirmInput" type="password" autocomplete="new-password" placeholder="Enter it again" /><button id="welcomeTogglePasswordConfirmBtn" class="ghost tiny password-reveal-btn" type="button" aria-pressed="false" aria-label="Show confirm password" title="Show or hide this password">Show</button></div>
+          </div>
+          <div id="welcomePasswordStrength" class="password-strength-meter welcome-password-strength" aria-live="polite"></div>
+          <div id="welcomeEncryptionError" class="warningbox" hidden></div>
+          <button id="welcomeSecurityStartBtn" class="welcome-primary-action" type="button">Create password and start</button>
+        </div>
+
+        <div class="welcome-existing-row">
+          <div><strong>Already have a seating chart?</strong><span>Open an existing encrypted save instead of creating a new workspace.</span></div>
+          <div class="button-row">
+            <button id="welcomeLoadExistingBtn" class="secondary" type="button">Open save or backup</button>
+            <button id="welcomeLoadGoogleDriveBtn" class="ghost" type="button">Open from Google Drive</button>
+            <button id="welcomeStartFreshBtn" class="danger" type="button" hidden>Erase local data and start fresh</button>
+          </div>
+          <input id="welcomeImportJson" type="file" accept="application/json,.json" style="display:none" aria-label="Choose existing encrypted seating planner save" />
+        </div>
+
+        <p class="welcome-footnote">Additional lock, privacy, and auto-lock options are available later under <strong>Settings → Security &amp; Data</strong>.</p>
+      </div>
+    </div>
+  </div>

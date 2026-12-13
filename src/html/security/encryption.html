@@ -1,0 +1,20 @@
+  <div id="encryptionKeyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="encryptionKeyModalTitle">
+    <div class="modal" style="max-width: 520px;">
+      <div class="panel-header">
+        <h2 id="encryptionKeyModalTitle">Encryption Key Required</h2>
+        <button id="encryptionKeyCancelTopBtn" class="tiny secondary" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <div id="encryptionKeyModalMessage" class="hint" style="margin-bottom:10px;">This save/export is encrypted. Enter the encryption key to continue.</div>
+        <div class="field">
+          <label for="encryptionKeyPromptInput">Encryption key</label>
+          <input id="encryptionKeyPromptInput" type="password" autocomplete="off" />
+        </div>
+        <div id="encryptionKeyPromptError" class="warning" style="display:none; margin-top:8px;"></div>
+        <div class="button-row" style="margin-top:10px;">
+          <button id="encryptionKeyCancelBtn" class="secondary" type="button">Cancel</button>
+          <button id="encryptionKeyContinueBtn" type="button">Continue</button>
+        </div>
+      </div>
+    </div>
+  </div>

@@ -1,0 +1,36 @@
+  <div id="todayModeModal" class="modal-backdrop daily-dialog" role="dialog" aria-modal="true" aria-labelledby="todayModeTitle">
+    <div class="modal modern-modal today-mode-modal">
+      <div class="panel-header"><div><span class="daily-kicker" id="todayDate"></span><h2 id="todayModeTitle">Attendance</h2></div><button id="closeTodayModeBtn" class="tiny secondary" type="button">Close</button></div>
+      <div class="modal-body">
+        <div class="today-summary-row">
+          <div><strong id="todayModeStatus" aria-live="polite"></strong><p class="muted">Check absent students. End the day to restore usual seats and clear guests and notes.</p></div>
+          <label class="checkline"><input id="todayModeActiveToggle" type="checkbox" /> <span>Use Today mode</span></label>
+        </div>
+        <p class="daily-feedback" id="todayEarlier"></p>
+        <div class="settings-grid two-col today-grid">
+          <section class="workflow-card"><h3>Class roster</h3>
+            <div id="todayFilters"><input type="search" id="todaySearch" placeholder="Find by name or grade" aria-label="Find by name or grade" />
+              <button id="todayAllPresent" class="secondary tiny" type="button">All present</button>
+            </div>
+            <button type="button" id="todayAddStudents">Add students</button>
+            <p id="todayNoMatch" hidden>No matches. Try another name or grade.</p>
+            <div id="todayAttendanceList" class="today-attendance-list"></div>
+          </section>
+          <section class="workflow-card"><h3>Guests and notes</h3>
+            <div id="todayGuestEntry"><input id="todayGuestNameInput" maxlength="100" aria-label="Guest name" placeholder="Guest name" /><button id="addTodayGuestBtn" class="secondary" type="button">Add guest</button></div>
+            <div id="todayGuestList" class="list compact-list"></div>
+            <div class="field"><label for="todayNoteInput">Notes for today</label><textarea id="todayNoteInput" rows="3" maxlength="1000" placeholder="Temporary moves or reminders"></textarea></div>
+            <p class="muted">Editing guests, generating seats or printing also saves attendance.</p>
+            <div class="button-row"><button id="restoreMasterFromTodayBtn" class="secondary" type="button">Restore usual seats</button><button id="clearTodayModeBtn" class="danger" type="button">End day</button></div>
+          </section>
+        </div>
+        <div id="todayGenerateHint" class="muted"></div>
+      </div>
+      <div class="button-row today-actions daily-footer">
+        <div id="todayFeedback" class="daily-feedback" role="status"></div>
+        <button id="saveTodayModeBtn" type="button">Save attendance</button>
+        <button id="generateTodayBtn" class="secondary" type="button">Seat present students</button>
+        <button id="printTodayBtn" class="secondary" type="button">Print today’s chart</button>
+      </div>
+    </div>
+  </div>

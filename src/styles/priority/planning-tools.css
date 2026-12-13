@@ -1,0 +1,28 @@
+@media (max-width: 760px){.seat-guidance-banner,
+  .scheduled-plan-banner,
+  .remote-drive-change-banner{bottom:calc(var(--mobile-bottom-nav-height, 64px) + 8px);align-items:stretch;flex-direction:column
+  }.seat-guidance-banner .button-row,
+  .scheduled-plan-banner .button-row,
+  .remote-drive-change-banner .button-row{display:grid;grid-template-columns:1fr 1fr;width:100%
+  }.planning-tools-modal{width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0
+  }.planning-tools-shell{grid-template-columns:1fr;grid-template-rows:auto minmax(0, 1fr)
+  }.planning-tools-tabs{display:flex;gap:5px;overflow-x:auto;border-right:0;border-bottom:1px solid var(--border)
+  }.planning-tools-tabs button{flex:0 0 auto;min-height:32px;padding:6px 8px;font-size:10.5px
+  }.planning-finding,
+  .planning-template-card,
+  .shortcut-config-row{grid-template-columns:1fr
+  }.planning-finding .button-row,
+  .planning-template-card .button-row{justify-content:stretch
+  }.planning-finding .button-row button,
+  .planning-template-card .button-row button,
+  .shortcut-config-row input{width:100%
+  }.export-support-modal,
+  .drive-polling-modal,
+  .shortcut-locale-modal{width:100%;max-width:100%;height:100dvh;max-height:100dvh;border-radius:0
+  }
+}@media (max-width: 760px){.planning-preview-pair,
+  .planning-zone-comment-card{grid-template-columns:1fr
+  }.planning-mini-freeform{min-height:180px
+  }.planning-zone-comment-card button{width:100%
+  }
+}

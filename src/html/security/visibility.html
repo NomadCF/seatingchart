@@ -1,0 +1,57 @@
+  <div id="visibilityExitModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="visibilityExitTitle">
+    <div class="modal" style="max-width: 520px;">
+      <div class="panel-header">
+        <h2 id="visibilityExitTitle">Exit Presentation Mode</h2>
+        <button id="visibilityExitCancelTopBtn" class="tiny secondary" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <div id="visibilityExitMessage" class="hint" style="margin-bottom:10px;">Enter the Presentation Mode PIN, Lock PIN, or current encryption key to restore the previous workflow and editing controls.</div>
+        <div class="field">
+          <label for="visibilityExitInput">Presentation PIN/password or encryption key</label>
+          <input id="visibilityExitInput" type="password" autocomplete="current-password" />
+        </div>
+        <div id="visibilityExitError" class="warning" style="display:none; margin-top:8px;"></div>
+        <div class="button-row" style="margin-top:10px;">
+          <button id="visibilityExitCancelBtn" class="secondary" type="button">Cancel</button>
+          <button id="visibilityExitContinueBtn" type="button">Exit Presentation Mode</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="visibilityProtectKeyModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="visibilityProtectKeyTitle">
+    <div class="modal" style="max-width: 540px;">
+      <div class="panel-header">
+        <h2 id="visibilityProtectKeyTitle">Enter Protected Presentation Mode</h2>
+        <button id="visibilityProtectKeyCancelTopBtn" class="tiny secondary" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="hint" style="margin-bottom:10px;">Enter the Presentation PIN or Lock PIN/password. Presentation Mode encrypts the full original chart state, opens a read-only Review workspace, shows only the configured basic information, and restores the original workflow when you exit.</div>
+        <div class="field"><label for="visibilityProtectKeyInput">Presentation PIN or Lock PIN/password</label><input id="visibilityProtectKeyInput" type="password" autocomplete="current-password" /></div>
+        <div id="visibilityProtectKeyError" class="warning" style="display:none; margin-top:8px;"></div>
+        <div class="button-row" style="margin-top:10px;">
+          <button id="visibilityProtectKeyCancelBtn" class="secondary" type="button">Cancel</button>
+          <button id="visibilityProtectKeyContinueBtn" type="button">Enter Presentation Mode</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="visibilitySetupModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="visibilitySetupTitle">
+    <div class="modal" style="max-width: 540px;">
+      <div class="panel-header">
+        <h2 id="visibilitySetupTitle">Set Presentation Mode PIN</h2>
+        <button id="visibilitySetupCancelTopBtn" class="tiny secondary" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="hint" style="margin-bottom:10px;">Use a PIN with 6 or more digits or a password with 8 or more characters. Create a Presentation Mode PIN/password. It is stored only as a salted cryptographic hash.</div>
+        <div class="field"><label for="visibilitySetupInput">Presentation Mode PIN/password</label><input id="visibilitySetupInput" type="password" minlength="6" maxlength="256" autocomplete="new-password" /></div>
+        <div class="field"><label for="visibilitySetupConfirmInput">Confirm Presentation Mode PIN/password</label><input id="visibilitySetupConfirmInput" type="password" minlength="6" maxlength="256" autocomplete="new-password" /></div>
+        <div id="visibilitySetupError" class="warning" style="display:none; margin-top:8px;"></div>
+        <div class="button-row" style="margin-top:10px;">
+          <button id="visibilitySetupCancelBtn" class="secondary" type="button">Cancel</button>
+          <button id="visibilitySetupSaveBtn" type="button">Save and Enter Presentation Mode</button>
+        </div>
+      </div>
+    </div>
+  </div>

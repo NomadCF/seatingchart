@@ -1,0 +1,39 @@
+  <div id="selectiveRestoreModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="selectiveRestoreTitle">
+    <div class="modal selective-restore-modal">
+      <div class="panel-header">
+        <h2 id="selectiveRestoreTitle">Choose What to Restore</h2>
+        <button id="closeSelectiveRestoreBtn" class="tiny secondary" type="button">Close</button>
+      </div>
+      <div class="modal-body selective-restore-body">
+        <div id="restoreSourceSummary" class="hint">Review the file contents, then choose what should be restored.</div>
+        <label class="checkline restore-full-row" for="restoreAllClassesToggle">
+          <input id="restoreAllClassesToggle" type="checkbox" checked />
+          <span><strong>Restore entire file</strong> <span class="muted">Replace current app data with all classes, settings, templates, and snapshots from this file.</span></span>
+        </label>
+        <div id="restorePartialPanel" class="restore-partial-panel">
+          <div class="row">
+            <div class="field">
+              <label for="restoreSourceClassSelect">Source class / saved data</label>
+              <select id="restoreSourceClassSelect"></select>
+            </div>
+            <div class="field">
+              <label>Restore into</label>
+              <div class="hint mini">Partial restore applies to the currently open class. Matching IDs are updated; new items are added.</div>
+            </div>
+          </div>
+          <div id="restoreSections" class="restore-sections"></div>
+          <div class="restore-extra-options">
+            <label class="checkline"><input id="restoreRoomTemplatesToggle" type="checkbox" /> <span>Room templates from file</span></label>
+            <label class="checkline"><input id="restorePageSettingsToggle" type="checkbox" /> <span>Page/settings defaults from file</span></label>
+            <label class="checkline"><input id="restoreAppSnapshotsToggle" type="checkbox" /> <span>Full-app snapshots from file</span></label>
+            <label class="checkline"><input id="restoreChartDetailsToggle" type="checkbox" /> <span>Chart details from selected class</span></label>
+          </div>
+        </div>
+        <div class="warningbox" id="restoreWarningBox">Restoring changes current data. A snapshot/undo point is created first.</div>
+        <div class="button-row" style="margin-top:12px; justify-content:flex-end;">
+          <button id="cancelSelectiveRestoreBtn" class="secondary" type="button">Cancel</button>
+          <button id="applySelectiveRestoreBtn" type="button">Restore Selected</button>
+        </div>
+      </div>
+    </div>
+  </div>

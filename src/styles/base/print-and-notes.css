@@ -1,0 +1,87 @@
+.print-notes-panel{display:none
+}body.print-preview-active.print-has-notes .grid-wrap{display:grid;grid-template-columns:minmax(0, 1fr) minmax(260px, 32%);gap:18px;align-items:start;justify-content:stretch
+}body.print-preview-active.print-has-notes .print-only{grid-column:1 / -1
+}body.print-preview-active.print-has-notes #seatGrid{grid-column:1;grid-row:2
+}body.print-preview-active.print-has-notes .print-notes-panel{display:block;grid-column:2;grid-row:2;border:1px solid #cbd5e1;border-radius:14px;padding:14px;background:#f8fafc;color:#111827;font-size:12px;line-height:1.35
+}.print-notes-panel h3{margin:0 0 10px;font-size:15px
+}.print-notes-panel ul{padding-left:18px
+}.print-notes-panel li{margin-bottom:9px
+}.print-note-label{font-weight:900;color:#334155
+}.print-panel-section{margin-bottom:14px;break-inside:avoid
+}.print-panel-section:last-child{margin-bottom:0
+}.print-panel-section h3{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #dbe3ef;padding-bottom:6px
+}.print-section-count{color:#64748b;font-size:11px;font-weight:850
+}.print-config-list{display:grid;gap:8px;margin:0;padding:0;list-style:none
+}.print-config-card{border:1px solid #e2e8f0;border-radius:10px;background:#fff;padding:8px;break-inside:avoid
+}.print-config-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:6px
+}.print-config-title{font-weight:900;color:#111827;line-height:1.25;overflow-wrap:anywhere
+}.print-config-swatch{width:14px;height:14px;border-radius:999px;border:1px solid rgba(15, 23, 42, 0.22);flex:0 0 14px;margin-top:1px
+}.print-config-grid{display:grid;grid-template-columns:78px minmax(0, 1fr);gap:4px 7px;line-height:1.28
+}.print-config-label{font-weight:900;color:#475569
+}.print-config-value{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap
+}.print-empty-section{border:1px dashed #cbd5e1;border-radius:10px;background:#fff;padding:8px;color:#64748b;font-weight:750
+}.print-options-modal{max-width:760px
+}.print-options-body{display:grid;gap:10px
+}.print-options-section{margin-bottom:0
+}.print-options-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(170px, 1fr));gap:8px 12px
+}.print-options-grid .checkline{border:1px solid var(--border);border-radius:10px;background:#fff;padding:8px;margin:0
+}.print-options-grid.compact{grid-template-columns:repeat(auto-fit, minmax(140px, 1fr));gap:6px
+}.print-config-option-groups{display:grid;gap:10px;margin-top:10px
+}.print-config-option-group{border:1px solid var(--border);border-radius:12px;background:#f8fafc;padding:9px
+}.print-config-option-group h4{margin:0 0 8px;color:var(--text);font-size:12px;letter-spacing:-0.01em
+}.print-config-detail-empty{color:#64748b;font-weight:750;font-size:11.5px;line-height:1.3
+}.print-options-actions{margin-top:2px
+}.print-seat-name{display:grid;gap:2px;width:100%
+}.print-seat-primary{font-weight:900;line-height:1.18
+}.print-seat-detail{font-size:10px;line-height:1.2;color:#475467;font-weight:750
+}.print-notes-panel ul{list-style:none;margin:0;padding:0;display:grid;gap:8px
+}.print-notes-panel li{display:grid;grid-template-columns:minmax(98px, 0.8fr) minmax(0, 1.8fr);gap:8px;align-items:start;margin:0;padding:8px;border:1px solid #e2e8f0;border-radius:10px;background:#ffffff;break-inside:avoid
+}.print-note-student{font-weight:900;line-height:1.25;color:#111827;overflow-wrap:anywhere
+}.print-note-lines{display:grid;gap:5px;min-width:0
+}.print-note-line{display:grid;grid-template-columns:12px 76px minmax(0, 1fr);gap:4px;align-items:start;line-height:1.32
+}.print-note-bullet{font-weight:900;text-align:center;color:#64748b
+}.print-note-text{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere
+}@media (max-width: 740px){.print-notes-panel li{grid-template-columns:1fr
+  }
+}@media (max-width: 980px){.group-manager-grid.three-column,
+  .group-manager-grid{grid-template-columns:1fr
+  }
+}@media print{body.print-preview-active.print-has-notes .grid-wrap{grid-template-columns:minmax(0, 1fr) minmax(220px, 30%)
+  }
+}.student-note-flags{display:inline-flex;gap:3px;margin-left:4px;vertical-align:middle
+}.student-note-flag.private{background:#fee2e2;color:#991b1b;border-color:#fecaca
+}.student-note-flag.substitute{background:#fef3c7;color:#92400e;border-color:#fde68a
+}.student-note-flag.public{background:#dcfce7;color:#166534;border-color:#bbf7d0
+}.notes-control-card{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--border);background:#f8fafc;border-radius:12px;padding:9px;margin-top:8px
+}.notes-control-card .secondary{flex:0 0 auto;white-space:nowrap
+}.notes-summary-text{color:var(--muted);font-size:12px;line-height:1.35;margin-top:3px
+}.student-notes-modal{max-width:720px
+}.note-editor-list{display:grid;gap:8px;margin:10px 0
+}.note-editor-row{display:grid;grid-template-columns:auto minmax(0, 1fr) auto;gap:8px;align-items:start;border:1px solid var(--border);border-radius:11px;background:#fff;padding:8px
+}.note-category-pill{display:inline-flex;align-items:center;justify-content:center;border-radius:999px;padding:3px 8px;font-size:11px;font-weight:700;border:1px solid var(--border);white-space:nowrap
+}.note-category-pill.private{background:#fff1f2;color:#9f1239;border-color:#fecdd3
+}.note-category-pill.substitute{background:#eff6ff;color:#1d4ed8;border-color:#bfdbfe
+}.note-category-pill.public{background:#ecfdf5;color:#047857;border-color:#bbf7d0
+}.note-editor-text{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.35;font-size:13px
+}.note-editor-add-card{border:1px solid var(--border);border-radius:12px;background:#f8fafc;padding:10px;display:grid;gap:8px
+}.student-name{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;min-width:0
+}.student-name-main{display:inline-flex;align-items:flex-start;gap:6px;min-width:0;flex:1 1 auto
+}.student-name-text{min-width:0;overflow-wrap:anywhere;line-height:1.25
+}.student-card .card-actions{display:inline-flex;align-items:center;justify-content:flex-end;gap:5px;flex:0 0 auto;flex-wrap:wrap
+}@media (max-width: 700px){.notes-control-card{align-items:stretch;flex-direction:column
+  }.notes-control-card .secondary{width:100%;justify-content:center
+  }.note-editor-row{grid-template-columns:1fr
+  }
+}.header-actions #undoBtn,
+.header-actions #redoBtn,
+.header-actions #saveLoadMenuBtn,
+.header-actions #printBtn,
+#deleteClassBtn,
+button[data-delete-student],
+button[data-delete-group],
+button[data-delete-zone],
+button[data-delete-custom-object],
+button[data-delete-snapshot],
+button[data-delete-room-template],
+button[data-delete-note-category]{width:30px;min-width:30px;flex:0 0 30px;text-align:center
+}

@@ -1,0 +1,43 @@
+  <div id="saveSetupModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="saveSetupTitle">
+    <div class="modal save-options-modal">
+      <div class="panel-header">
+        <h2 id="saveSetupTitle">Save &amp; Backup Options</h2>
+        <button id="closeSaveSetupBtn" class="tiny secondary" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="save-options-grid single">
+          <section class="save-options-card recommended">
+            <h3>Download or restore selected data</h3>
+            <p>Use these when you need a backup, need to move a piece of setup to another class, or need to restore part of a saved file without replacing everything.</p>
+            <div class="save-options-actions">
+              <button type="button" data-save-menu-action="choose-linked-file" class="secondary">Choose / Change Save File</button>
+              <button type="button" data-save-menu-action="export-all" class="secondary">Download All Classes</button>
+              <button type="button" data-save-menu-action="export-current" class="secondary">Download Current Class</button>
+              <button type="button" data-save-menu-action="download-students" class="secondary">Download Student Data</button>
+              <button id="openRecoveryKitBtn" type="button" class="secondary">Create Offline Recovery Kit</button>
+              <button type="button" data-save-menu-action="download-groups" class="secondary">Download Groups / Config</button>
+              <button type="button" data-save-menu-action="download-rooms" class="secondary">Download Rooms / Layouts</button>
+              <button type="button" data-save-menu-action="download-package" class="secondary">Download Complete Backup Package</button>
+              <button type="button" data-save-menu-action="import-json" class="secondary">Restore / Upload Classes File</button>
+            </div>
+          </section>
+          <section class="save-options-card">
+            <h3>Google Drive storage location</h3>
+            <p>Save and load the encrypted full-app save in the user's own Google Drive. This public build uses the app's built-in Google OAuth Client ID, and the encryption password still protects the data before upload.</p>
+            <div class="field"><label for="saveOptionGoogleDriveFolderName">Drive folder name</label><input id="saveOptionGoogleDriveFolderName" maxlength="120" placeholder="Classroom Seating Planner Saves" /></div>
+            <div id="googleDriveSaveOptionsStatus" class="hint">Google Drive is not connected.</div>
+            <div class="save-options-actions">
+              <button type="button" data-save-menu-action="google-drive-connect" class="secondary">Connect Google Drive</button>
+              <button type="button" data-save-menu-action="google-drive-save" class="secondary">Save Encrypted Copy to Drive</button>
+              <button type="button" data-save-menu-action="google-drive-load" class="secondary">Load from Google Drive</button>
+              <button type="button" data-save-menu-action="google-drive-disconnect" class="secondary">Disconnect / Forget Drive Link</button>
+            </div>
+          </section>
+        </div>
+        <div id="saveSetupStatus" class="hint save-setup-status">Tip: student data downloads are encrypted automatically when an encryption key is available.</div>
+        <div class="button-row" style="margin-top:12px; justify-content:flex-end;">
+          <button id="saveSetupDoneBtn" type="button">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>

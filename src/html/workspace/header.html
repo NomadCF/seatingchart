@@ -1,0 +1,36 @@
+  <header>
+    <div class="header-title">
+      <div class="header-title-line">
+        <h1>Classroom Seating Planner</h1>
+        <button id="inlineSaveStatus" class="save-inline-status" type="button" aria-live="polite" title="Open Save & Backup Options">Browser autosave</button>
+      </div>
+      <p>Create multiple classes, each with its own students, groups, room layout, seats, anchors, locks, placements, and best-effort generated seating chart.</p>
+    </div>
+    <div class="class-manager no-print" role="group" aria-label="Class manager">
+      <label for="classSelect">Class</label>
+      <select id="classSelect" title="Choose which class to work on. Each class has its own students, groups, layout, seats, locks, and placements."></select>
+      <button type="button" id="newClassBtn" class="secondary tiny" title="Create a new empty class with its own students, groups, grid, seats, and placements.">New</button>
+      <button type="button" id="renameClassBtn" class="secondary tiny" title="Rename the currently selected class.">Rename</button>
+      <button type="button" id="duplicateClassBtn" class="secondary tiny" title="Copy the current class, including students, groups, layout, anchors, locks, and placements.">Duplicate</button>
+      <button type="button" id="classToolsBtn" class="secondary tiny icon-button" aria-label="Class rollover and archive tools" title="Archive, restore, or roll over the current class.">⋯</button>
+      <button id="deleteClassBtn" class="danger tiny icon-button" type="button" aria-label="Delete class" title="Delete the current class. You must keep at least one class.">🗑</button>
+    </div>
+    <div class="header-settings-slot no-print">
+      <button type="button" id="visibilityModeBtn" class="secondary icon-button" aria-label="Toggle Presentation Mode" title="Show the finished seating chart in locked Review mode. Exiting requires the Presentation PIN, Lock PIN, or encryption key.">👁</button>
+      <button type="button" id="helpGuideBtn" class="secondary icon-button" aria-label="Open help guide" title="Open the searchable help guide for every major tool, setting, and workflow.">?</button>
+      <button id="snapshotQuickBtn" class="secondary icon-button" type="button" aria-label="Take full-app snapshot" title="Take a full-app snapshot and open the snapshot list">📸</button>
+      <button type="button" id="settingsBtn" class="secondary icon-button" aria-label="Open settings" title="Open settings for page defaults, Presentation Mode, security, About, sample data, and custom right-click room objects">⚙</button>
+      <button type="button" id="pageLockBtn" class="secondary icon-button" aria-label="Lock page" title="Lock the seating chart screen so changes cannot be made until the PIN/password is entered again">🔒</button>
+    </div>
+    <div class="header-toggle-slot no-print">
+      <button type="button" id="toggleHeaderBtn" class="secondary icon-button" aria-label="Collapse header" aria-expanded="true" title="Collapse or expand the title/header area while keeping the class selector available">▴</button>
+    </div>
+    <div class="header-actions no-print">
+      <button id="guidedLearningBtn" class="secondary" type="button" aria-label="Open guided learning" title="Open Quick Start and hands-on lessons for the planner's major tools.">Guided Help</button>
+      <button id="undoBtn" class="secondary icon-button" type="button" aria-label="Undo" title="Undo the last chart, roster, group, or layout change.">↶</button>
+      <button id="redoBtn" class="secondary icon-button" type="button" aria-label="Redo" title="Redo the last undone change.">↷</button>
+      <button id="saveLoadMenuBtn" class="secondary icon-button" type="button" aria-label="Save / Load" title="Open Save / Load menu">💾</button>
+      <input id="importJson" type="file" accept="application/json,.json" style="display:none" aria-label="Choose seating planner JSON file" />
+      <button id="printBtn" class="secondary icon-button" type="button" aria-label="Print" title="Open print options">🖨</button>
+    </div>
+  </header>

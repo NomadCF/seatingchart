@@ -1,0 +1,12 @@
+  <div id="seatingPlansModal" class="modal-backdrop daily-dialog" role="dialog" aria-modal="true" aria-labelledby="seatingPlansTitle">
+    <div class="modal modern-modal seating-plans-modal">
+      <div class="panel-header"><div><span class="daily-kicker">Daily tasks</span><h2 id="seatingPlansTitle">Seating plans</h2></div><button id="closeSeatingPlansBtn" class="tiny secondary" type="button">Close</button></div>
+      <div class="modal-body">
+        <div class="settings-grid two-col">
+          <section class="workflow-card"><h3>Save current chart</h3><div class="field"><label for="seatingPlanNameInput">Plan name</label><input id="seatingPlanNameInput" maxlength="80" placeholder="Quarter 1, Testing arrangement..." /></div><div class="field"><label for="seatingPlanReasonInput">Reason (optional)</label><input id="seatingPlanReasonInput" maxlength="160" /></div><div class="field"><label for="seatingPlanNotesInput">Notes (optional)</label><textarea id="seatingPlanNotesInput" rows="2" maxlength="1200"></textarea></div><button id="saveSeatingPlanBtn" type="button">Save plan</button><div role="status" class="daily-feedback" id="seatingPlanFeedback"></div></section>
+          <section class="workflow-card"><h3>Compare plans</h3><div class="field"><label for="comparePlanASelect">Plan A</label><select id="comparePlanASelect"></select></div><div class="field"><label for="comparePlanBSelect">Plan B</label><select id="comparePlanBSelect"></select></div><button id="compareSeatingPlansBtn" class="secondary" type="button">Compare</button><div id="seatingPlanComparison" aria-live="polite" class="plan-comparison muted">Choose two plans to compare assignments and room changes.</div></section>
+        </div>
+        <h3>Saved plans <small id="seatingPlanCount"></small></h3><p class="muted">Restore seats only to keep the current room. Restore room and seats to bring back the saved layout too.</p><div id="seatingPlansList" class="settings-list seating-plans-list"></div>
+      </div>
+    </div>
+  </div>

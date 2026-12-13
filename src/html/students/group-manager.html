@@ -1,0 +1,49 @@
+  <div id="groupManagerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="groupManagerTitle">
+    <div class="modal group-manager-modal">
+      <div class="panel-header">
+        <h2 id="groupManagerTitle">Student / Group / Zone Manager</h2>
+        <button id="closeGroupManagerBtn" class="tiny secondary" type="button">Close</button>
+      </div>
+      <div class="modal-body">
+        <div class="hint" style="margin-bottom:10px;">Drag students into groups or zones. Drag groups onto zones, or zones onto groups, to attach that group to a preferred zone. Drag a group member to the remove area to take that student out of that group. On touch devices, use Pick Up and then tap a destination.</div>
+        <div id="groupManagerCarryBanner" class="group-manager-carry-banner" role="status" aria-live="polite" hidden>
+          <div><strong id="groupManagerCarryTitle">Ready to move</strong><span id="groupManagerCarryHint">Choose Pick Up on a student, group, zone, or group member.</span></div>
+          <button id="groupManagerCarryCancelBtn" class="tiny secondary" type="button">Cancel</button>
+        </div>
+        <div class="group-manager-grid three-column">
+          <section class="group-manager-column" aria-label="Students">
+            <div class="group-manager-column-header">
+              <h3>Students</h3>
+              <span id="groupManagerStudentCount" class="pill">0</span>
+            </div>
+            <div id="groupManagerRemoveZone" class="group-manager-drop-remove">Drop a group member here to remove that student from that group.</div>
+            <div id="groupManagerStudentList" class="list"></div>
+          </section>
+          <section class="group-manager-column" aria-label="Groups and rules">
+            <div class="group-manager-column-header">
+              <h3>Groups &amp; Rules</h3>
+              <span id="groupManagerGroupCount" class="pill">0</span>
+            </div>
+            <div id="groupManagerGroupList"></div>
+          </section>
+          <section class="group-manager-column" aria-label="Zones">
+            <div class="group-manager-column-header">
+              <h3>Zones</h3>
+              <span id="groupManagerZoneCount" class="pill">0</span>
+            </div>
+            <div id="groupManagerZoneList"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="saveLoadMenu" class="context-menu no-print" role="menu" aria-label="Save and load menu">
+    <div class="context-menu-title">Save File</div>
+    <div id="saveMenuStatus" class="save-menu-note">Choose a save file once, then use Save Now for daily work.</div>
+    <button type="button" class="primary-save-action" data-save-menu-action="save-primary">💾 Save Now</button>
+    <button type="button" data-save-menu-action="load-linked">📂 Load Save File</button>
+    <div class="context-menu-separator"></div>
+    <button type="button" data-save-menu-action="open-save-options">More Save Options...</button>
+    <button type="button" data-save-menu-action="safe-share">Safe Sharing Presets...</button>
+  </div>

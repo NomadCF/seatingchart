@@ -1,0 +1,182 @@
+    <aside class="panel left-panel">
+      <div class="panel-header">
+        <div class="panel-header-title">
+          <button type="button" id="toggleLeftPanelBtn" class="tiny secondary icon-button no-print" aria-label="Expand Students, Groups & Zones panel" aria-expanded="false" title="Collapse or expand the Students, Groups & Zones panel">▸</button>
+          <h2>Students, Groups & Zones</h2>
+        </div>
+        <div class="button-row no-print panel-title-actions">
+          <button id="openGroupManagerBtn" class="tiny secondary" type="button" title="Open a larger drag-and-drop manager for student membership, groups and rules, and zones.">Manage</button>
+        </div>
+      </div>
+      <div class="panel-body">
+        <div class="side-tabs no-print" role="tablist" aria-label="Students, groups, and zones">
+          <button id="studentsSideTabBtn" class="side-tab active" type="button" role="tab" aria-selected="true" aria-controls="studentsSideTabPanel" data-side-tab="students" title="Show student entry, import, and student list tools.">Students <span id="studentSubCount" class="pill">0</span></button>
+          <button id="groupsSideTabBtn" class="side-tab" type="button" role="tab" aria-selected="false" aria-controls="groupsSideTabPanel" data-side-tab="groups" title="Show group and seating-rule creation, membership, and existing-rule tools.">Groups &amp; Rules <span id="groupSubCount" class="pill">0</span></button>
+          <button id="zonesSideTabBtn" class="side-tab" type="button" role="tab" aria-selected="false" aria-controls="zonesSideTabPanel" data-side-tab="zones" title="Create, edit, delete, and apply seat zones.">Zones <span id="zoneSubCount" class="pill">0</span></button>
+        </div>
+        <div class="side-tab-panels">
+        <div id="studentsSideTabPanel" class="side-subsection side-tab-panel students-subsection active" role="tabpanel" aria-labelledby="studentsSideTabBtn" data-side-tab-panel="students">
+        <section class="section">
+          <h3>Add Student</h3>
+          <div class="row">
+            <div class="field">
+              <label for="firstName">First Name</label>
+              <input id="firstName" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="lastName">Last Name</label>
+              <input id="lastName" autocomplete="off" />
+            </div>
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="nickName">Nickname</label>
+              <input id="nickName" autocomplete="off" />
+            </div>
+            <div class="field">
+              <label for="grade">Grade</label>
+              <input id="grade" autocomplete="off" />
+            </div>
+          </div>
+          <div class="row single-row-field">
+            <div class="field">
+              <label for="studentId">ID</label>
+              <input id="studentId" autocomplete="off" />
+            </div>
+          </div>
+          <div class="notes-control-card">
+            <div>
+              <strong>Student Notes</strong>
+              <div id="addStudentNotesSummary" class="notes-summary-text">No notes defined.</div>
+            </div>
+            <button id="openAddStudentNotesBtn" class="secondary" type="button" title="Open the notes editor to add Private, Substitute, or Public notes for this student." aria-label="Open notes" >📝 <span id="addStudentNotesCount" class="pill">0</span></button>
+          </div>
+          <div class="hidden-note-fields" hidden aria-hidden="true">
+            <textarea id="studentNotesPrivate" autocomplete="off" aria-label="Private student notes"></textarea>
+            <textarea id="studentNotesSubstitute" autocomplete="off" aria-label="Substitute student notes"></textarea>
+            <textarea id="studentNotesPublic" autocomplete="off" aria-label="Public student notes"></textarea>
+          </div>
+          <div id="studentEntryError" role="alert" hidden></div>
+          <div class="button-row">
+            <button type="button" id="addStudentBtn">Add student</button>
+            <button type="button" id="clearStudentsBtn" class="danger">Clear Students</button>
+          </div>
+        </section>
+
+        <section class="section csv-import-section">
+          <div class="section-header-row">
+            <h3>CSV Import</h3>
+            <button id="toggleCsvImportBtn" class="tiny secondary icon-button" type="button" aria-expanded="false" title="Expand or collapse CSV import tools.">▾</button>
+          </div>
+          <div id="csvImportBody" class="csv-import-body collapsed">
+            <div class="hint">Choose a CSV file, then map its columns to First Name, Last Name, Nickname, Grade, ID, and categorized notes before importing.</div>
+            <div class="field" style="margin-top:8px;">
+              <input id="csvFile" type="file" accept=".csv,text/csv" aria-label="Choose student CSV file" />
+              <div class="button-row" style="margin-top:7px;"><button id="reconcileRosterBtn" class="secondary" type="button">Reconcile Roster CSV</button><input id="reconcileRosterFile" type="file" accept=".csv,text/csv" hidden aria-label="Choose roster reconciliation CSV file" /></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="section">
+          <h3>Student List <span id="studentCount" class="pill">0</span></h3>
+          <div id="studentListContextHint" class="hint" style="margin-bottom:8px;">Use this list to manage roster records, notes, rules, and today's attendance. Seat placement happens in the <strong>Seat Students</strong> stage, where the chart is visible.</div>
+          <div id="studentList" class="list"></div>
+        </section>
+
+
+        </div>
+
+        <div id="groupsSideTabPanel" class="side-subsection side-tab-panel groups-subsection" role="tabpanel" aria-labelledby="groupsSideTabBtn" data-side-tab-panel="groups">
+        <section class="section">
+          <h3>Create Group or Seating Rule</h3>
+          <div class="field">
+            <label for="groupName">Name</label>
+            <input id="groupName" placeholder="Example: Front support or Reading partners" />
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="groupType">What should happen?</label>
+              <select id="groupType">
+                <option value="together">Seat Together / Nearby</option>
+                <option value="avoid">Avoid Seating Together</option>
+                <option value="special">Special / Anchored Seats</option>
+                <option value="front">Prefer Front</option>
+                <option value="back">Prefer Back</option>
+                <option value="nearBoard">Near Board</option>
+                <option value="nearTeacher">Near Teacher Desk</option>
+                <option value="awayDoor">Away From Door</option>
+                <option value="awayWindow">Away From Window</option>
+                <option value="spread">Spread Apart</option>
+                <option value="zone">Prefer Seat Zone</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="groupPriority">Importance</label>
+              <select id="groupPriority">
+                <option value="10">10 - Must Try</option>
+                <option value="8">8 - Very High</option>
+                <option value="6" selected>6 - Important</option>
+                <option value="4">4 - Preferred</option>
+                <option value="2">2 - Nice</option>
+              </select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="groupZoneSelect">Preferred Room Zone</label>
+            <select id="groupZoneSelect"></select>
+          </div>
+          <div class="field">
+            <label for="groupColor">Label Color</label>
+            <input id="groupColor" type="color" value="#2f6fed" />
+          </div>
+          <div class="field">
+            <label>Students in this group or rule</label>
+            <div id="groupMemberPicker" class="group-members"></div>
+          </div>
+          <div class="button-row">
+            <button type="button" id="teamBuilderBtn" class="secondary">Split into groups</button>
+            <button type="button" id="addGroupBtn">Create Rule</button>
+            <button type="button" id="cancelGroupEditBtn" class="secondary" hidden>Cancel Edit</button>
+            <button type="button" id="clearGroupsBtn" class="danger">Delete All Rules</button>
+          </div>
+        </section>
+
+        <section class="section">
+          <h3>Existing Groups &amp; Rules <span id="groupCount" class="pill">0</span></h3>
+          <div class="hint" style="margin-bottom:8px;">Create and manage memberships here. Seat anchors are assigned later in Room Design or Seat Students, when the chart is visible.</div>
+          <div id="groupList" class="list"></div>
+        </section>
+        </div>
+
+        <div id="zonesSideTabPanel" class="side-subsection side-tab-panel zones-subsection" role="tabpanel" aria-labelledby="zonesSideTabBtn" data-side-tab-panel="zones">
+          <section class="section">
+            <h3>Create / Apply Zone</h3>
+            <div class="hint" style="margin-bottom:8px;">Select seats in the Room Layout, then save them as a named zone. Zones can also be connected to students and groups in the manager.</div>
+            <div class="field">
+              <label for="zoneNameInput">Zone Name</label>
+              <input id="zoneNameInput" maxlength="32" placeholder="Example: Front Left" />
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="zoneColorInput">Zone Color</label>
+                <input id="zoneColorInput" type="color" value="#8b5cf6" />
+              </div>
+              <div class="field">
+                <label for="zoneSelect">Existing Zone</label>
+                <select id="zoneSelect"></select>
+              </div>
+            </div>
+            <div class="button-row">
+              <button id="saveZoneFromSelectionBtn" class="secondary" type="button">Save Selected as Zone</button>
+              <button id="applyZoneToSelectionBtn" class="secondary" type="button">Apply Zone</button>
+              <button id="clearZonesFromSelectionBtn" class="secondary" type="button">Clear Zones from Seats</button>
+            </div>
+          </section>
+          <section class="section">
+            <h3>Zone List <span id="zoneCount" class="pill">0</span></h3>
+            <div id="zoneList" class="list"></div>
+          </section>
+        </div>
+        </div>
+      </div>
+    </aside>

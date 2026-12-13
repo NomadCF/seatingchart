@@ -1,0 +1,156 @@
+/* Shared Daily tasks dialogs use one scrollable body and stable actions. */
+@media screen {
+  #classroom .cp-directory .cp-task-status {
+    display:block;margin-top:5px;color:#18578f;font-size:12px;font-weight:680;overflow-wrap:anywhere
+  }
+  body .daily-dialog .modal {
+    display:flex;flex-direction:column;overflow:hidden;max-height:calc(100dvh - 32px);
+    border:1px solid #a6c2db;border-radius:16px;background:var(--cp-sheet);
+    box-shadow:0 16px 55px #001c3966,0 4px 12px #081e3336;
+    color:var(--cp-ink);font:14px/1.45 "Segoe UI",Inter,Arial,sans-serif
+  }
+  body .daily-dialog .panel-header {
+    padding:14px 20px;flex:none;border-bottom:1px solid var(--cp-line);
+    background:linear-gradient(165deg,#fff,#e5f1fc 69%,#d3e7f8);align-items:center
+  }
+  body .daily-dialog .panel-header h2 {font-size:21px;letter-spacing:-.55px;color:var(--cp-ink);margin:0}
+  body .daily-dialog .daily-kicker {display:block;font-size:11px;text-transform:uppercase;letter-spacing:.1em;font-weight:750;color:#23598b;margin:0 0 2px}
+  body .daily-dialog .modal:is(.v701-modal,.v702-modal,.v703-modal) {height:auto}
+  body .daily-dialog .modal-body {align-content:start;min-height:0;overflow:auto;padding:16px 20px;overscroll-behavior:contain;background:transparent}
+  body .daily-dialog .daily-footer {
+    flex:none;position:static;background:#f5faff;padding:12px 18px;border-top:1px solid var(--cp-line);margin:0;
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center
+  }
+  body .daily-dialog .modal .daily-footer button {width:auto;flex:0 1 auto}
+  body .daily-dialog :is(.workflow-card,.v701-section,.v702-section,.v703-section) {
+    border:1px solid #c3d7ea;border-radius:12px;background:#fff;padding:14px;min-width:0;
+    box-shadow:0 2px 3px #163a5a0c;gap:10px
+  }
+  body .daily-dialog :is(.v701-intro,.v702-intro,.v703-intro,.today-summary-row) {
+    display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:start;
+    background:#e6f3ff;color:#284d70;padding:12px 14px;border:1px solid #b8d8f3;border-radius:11px
+  }
+  body .daily-dialog .today-summary-row {justify-content:space-between}
+  body .daily-dialog .today-summary-row>div {flex:1 1 360px}
+  body .daily-dialog .modal :is(h3,.v701-section-head h3,.v702-section-head h3,.v703-section-head h3,#rotationSetup summary) {
+    font-size:16px;color:var(--cp-ink);font-weight:710;letter-spacing:-.2px;line-height:1.35
+  }
+  body .daily-dialog .modal :is(label,.checkline) {font-size:13px;text-transform:none;letter-spacing:0;font-weight:600;color:#284661}
+  body .daily-dialog .modal :is(.muted,.v701-section-head p,.v702-section-head p,.v703-section-head p) {font-size:13px;color:#405c78;line-height:1.45}
+  body .daily-dialog .modal button {font-size:13px;white-space:normal;line-height:1.3;min-height:38px;max-width:100%;overflow-wrap:anywhere}
+  body .daily-dialog .modal button:not(.secondary,.danger,.ghost,.tiny,.icon-button,.hint-dismiss) {background:var(--cp-blue);border-color:#13477e;color:#fff}
+  body .daily-dialog .modal button.secondary {background:linear-gradient(#fff,#e7f1fc);border-color:var(--cp-line);color:#1c4268}
+  body .daily-dialog .modal button:enabled:hover {filter:brightness(.96);border-color:#4483bd}
+  body .daily-dialog .modal :is(button,input,summary,select,textarea):focus-visible {outline:3px solid #2377ba;outline-offset:2px}
+  body .daily-dialog .modal input[type=checkbox] {
+    width:18px!important;height:18px!important;min-height:0;flex:0 0 18px;padding:0;margin:0;accent-color:#165b9b
+  }
+  body .daily-dialog .modal :is(input:not([type=checkbox]),select,textarea) {min-width:0;width:100%;font-size:14px;color:var(--cp-ink);background:#fff;border:1px solid #b6cbdf}
+  body .daily-dialog [hidden],body .daily-dialog .modal [hidden],body .daily-dialog :is(.daily-feedback,#todayGenerateHint,#todayGuestList,#todayAttendanceList):empty {display:none!important}
+  body .daily-dialog .daily-feedback:not(:empty) {color:#164d7d;font-size:13px;font-weight:650;padding:8px 12px;border-radius:9px;background:#e3f2ff;overflow-wrap:anywhere}
+  body .daily-dialog .daily-map {margin:0;min-width:0;text-align:center;font-weight:700}
+  body .daily-dialog .daily-map svg {display:block;width:100%;height:auto;max-height:330px;pointer-events:none}
+  #todayModeModal .today-grid {align-items:start}
+  #todayModeModal #todayFeedback:not(:empty) {flex:1 1 100%;padding:2px 0;background:none}
+  #todayModeModal #todayAttendanceList:not(:empty) {overscroll-behavior:auto}
+  #todayModeModal :is(#todayFilters,#todayGuestEntry) {display:flex;align-items:center;gap:6px}
+  #todayModeModal :is(#todayFilters,#todayGuestEntry) button {width:auto;flex:none}
+  #todayModeModal .today-attendance-list {display:grid;gap:4px;max-height:min(42dvh,390px);overflow:auto;padding:3px;scrollbar-gutter:stable}
+  #todayModeModal .today-attendance-row {padding:6px 10px;border-color:#d6e4f0;margin:0;min-height:45px;cursor:pointer;background:#f6faff}
+  #todayModeModal .today-attendance-row .checkline {margin:0;padding:0;border:0;min-height:0;gap:7px;cursor:pointer;background:none}
+  #todayModeModal .today-person {display:flex;align-items:center;flex-wrap:wrap;gap:3px 9px}
+  #todayModeModal .today-person strong {font-size:14px}
+  #todayModeModal .today-person small,#seatingPlanCount {font-size:12px;font-weight:500;color:var(--cp-sub)}
+  #todayModeModal .today-attendance-row:has(:checked) {background:#fff3df;border-color:#e6bf80}
+  #todayModeModal .today-attendance-row:has(:checked) .checkline {color:#814204}
+  #seatingPlansModal .seating-plan-row {display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;background:#fff}
+  #seatingPlansModal .seating-plan-main {flex:1 1 215px;min-width:0;overflow-wrap:anywhere}
+  #seatingPlansModal .seating-plan-actions {display:flex;flex-wrap:wrap;gap:6px}
+  #seatingPlanComparison {max-height:200px;overflow:auto;overflow-wrap:anywhere}
+  #seatingPlanComparison ul {margin:6px 0;padding-left:16px}
+  #seatingPlanComparison li {padding:3px 0}
+  #seatingCandidateModal .candidate-grid {min-height:0}
+  #seatingCandidateModal .candidate-card {min-width:0;background:#fff}
+  #seatingCandidateModal .candidate-card.selected {border-color:#307bb9;box-shadow:0 0 0 2px #548ec344}
+  #seatingCandidateModal .candidate-detail {margin-top:12px}
+  #activityLayoutsV701Modal #activityLayoutsV701CurrentSection {display:grid;grid-template-columns:minmax(180px,30%) minmax(0,1fr);align-items:center}
+  #activityLayoutsV701CurrentSection .daily-map {grid-row:span 2}
+  #activityLayoutsV701CurrentSection .daily-map svg {max-height:175px}
+  #activityLayoutsV701Modal .v701-current-actions,#activityLayoutsV701Modal .v701-card-actions {display:flex;align-items:end;flex-wrap:wrap;gap:7px}
+  #activityLayoutsV701Modal .v701-current-actions label {flex:1 1 100%;width:100%}
+  #activityLayoutsV701Modal .v701-card-actions select {flex:1 1 130px}
+  #activityLayoutsV701Modal .v701-preset-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  #activityLayoutsV701Modal button.v701-preset {display:flex;flex-direction:column;text-align:left;align-items:flex-start;justify-content:center;gap:4px;min-height:82px;padding:12px;white-space:normal}
+  #activityLayoutsV701Modal button.v701-preset strong {font-size:14px}
+  #activityLayoutsV701Modal button.v701-preset span {font-size:12px;white-space:normal;line-height:1.42;color:#385776;font-weight:500}
+  #activityLayoutsV701Modal .v701-layout-card {min-width:0;overflow-wrap:anywhere}
+  #stationRotationsV702Modal .v702-modal {width:min(980px,97vw)}
+  #stationRotationsV702Modal #rotationSetup {display:block}
+  #stationRotationsV702Modal :is(.v702-modal-body,.v702-section,#stationRotationsV702Schedule) {grid-template-columns:minmax(0,1fr);min-width:0}
+  #stationRotationsV702Schedule .v702-schedule-wrap {max-width:100%;overflow:auto;max-height:45dvh}
+  #stationRotationsV702Schedule :is(th,td) {font-size:12px;min-width:100px;background:#fff}
+  #stationRotationsV702Schedule :is(td strong,td span) {font-size:12px}
+  #stationRotationsV702Schedule tr.current :is(th,td) {background:#e3f1ff}
+  #stationRotationsV702Schedule th {position:sticky;left:0;z-index:1;background:#edf5fd}
+  #stationRotationsV702Schedule thead th {top:0;left:auto;z-index:2}
+  #stationRotationsV702Schedule thead th:first-child {left:0;z-index:3}
+  #stationRotationsV702Modal .v702-plan-card.active {border-color:#518aca;box-shadow:0 0 0 1px #a5c4e6}
+  #rotationSetup summary {cursor:pointer}
+  #rotationSetupHelp,#testingModeV703Setup {font-size:14px;color:#214f7c;font-weight:600;padding:8px 0}
+  #rotationSetupFields {display:grid;gap:12px}
+  #rotationSetupFields .v702-create-grid {grid-template-columns:1.4fr 1.7fr .7fr 1fr 1fr;align-items:end}
+  #rotationSetupFields .v702-candidate-list {grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:7px}
+  #rotationSetupFields .v702-candidate {display:flex;margin:0;gap:12px;padding:9px 12px;cursor:pointer;background:#f6faff;overflow-wrap:anywhere}
+  #rotationSetupFields .v702-candidate:has(:checked) {background:#e9f4ff;border-color:#7daed8}
+  #rotationSetupFields .v702-candidate small {font-size:11px;color:#47627d}
+  #stationRotationsV702Current .v702-current-grid {display:flex;flex-wrap:wrap;align-items:end}
+  #stationRotationsV702Current .v702-current-grid label {flex:1 1 60%}
+  #stationRotationsV702Current .v702-timer-card {min-width:125px}
+  #stationRotationsV702Modal :is(.v702-team-card,.v702-station-card,.v702-plan-card) {overflow-wrap:anywhere;min-width:0}
+  #stationRotationsV702Modal .v702-team-card header {
+    display:flex;align-items:center;justify-content:space-between;position:static;min-height:0;
+    padding:5px 7px;background:#e5f1fc;color:#143d63;box-shadow:none;border:0;border-radius:7px
+  }
+  #stationRotationsV702Modal .v702-team-card header strong {font-size:13px;color:#143d63}
+  #stationRotationsV702Modal .v702-station-number {background:#1b5b99;font-size:12px}
+  #stationRotationsV702Modal :is(.v702-station-card small,.v702-plan-card span,.v702-timer-card span) {font-size:12px}
+  #testingModeV703Modal :is(.v703-metrics small,.v703-findings li) {font-size:12px}
+  #stationRotationsV702Modal .v702-team-card .v702-student-chip {font-size:12px}
+  #testingModeV703Config .v703-config-grid label:nth-child(2) {display:flex;flex-direction:column;align-items:stretch;gap:4px}
+  #testingModeV703Config .v703-config-grid {align-items:end}
+  #testingModeV703Report {display:grid;gap:12px}
+  #testingModeV703Modal .v703-apply-row {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  #testingModeV703Modal .v703-apply-row>div {flex:1 1 260px}
+  @media (max-width:900px) {
+    #rotationSetupFields .v702-create-grid {grid-template-columns:1fr 1fr}
+    #activityLayoutsV701Modal .v701-preset-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+    #activityLayoutsV701Modal #activityLayoutsV701CurrentSection {grid-template-columns:minmax(0,1fr)}
+    #activityLayoutsV701Modal .v701-current-actions button {flex:1 1 32%;width:auto}
+  }
+  @media (max-width:700px) {
+    body .daily-dialog .modal {max-height:calc(100dvh - 14px);border-radius:13px}
+    body .daily-dialog .panel-header {padding:10px 14px}
+    body .daily-dialog .panel-header h2 {font-size:19px}
+    body .daily-dialog .modal .panel-header>button {width:40px!important;height:40px;font-size:0!important;gap:0}
+    body .daily-dialog .modal .panel-header>button::before {content:"×";font-size:25px;line-height:1}
+    body .daily-dialog .modal .panel-header>button::after {content:none}
+    body .daily-dialog .today-summary-row>div {flex:auto}
+    body .daily-dialog .modal-body {padding:10px}
+    body .daily-dialog .modal :is(.workflow-card,.v701-section,.v702-section,.v703-section) {padding:10px}
+    body .daily-dialog .modal .daily-footer {display:flex;padding:8px;gap:6px}
+    body .daily-dialog .modal .daily-footer button {flex:1 1 100px;padding:7px;font-size:13px;min-height:44px}
+    #todayModeModal .today-attendance-list {max-height:32dvh}
+    #todayModeModal .today-attendance-row {padding:5px 7px;gap:4px}
+    #todayModeModal #todayFilters button,#todayModeModal #todayGuestEntry button {padding:6px 9px}
+    #seatingCandidateModal .candidate-grid {display:flex;overflow-x:auto;gap:8px}
+    #seatingCandidateModal .candidate-card {flex:0 0 87%}
+    #activityLayoutsV701Modal .v701-preset-grid {grid-template-columns:1fr}
+    #activityLayoutsV701Modal button.v701-preset {min-height:68px}
+    #stationRotationsV702Current .v702-current-grid button,#stationRotationsV702Current .v702-timer-card {flex:1 1 42%;width:auto}
+    #rotationSetupFields .v702-create-grid {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    #rotationSetupFields .v702-create-grid label {min-width:0}
+    #rotationSetupFields .v702-create-grid label:nth-child(-n+2) {grid-column:1/-1}
+    #rotationSetupFields .v702-candidate-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+    #rotationSetupFields .v702-candidate {padding:7px;gap:7px}
+  }
+}

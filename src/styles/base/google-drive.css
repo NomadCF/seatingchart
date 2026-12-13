@@ -1,0 +1,67 @@
+.google-drive-file-toolbar{display:grid;grid-template-columns:minmax(0, 1fr) auto;gap:8px;align-items:end;margin-bottom:10px
+}.google-drive-file-list{display:grid;gap:7px;max-height:min(54vh, 520px);overflow:auto;padding:2px
+}.google-drive-file-row{display:grid;grid-template-columns:auto minmax(0, 1fr) auto;gap:9px;align-items:center;width:100%;min-height:58px;padding:9px 10px;border:1px solid var(--border);border-radius:12px;background:#fff;color:var(--text);text-align:left;box-shadow:none
+}.google-drive-file-row:hover,
+.google-drive-file-row.selected{background:#eff6ff;border-color:#93c5fd;color:var(--text)
+}.google-drive-file-row input{width:auto;margin:0
+}.google-drive-file-details{min-width:0;display:grid;gap:3px
+}.google-drive-file-details strong{overflow-wrap:anywhere;line-height:1.2
+}.google-drive-file-details span{color:var(--muted);font-size:11.5px;line-height:1.3
+}.google-drive-file-badge{border:1px solid var(--border);border-radius:999px;padding:3px 7px;color:var(--muted);background:#f8fafc;font-size:10.5px;font-weight:850;white-space:nowrap
+}.google-drive-file-empty{padding:18px;border:1px dashed var(--border);border-radius:12px;background:#f8fafc;color:var(--muted);line-height:1.45;text-align:center
+}.storage-recovery-warning{border:2px solid #f59e0b;background:#fffbeb;color:#78350f
+}.hint .hint-close{top:3px;right:3px
+}.hint.dismissible-hint{padding-right:44px;min-height:42px
+}@media (max-width: 640px){.google-drive-file-toolbar{grid-template-columns:1fr
+  }.google-drive-file-row{grid-template-columns:auto minmax(0, 1fr)
+  }.google-drive-file-badge{grid-column:2;justify-self:start
+  }
+}.change-log-entry.current-release{border-color:#93c5fd;background:#f8fbff;box-shadow:inset 3px 0 0 var(--accent)
+}.change-log-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:10px
+}.change-log-heading > div{min-width:0
+}.change-log-heading strong{font-size:13px;line-height:1.3
+}.change-log-version{display:block;margin-top:3px;color:var(--muted);font-size:11px;font-weight:750;line-height:1.3
+}.change-log-entry ul{margin-top:8px
+}.drive-manager-modal{width:min(1080px,96vw);max-width:1080px
+}.drive-manager-list,
+.drive-revision-list{display:grid;gap:8px;margin-top:10px;max-height:58vh;overflow:auto
+}.drive-manager-row,
+.drive-revision-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px;border:1px solid var(--border);border-radius:12px;background:#fff
+}.drive-manager-row > div:first-child,
+.drive-revision-row > div:first-child{display:grid;gap:3px;min-width:0
+}.drive-manager-row strong,
+.drive-revision-row strong{overflow-wrap:anywhere
+}.drive-manager-row span,
+.drive-revision-row span{color:var(--muted);font-size:11.5px;line-height:1.35
+}.drive-manager-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:5px
+}.district-roster-modal{width:min(1040px,96vw);max-width:1040px
+}#districtRosterPreview{margin:10px 0;max-height:320px
+}@media (max-width:760px){.drive-manager-row,
+  .drive-revision-row{grid-template-columns:1fr
+  }.drive-manager-actions{justify-content:flex-start
+  }
+}.google-settings-page{min-width:0
+}.google-hub-status-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(190px, 1fr));gap:8px
+}.google-hub-status-grid .save-health-card{min-width:0
+}.google-hub-status-grid .save-health-card span{overflow-wrap:anywhere
+}.google-hub-action-grid{display:grid;grid-template-columns:repeat(auto-fit, minmax(min(190px, 100%), 1fr));gap:8px;margin-top:8px
+}.google-hub-action-grid button{width:100%;min-width:0;min-height:40px;padding:8px 10px;white-space:normal;line-height:1.25;overflow-wrap:anywhere
+}.google-hub-context-link{margin-top:8px;white-space:normal
+}@media (max-width: 560px){.google-hub-status-grid,
+  .google-hub-action-grid{grid-template-columns:1fr
+  }
+}@media (min-width: 981px) and (max-width: 1600px){body.freeform-layout-mode #layoutToolsPanel .toolbar-body{flex-wrap:wrap;overflow:visible
+  }body.freeform-layout-mode .freeform-tools{flex:1 1 100%;width:100%
+  }body.freeform-layout-mode .freeform-primary-bar,
+  body.freeform-layout-mode .freeform-command-group,
+  body.freeform-layout-mode .freeform-canvas-group{flex-wrap:wrap
+  }body.freeform-layout-mode .freeform-canvas-chrome{flex:1 1 360px;min-width:0;max-width:100%
+  }body.freeform-layout-mode .freeform-advanced-tools{margin-left:0
+  }body.freeform-layout-mode .freeform-advanced-panel{grid-template-columns:1fr;width:min(720px, calc(100vw - 32px))
+  }body.freeform-layout-mode .freeform-canvas-settings,
+  body.freeform-layout-mode .freeform-object-inspector{grid-column:auto
+  }
+}@media (min-width: 981px) and (max-width: 1320px){body.freeform-layout-mode .freeform-advanced-panel{position:fixed;top:calc(var(--v4-topbar-height, 48px) + var(--v41-shell-height, 86px) + 12px);right:16px;left:16px;width:auto;max-height:calc(100vh - var(--v4-topbar-height, 48px) - var(--v41-shell-height, 86px) - 28px)
+  }
+}.guided-learning-overlay{position:fixed;inset:0;z-index:var(--auxiliary-stack-z, 69990);display:block;pointer-events:none
+}

@@ -33,20 +33,23 @@ Read the [privacy policy](PRIVACY.md), [data handling guide](DATA-HANDLING.md) a
 
 ## Build and test
 
-Use Node.js 24 or newer. The browser tests also use Python 3 to serve the app locally. Run these commands from the repository root.
+Use **Node.js 24 or newer**. Edit the [source files](src), then run this command from the repository root.
 
 ```sh
-npm install
-npx playwright install chromium
 npm run build
-cp dist/Classroom-Seating-Planner.html index.html
-npm test
-npm run test:browser
 ```
 
-Edit the [HTML template](src/index.template.html), [styles](src/styles) and [scripts](src/scripts). The [source manifest](src/manifest.json) sets the JavaScript order. The [build](tools/build-single-file.mjs) creates the portable file. Copy it to [index.html](index.html) for GitHub Pages and commit both outputs.
+The build checks the source and release metadata, then writes both [index.html](index.html) for GitHub Pages and [Classroom-Seating-Planner.html](dist/Classroom-Seating-Planner.html) for offline use. Commit the source and any changes to both generated files together. The next build replaces any direct edits to either HTML copy.
 
-[Release checks](tools/validate-release.mjs) validate the build, versions, schemas, install assets and local documentation links. The [browser suite](tests/browser) covers desktop and emulated mobile Chromium, including controls recorded in 7.2.3. GitHub Actions runs [build checks](.github/workflows/ci.yml) on pushes and pull requests to `main`, [browser tests](.github/workflows/full-browser-regression.yml) daily or on demand, and [packaging](.github/workflows/release.yml) for version tags or manual runs.
+See the [developer guide](docs/DEVELOPMENT.md) for a feature-by-feature map, instructions for adding a file, and the checks to run before publishing.
+
+| Command | Purpose |
+| --- | --- |
+| `npm run build` | Validate and assemble the two HTML copies using only Node.js. |
+| `npm test` | Verify the checked-in copies and run the build tests. |
+| `npm run test:browser` | Exercise the planner in desktop and emulated mobile Chromium. See [browser setup](docs/DEVELOPMENT.md#browser-tests). |
+
+GitHub Actions runs [build checks](.github/workflows/ci.yml) on pushes and pull requests to `main`, [browser tests](.github/workflows/full-browser-regression.yml) daily or on demand, and [packaging](.github/workflows/release.yml) for version tags or manual runs.
 
 | Reference | Files |
 | --- | --- |

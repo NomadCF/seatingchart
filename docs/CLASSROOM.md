@@ -93,7 +93,7 @@ The sidebar stays available as you move between tasks. On a phone, tap the menu 
 
 ## Implementation and verification
 
-The classroom shell and interaction code live in `src/scripts/classroom.js`, the seating and furniture model in `classroom-engine.js`, and the SVG renderer in `classroom-floor.js`. The editor shares the original class records, encrypted storage, undo system, rule review, advanced workflows and import/export code. Version 7.2.3 is the compatibility baseline. This edition intentionally has one interface palette.
+The [developer guide](DEVELOPMENT.md) links to the classroom controls, seating engine and room renderer. The editor shares the original class records, encrypted storage, undo system, rule review, advanced workflows and import/export code. Version 7.2.3 is the compatibility baseline. This edition intentionally has one interface palette.
 
 The browser suite includes desktop Chromium and emulated mobile Chromium. It checks named controls from the original Grid, Freeform, review, sharing and presentation workflows. New cases cover capacity, drag and tap placement, height, accessibility, filtered placement, print privacy, undo, encrypted reopening and narrow layouts. Furniture checks compare positions, orientation and student assignments across keyboard moves, pointer rotation, duplication, accessory dragging, saved layouts and Room Studio. A separate migration check used an encrypted class created by revision `62ce2d5`. Names, IDs, grades, private notes, seating requirements, placements, lock state, zone, group and seat geometry were checked across the upgrade.
 

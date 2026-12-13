@@ -1,0 +1,38 @@
+  <div id="localSaveBanner" class="local-save-banner no-print" role="alert" aria-live="assertive" hidden>
+    <div class="local-save-banner-copy">
+      <strong>Save needs attention</strong>
+      <div id="localSaveBannerText" class="local-save-banner-text">The latest save could not be completed.</div>
+    </div>
+    <div class="local-save-banner-actions">
+      <button id="localSaveBannerInfoBtn" class="secondary tiny" type="button">Review save options</button>
+      <button id="localSaveBannerCloseBtn" class="ghost tiny icon-button" type="button" aria-label="Dismiss save warning" title="Dismiss this warning">×</button>
+    </div>
+  </div>
+
+  <div id="concurrentTabBanner" class="local-save-banner concurrent-tab-banner no-print" role="alert" aria-live="assertive" hidden>
+    <div class="local-save-banner-copy">
+      <strong>Another planner tab is active</strong>
+      <div id="concurrentTabBannerText" class="local-save-banner-text">Saving is paused here to prevent one tab from overwriting another.</div>
+    </div>
+    <div class="local-save-banner-actions">
+      <button id="concurrentTabReloadBtn" class="secondary tiny" type="button">Reload This Tab</button>
+      <button id="concurrentTabTakeOverBtn" class="danger tiny" type="button">Take Over Here</button>
+    </div>
+  </div>
+
+  <nav id="mobilePanelNav" class="mobile-panel-nav no-print" aria-label="Mobile workspace sections">
+    <button id="mobileLayoutBtn" class="active" type="button" data-mobile-panel="layout" aria-pressed="true"><span>Room</span><span>Layout</span></button>
+    <button id="mobilePeopleBtn" type="button" data-mobile-panel="people" aria-pressed="false"><span>Students</span><span>Groups &amp; Zones</span></button>
+    <button id="mobileStatusBtn" type="button" data-mobile-panel="status" aria-pressed="false"><span>Chart</span><span>Status</span></button>
+  </nav>
+
+  <div id="printPreviewBanner" class="print-preview-banner" role="status" aria-live="polite">
+    <strong>Print preview active</strong>
+    <span>Use your browser menu or keyboard shortcut to print. Press Ctrl+P on Windows/ChromeOS or Cmd+P on Mac, then close this preview when done.</span>
+    <button id="exitPrintPreviewBtn" class="secondary tiny" type="button">Exit Preview</button>
+  </div>
+
+  <button id="presentationExitBtn" class="presentation-exit-button no-print" type="button" aria-label="Exit Presentation Mode" title="Exit Presentation Mode and restore editing controls. A Presentation PIN, Lock PIN, or encryption key may be required.">
+    <span aria-hidden="true">×</span>
+    <span>Exit Presentation</span>
+  </button>

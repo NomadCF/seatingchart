@@ -1,0 +1,24 @@
+  <div id="csvMapModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="csvMapModalTitle">
+    <div class="modal">
+      <div class="panel-header"><h2 id="csvMapModalTitle">CSV Import Wizard</h2><button id="closeCsvMapModalBtn" class="tiny secondary" type="button">Close</button></div>
+      <div class="modal-body">
+        <div class="hint">Map CSV columns before importing. The preview shows the first few parsed rows. Save a mapping profile when your roster exports use the same headings each time.</div>
+        <div class="csv-profile-bar"><select id="csvImportProfileSelect" aria-label="Saved CSV import profile"><option value="">No saved profile</option></select><button id="applyCsvImportProfileBtn" class="secondary" type="button">Apply profile</button><button id="saveCsvImportProfileBtn" class="secondary" type="button">Save current mapping</button><button id="deleteCsvImportProfileBtn" class="danger" type="button">Delete profile</button></div>
+        <div id="csvMappingFields" class="settings-grid two-col"></div>
+        <div id="csvDuplicateWarning" class="warningbox" style="display:none;"></div>
+        <h3>Preview</h3>
+        <div id="csvPreviewTable" class="csv-preview-table"></div>
+        <div class="button-row" style="margin-top:10px;"><button id="importMappedCsvBtn" type="button">Import Mapped Students</button><button id="cancelCsvMapBtn" class="secondary" type="button">Cancel</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="mobileActionDrawer" class="mobile-action-drawer no-print" aria-live="polite">
+    <div class="mobile-action-title" id="mobileActionTitle">Selected item</div>
+    <div class="button-row">
+      <button id="mobileActionPlaceBtn" class="secondary" type="button">Seat Students</button>
+      <button id="mobileActionEditBtn" class="secondary" type="button">Edit</button>
+      <button id="mobileActionGroupBtn" class="secondary" type="button">Groups</button>
+      <button id="mobileActionCancelBtn" class="ghost" type="button">Cancel</button>
+    </div>
+  </div>

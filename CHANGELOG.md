@@ -10,6 +10,10 @@
 - Kept Grid and Freeform views, planner schema 13 and encryption envelope 3. Back up older classes before opening them in this version. Older releases can drop the new furniture settings.
 - Replaced the preview notes and old workflow graphic with a current [teacher guide](docs/CLASSROOM.md) and sample classroom. Added checks for broken documentation links, unused build inputs and inconsistent release versions. Source packages now include the files needed to reproduce the hosted build.
 
+### Source organization
+
+- Organized scripts, styles and HTML by feature. The [developer guide](docs/DEVELOPMENT.md) maps the new locations. `npm run build` now checks the source and creates the hosted and portable copies together. Both reproduce the original 7.3.0 HTML byte for byte.
+
 ## 7.2.3 - 2026-09-06
 
 ### Repository and maintenance cleanup

@@ -1,0 +1,10 @@
+  <div id="snapshotModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="snapshotModalTitle">
+    <div class="modal">
+      <div class="panel-header"><h2 id="snapshotModalTitle">Full App Snapshots</h2><button id="closeSnapshotModalBtn" class="tiny secondary" type="button">Close</button></div>
+      <div class="modal-body">
+        <div class="hint">Save named restore points for the entire data set: all classes, students, groups, zones, room templates, settings, and layouts. Restoring a snapshot first saves a return point of the current app state so you can roll forward again.</div>
+        <div class="inline-control" style="margin:10px 0;"><input id="snapshotNameInput" placeholder="Snapshot name" maxlength="60" aria-label="Snapshot name" /><button id="saveSnapshotBtn" type="button">Save Snapshot</button></div>
+        <div id="snapshotList" class="settings-list"></div>
+      </div>
+    </div>
+  </div>
