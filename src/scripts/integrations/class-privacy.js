@@ -7,6 +7,9 @@ const ClassPrivacy=(()=>{
     return {expirationTime:when.toISOString()};
   }
   async function restrict(cls,mode,secret,teamPassword,details=false){
+    cls.rosterArchive=[];
+    const guests=new Set(cls.todaySession?.guestStudentIds||[]);
+    if(!details)cls.students=cls.students.filter(s=>!s.todayGuest&&!guests.has(s.id));
     const notes=cls.students.filter(s=>s.notesPrivate).map(s=>({id:s.id,text:s.notesPrivate}));
     cls.freeformLayout.roomHistory=[];
     cls.protectedNotes='';
@@ -33,7 +36,7 @@ const ClassPrivacy=(()=>{
       cls.seatingPlans=[];
       cls.freeformLayout.testingMode=cls.freeformLayout.stationRotations=cls.freeformLayout.activityLayouts=null;
       for(const o of cls.freeformLayout.objects)o.comment='';
-      cls.students=cls.students.filter(s=>!s.todayGuest).map(s=>normalizeStudent({...s,notesPublic:'',notesSubstitute:'',noteCategories:{},sourceIdentifiers:{},sourceCourseId:'',sourceUserId:''}));
+      cls.students=cls.students.map(s=>normalizeStudent({...s,notesPublic:'',notesSubstitute:'',noteCategories:{},sourceIdentifiers:{},sourceCourseId:'',sourceUserId:''}));
       const enrolled=new Set(cls.students.map(s=>s.id));
       for(const o of [...Object.values(cls.cells),...cls.freeformLayout.objects]) {
         if(!enrolled.has(o.assignedStudentId))o.assignedStudentId=null;
@@ -46,14 +49,14 @@ const ClassPrivacy=(()=>{
   function view(){
     const cls=activeClassRecord();
     if(!cls.protectedNotes)throw Error('There are no separately protected notes in this class.');
-    let unlocked='',original=cls.protectedNotes;
+    let retained=[],unlocked='',original=cls.protectedNotes;
     const allowed=()=>SharedDriveCollaborationV64.currentUserCanEdit('setup')&&SharedDriveCollaborationV64.currentUserCanEdit('save');
     ClassroomHome.panel('Protected notes','<p>Protected notes use a separate password. Ordinary notes are readable by everyone who unlocks the class. This window closes after one minute.</p><label>Notes password <input id="notesKey" type="password" autocomplete="off"></label><button data-hub="view">View for one minute</button><div id="notesBody"></div>',async(a,b,node)=>{
       if(!node.open||uiState.pageLocked||uiState.visibilityMode||cls!==activeClassRecord())return;
       if(a==='saveNotes'){
         if(!unlocked||!allowed()||cls.protectedNotes!==original)throw Error('Reopen protected notes before saving.');
         const values=Array.from(node.querySelectorAll('[data-note]'),field=>({id:field.dataset.note,text:field.value})).filter(n=>n.text);
-        const sealed=await encryptTextWithSecret(JSON.stringify(values),unlocked,'private-notes');
+        const sealed=await encryptTextWithSecret(JSON.stringify([...retained,...values]),unlocked,'private-notes');
         if(!node.open||uiState.pageLocked||uiState.visibilityMode||cls!==activeClassRecord()||!allowed()||cls.protectedNotes!==original)return;
         cls.protectedNotes=sealed;unlocked='';scheduleLinkedAutoSave();ClassroomHome.close();setLiveStatusMessage('Protected notes updated.');return;
       }
@@ -61,6 +64,7 @@ const ClassPrivacy=(()=>{
       if(!key)throw Error('Enter the notes password.');
       const notes=JSON.parse(await decryptTextEnvelope(JSON.parse(cls.protectedNotes),key));
       if(!node.open||uiState.pageLocked||uiState.visibilityMode||cls!==activeClassRecord())return;
+      retained=notes.filter(n=>!state.students.some(s=>s.id===n.id));
       unlocked=key;
       const byId=new Map(notes.map(n=>[n.id,n.text]));
       el('notesBody').innerHTML=state.students.map(s=>'<label>'+escapeHtml(studentDisplay(s))+'<textarea maxlength="5000" data-note="'+escapeHtml(s.id)+'" '+(allowed()?'':'readonly')+'>'+escapeHtml(byId.get(s.id)||'')+'</textarea></label>').join('')+

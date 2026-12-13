@@ -1,7 +1,7 @@
 // Recovery works with the network disconnected. Never place plaintext in a card.
 const RecoveryCenter=(()=>{
   const esc=escapeHtml;
-  async function verify(record,password){
+  async function verify(record,password,compare=false){
     if(!password)throw Error('Enter the password for this copy.');
     const envelope=JSON.parse(record.payload);
     const parsed=JSON.parse(await decryptTextEnvelope(envelope,password));
@@ -9,7 +9,27 @@ const RecoveryCenter=(()=>{
     assertEnvelopePayloadCompatibility(envelope,parsed,'Recovery copy');
     validateImportDocument(parsed,'Recovery copy');
     await verifyBackupManifest(parsed);
+    if(compare){
+      if(uiState.visibilityMode||uiState.pageLocked)throw Error('Unlock the planner.');
+      persistActiveClass();
+      return differences(parsed.classes,state.classes);
+    }
     return parsed.classes.length;
+  }
+  function differences(saved,live){
+    const byId=new Map(live.map(c=>[c.id,c]));
+    const rows=[];
+    for(const old of saved){
+      const now=byId.get(old.id);byId.delete(old.id);
+      if(!now){rows.push(old.name+' · copy only');continue;}
+      const changes=[];
+      for(const [label,fields] of Object.entries({Class:['name','bell','roomLink'],Roster:['students','rosterArchive'],Room:['freeformLayout','cells','customObjects'],Rules:['groups','zones'],Team:['teamLog'],Protected:['protectedNotes']})){
+        if(fields.some(k=>stableJsonStringify(now[k]??null)!==stableJsonStringify(old[k]??null)))changes.push(label);
+      }
+      if(changes.length)rows.push(now.name+' · '+changes.join(', '));
+    }
+    for(const cls of byId.values())rows.push(cls.name+' · open planner only');
+    return rows.join(' | ')||'No differences in the compared sections.';
   }
   async function open(){
     const rows=await BrowserDataStore.recoveryRecords();
@@ -23,6 +43,7 @@ const RecoveryCenter=(()=>{
       <small>${new Date(r.at).toLocaleString()}</small>
       ${r.versions.length?'<label>Recovery version<select id="restoreVersion'+i+'"><option value="-1">Latest</option>'+r.versions.map((at,j)=>'<option value="'+j+'">'+new Date(at).toLocaleString()+'</option>').join('')+'</select></label>':''}
       <div class="hubBar"><button data-hub="verify" data-i="${i}">Verify</button>
+      <button class="secondary" data-hub="compare" data-i="${i}">Compare with open planner</button>
       <button class="secondary" data-hub="download" data-i="${i}">Download</button>
       ${r.pending&&current===r.id?'<button data-hub="retry">Retry sync</button>':''}
       ${current!==r.id?'<button class="danger" data-hub="remove" data-i="'+i+'">Delete</button>':''}</div></article>`).join('');
@@ -39,11 +60,11 @@ const RecoveryCenter=(()=>{
       const index=Number(node.querySelector('#restoreVersion'+b.dataset.i)?.value??-1);
       const chosen=index<0?record:record.versions[index];
       if(a==='download')return downloadText('recovery-'+chosen.at+'.json',chosen.payload);
-      if(a==='verify'){
+      if(a==='verify'||a==='compare'){
         const field=node.querySelector('#recoverySecret'),status=node.querySelector('#verifyStatus');
         const password=field.value;field.value='';
         status.textContent='Checking file…';
-        try{const count=await verify(chosen,password);status.textContent='Verified · '+count+' classes · '+new Date(chosen.at).toLocaleString();}
+        try{const count=await verify(chosen,password,a==='compare');status.textContent=a==='compare'?count:'Verified · '+count+' classes · '+new Date(chosen.at).toLocaleString();}
         catch{status.textContent='Could not verify. Check the password and keep the original file.';}
       }
       if(a==='remove'){
@@ -57,5 +78,5 @@ const RecoveryCenter=(()=>{
       }
     });
   }
-  return {open,verify};
+  return {open,verify,differences};
 })();

@@ -2,6 +2,35 @@
 const SeatReview=(()=>{
   const esc=escapeHtml;
   const signature=room=>stableJsonStringify([state.activeClassId,room,state.students,state.groups,state.todaySession]);
+  // Clip a sight line against the obstacle in its own rotated coordinate system.
+  function blocked(from,to,item){
+    const center=StudioModel.center(item),rad=-(item.rotation||0)*Math.PI/180;
+    const local=p=>[(p.x-center.x)*Math.cos(rad)-(p.y-center.y)*Math.sin(rad),
+      (p.y-center.y)*Math.cos(rad)+(p.x-center.x)*Math.sin(rad)];
+    const a=local(from),b=local(to);
+    let start=0,end=1;
+    for(const [i,h] of [item.width/2,item.height/2].entries()){
+      const d=b[i]-a[i];
+      if(Math.abs(d)<1e-8){if(Math.abs(a[i])>h)return false;continue;}
+      const u=(-h-a[i])/d,v=(h-a[i])/d;
+      start=Math.max(start,Math.min(u,v));end=Math.min(end,Math.max(u,v));
+    }
+    return start<end;
+  }
+  function inspect(room){
+    const {canvas,objects,physicalRoom:m}=room,w=canvas.width,h=canvas.height;
+    const board=objects.find(o=>o.type==='board');
+    const target=board?StudioModel.center(board):({left:{x:0,y:h/2},right:{x:w,y:h/2},bottom:{x:w/2,y:h}}[canvas.frontSide]||{x:w/2,y:0});
+    const tall=objects.filter(o=>['shelf','cabinet','wall'].includes(o.type));
+    const paths=objects.filter(o=>['walkway','door','ada'].includes(o.type)).map(o=>({...StudioModel.bounds([o]),type:o.type}));
+    return ClassroomEngine.seats(room).map((seat,i)=>{
+      const center=StudioModel.center(seat),box=StudioModel.bounds([seat]),flags=[];
+      if(tall.some(o=>blocked(center,target,o)))flags.push('Check sightline');
+      for(const p of paths)if(p.left<box.right&&p.right>box.left&&p.top<box.bottom&&p.bottom>box.top)flags.push('Check '+p.type);
+      const distance=m?.enabled?Math.hypot((center.x-target.x)*m.width/w,(center.y-target.y)*m.height/h).toFixed(1)+' '+m.unit:'';
+      return {number:i+1,flags,distance};
+    });
+  }
   function open(studentId=''){
     const E=ClassroomEngine,original=E.fresh(),before=E.seats(original),roster=seatingStudents();
     const stamp=signature(original),alerts=E.alerts(original),fixed=s=>E.fixed(original,s);
@@ -20,9 +49,17 @@ const SeatReview=(()=>{
       <select id="seatGroup" aria-label="Group to reshuffle"><option value="">Choose a group</option>${state.groups.map((g,i)=>'<option value="'+i+'">'+esc(g.name)+'</option>').join('')}</select>
       <button class="secondary" data-hub="subset">Preview group shuffle</button></div>
       <p>Locked places stay fixed. The repair preview keeps unaffected students in place.</p>
+      <details id="roomInspection"><summary>Room access & sightlines</summary>
+      <p>Estimates to the first board or front midpoint. Check wall, cabinet and shelf heights in person. Door and route checks use bounding boxes. Confirm all clearances on site.</p>
+      <div></div></details>
       <label>Student <select id="seatPerson">${roster.map((s,i)=>'<option value="'+i+'" '+(s.id===studentId?'selected':'')+'>'+esc(studentDisplay(s))+'</option>').join('')}</select></label>
       <div id="seatAlternatives"></div><section id="seatDiff" aria-live="polite"></section>
       <button data-hub="apply" hidden>Apply preview</button>`,action);
+    el('roomInspection').ontoggle=e=>{
+      if(!e.target.open)return;
+      const rows=inspect(original).filter(r=>r.flags.length||r.distance);
+      e.target.querySelector('div').textContent=rows.map(r=>['#'+r.number,...r.flags,r.distance].filter(Boolean).join(' · ')).join(' | ')||'No flagged places. Enable room measurements for distances.';
+    };
     const output=el('seatDiff'),apply=node.querySelector('[data-hub=apply]');
     function alternatives(){
       proposed=null;apply.hidden=true;output.textContent='';choices=[];
@@ -86,5 +123,5 @@ const SeatReview=(()=>{
     }
     el('seatPerson').onchange=alternatives;alternatives();
   }
-  return {open};
+  return {open,inspect};
 })();

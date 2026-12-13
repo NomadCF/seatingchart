@@ -51,6 +51,7 @@
       ['test','Testing mode','Check seat spacing for exams.','review','test spacing assessment']
     ]],
     ['Class & students',[
+      ['daily','Daily classroom','Partners, jobs, desk labels and substitute sheets.','list','display spotlight'],
       ['periods','Periods & schedules','Link rooms, start a school year or rotate seats.','room','rollover temporary history calendar fairness'],
       ['advanced-setup','Class setup','See progress and next steps.','list','overview'],
       ['import','Import roster','Map columns and reconcile changes.','share','csv upload student file'],

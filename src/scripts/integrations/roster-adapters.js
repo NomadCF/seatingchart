@@ -140,7 +140,7 @@ window.InteroperabilityV69 = (() => {
       text(student?.sourceUserId),
       text(identifiers.externalId),
       text(identifiers.sourcedId),
-      text(student?.sourceSystem ? student?.id : '')
+      text(student?.sourceSystem ? student?.schoolId??student?.id : '')
     ].filter(Boolean)));
   }
 
@@ -860,7 +860,7 @@ window.InteroperabilityV69 = (() => {
     stateNow.rosterArchive = list(stateNow.rosterArchive);
     missing.forEach(student => {
       if (!stateNow.rosterArchive.some(item => String(item.id) === String(student.id))) stateNow.rosterArchive.push(typeof normalizeStudent === 'function' ? normalizeStudent(student) : { ...student });
-      if (typeof removeStudentFromCells === 'function') removeStudentFromCells(student.id);
+      unlinkEnrollment(student.id);
     });
     list(stateNow.groups).forEach(group => { group.studentIds = list(group.studentIds).filter(id => !ids.has(String(id))); });
     stateNow.students = list(stateNow.students).filter(student => !ids.has(String(student.id)));

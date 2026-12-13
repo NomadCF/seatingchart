@@ -1,14 +1,23 @@
+function enrollRecord(raw) {
+  const student=normalizeStudent(raw);
+  const cls=activeClassRecord();
+  if(cls?.retiredKeys?.includes(student.id)||state.students.some(s=>s.id===student.id)||
+    state.rosterArchive?.some(s=>s.id===student.id)||cls?.protectedNotes) student.id=uid('student');
+  state.students.push(student);
+  return student;
+}
+
 function addStudent(student) {
   if (eyeModeBlocksStudentEditing()) return blockEyeModeAction('student');
   const normalized = normalizeStudent(student);
   if (!normalized.firstName && !normalized.lastName && !normalized.id) return;
-  const existing = state.students.find(s => s.id === normalized.id);
+  const existing = state.students.find(s => (s.schoolId??s.id) === normalized.schoolId);
   if (existing) {
     delete existing.notes;
     delete existing.note;
-    Object.assign(existing, normalized);
+    Object.assign(existing, normalized, {id:existing.id});
   } else {
-    state.students.push(normalized);
+    enrollRecord(normalized);
   }
 }
 
@@ -78,11 +87,53 @@ function removeStudentFromGroup(groupId, studentId) {
 
 function deleteStudent(studentId) {
   if (eyeModeBlocksStudentEditing()) return blockEyeModeAction('student');
-  state.students = state.students.filter(s => s.id !== studentId);
+  unlinkEnrollment(studentId);
+  state.students=state.students.filter(s=>s.id!==studentId);
+  renderAll();
+}
+
+function unlinkEnrollment(studentId){
+  const cls=activeClassRecord();
+  if(cls) (cls.retiredKeys??=[]).push(String(studentId));
+
   state.groups.forEach(b => b.studentIds = (b.studentIds || []).map(String).filter(id => id !== String(studentId)));
   state.zones.forEach(zone => zone.studentIds = (zone.studentIds || []).map(String).filter(id => id !== String(studentId)));
+  for(const student of state.students){
+    const req=student.requirements;
+    if(req?.minDistanceStudentIds)req.minDistanceStudentIds=req.minDistanceStudentIds.filter(id=>id!==studentId);
+  }
+  for(const k of ['absentStudentIds','guestStudentIds'])if(state.todaySession?.[k])state.todaySession[k]=state.todaySession[k].filter(id=>id!==studentId);
+  for(const plan of [cls?.temporarySeats,...(cls?.rotationHistory||[])])
+    for(const p of plan?.places||[])if(p.student===studentId){p.student=null;p.manual=false;}
   removeStudentFromCells(studentId);
-  renderAll();
+  const master=state.todaySession?.masterAssignments;
+  if(master)for(const record of [...Object.values(master),...(Array.isArray(master.__freeform)?master.__freeform:[])]){
+    if(record?.assignedStudentId===studentId){record.assignedStudentId=null;record.manual=false;}
+  }
+}
+
+// A supplied school number takes precedence. A name alone must identify one person.
+function compareEnrollment(records,source){
+  const byId=new Map(),byName=new Map(),seen=new Set(),matched=[],added=[],duplicates=[];
+  const name=s=>[s.firstName,s.lastName].map(x=>String(x||'').trim().toLowerCase()).join('|');
+  for(const s of state.students){
+    const key=String(s.schoolId??s.id);
+    byId.set(key,byId.has(key)?null:s);byName.set(name(s),byName.has(name(s))?null:s);
+  }
+  const used=new Set();
+  for(const incoming of records){
+    const hasNumber=incoming.hasNumber!==false;
+    const key=hasNumber?String(incoming.schoolId??incoming.id):name(incoming);
+    const existing=(hasNumber?byId:byName).get(key);
+    const unique=(hasNumber?'id:':'name:')+key;
+    if(seen.has(unique)||existing===null||existing&&used.has(existing)){duplicates.push(incoming);continue;}
+    seen.add(unique);
+    if(!existing){added.push(incoming);continue;}
+    used.add(existing);
+    const changed=['firstName','lastName','nickName','grade'].some(k=>String(existing[k]||'')!==String(incoming[k]||''));
+    matched.push({existing,incoming,changed});
+  }
+  return {source,matched,added,duplicates,missing:state.students.filter(s=>!used.has(s))};
 }
 
 function addGroup({ name, type, priority, studentIds, color, zoneId }) {

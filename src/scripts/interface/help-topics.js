@@ -7,6 +7,12 @@ const HELP_GUIDE_SECTIONS = [
       {title:'Create or edit',text:'Save & place adds a design to this class. Tap the floor. Select a placed item and choose Customize item to change just that copy. Pick a saved design and update it to change future placements.'},
       {title:'Preview repairs & alternatives',text:'Open Review, select a student or group, and compare the suggested changes. Apply preview commits the changes. Close to leave seats unchanged.'},
       {title:'Data & recovery',text:'Open My classrooms → Data & recovery to verify encrypted Drive copies offline. Download before deleting. Pending uploads may be your only copy.'},
+      {title:'Daily classroom',text:'Teaching tools → Daily classroom rotates partners and jobs among students present. Review together and apart rules yourself. Print desk labels or a substitute list. Substitute notes are optional.'},
+      {title:'Rooms & bell times',text:'Periods & schedules → Rooms & bell times. Enter weekly start times. Show a date to override it or cancel with a blank time. Select a period to open it. Save the room and create linked classes to share furniture.'},
+      {title:'Enrollment',text:'Save any edits first. From the student editor choose Profile & enrollment. Confirm withdrawal to archive a record. Restore through Periods & schedules → Withdrawn students.'},
+      {title:'Room access & sightlines',text:'Expand Room access & sightlines in Review seating. Check flagged desks against physical doors, routes and furnishings.'},
+      {title:'Team decisions',text:'Accept or decline suggestions in Team activity. Apply accepted changes manually. Compare an encrypted version in Data & recovery using its password.'},
+      {title:'Drawing tools',text:'Use Edit original parts to paint or hide a part. Choose Add an image for PNG or JPEG artwork. Add a Freehand layer and trace its outline. Use Mirror, alignment, Undo and Redo to adjust. Copy a design from another class through Saved designs. Select Also update linked artwork to change matching items in the current room.'},
       {title:'Emergency roster',text:'Open Print & share → Emergency roster. Confirm the date and check today’s attendance and guests before printing.'}
     ],tips:[],warnings:[],examples:[]
   },

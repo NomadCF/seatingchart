@@ -89,6 +89,7 @@
       case 'drive-team':return DrivePollingV66.open();
       case 'safe':return ModernizationSuite.openSafeShare();
       case 'packs':return window.PlannerPacksV720.open();
+      case 'daily':return DailyClass.open();
       case 'periods':return ClassPeriods.open();
       case 'home':return ClassroomHome.open();
       case 'classes':return modal('Manage classes','<p>'+esc(state.classes.find(c=>c.id===state.activeClassId)?.name||'')+'</p><div class="cp-duo">'+btn('newClass','New class','plus','primary')+btn('renameClass','Rename','design')+btn('copyClass','Duplicate','copy')+btn('deleteClass','Delete','trash','cp-danger')+'</div>');

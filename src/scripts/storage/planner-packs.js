@@ -193,6 +193,7 @@ window.PlannerPacksV720 = (() => {
     if (normalized.freeformLayout && typeof normalized.freeformLayout === 'object') {
       normalized.freeformLayout = clone(normalized.freeformLayout);
       normalized.freeformLayout.objects = list(normalized.freeformLayout.objects).map(scrubFreeformObject);
+      normalized.freeformLayout.roomHistory = [];
       normalized.freeformLayout.activityLayouts = null;
       normalized.freeformLayout.stationRotations = null;
       normalized.freeformLayout.testingMode = null;

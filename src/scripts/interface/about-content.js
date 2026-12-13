@@ -69,6 +69,12 @@ const RELEASE_HISTORY = [
     date: APP_LAST_UPDATED,
     title: 'One classroom',
     current: true,
+    changes: ['Schedule rooms, draw custom layers, review sightlines, manage enrollment and run daily classroom activities.', 'Compare recovery versions and track decisions on team suggestions.']
+  },
+  {
+    version:'9.0.0',
+    date:'December 13, 2026',
+    title:'One classroom',
     changes: ['Item designer, seating previews, protected note editing, offline recovery and roll call.']
   },
   {

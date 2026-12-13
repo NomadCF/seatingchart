@@ -52,6 +52,7 @@ const ClassroomTeam=(()=>{
     const lock=cls.teamReservation?.until>Date.now()?cls.teamReservation:null;
     const node=ClassroomHome.panel('Team activity',`<h3>${esc(cls.name)}</h3>
       ${cls.protectedNotes?'<button data-hub="notes">Protected notes</button>':''}
+      <p>Editing access · ${['classes','setup','room','seating','save'].filter(k=>SharedDriveCollaborationV64.currentUserCanEdit(k)).join(', ')||'View only'}. Decisions record agreement. Apply agreed changes in the chart.</p>
       <p>${lock?'Room reserved by '+esc(lock.author)+' until '+new Date(lock.until).toLocaleTimeString():'Reserve the layout for 10 minutes during a redesign. Other editors see the reservation after syncing.'}</p>
       <button data-hub="reserve">${lock?'Release reservation':'Reserve room'}</button>
       <label>Discuss <select id="teamTarget">${targets.map(([,label],i)=>'<option value="'+i+'">'+esc(label)+'</option>').join('')}</select></label>
@@ -60,12 +61,19 @@ const ClassroomTeam=(()=>{
       <p>Comments are included in the encrypted planner. Save to Drive to share them.</p>
       <div class="hubBar"><input id="teamSearch" type="search" placeholder="Search team activity" aria-label="Search team activity"><label><input type="checkbox" id="teamOpenOnly"> Unresolved discussions</label></div>
       <div class="hubCards" id="teamEntries">${items.map((e,i)=>`<article><strong style="color:${color(String(e.author))}">${esc(e.author)}</strong><small>${new Date(e.at).toLocaleString()}</small><b>${esc(e.subject||'Chart')}</b><span>${esc(e.text)}</span>
+      ${e.text.startsWith('Suggestion · ')&&!e.resolved?'<button data-hub="accept" data-index="'+i+'">Accept</button><button class="secondary" data-hub="decline" data-index="'+i+'">Decline</button>':''}
       ${comparison(e)}${e.changes?.length?'<button class="secondary" data-hub="undo" data-index="'+i+'">Undo this move</button>':''}
       ${e.target?'<button class="secondary" data-hub="resolve" data-index="'+i+'">'+(e.resolved?'Reopen':'Resolve')+'</button>':''}</article>`).join('')}</div>`,async(a,b)=>{
       if(cls!==activeClassRecord()||uiState.pageLocked||uiState.visibilityMode)throw Error('Reopen this class.');
       if(a==='notes')return ClassPrivacy.view();
       if(!SharedDriveCollaborationV64.currentUserCanEdit('save'))throw Error('Editor access required.');
       if(a==='undo')revert(items[b.dataset.index]);
+      else if(a==='accept'||a==='decline'){
+        const entry=items[b.dataset.index];
+        if(!log().includes(entry)||entry.resolved)throw Error('Reopen team activity.');
+        entry.resolved=true;
+        add({text:(a==='accept'?'Accepted':'Declined')+' · '+entry.text.slice(13),subject:entry.subject});
+      }
       else if(a==='resolve'){const entry=items[b.dataset.index];entry.resolved=!entry.resolved;}
       else if(a==='reserve'){
         if(!SharedDriveCollaborationV64.currentUserCanEdit('room'))throw Error('Room editor access required.');

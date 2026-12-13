@@ -33,10 +33,10 @@
         }
         const student = normalizeStudent(values);
         const incomingName = studentFullName(student).trim().toLowerCase();
-        const match = state.students.find(existing => (values.id && String(existing.id || '') === String(values.id)) || (incomingName && studentFullName(existing).trim().toLowerCase() === incomingName));
+        const match = state.students.find(existing => (values.id && String(existing.schoolId ?? existing.id) === String(values.id)) || (!values.id && incomingName && studentFullName(existing).trim().toLowerCase() === incomingName));
         if (match && mode === 'skip') { skipped++; return; }
-        if (match && mode === 'update') { updateStudentRecord(match.id, { ...match, ...student, id: match.id }); updated++; return; }
-        if (match && mode === 'create') student.id = uid('student');
+        if (match && mode === 'update') { updateStudentRecord(match.id, { ...match, ...student, id: match.schoolId??match.id }); updated++; return; }
+        if (match && mode === 'create') student.schoolId = student.id = uid('student');
         addStudent(student);
         added++;
       });

@@ -19,30 +19,18 @@ function updateStudentRecord(oldId, data) {
   const oldKey = String(oldId || '');
   const student = getStudent(oldKey);
   if (!student) return false;
-  const next = normalizeStudent(data);
-  next.id = String(next.id || oldKey).trim() || oldKey;
-  if (next.id !== oldKey && state.students.some(s => String(s.id) === next.id)) {
-    setLiveStatusMessage('Another student already has that ID. Choose a unique ID.');
-    return false;
+  const schoolId=String(data.id||student.schoolId||oldKey).trim();
+  if(state.students.some(s=>s!==student&&(s.schoolId??s.id)===schoolId)){
+    setLiveStatusMessage('Another student already has that school ID.');return false;
   }
+  // The classroom key never follows edits to an external student number.
+  const merged={...student,...data,id:oldKey,schoolId};
+  // Clearing a note must also clear its legacy category fallback.
+  if(['notesPrivate','notesSubstitute','notesPublic'].some(k=>Object.hasOwn(data,k)))merged.noteCategories={};
+  const next=normalizeStudent(merged);
   delete student.notes;
   delete student.note;
-  Object.assign(student, next);
-  if (next.id !== oldKey) {
-    state.groups.forEach(group => {
-      group.studentIds = (group.studentIds || []).map(id => String(id) === oldKey ? next.id : String(id));
-      group.studentIds = Array.from(new Set(group.studentIds));
-    });
-    state.zones.forEach(zone => {
-      zone.studentIds = Array.from(new Set((zone.studentIds || []).map(id => String(id) === oldKey ? next.id : String(id))));
-    });
-    Object.values(state.cells).forEach(cell => {
-      if (String(cell.assignedStudentId) === oldKey) cell.assignedStudentId = next.id;
-    });
-    (state.freeformLayout?.objects || []).forEach(obj => {
-      if (String(obj.assignedStudentId || '') === oldKey) obj.assignedStudentId = next.id;
-    });
-  }
+  Object.assign(student,next);
   renderAll();
   setLiveStatusMessage(`Updated ${studentDisplay(student)}.`);
   return true;
@@ -57,7 +45,7 @@ function openStudentEditModal(studentId, {needsOnly = false} = {}) {
   el('editLastName').value = student.lastName || '';
   el('editNickName').value = student.nickName || '';
   el('editGrade').value = student.grade || '';
-  el('editStudentId').value = student.id || '';
+  el('editStudentId').value = student.schoolId || student.id || '';
   if (el('editStudentNotesPrivate')) el('editStudentNotesPrivate').value = studentNoteValue(student, 'private');
   if (el('editStudentNotesSubstitute')) el('editStudentNotesSubstitute').value = studentNoteValue(student, 'substitute');
   if (el('editStudentNotesPublic')) el('editStudentNotesPublic').value = studentNoteValue(student, 'public');
@@ -71,6 +59,7 @@ function openStudentEditModal(studentId, {needsOnly = false} = {}) {
   const teams=state.groups.filter(g=>g.studentIds.includes(studentId)).map(g=>g.name);
   const count=(activeClassRecord().rotationHistory||[]).filter(r=>r.places.some(p=>p.student===studentId)).length;
   el('studentOverview').textContent=[index<0?'Waiting':'Seat '+(index+1),...teams,count+' previous rotations'].join(' · ');
+  el('studentProfileBtn').onclick=()=>{closeStudentEditModal();Enrollment.open(studentId);};
   const details=el('showStudentDetails');
   details.hidden=!needsOnly;
   details.onclick=()=>{

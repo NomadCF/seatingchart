@@ -8,7 +8,7 @@ function openSettingsModalCore() {
   if (enabled) enabled.checked = !!uiState.encryptionEnabled;
   if (keyInput) {
     keyInput.value = '';
-    keyInput.placeholder = currentSessionEncryptionKey() ? 'Session key is active and hidden. Type to replace it.' : 'Enter encryption password for this session';
+    keyInput.placeholder = currentSessionEncryptionKey() ? 'Replace current password' : 'Enter session password';
   }
   renderCustomObjectManager();
   renderZoneControls();

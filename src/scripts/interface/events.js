@@ -361,7 +361,7 @@ function wireEvents() {
     }
 
     const deleteStudentBtn = event.target.closest('[data-delete-student]');
-    if (deleteStudentBtn) { if (eyeModeBlocksStudentEditing()) return blockEyeModeAction('student'); deleteStudent(deleteStudentBtn.dataset.deleteStudent); }
+    if (deleteStudentBtn) { if (eyeModeBlocksStudentEditing()) return blockEyeModeAction('student'); Enrollment.open(deleteStudentBtn.dataset.deleteStudent); }
 
     const editGroupBtn = event.target.closest('[data-edit-group]');
     if (editGroupBtn) {
@@ -889,7 +889,7 @@ function wireEvents() {
       lastName: el('editLastName').value,
       nickName: el('editNickName').value,
       grade: el('editGrade').value,
-      id: el('editStudentId').value || oldId,
+      id: el('editStudentId').value.trim() || getStudent(oldId)?.schoolId || oldId,
       notesPrivate: el('editStudentNotesPrivate').value,
       notesSubstitute: el('editStudentNotesSubstitute').value,
       notesPublic: el('editStudentNotesPublic').value,

@@ -21,12 +21,16 @@ const RollCall=(()=>{
     check();
     ClassroomHome.panel('Emergency roster','<p>Check the date, marks and guests against your current roster before use. Printed names are unencrypted.</p><button data-hub="print">Print roster</button><div id="rosterSheet">'+sheet()+'</div>',()=>{
       check();
-      const wrap=document.createElement('div');wrap.id='rollCallPrint';wrap.innerHTML=sheet();
+      printSheet(sheet());
+    });
+  }
+  function printSheet(html){
+      if(!APP_CONFIG.district.rosterPrint||uiState.visibilityMode||uiState.pageLocked||SharedDriveCollaborationV64.currentInterfaceMode('share')==='none')throw Error('Roster printing unavailable.');
+      const wrap=document.createElement('div');wrap.id='rollCallPrint';wrap.innerHTML=html;
       document.body.append(wrap);
       const clear=()=>wrap.remove();
       window.addEventListener('afterprint',clear,{once:true});
       try{window.print();}catch(e){clear();throw e;}
-    });
   }
-  return {open,sheet};
+  return {open,sheet,printSheet};
 })();

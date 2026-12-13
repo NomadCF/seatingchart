@@ -37,8 +37,15 @@ const ClassPeriods=(()=>{
   }
   function publish(){
     const cls=activeClassRecord(),others=peers(cls);
-    if(!others.length)return;
+    const room=state.roomTemplates?.find(t=>t.id===cls.roomLink);
+    if(!others.length&&!room)return;
     validate(state.freeformLayout);
+    if(room){
+      room.freeformLayout=cleanRoom(state.freeformLayout);
+      room.rows=state.rows;room.cols=state.cols;
+      room.cells=Object.fromEntries(Object.entries(state.cells).map(([k,v])=>[k,{row:v.row,col:v.col,type:v.type,assignedStudentId:null,manual:false,anchorGroupIds:[],zoneIds:[]}]));
+      room.customObjects=deepClone(state.customObjects);room.zones=[];
+    }
     for(const other of others){
       const dest=other.freeformLayout;
       const existing=new Map(dest.objects.map(o=>[o.id,o]));
@@ -113,10 +120,11 @@ const ClassPeriods=(()=>{
   }
   function carry(source){
     if(!SharedDriveCollaborationV64.currentUserCanEdit('setup'))throw Error('Roster access required.');
-    const matches=state.students.map(s=>[s,source.students.find(old=>old.id===s.id&&old.firstName===s.firstName&&old.lastName===s.lastName)]).filter(([,old])=>old);
+    const matches=state.students.map(s=>[s,source.students.find(old=>(old.schoolId??old.id)===(s.schoolId??s.id)&&old.firstName===s.firstName&&old.lastName===s.lastName)]).filter(([,old])=>old);
     if(!matches.length)throw Error('No matching student IDs and names.');
+    const keyMap=new Map(matches.map(([s,old])=>[old.id,s.id]));
     pushUndoSnapshot('Copy seating needs');
-    for(const [s,old] of matches)s.requirements={...deepClone(old.requirements),preferredZoneIds:[],excludedZoneIds:[],minDistanceStudentIds:old.requirements.minDistanceStudentIds.filter(id=>state.students.some(x=>x.id===id))};
+    for(const [s,old] of matches)s.requirements={...deepClone(old.requirements),preferredZoneIds:[],excludedZoneIds:[],minDistanceStudentIds:old.requirements.minDistanceStudentIds.map(id=>keyMap.get(id)).filter(Boolean)};
     renderAll();return matches.length;
   }
   function open(){
@@ -127,7 +135,7 @@ const ClassPeriods=(()=>{
     const issues=[E.alerts(room).length+' seating conflicts',ids.length-new Set(ids).size+' duplicate IDs',ids.filter(id=>!seats.some(s=>s.assignedStudentId===id)).length+' waiting',E.hits(room).size+' overlapping objects'];
     const recent=cls.rotationHistory||[];
     const held=cls.temporarySeats;
-    const node=ClassroomHome.panel('Periods & schedules',`<h3>${esc(cls.name)}</h3><p>${issues.join(' · ')}</p>
+    const node=ClassroomHome.panel('Periods & schedules',`<h3>${esc(cls.name)}</h3><div class="hubBar"><button data-hub="archive">Withdrawn students</button><button data-hub="bells">Rooms & bell times</button></div><p>${issues.join(' · ')}</p>
       <div class="hubCards">
       <article><h3>Room & school year</h3><p>${linked.length?'Furniture linked to '+esc(linked.map(c=>c.name).join(', ')):'No linked periods.'}</p>
       <label>Class name<input id="periodName" maxlength="80" placeholder="Period 2"></label><label>School year<input id="periodYear" maxlength="20" placeholder="2027–28"></label>
@@ -142,6 +150,8 @@ const ClassPeriods=(()=>{
       <p>Recent rotations · ${recent.length} of 12 tracked. Repeated seats get lower priority.</p>
       <button class="secondary" data-hub="fair">Review fairness</button></article></div>`,(a)=>{
       if(cls!==activeClassRecord()||uiState.visibilityMode||uiState.pageLocked)throw Error('Reopen the active class.');
+      if(a==='archive')return Enrollment.open();
+      if(a==='bells')return BellSchedule.open();
       if(a==='period'||a==='year'){
         create(el('periodName').value,el('periodYear').value,a==='period');
         ClassroomHome.close();Classroom.navigate('chart');return;

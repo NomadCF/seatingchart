@@ -8,7 +8,7 @@ function rosterMatcher(query) {
   }).trim().split(/\s+/);
   return (student, extra = '') => {
     if (!student || (grades.length && !grades.includes(normalize(student.grade)))) return false;
-    const text = [student.firstName, student.lastName, student.nickName, student.grade, student.id, extra].join(' ').toLowerCase();
+    const text = [student.firstName, student.lastName, student.nickName, student.grade, student.schoolId||student.id, extra].join(' ').toLowerCase();
     return words.every(word => text.includes(word));
   };
 }
@@ -152,7 +152,7 @@ const StudioModel = (() => {
     if(custom?.design){
       const spec=ItemDesigner.recipe(custom.design);
       const piece=make(spec.kind,x,y,rotation);
-      return Object.assign(piece,{label:custom.label,art:spec.art,width:spec.width,height:spec.height,
+      return Object.assign(piece,{designId:custom.type,label:custom.label,art:spec.art,width:spec.width,height:spec.height,
         x:x-spec.width/2,y:y-spec.height/2,capacity:piece.type==='table'?spec.capacity:0});
     }
     const [label,width,height]=furniture(kind) || [objectLabel(kind),180,112];

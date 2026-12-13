@@ -15,7 +15,7 @@ function studentMetaText(student) {
   const full = studentFullName(student);
   if (student.nickName && full && full !== student.nickName) details.push(`Name: ${full}`);
   details.push(`Grade: ${student.grade || '-'}`);
-  details.push(`ID: ${student.id || '-'}`);
+  details.push(`ID: ${student.schoolId || student.id || '-'}`);
   return details.join(' · ');
 }
 

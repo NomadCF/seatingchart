@@ -1,3 +1,53 @@
+## 10.0.0 - 2026-12-13
+
+Bring room scheduling, design tools, daily teaching, enrollment and recovery into the classroom workflow. Keep the single-file offline build.
+
+- Edit individual parts, import PNG or JPEG layers, choose materials and update linked artwork.
+- Reuse a room across periods and set weekday schedules with date exceptions.
+- Review student enrollment, seating access, partner rotations, desk labels and substitute lists.
+- Verify encrypted copies and compare changed sections before restoring.
+- Expand automated geometry checks across classroom screens, settings, popups and dialog shells.
+
+## 9.9.0 - 2026-12-13
+
+Reject ambiguous class and student keys before import. Exercise encrypted migration and offline recovery.
+
+## 9.8.0 - 2026-12-13
+
+Correct search, save status, dashboard and small-screen controls. Add automated screen, settings and dialog geometry checks.
+
+## 9.7.0 - 2026-12-13
+
+Rotate classroom jobs and partners, display a name and print desk labels or a substitute list with opt-in substitute notes.
+
+## 9.6.0 - 2026-12-13
+
+Review potential blocked sightlines, door and walkway overlaps and scaled distances without moving students.
+
+## 9.5.0 - 2026-12-13
+
+Review withdrawal impact, archive or restore a student, and keep protected notes linked across absences. Optional profile photos stay in the session.
+
+## 9.4.0 - 2026-12-13
+
+Compare verified encrypted recovery versions with the open planner. Record suggestion decisions and show current editing access.
+
+## 9.3.0 - 2026-12-13
+
+Use a named room across periods. Add weekday bells, date overrides, closures and deliberate class switching.
+
+## 9.2.0 - 2026-12-13
+
+Add freehand shapes, mirroring, alignment, design undo and redo and cross-class design copying.
+
+## 9.1.0 - 2026-12-13
+
+Keep roster imports linked by school number and retire keys after removal so returning numbers cannot inherit old records.
+
+## 9.0.1 - 2026-12-13
+
+Separate school numbers from stable record links. Strip room history and guest notes. Respect shared room reservations and retain custom designs.
+
 ## 9.0.0 - 2026-12-13
 
 Add district deployment settings, printable roll call, accessible controls and shared validation for the room draft and editor.

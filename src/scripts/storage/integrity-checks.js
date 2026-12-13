@@ -58,7 +58,7 @@
       const students = cls.students || [];
       const ids = new Set(students.map(s => String(s.id || '')));
       const names = new Set();
-      const duplicateIds = students.map(s => String(s.id || '')).filter((id, idx, arr) => id && arr.indexOf(id) !== idx);
+      const duplicateIds = students.map(s => String(s.schoolId || s.id || '')).filter((id, idx, arr) => id && arr.indexOf(id) !== idx);
       if (duplicateIds.length) findings.push({ kind:'warn', text:`${cls.name || 'Class'} has duplicate student IDs: ${Array.from(new Set(duplicateIds)).join(', ')}.` });
       students.forEach(s => { const name = studentFullName(s).trim().toLowerCase(); if (name && names.has(name)) findings.push({ kind:'warn', text:`${cls.name || 'Class'} may have duplicate student name: ${studentFullName(s)}.` }); names.add(name); });
       Object.entries(cls.cells || {}).forEach(([key, cell]) => { if (cell.assignedStudentId && !ids.has(String(cell.assignedStudentId))) findings.push({ kind:'bad', text:`${cls.name || 'Class'} seat ${key} references a missing student (${cell.assignedStudentId}).` }); });

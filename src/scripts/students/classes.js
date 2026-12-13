@@ -72,6 +72,8 @@ function normalizeClassRecord(record, index = 0) {
     })) : [],
     requirementPresets: Array.isArray(cls.requirementPresets) ? cls.requirementPresets.map(normalizeRequirementPreset) : [],
     ruleOverrides: Array.isArray(cls.ruleOverrides) ? cls.ruleOverrides.map(normalizeRuleOverride).filter(item => item.id) : [],
+    retiredKeys:Array.from(new Set((Array.isArray(cls.retiredKeys)?cls.retiredKeys:[]).map(String))),
+    bell:BellSchedule.normalize(cls.bell),
     roomLink:String(cls.roomLink||'').slice(0,120),
     nextRotation:/^\d{4}-\d{2}-\d{2}$/.test(cls.nextRotation)?cls.nextRotation:'',
     rotationDays: Number.isInteger(cls.rotationDays)&&cls.rotationDays>0&&cls.rotationDays<=365?cls.rotationDays:0,
@@ -294,7 +296,7 @@ function duplicateActiveClass() {
   if (!cls) return;
   const copy = normalizeClassRecord(deepClone(cls));
   copy.id = uid('class');
-  Object.assign(copy,{roomLink:'',nextRotation:'',rotationDays:0,rotationHistory:[],temporarySeats:null,
+  Object.assign(copy,{bell:null,roomLink:'',nextRotation:'',rotationDays:0,rotationHistory:[],temporarySeats:null,
     teamLog:[],teamReservation:null,archived:false});
   copy.name = `${cls.name} Copy`;
   copy.createdAt = new Date().toISOString();

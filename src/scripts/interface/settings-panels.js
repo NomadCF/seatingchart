@@ -10,7 +10,7 @@
     const nav = el('settingsPageNav');
     const content = document.querySelector('.settings-page-content');
     if (!nav || !content || el('settingsSearchInput')) return;
-    nav.insertAdjacentHTML('beforebegin', `<div class="settings-search-shell"><div class="settings-search-field"><label for="settingsSearchInput">Search Settings</label><input id="settingsSearchInput" type="search" autocomplete="off" placeholder="Search encryption, lock, notes, snapshots, import, print, repair..." /></div><div class="settings-mobile-page-picker"><label for="settingsMobilePageSelect">Settings page</label><select id="settingsMobilePageSelect" aria-label="Choose a Settings page"></select></div><div id="settingsSearchSummary" class="muted">Type to filter Settings sections.</div></div>`);
+    nav.insertAdjacentHTML('beforebegin', `<div class="settings-search-shell"><div class="settings-search-field"><label for="settingsSearchInput">Search Settings</label><input id="settingsSearchInput" type="search" autocomplete="off" placeholder="Try “password” or “print”" /></div><div class="settings-mobile-page-picker"><label for="settingsMobilePageSelect">Settings page</label><select id="settingsMobilePageSelect" aria-label="Choose a Settings page"></select></div><div id="settingsSearchSummary" class="muted">Type to filter Settings sections.</div></div>`);
     const aboutTab = el('settingsPageAboutBtn');
     const tabs = [
       ['privacy','Privacy Views','Teacher, substitute, student, admin, and initials-only display modes.'],

@@ -1,4 +1,4 @@
-# Classroom Seating Planner · 9.0.0
+# Classroom Seating Planner · 10.0.0
 
 Open the [hosted planner](https://nomadcf.github.io/seatingchart/) or download the [portable HTML file](../dist/Classroom-Seating-Planner.html) and open it in a current desktop browser. The portable build works offline for local tasks. A downloaded copy has its own browser storage. Before moving a real class from the hosted site, make an encrypted backup there, then use **Open save or backup** on the welcome screen. Keep the original backup. Older versions do not know about the new furniture fields.
 
@@ -21,14 +21,30 @@ Open **My classrooms → Data & recovery** even when disconnected. The active Dr
 
 The planner keeps up to two earlier confirmed versions per file when storage permits. Pending edits take priority. Protect your own backups. **Delete** removes all local recovery versions for an inactive file after a second confirmation. **Clear Local Data** also removes pending edits and dashboard preferences. Neither operation removes the file from Google Drive.
 
+Choose a recovery version, enter its password and select **Compare with open planner**. The comparison verifies the backup before listing differences in class settings, students, room layout, rules, team activity and protected note data. It reports changed sections without displaying note text. Changes in encryption can flag protected data even if the text is unchanged. Comparison leaves the open class in place.
+
 ## Periods & schedules
+
+Open **My classrooms → Periods & schedules → Rooms & bell times**. Enter the weekly start times for the open class and choose **Save week**. Leave nonmeeting days blank. For a special schedule, pick the date, select **Show day**, enter the new time and choose **Set exception**. A blank exception cancels that class for the day. **Use weekly time** removes the exception. Select a period in the day list to switch. The planner waits for your selection so it won't interrupt a lesson.
+
+To use one physical room across periods, open an unlinked class, enter a room name and choose **Save current room and link**. The room stays in the planner's saved rooms. Select that room and **Create in room** to start a new class without copying the roster. Linked periods share changes made in Room designer. Check other periods before removing desks. A desk occupied in another linked period must be cleared there first. To keep a separate layout, select **Unlink this period**.
 
 - Choose **My classrooms → Periods & schedules → Create linked period** for another class in the same physical room. Room designer changes follow linked active periods within this file. Rosters and seating stay separate. Clear occupied desks in the affected periods before removing them.
 - Choose **Start new year** for an independent room with an empty roster. Import the new roster first. **Copy matching needs** replaces requirements for matching student IDs and names, leaving room zones and notes behind.
 - Start **Temporary seating** before moving students. Regular seats return after the selected day. Choose **Keep current seats instead** to make the temporary positions permanent.
 - **Save schedule** sets a rotation interval in calendar days. Checks run while the class is open, visible and idle. End attendance and temporary seating first. For Drive files, enable **Work together**. The planner favors seats used less often over the last 12 rounds and keeps locked seats.
 
+## Student profiles and withdrawal
+
+Correct the **ID** under **Students → Edit**. Attendance, notes and seat history use the student's original record key. Check school numbers before importing. For reconciliation, an explicit number takes priority over a name. Review duplicate rows and names before accepting any missing-student list.
+
+Save edits before opening **Profile & enrollment**. Optional photos are temporary previews on this device. Reloading the record clears the photo. The photo is excluded from saved and shared files.
+
+**Withdraw** retains an archived record in the planner. **Remove from roster** skips the archive. Both require a second click. They clear current seating and links, but earlier saves, activity, separately protected notes and snapshots can retain information. To restore, choose **Periods & schedules → Withdrawn students**. Check the student's needs, group membership and seat afterward.
+
 ## Team activity
+
+**Accept** and **Decline** record the team's decision on a suggestion. Apply any agreed seating or room changes separately. The access line shows which actions the current session allows. Save to Drive so other editors can receive the update.
 
 Open **Print & share → Team activity** to post a comment or suggestion, resolve a discussion, or undo a seat change that still matches the recorded move. Reserve the room for ten minutes during a redesign. Save to Drive so other editors receive the reservation. A reservation depends on each editor receiving the update. For simultaneous changes, review conflicts before saving. Older clients and external file replacements can bypass these checks.
 
@@ -59,6 +75,12 @@ If **Create a Safer Save File?** appears, you can check **Don’t remind me agai
 
 **Missing a file?** Check the Google account and ask the owner to verify Drive access. Try **Missing a shared classroom?** with the Drive link. The planner can only see files Google has authorized for it. A link alone cannot grant that access. Some files require Google Picker, which needs a [configured browser key](OAUTH_DEPLOYMENT.md). Keep the original shared file for editing. A downloaded copy has its own history.
 
+
+## Daily classroom
+
+From **Teaching tools → Daily classroom**, check the students present and enter classroom jobs separated by commas. Choose **Next round** for new partners and jobs. With an odd number, one student works independently each round. The daily starting round changes with the date. Preview rounds and custom job text last until you close the dialog. Check pairs against student needs before using them.
+
+Choose **Show name** to spotlight a student. Check the projected screen before closing it. **Desk labels** print display names and seat numbers. **Substitute list** includes substitute notes only if selected. Both are unencrypted printouts. Review the preview and collect printed copies.
 
 ## Daily tasks
 
@@ -98,9 +120,15 @@ Choose **Room designer → Item designer**. If the side panel shows a selected i
 5. Choose **Save & place**, then tap the room. To place more copies, find the item under **Custom items**. **Save as new design** adds a reusable design without placing it.
 6. Select an existing object and choose **Customize item → Apply to item** to update that instance. Unlock it first if necessary. To change future copies, open **Item designer**, choose a saved design and select **Update saved design**. Deleting a design leaves placed items intact.
 
+Under **Edit original parts**, select a numbered part to paint, hide or reset. Add a **Freehand** layer and trace a closed shape on the preview. Select another layer to move it. You can mirror, center, align or change a layer's material. **Undo** and **Redo** work on the draft. **Add an image** accepts PNG and JPEG files up to 3 MB and reduces them to a 96 × 96 pixel layer. Imported artwork is saved with the room.
+
+Use **Saved designs** to copy an item from another class. By default, updating a design affects future placements. Select **Also update linked artwork** to repaint existing linked copies in this room while keeping dimensions and seating. Only new placements linked to a design offer this option. Individually customized items stay independent.
+
 Saved designs belong to the class and travel with its encrypted save. Use a different name when making a variant. Avoid student information in item labels or artwork. Older clients may discard the new artwork when saving. Update everyone before sharing a file.
 
 ## Review and repair seating
+
+In **Review → Preview repairs & alternatives**, expand **Room access & sightlines**. The planner checks lines from desk centers toward the first board or the midpoint of the front wall. It flags potential obstructions from walls, cabinets and shelves and checks overlap with doors, accessibility areas and walkways. Enable room measurements to estimate distances. Furniture height and actual passage width require an in-person check.
 
 From the chart, select a student and choose **Alternatives**, or select **Review → Preview repairs & alternatives**. The panel shows current seat information and up to three eligible open places. It ranks fewer rule warnings first, then fewer repeats across previous rotations. Review the proposed move before applying it.
 

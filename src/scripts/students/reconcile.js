@@ -21,24 +21,11 @@
         rejectedRows.push({ rowNumber: rowIndex + 2, reason: 'No recognized name or student ID.', ...source });
         return;
       }
-      incoming.push(normalizeStudent({ ...values, id: values.id || undefined }));
+      incoming.push(Object.defineProperty(normalizeStudent(values),'hasNumber',{value:!!values.id}));
     });
     if (!incoming.length) throw new Error('No usable student rows were found after validation.');
-    const existingById = new Map(state.students.map(student => [String(student.id),student]));
-    const nameKey = student => `${String(student.firstName||'').trim().toLowerCase()}|${String(student.lastName||'').trim().toLowerCase()}`;
-    const existingByName = new Map(state.students.map(student => [nameKey(student),student]));
-    const seenIncoming = new Set(); const matched=[]; const added=[]; const duplicates=[];
-    incoming.forEach(item => {
-      const key = item.id && existingById.has(String(item.id)) ? `id:${item.id}` : `name:${nameKey(item)}`;
-      if (seenIncoming.has(key)) { duplicates.push(item); return; }
-      seenIncoming.add(key);
-      const existing = existingById.get(String(item.id)) || existingByName.get(nameKey(item));
-      if (existing) matched.push({ existing, incoming:item, changed: ['firstName','lastName','nickName','grade'].some(field => String(existing[field]||'') !== String(item[field]||'')) });
-      else added.push(item);
-    });
+    const {matched,added,duplicates,missing}=compareEnrollment(incoming,'CSV');
     duplicates.forEach((student, indexValue) => rejectedRows.push({ rowNumber: '', reason: 'Duplicate incoming student record.', firstName: student.firstName, lastName: student.lastName, studentId: student.id, duplicateNumber: indexValue + 1 }));
-    const matchedIds = new Set(matched.map(item => String(item.existing.id)));
-    const missing = state.students.filter(student => !matchedIds.has(String(student.id)));
     return { headers, incoming, matched, added, missing, duplicates, rejectedRows };
   }
 
@@ -87,14 +74,6 @@
     }
   }
 
-  function cleanupStudentReferences(studentId) {
-    const id = String(studentId);
-    state.groups.forEach(group => group.studentIds = (group.studentIds || []).filter(value => String(value) !== id));
-    state.zones.forEach(zone => zone.studentIds = (zone.studentIds || []).filter(value => String(value) !== id));
-    Object.values(state.cells || {}).forEach(cell => { if (String(cell.assignedStudentId || '') === id) { cell.assignedStudentId = null; cell.manual = false; } });
-    (state.freeformLayout?.objects || []).forEach(obj => { if (String(obj.assignedStudentId || '') === id) { obj.assignedStudentId = null; obj.manual = false; obj.locked = false; } });
-  }
-
   function applyRosterReconcile() {
     if (!reconcileDraft) return;
     pushUndoSnapshot('Before roster reconciliation');
@@ -103,15 +82,15 @@
       reconcileDraft.matched.forEach(({existing,incoming}) => {
         const requirements = existing.requirements;
         const notes = { notesPrivate:existing.notesPrivate,notesSubstitute:existing.notesSubstitute,notesPublic:existing.notesPublic,noteCategories:existing.noteCategories };
-        Object.assign(existing, incoming, { id: existing.id });
+        Object.assign(existing, incoming, { id: existing.id, schoolId: existing.schoolId??existing.id });
         if (preserveNotes) Object.assign(existing, notes, { requirements });
       });
     }
-    if (el('reconcileAddNew')?.checked) state.students.push(...reconcileDraft.added.map(normalizeStudent));
+    if (el('reconcileAddNew')?.checked) reconcileDraft.added.forEach(enrollRecord);
     if (el('reconcileArchiveMissing')?.checked) {
       const missingIds = new Set(reconcileDraft.missing.map(item => String(item.id)));
       state.rosterArchive = [...(state.rosterArchive || []), ...reconcileDraft.missing.map(item => ({ ...deepClone(item), archived: true }))];
-      reconcileDraft.missing.forEach(item => cleanupStudentReferences(item.id));
+      reconcileDraft.missing.forEach(item => unlinkEnrollment(item.id));
       state.students = state.students.filter(item => !missingIds.has(String(item.id)));
     }
     cleanupInvalidAssignmentsAndAnchors(); renderAll(); el('rosterReconcileModal')?.classList.remove('show'); setLiveStatusMessage(`Roster reconciled: ${reconcileDraft.matched.length} matched, ${reconcileDraft.added.length} new, ${el('reconcileArchiveMissing')?.checked ? reconcileDraft.missing.length : 0} archived.`); reconcileDraft = null;

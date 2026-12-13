@@ -22,13 +22,22 @@
     guard();
     const item=edit?get(inspected):null;
     if(item)locked(current());
-    ItemDesigner.open({item,guard,refresh:type=>{
+    ItemDesigner.open({item,guard,updateArtwork:(source,design)=>{
+      const copy=E.fresh(),matches=copy.objects.filter(o=>o.designId===source);
+      if(!matches.length)throw Error('No linked items in this room.');
+      for(const o of matches){
+        locked(E.linked(copy,o));
+        if((o.type==='table'&&o.shape==='round'?'round':o.type)!==design.kind)throw Error('Keep the same behavior when updating linked items.');
+        o.art=deepClone(design.art);
+      }
+      E.commit(copy,'Update linked artwork',true);room=E.fresh();
+    },refresh:type=>{
       select(null);armed=type;render();if(type)notify('Tap the floor to place your item.');
     },apply:(draft,label)=>{
       const copy=E.fresh(),o=copy.objects.find(v=>v.id===item.id);
       if(!o)throw Error('The item changed. Reopen the designer.');
       locked(E.linked(copy,o));
-      E.resizeAround(o,draft.width,draft.height);o.label=label;o.art=draft.art;
+      E.resizeAround(o,draft.width,draft.height);o.label=label;o.art=draft.art;delete o.designId;
       if(o.type==='table')E.table(copy,o,draft.capacity);
       if(!StudioModel.constrain(E.linked(copy,o),copy.canvas))throw Error('Choose a smaller size or enlarge the room.');
       E.commit(copy,'Customize room item',true);room=E.fresh();select(get(o.id));render();

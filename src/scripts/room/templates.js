@@ -11,9 +11,11 @@ function closeRoomTemplateModal() {
 
 function roomOnlyFreeformLayout(layout = null) {
   const cleaned = normalizeFreeformLayout(layout);
+  cleaned.roomHistory=[];
+  cleaned.activityLayouts=cleaned.testingMode=cleaned.stationRotations=null;
   cleaned.objects = (cleaned.objects || []).map((obj, index) => ({
     ...normalizeFreeformObject(obj, index),
-    assignedStudentId: null,
+    comment:'',assignedStudentId: null,
     manual: false,
     locked: false,
     anchorGroupIds: [],
@@ -57,24 +59,29 @@ function applyRoomTemplate(templateId) {
   if (eyeModeBlocksRoomEditing()) return blockEyeModeAction('room');
   const template = (state.roomTemplates || []).find(item => item.id === templateId);
   if (!template) return;
+  const layout=roomOnlyFreeformLayout(template.freeformLayout);
+  try { ClassroomTeam.assertFree();ClassPeriods.validate(layout); }
+  catch(e){setLiveStatusMessage(e.message);return;}
   pushUndoSnapshot('Before applying room template');
   state.rows = template.rows;
   state.cols = template.cols;
   state.layoutMode = template.layoutMode === 'freeform' ? 'freeform' : 'grid';
-  state.customObjects = deepClone(template.customObjects || []);
+  state.customObjects = [...new Map([...deepClone(template.customObjects||[]),...state.customObjects].map(o=>[o.type,o])).values()];
   state.zones = deepClone(template.zones || []);
   state.cells = normalizeCellsRecord(template.cells || {});
-  state.freeformLayout = roomOnlyFreeformLayout(template.freeformLayout);
+  state.freeformLayout = layout;
   Object.values(state.cells).forEach(cell => { cell.assignedStudentId = null; cell.manual = false; cell.anchorGroupIds = []; });
   state.groups.forEach(group => group.anchorSeats = []);
   resetFreeformGeometryCache();
   ensureGrid();
+  ClassPeriods.publish();
   renderAll();
   closeRoomTemplateModal();
   setLiveStatusMessage(`Applied room template: ${template.name}.`);
 }
 
 function deleteRoomTemplate(templateId) {
+  if(state.classes.some(c=>c.roomLink===templateId)){setLiveStatusMessage('Unlink periods before deleting their room.');return;}
   state.roomTemplates = (state.roomTemplates || []).filter(item => item.id !== templateId);
   renderRoomTemplateList();
 }

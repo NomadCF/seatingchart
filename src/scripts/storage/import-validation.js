@@ -187,8 +187,12 @@ function assertSupportedClassRecord(record, sourceLabel = 'class record') {
   if (!record.freeformLayout || typeof record.freeformLayout !== 'object' || Array.isArray(record.freeformLayout)) throw unsupportedFormatError(sourceLabel, 'freeformLayout must be a current layout object.');
   if (!record.chartMeta || typeof record.chartMeta !== 'object' || Array.isArray(record.chartMeta)) throw unsupportedFormatError(sourceLabel, 'chartMeta must be an object.');
   if (!record.todaySession || typeof record.todaySession !== 'object' || Array.isArray(record.todaySession)) throw unsupportedFormatError(sourceLabel, 'todaySession must be an object.');
+  const internalKeys=new Set();
   record.students.forEach((student, index) => {
     if (!student || typeof student !== 'object' || Array.isArray(student) || !String(student.id || '').trim()) throw unsupportedFormatError(sourceLabel, `Student ${index + 1} is missing a current student record and ID.`);
+    const key=String(student.id).trim();
+    if(internalKeys.has(key))throw unsupportedFormatError(sourceLabel,'Duplicate internal student key. Restore a previous copy.');
+    internalKeys.add(key);
   });
   return record;
 }
@@ -291,6 +295,7 @@ function assertSupportedSaveDocument(document, sourceLabel = 'save or backup') {
   if (!document.preferences || typeof document.preferences !== 'object' || Array.isArray(document.preferences)) throw unsupportedFormatError(sourceLabel, 'preferences must be an object.');
   if (!document.saveIdentity || typeof document.saveIdentity !== 'object' || Array.isArray(document.saveIdentity)) throw unsupportedFormatError(sourceLabel, 'saveIdentity must be an object.');
   assertRequiredSupportedFields(document.saveIdentity, ['saveId','revisionNumber','parentRevision','deviceId','createdAt','modifiedAt','contentHash'], `${sourceLabel} saveIdentity`);
+  if(new Set(document.classes.map(c=>String(c?.id).trim())).size!==document.classes.length)throw unsupportedFormatError(sourceLabel,'Duplicate classroom key.');
   document.classes.forEach((cls, classIndex) => {
     assertSupportedClassRecord(cls, `${sourceLabel}, class ${classIndex + 1}`);
     cls.snapshots.forEach((snapshot, snapshotIndex) => assertSupportedClassSnapshot(snapshot, `${sourceLabel}, class ${classIndex + 1}, snapshot ${snapshotIndex + 1}`));
