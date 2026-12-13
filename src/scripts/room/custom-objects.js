@@ -9,7 +9,7 @@ function normalizeCustomObject(item) {
   let type = String(item?.type || '').trim().toLowerCase();
   if (!type.startsWith('custom-')) type = `custom-${slugifyCustomObjectName(label)}`;
   type = type.replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').slice(0, 42);
-  return { type, label };
+  return { type, label, ...(item.design?{design:ItemDesigner.recipe(item.design)}:{}) };
 }
 
 function isCustomCellType(type) {

@@ -1,3 +1,27 @@
+## 9.0.0 - 2026-12-13
+
+Add district deployment settings, printable roll call, accessible controls and shared validation for the room draft and editor.
+
+## 8.9.0 - 2026-12-13
+
+Preview targeted seating repairs, group shuffles and three alternatives before applying changes.
+
+## 8.8.0 - 2026-12-13
+
+Design reusable layered furniture, customize placed objects, and open full student details from seating needs.
+
+## 8.7.0 - 2026-12-13
+
+Search discussions, compare seat changes, review incoming suggestions and update separately encrypted notes.
+
+## 8.6.0 - 2026-12-13
+
+Find, verify and download encrypted Drive recovery files offline. Guard linked saves after account changes.
+
+## 8.5.1 - 2026-12-13
+
+Remove old room history from shared and new-year copies, isolate duplicate classes, honor linked room reservations and clear local recovery records.
+
 ## 8.5.0 - 2026-12-13
 
 Link class periods to one room, start a clean school year, schedule rotations and restore temporary seating.

@@ -6,7 +6,7 @@
   <meta name="license" content="MIT License" />
   <meta name="spdx-license-identifier" content="MIT" />
   <meta name="copyright" content="Copyright (c) 2026 Chris L. Franklin" />
-  <meta name="app-version" content="8.5.0" />
+  <meta name="app-version" content="9.0.0" />
   <meta name="description" content="Create a seating chart, design your classroom, assign students to desks and tables, and plan groups and daily activities." />
   <meta name="build-channel" content="Classroom edition" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -5972,7 +5972,7 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
 #confirmReminderRow[hidden] {display:none!important}
 #confirmReminderRow:not([hidden]) { display:flex; align-items:center; gap:9px; margin:16px 0; cursor:pointer; }
 #confirmReminderRow input { width:auto; }
-#studentEditModal.needs-only .modal-body > :not(.student-requirements-card,.button-row) { display:none; }
+#studentEditModal.needs-only .modal-body > :not(.student-requirements-card,.button-row,.student-overview) { display:none; }
 #studentEditModal.needs-only .modal { max-width:720px; }
 #studentEditModal.needs-only .student-requirements-card { margin:0; }
 #studentEditModal.needs-only .button-row { position:sticky; bottom:0; padding:10px 0; background:var(--panel,white); z-index:1; }
@@ -6008,6 +6008,48 @@ body.cp-detail .v4-workflow-shell {display:none!important}
   #guidedLessonPopover .guided-learning-shortcuts{display:none}
   #guidedLessonPopover .guided-learning-actions button { padding-inline:7px; }
   #guidedLessonPopover .guided-learning-actions-right { margin-left:auto; }
+}
+
+#itemStudio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.15fr);gap:16px;margin-bottom:12px}
+#itemStudio>div{background:white;border:1px solid #cbd9e7;border-radius:14px;padding:14px;min-width:0}
+#itemStudio input:not([type=checkbox],[type=color]),#itemStudio select{width:100%}
+#itemStudio fieldset{border:0;padding:0;min-inline-size:0}
+#itemStudio .itemPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+#itemStudio [hidden]{display:none!important}
+#itemStudio label{font-size:13px;color:#264863}
+#itemCanvas{display:block;width:100%;height:260px;touch-action:none;border-radius:10px;background:radial-gradient(#b6c8dc 1px,transparent 1px) 0 0/16px 16px,#eff5fa}
+#itemCanvas [data-layer]{cursor:grab}
+#itemStudio input[type=color]{padding:3px;width:55px;min-height:36px}
+.student-overview{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+@media(max-width:820px){
+  #itemStudio{grid-template-columns:1fr}
+  #itemCanvas{height:180px}
+  #itemStudio>div:nth-child(2){grid-row:1}
+}
+#classroomHub [hidden],#studentEditModal [hidden]{display:none!important}
+#classroomHub header{display:flex!important;justify-content:space-between!important}
+#classroomHub #itemStudio input[type=color]{height:38px}
+#classroomHub .seatChoice{margin:8px 0}
+#rollCallPrint{display:none}
+:is(#rollCallPrint,#rosterSheet) table{width:100%;border-collapse:collapse}
+:is(#rollCallPrint,#rosterSheet) :is(th,td){text-align:left;border:1px solid #a1b3c3;padding:6px;overflow-wrap:anywhere}
+#rosterSheet{overflow:auto}
+#classroomHub :focus-visible{outline:3px solid #1271b4;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#cpPaper .teamChanged{animation:none;outline:3px solid #007563}}
+@media print{
+  body:has(#rollCallPrint){display:block!important;margin:0!important;height:auto!important;overflow:visible!important}
+  body:has(#rollCallPrint)>:not(#rollCallPrint){display:none!important}
+  body #rollCallPrint{display:block!important;background:white;color:black;font:12pt Arial,sans-serif}
+  #rollCallPrint tr{break-inside:avoid}
+  #rollCallPrint thead{display:table-header-group}
+}
+@media(max-width:820px) and (min-height:600px){
+  #classroomHub:has(#itemStudio){scroll-padding-top:calc(17dvh + 103px)}
+  #classroomHub:has(#itemStudio) header{position:sticky!important;top:0;z-index:4;height:56px;padding:6px 14px}
+  #itemStudio>div:nth-child(2){position:sticky;top:56px;z-index:3;padding:6px 10px;box-shadow:0 4px 14px #1d456522}
+  #itemStudio #itemCanvas{height:17dvh}
+  #itemStudio #itemInfo{font-size:12px}
+  #itemStudio #itemInfo+p{display:none}
 }
 </style>
 </head>
@@ -7232,6 +7274,7 @@ body.cp-detail .v4-workflow-shell {display:none!important}
         <button id="closeStudentEditBtn" class="tiny secondary" type="button">Close</button>
       </div>
       <div class="modal-body">
+        <div class="student-overview"><div id="studentOverview"></div><button class="secondary" type="button" id="showStudentDetails">Full student details</button></div>
         <input id="editStudentOriginalId" type="hidden" />
         <div class="row">
           <div class="field"><label for="editFirstName">First Name</label><input id="editFirstName" autocomplete="off" /></div>
@@ -7290,6 +7333,7 @@ body.cp-detail .v4-workflow-shell {display:none!important}
       </div>
       <div class="modal-body">
         <div id="notesEditorContextHint" class="hint">Add notes and choose a visibility category.</div>
+        <p class="hint">Private notes stay off ordinary printouts. Anyone who unlocks this file can read these notes. For separate encryption use Protected notes in Team activity.</p>
         <div id="notesEditorList" class="note-editor-list"></div>
         <div class="note-editor-add-card">
           <div class="field">
@@ -7823,12 +7867,13 @@ body.cp-detail .v4-workflow-shell {display:none!important}
 const APP_CONFIG = Object.freeze({
   name: 'Classroom Seating Planner',
   shortName: 'Seating Planner',
-  version: '8.5.0',
+  version: '9.0.0',
   copyrightHolder: 'Chris L. Franklin',
   copyrightYear: '2026',
   releaseDate: '2026-12-13',
   releaseDateDisplay: 'December 13, 2026',
-  buildDate: '2026-12-13T17:10:00Z',
+  buildDate: '2026-12-13T17:35:00Z',
+  district: Object.freeze({name:'',allowAnalytics:true,rosterPrint:true,rotationDays:7,reviewAfterDays:90,recoveryVersions:2}),
   commit: 'local',
   environment: 'production',
   dataSchemaVersion: 13,
@@ -8127,6 +8172,12 @@ const RELEASE_HISTORY = [
     date: APP_LAST_UPDATED,
     title: 'One classroom',
     current: true,
+    changes: ['Item designer, seating previews, protected note editing, offline recovery and roll call.']
+  },
+  {
+    version:'8.5.0',
+    date:'December 13, 2026',
+    title:'Linked periods',
     changes: ["Link class periods to one room, start a clean school year, schedule rotations and restore temporary seating."]
   },
   {
@@ -8730,7 +8781,7 @@ const PLANNER_STORAGE_KEY_PREFIXES = Object.freeze([
 
 function isPlannerStorageKey(key) {
   const value = String(key || '');
-  return PLANNER_STORAGE_KEY_PREFIXES.some(prefix => value.startsWith(prefix));
+  return value==='planner-home-v1'||PLANNER_STORAGE_KEY_PREFIXES.some(prefix => value.startsWith(prefix));
 }
 
 function clearPlannerWebStorage(storageName) {
@@ -10730,7 +10781,7 @@ function normalizeCustomObject(item) {
   let type = String(item?.type || '').trim().toLowerCase();
   if (!type.startsWith('custom-')) type = `custom-${slugifyCustomObjectName(label)}`;
   type = type.replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').slice(0, 42);
-  return { type, label };
+  return { type, label, ...(item.design?{design:ItemDesigner.recipe(item.design)}:{}) };
 }
 
 function isCustomCellType(type) {
@@ -11123,6 +11174,7 @@ function normalizeFreeformObject(object, index = 0) {
   const type = source.type || 'seat';
   const isSeat = type === 'seat';
   return {
+    ...(source.art?{art:ItemDesigner.art(source.art)}:{}),
     id: source.id || uid('freeform-object'),
     cellKey: source.cellKey ? String(source.cellKey) : '',
     tableRef: type!=='table' && source.tableRef ? String(source.tableRef) : '',
@@ -14317,6 +14369,8 @@ function duplicateActiveClass() {
   if (!cls) return;
   const copy = normalizeClassRecord(deepClone(cls));
   copy.id = uid('class');
+  Object.assign(copy,{roomLink:'',nextRotation:'',rotationDays:0,rotationHistory:[],temporarySeats:null,
+    teamLog:[],teamReservation:null,archived:false});
   copy.name = `${cls.name} Copy`;
   copy.createdAt = new Date().toISOString();
   copy.updatedAt = new Date().toISOString();
@@ -18527,7 +18581,7 @@ let googleAnalyticsLoadPromise = null;
 let googleAnalyticsConfigured = false;
 
 function googleAnalyticsEnabled() {
-  return safeStorageGet('localStorage', GOOGLE_ANALYTICS_DISABLED_STORAGE_KEY) !== 'true';
+  return APP_CONFIG.district.allowAnalytics && safeStorageGet('localStorage', GOOGLE_ANALYTICS_DISABLED_STORAGE_KEY) !== 'true';
 }
 
 function googleAnalyticsRuntimeSupported() {
@@ -18540,6 +18594,7 @@ function updateGoogleAnalyticsStatus(message = '') {
   const status = el('googleAnalyticsSettingsStatus');
   const enabled = googleAnalyticsEnabled();
   const checkbox = el('settingGoogleAnalyticsEnabled');
+  if(checkbox)checkbox.disabled=!APP_CONFIG.district.allowAnalytics;
   if (checkbox && checkbox.checked !== enabled) checkbox.checked = enabled;
   if (!status) return;
   if (message) { status.textContent = message; return; }
@@ -18594,7 +18649,7 @@ async function initializeGoogleAnalytics() {
 }
 
 function setGoogleAnalyticsEnabled(enabled, options = {}) {
-  const next = !!enabled;
+  const next = APP_CONFIG.district.allowAnalytics && !!enabled;
   const persisted = next
     ? safeStorageRemove('localStorage', GOOGLE_ANALYTICS_DISABLED_STORAGE_KEY)
     : safeStorageSet('localStorage', GOOGLE_ANALYTICS_DISABLED_STORAGE_KEY, 'true');
@@ -18732,6 +18787,7 @@ async function googleDriveFetch(url, options = {}, interactive = true) {
     uiState.googleDriveTokenExpiresAt = 0;
     clearGoogleDriveTokenSession();
     token = await ensureGoogleDriveToken(true);
+    if(!['GET','HEAD'].includes((options.method||'GET').toUpperCase()))throw Error('Drive sign-in changed. Review the account and retry the save.');
     response = await send();
   }
   if (!response.ok) {
@@ -18934,12 +18990,14 @@ async function writeGoogleDriveSaveFile(options = {}) {
     updateGoogleDriveStatus('Saving encrypted copy to Google Drive...');
     await ensureGoogleDriveToken(reason !== 'auto');
     const cfg = googleDriveConfig();
+    if(!cfg.fileId&&!uiState.googleDriveUser)await SharedDriveCollaborationV64.fetchCurrentDriveUser(false);
     const folderId = cfg.fileId ? cfg.folderId : await ensureGoogleDriveAppFolder();
     let expected = options.expectedChecksum || cfg.remoteMd5;
     const guarded = DrivePollingV66.isLive() || reason === 'auto' || pageSettings().googleDriveConflictPolicy !== 'overwrite';
     if (!guarded && !options.expectedChecksum) expected = '';
     SharedDriveCollaborationV64.assertCanWriteCurrentDriveFile();
     if (cfg.fileId) {
+      await DriveRecovery.guardAccount(cfg.fileId);
       lease = await DriveRecovery.claim(cfg.fileId);
       if (cfg.fileId !== googleDriveConfig().fileId || uiState.pageLocked || !autosaveRequestStillCurrent(options)) return false;
     }
@@ -19348,6 +19406,8 @@ async function openDriveDocument(file, options) {
   } catch {
     throw Error('Local changes could not be combined safely. Use My classrooms → Download recovery and open that backup with its original password. Your pending edits remain on this device.');
   }
+  if(recovery)await DriveRecovery.guardAccount(file.id);
+  else if(!uiState.googleDriveUser)await SharedDriveCollaborationV64.fetchCurrentDriveUser(false);
   const latest = await driveFileInfo(file.id);
   if (file.md5Checksum !== latest.md5Checksum) throw new Error('The classroom changed while opening. Open it again.');
   file = latest;
@@ -20298,6 +20358,19 @@ function openStudentEditModal(studentId, {needsOnly = false} = {}) {
   const modal = el('studentEditModal');
   modal.classList.toggle('needs-only', needsOnly);
   modal.dataset.classId = state.activeClassId;
+  const places=ClassroomEngine.seats(state.freeformLayout);
+  const index=places.findIndex(o=>o.assignedStudentId===studentId);
+  const teams=state.groups.filter(g=>g.studentIds.includes(studentId)).map(g=>g.name);
+  const count=(activeClassRecord().rotationHistory||[]).filter(r=>r.places.some(p=>p.student===studentId)).length;
+  el('studentOverview').textContent=[index<0?'Waiting':'Seat '+(index+1),...teams,count+' previous rotations'].join(' · ');
+  const details=el('showStudentDetails');
+  details.hidden=!needsOnly;
+  details.onclick=()=>{
+    modal.classList.remove('needs-only');details.hidden=true;
+    el('studentEditTitle').textContent='Edit '+studentDisplay(student);
+    el('saveStudentEditBtn').textContent='Save student';
+    el('editFirstName').focus();
+  };
   el('studentEditTitle').textContent = (needsOnly ? 'Seating needs · ' : 'Edit ') + studentDisplay(student);
   el('saveStudentEditBtn').textContent = needsOnly ? 'Save needs' : 'Save student';
   modal.classList.add('show');
@@ -20413,6 +20486,17 @@ function refreshSeatEditModal() {
 
 
 const HELP_GUIDE_SECTIONS = [
+  {
+    id:'designer9',category:'Classroom',title:'Item designer and classroom review',
+    keywords:'furniture custom artwork layers library resize print roll call emergency recovery verify alternatives repairs',
+    intro:'Select Room designer → Item designer. Choose a base item, set dimensions and add colored shapes. Use the numeric controls or drag layers.',
+    items:[
+      {title:'Create or edit',text:'Save & place adds a design to this class. Tap the floor. Select a placed item and choose Customize item to change just that copy. Pick a saved design and update it to change future placements.'},
+      {title:'Preview repairs & alternatives',text:'Open Review, select a student or group, and compare the suggested changes. Apply preview commits the changes. Close to leave seats unchanged.'},
+      {title:'Data & recovery',text:'Open My classrooms → Data & recovery to verify encrypted Drive copies offline. Download before deleting. Pending uploads may be your only copy.'},
+      {title:'Emergency roster',text:'Open Print & share → Emergency roster. Confirm the date and check today’s attendance and guests before printing.'}
+    ],tips:[],warnings:[],examples:[]
+  },
   {
     id:'periods',category:'Classroom',title:'My classrooms · Periods & schedules',
     keywords:'rollover year linked shared rooms school rotation temporary seating matching needs favorites archive team activity protected notes',
@@ -23265,11 +23349,14 @@ function installAutoLockActivityTracking() {
 
 function clearAllLocalData() {
   closeSettingsModal();
-  showInAppConfirm('Clear local saved chart data, snapshots, session keys, lock PIN, Presentation PIN, save prompts, dismissed hints, and local app preferences from this browser? Export first if you need a copy.', async () => {
+  showInAppConfirm('Clear local saved chart data, including unsynced Drive recovery copies, snapshots, session keys, lock PIN, Presentation PIN, save prompts, dismissed hints, and local app preferences from this browser? Export first if you need a copy.', async () => {
     uiState.browserSaveEpoch += 1;
     clearAutosaveSchedule();
     clearTimeout(uiState.pageSettingsPersistTimer);
     uiState.pageSettingsPersistTimer = null;
+    DriveRecovery.stop();
+    let failedRecovery=false;
+    try{await BrowserDataStore.recoveryRecords(true);}catch{failedRecovery=true;}
     await BrowserDataStore.removePrimarySave();
     await BrowserDataStore.removeSnapshotIndex();
     const localResult = clearPlannerWebStorage('localStorage');
@@ -23283,7 +23370,7 @@ function clearAllLocalData() {
     uiState.encryptionEnabled = false;
     uiState.linkedSaveLastSignature = currentSaveSignature();
     uiState.linkedSaveStatus = uiState.linkedSaveHandle ? uiState.linkedSaveStatus : 'No linked file selected.';
-    const blockedCount = localResult.failed.length + sessionResult.failed.length;
+    const blockedCount = Number(failedRecovery)+localResult.failed.length + sessionResult.failed.length;
     setLiveStatusMessage(blockedCount
       ? `Local browser data was cleared where permitted, but ${blockedCount} storage item${blockedCount === 1 ? '' : 's'} could not be removed. The current open chart remains in memory until you reset or reload.`
       : 'Local browser data, snapshots, saved PIN hashes, and planner preferences cleared. The current open chart remains in memory until you reset or reload.');
@@ -25958,6 +26045,30 @@ const BrowserDataStore = (() => {
     return fallback;
   }
 
+  async function recoveryRecords(clear=false) {
+    const db=await openDatabase();
+    if(!db)throw Error('Browser recovery storage is unavailable.');
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(APP_DATABASE_STORE,clear?'readwrite':'readonly');
+      const store=tx.objectStore(APP_DATABASE_STORE),rows=[];
+      const prefix='classroom-recovery:';
+      const cursor=store.openCursor(IDBKeyRange.bound(prefix,prefix+'\uffff'));
+      cursor.onsuccess=()=>{
+        const entry=cursor.result;
+        if(!entry)return;
+        if(clear)entry.delete();
+        else {
+          const {at,pending,payload,base,versions=[]}=entry.value.value;
+          rows.push({id:entry.key.slice(prefix.length),at,pending,versions:versions.map(v=>v.at),
+            size:new Blob([payload,base||'',...versions.map(v=>v.payload)]).size});
+        }
+        entry.continue();
+      };
+      tx.oncomplete=()=>resolve(rows.sort((a,b)=>b.at-a.at));
+      tx.onabort=()=>reject(Error('Recovery storage operation failed.'));
+    });
+  }
+
   async function removePrimarySave() {
     await deleteRecord(APP_PRIMARY_SAVE_KEY);
     await deleteRecord(APP_PRIMARY_SAVE_BACKUP_KEY);
@@ -26046,6 +26157,7 @@ const BrowserDataStore = (() => {
     getPrimarySaveDetailed,
     setSnapshotIndex,
     getSnapshotIndex,
+    recoveryRecords,deleteRecord,
     removePrimarySave,
     removeSnapshotIndex,
     clearDatabase,
@@ -28341,7 +28453,7 @@ const StudioModel = (() => {
   function furniture(kind){
     if(Object.hasOwn(catalog,kind))return catalog[kind];
     const custom=customObjectForType(kind);
-    return custom?[custom.label,180,112]:null;
+    return custom?[custom.label,custom.design?.width||180,custom.design?.height||112]:null;
   }
   const patterns = {row:'Row',pairs:'Pairs',pod:'Table pod',arc:'Horseshoe',circle:'Circle',banks:'Split rows'};
   const center = roomObjectCenter;
@@ -28453,6 +28565,13 @@ const StudioModel = (() => {
     return true;
   }
   function make(kind,x,y,rotation=0){
+    const custom=isCustomCellType(kind)&&customObjectForType(kind);
+    if(custom?.design){
+      const spec=ItemDesigner.recipe(custom.design);
+      const piece=make(spec.kind,x,y,rotation);
+      return Object.assign(piece,{label:custom.label,art:spec.art,width:spec.width,height:spec.height,
+        x:x-spec.width/2,y:y-spec.height/2,capacity:piece.type==='table'?spec.capacity:0});
+    }
     const [label,width,height]=furniture(kind) || [objectLabel(kind),180,112];
     const o=normalizeFreeformObject({rotation,type:kind==='round'?'table':kind,width,height,shape:kind==='round'?'round':'rect',label:kind==='seat'?'':label});
     o.x=x-width/2;o.y=y-height/2;
@@ -29224,7 +29343,9 @@ const RoomStudio = (() => {
     next.pendingLayout=false;
     if(firstDesign)next.canvas.roomArt=true;
     const destination=seating.active()?'seating':'room';
+    try{ClassroomTeam.assertFree();ClassPeriods.validate(next);}catch(error){return say(error.message);}
     pushUndoSnapshot('Before applying room draft');
+    ClassroomTeam.record(next,'Apply room draft');
     state.layoutMode='freeform';state.freeformLayout=next;state.zones=draft.zones;
     for(const o of next.objects){
       const cell=state.cells[o.cellKey];
@@ -29239,6 +29360,7 @@ const RoomStudio = (() => {
     window.ActivityLayoutsV701.saveActive({persist:false});
     close();
     ProductExperience.setWorkflow(destination);
+    ClassPeriods.publish();
     commitFreeformLayoutChange('room-studio',{fullRender:true});
     const classId=state.activeClassId;
     if(firstDesign)requestAnimationFrame(()=>{
@@ -37149,7 +37271,7 @@ const SharedDriveCollaborationV64 = (() => {
     collaborationDocumentsEqual,
     viewerClassData,
     encryptedViewerPayload,
-    refreshCurrentUserAccess,
+    fetchCurrentDriveUser,refreshCurrentUserAccess,
     currentInterfaceMode,
     currentUserCanEdit,
     applyInterfacePolicy,
@@ -38927,7 +39049,8 @@ window.DrivePollingV66 = (() => {
     if (document.hidden || !meta.capabilities?.canEdit || !SharedDriveCollaborationV64.currentUserCanEdit('save') || now - lastBeat < 40000) return;
     const name = Array.from(uiState.googleDriveUser?.displayName || 'Editor').slice(0, 14).join('').replace(/\|/g, ' ');
     const tool = document.querySelector('.cp-rail [aria-current="page"]')?.dataset.cp?.replace('nav-', '') || document.body.dataset.workflow || 'planner';
-    const focus=el('studentEditModal')?.classList.contains('show')?'student':el('classroomHub')?'discussion':tool;
+    const seat=ClassroomEngine.seats(state.freeformLayout).findIndex(s=>s.assignedStudentId&&s.assignedStudentId===el('editStudentOriginalId')?.value);
+    const focus=el('studentEditModal')?.classList.contains('show')?(seat<0?'student':'seat '+(seat+1)):el('classroomHub')?'discussion':tool;
     changes[presenceKey] = [now, focus.slice(0, 14), name].join('|');
     try {
       await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(meta.id)}?supportsAllDrives=true&fields=id`, {
@@ -38946,6 +39069,9 @@ window.DrivePollingV66 = (() => {
     for (const cls of remote.classes) {
       const old = base.classes.find(c => c.id === cls.id);
       if (!old) { sections.add('classes'); continue; }
+      const known=new Set((old.teamLog||[]).map(e=>e.id));
+      const discussions=(cls.teamLog||[]).filter(e=>e.target&&!known.has(e.id));
+      if(discussions.length)sections.add(discussions.some(e=>e.text.startsWith('Suggestion'))?'new suggestion in Team activity':'new team comment');
       for (const [key, label] of Object.entries({ students:'student details', groups:'groups', cells:'seats', freeformLayout:'room layout', todaySession:'attendance', name:'class name', seatingPlans:'plans' })) {
         if (stableJsonStringify(old[key] ?? null) !== stableJsonStringify(cls[key] ?? null)) sections.add(label);
       }
@@ -39078,7 +39204,7 @@ window.DrivePollingV66 = (() => {
       <div class="modal drive-polling-modal"><div class="panel-header"><div><span class="v44-modal-eyebrow">Collaboration without a server</span><h2 id="drivePollingTitle">Work together in Drive</h2></div><button id="closeDrivePollingBtn" class="secondary mobile-compact-close" type="button" aria-label="Close">Close</button></div><div class="modal-body"><p id="driveTeamFile" class="hint"></p><div class="warningbox"><label class="checkline"><input type="checkbox" id="driveLiveEnabled"> Follow this classroom every 15 seconds</label>Editors share their display name and current tool in Drive metadata. Saved changes appear when you finish editing. Conflicting edits require review. Enable Drive autosave or save manually.<p id="driveTeamDetails" role="status"></p></div><section class="section"><label class="checkline"><input id="drivePollingEnabled" type="checkbox"> Use slower alerts only when collaboration is off</label><div class="field"><label for="drivePollingMinutes">Check interval</label><select id="drivePollingMinutes"><option value="2">Every 2 minutes</option><option value="5">Every 5 minutes</option><option value="10">Every 10 minutes</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option></select></div><div class="button-row"><button id="saveDrivePollingBtn" type="button">Save collaboration checks</button><button id="checkDriveNowBtn" class="secondary" type="button">Check now</button><button id="openSharedDriveFromPollingBtn" class="secondary" type="button">Open sharing manager</button></div><p id="drivePollingStatus" class="hint">Checks are disabled.</p></section><details class="section" id="driveClassCopy"><summary>Create a separate file for this class</summary>
           <p>Copy <strong id="driveCopyName"></strong> to My Drive with a new password. This includes the current roster, seat assignments, student needs, groups and room. Other classes, snapshots, archived students and room templates stay behind. You choose who to invite later.</p>
           <label>Private student notes <select id="copyNotes"><option value="omit">Leave out</option><option value="seal">Protect with a separate password</option><option value="include">Include for everyone with file access</option></select></label>
-          <div id="copySecret" hidden><p>This protects a snapshot of existing private notes. Any new notes entered later in the regular editor will be shared.</p><label>Notes password<input type="password" id="copyNotesPassword" autocomplete="new-password"></label><label>Confirm notes password<input type="password" id="copyNotesConfirm" autocomplete="new-password"></label></div>
+          <div id="copySecret" hidden><p>Edit these notes separately in Team activity → Protected notes. Any new notes entered later in the regular editor will be shared.</p><label>Notes password<input type="password" id="copyNotesPassword" autocomplete="new-password"></label><label>Confirm notes password<input type="password" id="copyNotesConfirm" autocomplete="new-password"></label></div>
           <label class="checkline"><input type="checkbox" id="copyExtra"> Include attendance, public and substitute notes, and saved seating plans</label>
           <label>New classroom password<input type="password" autocomplete="new-password" id="driveClassPassword" maxlength="256"></label>
           <label>Confirm password<input type="password" autocomplete="new-password" id="driveClassConfirm" maxlength="256"></label>
@@ -39196,12 +39322,388 @@ window.DrivePollingV66 = (() => {
 
 'use strict';
 
+// Construct the print view from a short allowlist. Never copy the student editor.
+const RollCall=(()=>{
+  const esc=escapeHtml;
+  function sheet(){
+    const day=classroomDay(),session=state.todaySession||{};
+    const today=session.active&&session.date===day;
+    const absent=new Set(today?session.absentStudentIds:[]),guests=new Set(session.guestStudentIds||[]);
+    const list=state.students.filter(s=>!s.archived&&(today||!guests.has(s.id)&&!s.todayGuest))
+      .sort((a,b)=>String(a.lastName).localeCompare(String(b.lastName))||studentDisplay(a).localeCompare(studentDisplay(b)));
+    return '<h2>'+esc(activeClassName())+' · Roll call</h2><p>'+esc(APP_CONFIG.district.name)+' '+day+' · '+list.length+
+      ' listed · '+(today?absent.size+' marked absent':'Attendance unavailable for today. Verify every entry.')+'</p>'+
+      '<table><thead><tr><th>Student</th><th>Attendance record</th><th>Accounted for</th></tr></thead><tbody>'+
+      list.map(s=>'<tr><td>'+esc(studentFullName(s)||s.nickName||'Unnamed student')+'</td><td>'+(absent.has(s.id)?'Marked absent':guests.has(s.id)?'Guest':'—')+'</td><td>☐</td></tr>').join('')+
+      '</tbody></table><p>Additional people or corrections __________________________________</p>';
+  }
+  function open(){
+    const check=()=>{
+      if(!APP_CONFIG.district.rosterPrint||uiState.visibilityMode||uiState.pageLocked||SharedDriveCollaborationV64.currentInterfaceMode('share')==='none')
+        throw Error('Roster printing unavailable.');
+    };
+    check();
+    ClassroomHome.panel('Emergency roster','<p>Check the date, marks and guests against your current roster before use. Printed names are unencrypted.</p><button data-hub="print">Print roster</button><div id="rosterSheet">'+sheet()+'</div>',()=>{
+      check();
+      const wrap=document.createElement('div');wrap.id='rollCallPrint';wrap.innerHTML=sheet();
+      document.body.append(wrap);
+      const clear=()=>wrap.remove();
+      window.addEventListener('afterprint',clear,{once:true});
+      try{window.print();}catch(e){clear();throw e;}
+    });
+  }
+  return {open,sheet};
+})();
+// Evaluate a copy using the same eligibility and rule checks as the main chart.
+const SeatReview=(()=>{
+  const esc=escapeHtml;
+  const signature=room=>stableJsonStringify([state.activeClassId,room,state.students,state.groups,state.todaySession]);
+  function open(studentId=''){
+    const E=ClassroomEngine,original=E.fresh(),before=E.seats(original),roster=seatingStudents();
+    const stamp=signature(original),alerts=E.alerts(original),fixed=s=>E.fixed(original,s);
+    const ids=new Set(roster.map(s=>s.id));
+    const assigned=new Map(before.map((s,i)=>[s.assignedStudentId,i]));
+    const waiting=roster.filter(s=>!assigned.has(s.id));
+    const affected=new Set([...waiting.map(s=>s.id),...alerts.flatMap(a=>a.studentIds)]);
+    const name=id=>esc(getStudent(id)?studentDisplay(getStudent(id)):'Waiting');
+    const number=i=>i===undefined?'Waiting':'#'+(i+1);
+    const eligible=(id,i)=>E.eligible(getStudent(id),descriptors.get(before[i].id));
+    const info=E.rules(original);
+    const descriptors=new Map(freeformObjectsSorted(before.slice()).map((s,i)=>[s.id,info[i]]));
+    let proposed=null,choices=[];
+    const node=ClassroomHome.panel('Review seating',`
+      <div class="hubBar"><button data-hub="fix">Fix only conflicts & waiting</button>
+      <select id="seatGroup" aria-label="Group to reshuffle"><option value="">Choose a group</option>${state.groups.map((g,i)=>'<option value="'+i+'">'+esc(g.name)+'</option>').join('')}</select>
+      <button class="secondary" data-hub="subset">Preview group shuffle</button></div>
+      <p>Locked places stay fixed. The repair preview keeps unaffected students in place.</p>
+      <label>Student <select id="seatPerson">${roster.map((s,i)=>'<option value="'+i+'" '+(s.id===studentId?'selected':'')+'>'+esc(studentDisplay(s))+'</option>').join('')}</select></label>
+      <div id="seatAlternatives"></div><section id="seatDiff" aria-live="polite"></section>
+      <button data-hub="apply" hidden>Apply preview</button>`,action);
+    const output=el('seatDiff'),apply=node.querySelector('[data-hub=apply]');
+    function alternatives(){
+      proposed=null;apply.hidden=true;output.textContent='';choices=[];
+      const student=roster[el('seatPerson').value],region=el('seatAlternatives');
+      if(!student){region.textContent='Add students first.';return;}
+      const id=student.id,from=assigned.get(id),current=before[from],d=current&&descriptors.get(current.id);
+      const reasons=alerts.filter(a=>a.studentIds.includes(id)).map(a=>a.message);
+      const facts=d?[d.frontRatio<=.42?'Front':d.frontRatio>.65?'Back':'Middle',d.edge?'Aisle or edge':'Interior',d.surface+' height',d.nearAda?'Accessible area':''].filter(Boolean):[];
+      region.innerHTML='<strong>'+number(from)+' · '+esc(facts.join(' · '))+'</strong><p>'+esc(reasons.join(' ')||(current?'No current rule warnings for this student.':'Choose a suitable open seat.'))+'</p>';
+      if(current&&fixed(current)){region.append('Unlock this seat to move the student.');return;}
+      const history=activeClassRecord().rotationHistory||[];
+      const candidates=before.map((s,i)=>({s,i})).filter(({s,i})=>!s.assignedStudentId&&!fixed(s)&&eligible(id,i));
+      const trials=info.map(s=>({...s}));
+      const old=trials.find(s=>s.assignedStudentId===id);
+      if(old)old.assignedStudentId=null;
+      for(const {s,i} of candidates){
+        const index=info.indexOf(descriptors.get(s.id));
+        trials[index].assignedStudentId=id;
+        const problems=evaluateCurrentRuleViolations({seats:trials,includeUnseated:false}).filter(a=>a.studentIds.includes(id));
+        trials[index].assignedStudentId=null;
+        if(problems.some(a=>a.severity==='bad'))continue;
+        const repeats=history.filter(r=>r.places.some(p=>p.student===id&&p.id===s.id)).length;
+        choices.push({i,problems,repeats});
+      }
+      choices.sort((a,b)=>a.problems.length-b.problems.length||a.repeats-b.repeats);
+      region.innerHTML+=choices.length?'<h3>Open alternatives</h3>'+choices.slice(0,3).map(({i,problems,repeats},j)=>
+        '<article class="seatChoice"><button class="secondary" data-hub="candidate" data-i="'+j+'">Preview seat '+number(i)+'</button><small>'+esc(problems.map(p=>p.message).join(' ')||'No rule warnings')+' · '+repeats+' prior rotations here</small></article>').join(''):'<p>No eligible open alternative. Review locks, capacity and required seating needs.</p>';
+    }
+    function preview(room){
+      const after=E.seats(room),result=E.alerts(room);
+      const moved=roster.map(s=>[s.id,assigned.get(s.id),after.findIndex(o=>o.assignedStudentId===s.id)]).filter(([,a,b])=>(a??-1)!==b);
+      const unsafe=moved.some(([,a,b])=>b<0||fixed(after[b])||a!==undefined&&fixed(before[a]))||
+        newRuleFindings(alerts,result).some(f=>f.severity==='bad');
+      const pending=roster.filter(s=>!after.some(o=>o.assignedStudentId===s.id));
+      output.innerHTML='<h3>Preview · '+moved.length+(moved.length===1?' change':' changes')+'</h3>'+moved.map(([id,a,b])=>'<div>'+name(id)+' · '+number(a)+' → '+(b<0?'Waiting':number(b))+'</div>').join('')+
+        '<p>Waiting · '+pending.length+' · Checks · '+alerts.length+' → '+result.length+'</p>'+result.map(f=>'<p>'+esc(f.message)+'</p>').join('')+
+        (unsafe?'<p>This preview would create a conflict or displace a student. Review the room first.</p>':'');
+      proposed=!unsafe&&moved.length?room:null;apply.hidden=!proposed;
+    }
+    function action(a,b){
+      if(a==='apply'){
+        if(!proposed||!SharedDriveCollaborationV64.currentUserCanEdit('seating')||!CrossTabCoordinator.canWrite({announce:false})||uiState.pageLocked||uiState.visibilityMode||signature(E.fresh())!==stamp)throw Error('The chart or your access changed. Reopen the preview.');
+        E.commit(proposed,'Apply seating preview');ClassroomHome.close();return;
+      }
+      const room=deepClone(original),seats=E.seats(room);
+      if(a==='candidate'){
+        const id=roster[el('seatPerson').value].id;
+        if(assigned.has(id))seats[assigned.get(id)].assignedStudentId=null;
+        seats[choices[b.dataset.i].i].assignedStudentId=id;
+      }else{
+        const group=state.groups[el('seatGroup').value];
+        if(a==='subset'&&!group)throw Error('Choose a group first.');
+        const pool=new Set([...(a==='fix'?affected:group.studentIds)].filter(id=>ids.has(id)));
+        const target=new Set();
+        for(const s of seats)if(!fixed(s)&&(!s.assignedStudentId||pool.has(s.assignedStudentId))){
+          target.add(s.id);s.assignedStudentId=null;
+        }
+        E.arrange(room,{ids:pool,target});
+      }
+      preview(room);
+    }
+    el('seatPerson').onchange=alternatives;alternatives();
+  }
+  return {open};
+})();
+// Only structured geometry is stored. No user-supplied SVG markup or references.
+const ItemDesigner=(()=>{
+  const shapes=['Rectangle','Ellipse','Triangle','Diamond','Line','Star','Leaf'];
+  const iconType=kind=>typeof kind==='string'&&kind.startsWith('icon-')&&Object.hasOwn(StudioModel.catalog,kind.slice(5))?kind.slice(5):'';
+  const number=(v,min,max,fallback)=>Number.isFinite(+v)?Math.min(max,Math.max(min,+v)):fallback;
+  const color=v=>/^#[a-f0-9]{6}$/i.test(String(v))?String(v):'#397cba';
+  function art(source){
+    return {base:source?.base!==false,tint:source?.tint?color(source.tint):'',
+      layers:(Array.isArray(source?.layers)?source.layers:[]).slice(0,40).map(p=>({
+        kind:shapes.includes(p?.kind)||iconType(p?.kind)?p.kind:'Rectangle',fill:color(p?.fill),
+        x:number(p?.x,0,100,50),y:number(p?.y,0,100,50),w:number(p?.w,1,100,40),h:number(p?.h,1,100,40),
+        angle:number(p?.angle,-360,360,0),radius:number(p?.radius,0,50,8)
+      }))};
+  }
+  function recipe(raw){
+    const kind=Object.hasOwn(StudioModel.catalog,raw?.kind)?raw.kind:'plant';
+    const [,w,h]=StudioModel.catalog[kind];
+    return {kind,width:Math.round(number(raw.width,kind==='seat'?160:28,2000,w)),
+      height:Math.round(number(raw.height,kind==='seat'?100:24,2000,h)),
+      capacity:Math.round(number(raw.capacity,1,16,4)),art:art(raw.art)};
+  }
+  function shape(p){
+    const fill='fill="'+p.fill+'"';
+    const kind=iconType(p.kind);
+    if(kind){
+      const obj=StudioModel.make(kind,0,0);
+      return '<g transform="translate(-50 -50) scale('+100/obj.width+' '+100/obj.height+')">'+ClassroomFloor.symbol(obj)+'</g>';
+    }
+    switch(p.kind){
+      case 'Ellipse':return '<circle r="50" '+fill+'/>';
+      case 'Triangle':return '<path d="M0 -50L50 50H-50Z" '+fill+'/>';
+      case 'Diamond':return '<path d="M0 -50L50 0L0 50L-50 0Z" '+fill+'/>';
+      case 'Line':return '<path d="M-45 0H45" stroke="'+p.fill+'" stroke-width="10" stroke-linecap="round"/>';
+      case 'Leaf':return '<path d="M-50 50Q-50 -50 50 -50Q50 50 -50 50" '+fill+'/>';
+      case 'Star':return '<path d="M0 -50L14 -16L50 -12L23 12L31 50L0 29L-31 50L-23 12L-50 -12L-14 -16Z" '+fill+'/>';
+      default:return '<rect x="-50" y="-50" width="100" height="100" rx="'+p.radius+'" '+fill+'/>';
+    }
+  }
+  function draw(o,builtin,selected=-1){
+    const a=art(o.art),w=o.width,h=o.height;
+    let base=a.base?builtin:'';
+    if(a.tint)base=base.replace(/fill="(?!none|transparent)[^"]+"/g,'fill="'+a.tint+'"');
+    return base+'<svg x="0" y="0" width="'+w+'" height="'+h+'" overflow="hidden">'+a.layers.map((p,i)=>
+      `<g data-layer="${i}" transform="translate(${w*p.x/100} ${h*p.y/100}) rotate(${p.angle}) scale(${w*p.w/10000} ${h*p.h/10000})">${shape(p)}${i===selected?'<rect x="-50" y="-50" width="100" height="100" fill="none" stroke="#075ea8" stroke-dasharray="5 3" stroke-width="2" vector-effect="non-scaling-stroke"/>':''}</g>`).join('')+'</svg>';
+  }
+  function open({item=null,apply,refresh,guard}){
+    const E=ClassroomEngine,F=ClassroomFloor,esc=escapeHtml,catalog=StudioModel.catalog;
+    const cls=activeClassRecord(),saved=state.customObjects.filter(o=>o.design);
+    let source='',active=-1,drag=null;
+    const original=item?.type==='table'&&item.shape==='round'?'round':item?.type;
+    const legacy=item&&!Object.hasOwn(catalog,original);
+    const iconOptions=Object.entries(catalog).map(([id,[label]])=>'<option value="icon-'+id+'">'+esc(label)+'</option>').join('');
+    const options=Object.entries(catalog).map(([id,[label]])=>'<option value="'+id+'">'+esc(label)+'</option>').join('');
+    const fields=[['x','Across',0,100],['y','Down',0,100],['w','Width',1,100],['h','Height',1,100],['angle','Angle °',-360,360],['radius','Corners',0,50]];
+    const node=ClassroomHome.panel('Item designer',`
+      <div id="itemStudio">
+      <div><label>Saved designs<select id="itemLibrary"><option value="">New design</option>${saved.map((s,i)=>'<option value="'+i+'">'+esc(s.label)+'</option>').join('')}</select></label>
+      <label>Name<input id="itemName" maxlength="28" placeholder="My reading table"></label>
+      <label>Behaves like<select id="itemKind">${options}</select></label>
+      <div class="itemPair"><label>Width<input type="number" id="itemW" min="28" max="2000"></label><label>Depth<input type="number" id="itemH" min="24" max="2000"></label></div>
+      <label id="itemPlaces">Places<input type="number" id="itemCount" min="1" max="16"></label>
+      <label><input type="checkbox" id="itemBase"> Show original artwork</label>
+      <div class="hubBar"><label><input type="checkbox" id="itemTint"> Recolor</label><input aria-label="Base color" type="color" id="itemColor" value="#387ba5"></div></div>
+      <div><svg id="itemCanvas" aria-label="Item preview"></svg>
+      <p id="itemInfo"></p><p>Drag a layer or use the percentage controls. Only desks and table places seat students.</p></div>
+      <div><div class="hubBar"><select id="itemShape" aria-label="New shape"><optgroup label="Shapes">${shapes.map(s=>'<option>'+s+'</option>').join('')}</optgroup><optgroup label="Artwork only">${iconOptions}</optgroup></select><button data-hub="addLayer">Add layer</button></div>
+      <label>Layer<select id="itemLayers"></select></label>
+      <fieldset id="itemProps"><legend>Layer properties</legend><label>Fill <input type="color" id="layerFill"></label>
+      <div class="itemPair">${fields.map(([k,label,min,max])=>'<label>'+label+'<input type="number" id="layer'+k+'" min="'+min+'" max="'+max+'"></label>').join('')}</div>
+      <div class="hubBar">${[['back','Lower'],['front','Raise'],['clone','Copy'],['remove','Remove']].map(([k,v])=>'<button class="secondary" data-hub="'+k+'">'+v+'</button>').join('')}</div></fieldset></div></div>
+      <div class="hubBar"><button data-hub="place">${item?'Apply to item':'Save & place'}</button><button class="secondary" data-hub="saveDesign">Save as new design</button>
+      <button class="secondary" data-hub="replace" hidden>Update saved design</button><button class="danger" data-hub="deleteDesign" hidden>Delete design</button></div>
+      <small>Saved designs belong to this class. Updating a design leaves previously placed items unchanged.</small>`,action);
+    const $=id=>node.querySelector('#'+id),canvas=$('itemCanvas');
+    let draft;
+    function load(data,label){
+      draft=recipe(data);active=draft.art.layers.length-1;
+      $('itemKind').value=legacy?'legacy':draft.kind;$('itemName').value=label||'';
+      $('itemW').min=draft.kind==='seat'?160:28;$('itemH').min=draft.kind==='seat'?100:24;
+      $('itemW').value=draft.width;$('itemH').value=draft.height;$('itemCount').value=draft.capacity;
+      $('itemBase').checked=draft.art.base;$('itemTint').checked=!!draft.art.tint;
+      $('itemColor').value=draft.art.tint||'#387ba5';
+      for(const a of ['replace','deleteDesign'])node.querySelector('[data-hub='+a+']').hidden=!source;
+      controls();preview();
+    }
+    function controls(){
+      const list=draft.art.layers,p=list[active];
+      $('itemLayers').innerHTML=list.map((v,i)=>'<option value="'+i+'">'+(i+1)+' · '+(catalog[iconType(v.kind)]?.[0]||v.kind)+'</option>').join('');
+      $('itemLayers').selectedIndex=active;
+      $('itemProps').disabled=!p;
+      if(p){
+        $('layerFill').disabled=!!iconType(p.kind);
+        $('layerradius').disabled=p.kind!=='Rectangle';
+        $('layerFill').value=p.fill;
+        for(const [k] of fields)$('layer'+k).value=Math.round(p[k]);
+      }
+    }
+    function preview(){
+      const kind=draft.kind,table=['table','round'].includes(kind);
+      $('itemPlaces').hidden=!table;
+      const o=E.make(legacy?original:kind,0,0);
+      Object.assign(o,{width:draft.width,height:draft.height});
+      if(table)E.table({objects:[o],groups:[]},o,draft.capacity);
+      canvas.setAttribute('viewBox',[-10,-10,o.width+20,o.height+20].join(' '));
+      canvas.innerHTML=(F.defs+draw({...o,art:draft.art},F.symbol(o),active)).replaceAll('id="cf','id="editcf').replaceAll('url(#cf','url(#editcf');
+      $('itemInfo').textContent=(legacy?'Custom object':catalog[kind][0])+' · '+o.width+' × '+o.height+(table?' · '+draft.capacity+' places (chairs added on placement)':'');
+    }
+    function action(a,b){
+      if(cls!==activeClassRecord()||!node.open||uiState.pageLocked||uiState.visibilityMode)throw Error('Reopen the room.');
+      guard();
+      const layers=draft.art.layers;
+      if(['addLayer','clone'].includes(a)){
+        if(layers.length>=40)throw Error('Use up to 40 layers.');
+        layers.push(a==='clone'?{...layers[active]}:art({layers:[{kind:$('itemShape').value}]}).layers[0]);active=layers.length-1;
+      }else if(a==='remove'){layers.splice(active,1);active=Math.min(active,layers.length-1);}
+      else if(a==='front'||a==='back'){
+        const next=active+(a==='front'?1:-1);
+        if(layers[next]){[layers[active],layers[next]]=[layers[next],layers[active]];active=next;}
+      }else{
+        if(['replace','deleteDesign'].includes(a)&&!source)throw Error('Select a saved design first.');
+        if(a==='deleteDesign'){
+          if(!source)return;
+          if(!b.dataset.confirm){b.textContent='Confirm deletion';b.dataset.confirm='yes';return;}
+          pushUndoSnapshot('Remove design');state.customObjects=state.customObjects.filter(v=>v.type!==source);
+        }else{
+          if(!draft.art.base&&!layers.length)throw Error('Show the original artwork or add a shape.');
+          for(const id of ['itemW','itemH',...(['round','table'].includes(draft.kind)?['itemCount']:[])]){
+            const field=$(id);
+            if(!field.value||!field.checkValidity())throw Error('Enter valid dimensions and a whole number of places.');
+          }
+          const label=$('itemName').value.trim();
+          if(!label)throw Error('Name this item.');
+          if(a==='place'&&item){
+            if(draft.kind!==original&&!legacy)throw Error('Keep the same type to preserve assignments. Save a new design for a different type.');
+            apply(draft,label);ClassroomHome.close();return;
+          }
+          const replace=a==='replace';
+          if(state.customObjects.some(v=>v.label.toLowerCase()===label.toLowerCase()&&(!replace||v.type!==source)))throw Error('Use another name or update the saved design.');
+          const type=replace?source:'custom-'+uid('art').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(-30);
+          const record=normalizeCustomObject({type,label,design:draft});
+          pushUndoSnapshot('Save item design');
+          if(replace)state.customObjects=state.customObjects.map(v=>v.type===source?record:v);
+          else state.customObjects.push(record);
+          persistActiveClass();scheduleLinkedAutoSave();ClassroomHome.close();refresh(a==='place'?record.type:'');return;
+        }
+        persistActiveClass();scheduleLinkedAutoSave();ClassroomHome.close();refresh('');return;
+      }
+      controls();preview();
+    }
+    $('itemLibrary').onchange=e=>{
+      const record=saved[e.target.value];source=record?.type||'';
+      const del=node.querySelector('[data-hub=deleteDesign]');delete del.dataset.confirm;del.textContent='Delete design';
+      load(record?.design||{kind:'plant'},record?.label);
+    };
+    $('itemKind').onchange=e=>load({kind:e.target.value,art:draft.art},$('itemName').value);
+    $('itemLayers').onchange=e=>{active=e.target.selectedIndex;controls();preview();};
+    node.oninput=e=>{
+      if(e.target.tagName!=='INPUT'||e.target.id==='itemName')return;
+      const p=draft.art.layers[active];
+      if(p){
+        p.fill=$('layerFill').value;
+        for(const [k,,min,max] of fields)if(e.target.id==='layer'+k)p[k]=number(e.target.value,min,max,p[k]);
+      }
+      draft.art.tint=$('itemTint').checked?$('itemColor').value:'';
+      draft.art.base=$('itemBase').checked;
+      draft=recipe({...draft,width:$('itemW').value,height:$('itemH').value,capacity:$('itemCount').value});
+      preview();
+    };
+    canvas.onpointerdown=e=>{
+      const layer=e.target.closest('[data-layer]');if(!layer)return;
+      active=Number(layer.dataset.layer);const p=draft.art.layers[active];
+      const matrix=canvas.getScreenCTM().inverse(),pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix);
+      drag={matrix,pt,x:p.x,y:p.y};canvas.setPointerCapture(e.pointerId);controls();preview();
+    };
+    canvas.onpointermove=e=>{
+      if(!drag)return;
+      const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(drag.matrix),p=draft.art.layers[active];
+      p.x=number(drag.x+100*(pt.x-drag.pt.x)/(canvas.viewBox.baseVal.width-20),0,100,50);
+      p.y=number(drag.y+100*(pt.y-drag.pt.y)/(canvas.viewBox.baseVal.height-20),0,100,50);
+      controls();preview();
+    };
+    canvas.onpointerup=canvas.onpointercancel=()=>{drag=null;};
+    canvas.onlostpointercapture=()=>{drag=null;};
+    if(legacy){
+      $('itemKind').insertAdjacentHTML('beforeend','<option value="legacy">Custom object</option>');
+      $('itemKind').disabled=true;$('itemLibrary').disabled=true;
+      node.querySelector('[data-hub=saveDesign]').hidden=true;
+    }
+    load(item?{kind:original,width:item.width,height:item.height,capacity:item.capacity,art:item.art}:{kind:'plant'},item?.label||catalog[original]?.[0]);
+  }
+  return {open,art,recipe,draw};
+})();
+// Recovery works with the network disconnected. Never place plaintext in a card.
+const RecoveryCenter=(()=>{
+  const esc=escapeHtml;
+  async function verify(record,password){
+    if(!password)throw Error('Enter the password for this copy.');
+    const envelope=JSON.parse(record.payload);
+    const parsed=JSON.parse(await decryptTextEnvelope(envelope,password));
+    assertSupportedSaveDocument(parsed);
+    assertEnvelopePayloadCompatibility(envelope,parsed,'Recovery copy');
+    validateImportDocument(parsed,'Recovery copy');
+    await verifyBackupManifest(parsed);
+    return parsed.classes.length;
+  }
+  async function open(){
+    const rows=await BrowserDataStore.recoveryRecords();
+    const estimate=await navigator.storage?.estimate?.().catch(()=>null);
+    const size=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.ceil(n/1024)+' KB';
+    const cfg=googleDriveConfig(),user=uiState.googleDriveUser;
+    const current=cfg.fileId;
+    const cards=rows.map((r,i)=>`<article><strong>${current===r.id?esc(cfg.fileName||'Current file'):'File …'+esc(r.id.slice(-8))}</strong>
+      ${Date.now()-r.at>APP_CONFIG.district.reviewAfterDays*86400000?'<b>Review retention</b>':''}
+      <span>${r.pending?'Pending upload':'Encrypted recovery'} · ${size(r.size)}</span>
+      <small>${new Date(r.at).toLocaleString()}</small>
+      ${r.versions.length?'<label>Recovery version<select id="restoreVersion'+i+'"><option value="-1">Latest</option>'+r.versions.map((at,j)=>'<option value="'+j+'">'+new Date(at).toLocaleString()+'</option>').join('')+'</select></label>':''}
+      <div class="hubBar"><button data-hub="verify" data-i="${i}">Verify</button>
+      <button class="secondary" data-hub="download" data-i="${i}">Download</button>
+      ${r.pending&&current===r.id?'<button data-hub="retry">Retry sync</button>':''}
+      ${current!==r.id?'<button class="danger" data-hub="remove" data-i="'+i+'">Delete</button>':''}</div></article>`).join('');
+    const node=ClassroomHome.panel('Data & recovery',`<p>Drive · ${hasUsableGoogleDriveToken()?esc(user?.emailAddress||user?.displayName||'Connected'):'Disconnected'} · ${esc(uiState.driveSyncLabel||'No active transfer')}</p>
+      <p>Last local save · ${saveMeta().localLastSavedAt?esc(new Date(saveMeta().localLastSavedAt).toLocaleString()):'Unknown'}</p>
+      <p>Last Drive save · ${cfg.lastSavedAt?esc(new Date(cfg.lastSavedAt).toLocaleString()):'Unknown'}</p>
+      <p>${rows.length} encrypted Drive copies · ${size(rows.reduce((n,r)=>n+r.size,0))}${estimate?.quota?' · '+size(Math.max(0,estimate.quota-estimate.usage))+' available for this site':''}</p>
+      <p>Download a copy, then use Open save or backup to restore it. Files remain encrypted. Verification leaves your current class unchanged.</p>
+      <label>Copy password <input type="password" autocomplete="off" id="recoverySecret"></label>
+      <div id="verifyStatus" role="status"></div><div class="hubCards">${cards||'No Drive recovery files on this device.'}</div>`,async(a,b)=>{
+      if(a==='retry'){DriveRecovery.resume();return;}
+      const row=rows[Number(b.dataset.i)],record=await DriveRecovery.read(row.id);
+      if(!record||record.at!==row.at)throw Error('This copy changed. Reopen Data & recovery.');
+      const index=Number(node.querySelector('#restoreVersion'+b.dataset.i)?.value??-1);
+      const chosen=index<0?record:record.versions[index];
+      if(a==='download')return downloadText('recovery-'+chosen.at+'.json',chosen.payload);
+      if(a==='verify'){
+        const field=node.querySelector('#recoverySecret'),status=node.querySelector('#verifyStatus');
+        const password=field.value;field.value='';
+        status.textContent='Checking file…';
+        try{const count=await verify(chosen,password);status.textContent='Verified · '+count+' classes · '+new Date(chosen.at).toLocaleString();}
+        catch{status.textContent='Could not verify. Check the password and keep the original file.';}
+      }
+      if(a==='remove'){
+        if(row.id===googleDriveConfig().fileId)throw Error('Close this file before deleting its recovery copy.');
+        b.textContent=row.pending?'Permanently delete unsynced edits?':'Delete all versions permanently?';
+        b.dataset.hub='confirm';return;
+      }
+      if(a==='confirm'){
+        if(row.id===googleDriveConfig().fileId||!await DriveRecovery.remove(row.id))throw Error('Could not remove this record.');
+        return open();
+      }
+    });
+  }
+  return {open,verify};
+})();
 // Room membership is local to a single planner. Only physical geometry follows a link.
 const ClassPeriods=(()=>{
   const esc=escapeHtml;
   const engine=()=>ClassroomEngine;
   function cleanRoom(layout) {
     const room=roomOnlyFreeformLayout(layout);
+    room.roomHistory=[];
     room.activityLayouts=room.testingMode=room.stationRotations=null;
     for(const obj of room.objects){obj.comment='';obj.zoneIds=[];}
     return room;
@@ -39228,6 +39730,7 @@ const ClassPeriods=(()=>{
   function validate(layout) {
     const ids=new Set(engine().seats(layout).map(o=>o.id));
     for(const other of peers(activeClassRecord())) {
+      ClassroomTeam.assertFree(other);
       if(engine().seats(other.freeformLayout).some(s=>s.assignedStudentId&&!ids.has(s.id)))throw Error('A desk is occupied in '+other.name+'. Clear it there or unlink that period first.');
     }
   }
@@ -39243,7 +39746,7 @@ const ClassPeriods=(()=>{
         const prev=existing.get(o.id);
         for(const key of ['assignedStudentId','manual','locked','comment','anchorGroupIds','zoneIds'])if(prev)o[key]=prev[key];
       }
-      for(const key of ['activityLayouts','testingMode','stationRotations'])copy[key]=dest[key];
+      for(const key of ['activityLayouts','testingMode','stationRotations','roomHistory'])copy[key]=dest[key];
       other.freeformLayout=copy;
       other.rows=state.rows;other.cols=state.cols;
       const seats=new Map(engine().seats(copy).map(o=>[o.cellKey,o]));
@@ -39333,7 +39836,7 @@ const ClassPeriods=(()=>{
       <article><h3>Temporary seating</h3>${held?'<p>Through '+esc(held.end)+'</p><button data-hub="restore">Restore regular seats</button><button class="secondary" data-hub="keep">Keep current seats instead</button>':'<p>Save regular seats first, then rearrange. They return after the selected date.</p><label>Through<input type="date" id="periodEnd" min="'+classroomDay()+'"></label><button data-hub="hold">Start temporary seating</button>'}
       <h3>Carry over needs</h3>${opts?'<select aria-label="Source class" id="periodSource">'+opts+'</select><p>Replace needs for matching IDs and names. Room zones are cleared. Notes stay separate.</p><button class="secondary" data-hub="needs">Copy matching needs</button>':'<p>Add another class to copy needs.</p>'}</article>
       <article><h3>Seat rotation</h3><p>Runs when this class is open and idle. End attendance first. Shared classes require Work together.</p><label>First rotation<input id="rotateDate" type="date" value="${esc(cls.nextRotation||'')}"></label>
-      <label>Repeat every <input id="rotateDays" type="number" min="1" max="365" value="${cls.rotationDays||7}"> days</label>
+      <label>Repeat every <input id="rotateDays" type="number" min="1" max="365" value="${cls.rotationDays||APP_CONFIG.district.rotationDays}"> days</label>
       <button data-hub="schedule">Save schedule</button><button class="secondary" data-hub="off">Stop schedule</button><button class="secondary" data-hub="rotate">Rotate now</button>
       <p>Recent rotations · ${recent.length} of 12 tracked. Repeated seats get lower priority.</p>
       <button class="secondary" data-hub="fair">Review fairness</button></article></div>`,(a)=>{
@@ -39375,6 +39878,7 @@ const ClassPrivacy=(()=>{
   }
   async function restrict(cls,mode,secret,teamPassword,details=false){
     const notes=cls.students.filter(s=>s.notesPrivate).map(s=>({id:s.id,text:s.notesPrivate}));
+    cls.freeformLayout.roomHistory=[];
     cls.protectedNotes='';
     if(mode==='seal'){
       if(Array.from(secret).length<MIN_PASSWORD_LENGTH||[teamPassword,currentSessionEncryptionKey()].includes(secret))
@@ -39412,15 +39916,25 @@ const ClassPrivacy=(()=>{
   function view(){
     const cls=activeClassRecord();
     if(!cls.protectedNotes)throw Error('There are no separately protected notes in this class.');
-    ClassroomHome.panel('Protected notes','<p>These notes were captured when the copy was created. New notes in the regular editor are visible to file recipients.</p><label>Notes password <input id="notesKey" type="password" autocomplete="off"></label><button data-hub="view">View for one minute</button><div id="notesBody"></div>',async(a,b,node)=>{
+    let unlocked='',original=cls.protectedNotes;
+    const allowed=()=>SharedDriveCollaborationV64.currentUserCanEdit('setup')&&SharedDriveCollaborationV64.currentUserCanEdit('save');
+    ClassroomHome.panel('Protected notes','<p>Protected notes use a separate password. Ordinary notes are readable by everyone who unlocks the class. This window closes after one minute.</p><label>Notes password <input id="notesKey" type="password" autocomplete="off"></label><button data-hub="view">View for one minute</button><div id="notesBody"></div>',async(a,b,node)=>{
+      if(!node.open||uiState.pageLocked||uiState.visibilityMode||cls!==activeClassRecord())return;
+      if(a==='saveNotes'){
+        if(!unlocked||!allowed()||cls.protectedNotes!==original)throw Error('Reopen protected notes before saving.');
+        const values=Array.from(node.querySelectorAll('[data-note]'),field=>({id:field.dataset.note,text:field.value})).filter(n=>n.text);
+        const sealed=await encryptTextWithSecret(JSON.stringify(values),unlocked,'private-notes');
+        if(!node.open||uiState.pageLocked||uiState.visibilityMode||cls!==activeClassRecord()||!allowed()||cls.protectedNotes!==original)return;
+        cls.protectedNotes=sealed;unlocked='';scheduleLinkedAutoSave();ClassroomHome.close();setLiveStatusMessage('Protected notes updated.');return;
+      }
       const key=el('notesKey').value;el('notesKey').value='';
       if(!key)throw Error('Enter the notes password.');
       const notes=JSON.parse(await decryptTextEnvelope(JSON.parse(cls.protectedNotes),key));
       if(!node.open||uiState.pageLocked||uiState.visibilityMode||cls!==activeClassRecord())return;
-      el('notesBody').innerHTML=notes.map(n=>{
-        const student=state.students.find(s=>s.id===n.id);
-        return student?'<article><b>'+escapeHtml(studentDisplay(student))+'</b><p>'+escapeHtml(n.text)+'</p></article>':'';
-      }).join('')||'No private notes.';
+      unlocked=key;
+      const byId=new Map(notes.map(n=>[n.id,n.text]));
+      el('notesBody').innerHTML=state.students.map(s=>'<label>'+escapeHtml(studentDisplay(s))+'<textarea maxlength="5000" data-note="'+escapeHtml(s.id)+'" '+(allowed()?'':'readonly')+'>'+escapeHtml(byId.get(s.id)||'')+'</textarea></label>').join('')+
+        (allowed()?'<button data-hub="saveNotes">Save protected notes</button>':'');
       setTimeout(()=>{if(node.open)ClassroomHome.close();},60000);
     });
   }
@@ -39438,8 +39952,8 @@ const ClassroomTeam=(()=>{
     items.push({id:uid('entry'),author:actor(),at:Date.now(),...entry});
     if(items.length>80)items.splice(0,items.length-80);
   }
-  function assertFree(){
-    const lock=activeClassRecord()?.teamReservation;
+  function assertFree(cls=activeClassRecord()){
+    const lock=cls?.teamReservation;
     if(lock?.until>Date.now()&&lock.by!==token())throw Error('Room reserved by '+lock.author+' until '+new Date(lock.until).toLocaleTimeString());
   }
   function record(layout,reason){
@@ -39465,6 +39979,13 @@ const ClassroomTeam=(()=>{
     }
     ClassroomEngine.commit(room,'Reverse '+entry.text);
   }
+  function comparison(entry){
+    if(!entry.changes?.length)return '';
+    const seats=ClassroomEngine.seats(state.freeformLayout);
+    const name=id=>id?esc(getStudent(id)?studentDisplay(getStudent(id)):'Former student'):'Empty';
+    return '<details><summary>Compare '+entry.changes.length+' places</summary><table><thead><tr><th>Seat</th><th>Before</th><th>After</th></tr></thead><tbody>'+
+      entry.changes.map(p=>'<tr><th>'+(seats.findIndex(s=>s.id===p.id)+1||'Removed')+'</th><td>'+name(p.from)+'</td><td>'+name(p.to)+'</td></tr>').join('')+'</tbody></table></details>';
+  }
   function open(){
     const cls=activeClassRecord();
     const groups=[['Room',state.freeformLayout.objects.map((o,i)=>[o.id,o.label||o.type+' '+(i+1)])],['Student',state.students.map(s=>[s.id,studentDisplay(s)])],['Group',state.groups.map(g=>[g.id,g.name])]];
@@ -39479,8 +40000,9 @@ const ClassroomTeam=(()=>{
       <textarea id="teamMessage" maxlength="500" placeholder="Leave a comment for the teaching team"></textarea>
       <div class="hubBar"><button data-hub="comment">Post comment</button><button class="secondary" data-hub="suggestion">Suggest a change</button></div>
       <p>Comments are included in the encrypted planner. Save to Drive to share them.</p>
-      <div class="hubCards">${items.map((e,i)=>`<article><strong style="color:${color(String(e.author))}">${esc(e.author)}</strong><small>${new Date(e.at).toLocaleString()}</small><b>${esc(e.subject||'Chart')}</b><span>${esc(e.text)}</span>
-      ${e.changes?.length?'<button class="secondary" data-hub="undo" data-index="'+i+'">Undo this move</button>':''}
+      <div class="hubBar"><input id="teamSearch" type="search" placeholder="Search team activity" aria-label="Search team activity"><label><input type="checkbox" id="teamOpenOnly"> Unresolved discussions</label></div>
+      <div class="hubCards" id="teamEntries">${items.map((e,i)=>`<article><strong style="color:${color(String(e.author))}">${esc(e.author)}</strong><small>${new Date(e.at).toLocaleString()}</small><b>${esc(e.subject||'Chart')}</b><span>${esc(e.text)}</span>
+      ${comparison(e)}${e.changes?.length?'<button class="secondary" data-hub="undo" data-index="'+i+'">Undo this move</button>':''}
       ${e.target?'<button class="secondary" data-hub="resolve" data-index="'+i+'">'+(e.resolved?'Reopen':'Resolve')+'</button>':''}</article>`).join('')}</div>`,async(a,b)=>{
       if(cls!==activeClassRecord()||uiState.pageLocked||uiState.visibilityMode)throw Error('Reopen this class.');
       if(a==='notes')return ClassPrivacy.view();
@@ -39499,6 +40021,14 @@ const ClassroomTeam=(()=>{
       }
       renderAll();open();
     });
+    const filter=()=>{
+      const query=el('teamSearch').value.trim().toLowerCase();
+      Array.from(el('teamEntries').children).forEach((card,i)=>{
+        const item=items[i];
+        card.style.display=(!card.textContent.toLowerCase().includes(query)||el('teamOpenOnly').checked&&(!item.target||item.resolved))?'none':'';
+      });
+    };
+    el('teamSearch').oninput=el('teamOpenOnly').onchange=filter;
     return node;
   }
   function highlight(base,remote){
@@ -39553,16 +40083,18 @@ const ClassroomHome = (() => {
       finally{button.disabled=false;}
     };
     node.showModal();
+    node.querySelector('[data-hub=close]').focus({preventScroll:true});
     return node;
   }
   function open(){
     persistActiveClass();
     const filters=['All','Favorites','My classrooms','Shared with me','Recently opened','Archived','Needs attention'];
-    const node=panel('My classrooms',`<div class="hubBar"><input type="search" id="hubFind" placeholder="Find a class or owner" aria-label="Find a class or owner"><select id="hubFilter" aria-label="Classroom list">${filters.map(s=>'<option>'+s+'</option>').join('')}</select><button data-hub="connect">Refresh Drive</button><button class="secondary" data-hub="browse">Open Drive file</button><button class="secondary" data-hub="periods">Periods &amp; schedules</button><button data-hub="new">New class</button></div>
+    const node=panel('My classrooms',`<div class="hubBar"><input type="search" id="hubFind" placeholder="Find a class or owner" aria-label="Find a class or owner"><select id="hubFilter" aria-label="Classroom list">${filters.map(s=>'<option>'+s+'</option>').join('')}</select><button data-hub="connect">Refresh Drive</button><button class="secondary" data-hub="browse">Open Drive file</button><button class="secondary" data-hub="periods">Periods &amp; schedules</button><button class="secondary" data-hub="recovery">Data &amp; recovery</button><button data-hub="new">New class</button></div>
       <div id="hubCards"></div>`,async(action,button)=>{
         const item=shown[Number(button.dataset.index)];
         if(action==='connect')return refresh();
         if(action==='browse'){close();return openGoogleDriveFileChooser();}
+        if(action==='recovery')return RecoveryCenter.open();
         if(action==='periods')return ClassPeriods.open();
         if(['new','archive'].includes(action)&&!SharedDriveCollaborationV64.currentUserCanEdit('classes'))throw Error('Class management access required.');
         if(action==='new'){close();return newClass();}
@@ -39633,6 +40165,13 @@ const ClassroomHome = (() => {
 const DriveRecovery = (() => {
   const key = id => 'classroom-recovery:' + id;
   const read = async id => (await BrowserDataStore.getRecord(key(id)))?.value;
+  const remove=id=>BrowserDataStore.deleteRecord(key(id));
+  async function guardAccount(id){
+    const previous=(await read(id))?.account;
+    if(!previous)return;
+    const user=await SharedDriveCollaborationV64.fetchCurrentDriveUser(false);
+    if(user.permissionId!==previous)throw Error('Drive account changed. Reconnect the original account before saving.');
+  }
   const patch = (id, appProperties) => googleDriveFetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?supportsAllDrives=true&fields=id', {
     method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({appProperties})
   }, false);
@@ -39662,10 +40201,24 @@ const DriveRecovery = (() => {
   window.addEventListener('online',resume);
   async function store(id,payload,pending=false) {
     if (!id || !payload || !JSON.parse(payload).encrypted) return false;
+    const epoch=uiState.browserSaveEpoch;
     const base = pending && uiState.sharedDriveBaseFileId===id && uiState.sharedDriveBaseDocument
       ? await encryptText(JSON.stringify(uiState.sharedDriveBaseDocument)) : null;
-    const record = {payload,pending,base,checksum:googleDriveConfig().remoteMd5,at:Date.now()};
-    const ok=await BrowserDataStore.putRecord(key(id),record);
+    const previous=await read(id);
+    const account=(pending?previous?.account:'')||uiState.googleDriveUser?.permissionId||previous?.account||'';
+    if(epoch!==uiState.browserSaveEpoch)return false;
+    // Keep distinct, confirmed versions only. Staging an upload cannot evict a pending edit.
+    const checksum=googleDriveConfig().remoteMd5;
+    const versions=(previous?.versions||[]).slice();
+    if(previous&&!previous.pending&&previous.payload!==payload&&(pending||previous.checksum!==checksum)){
+      versions.unshift({payload:previous.payload,at:previous.at,checksum:previous.checksum});
+    }
+    const record = {account,payload,pending,base,checksum,at:Date.now(),versions:versions.slice(0,APP_CONFIG.district.recoveryVersions)};
+    let ok=await BrowserDataStore.putRecord(key(id),record);
+    if(!ok&&record.versions.length&&epoch===uiState.browserSaveEpoch){
+      record.versions=[];
+      ok=await BrowserDataStore.putRecord(key(id),record);
+    }
     if (id===googleDriveConfig().fileId) {
       if (!ok) status('Browser recovery unavailable');
       else if (pending) queue(id);
@@ -39730,7 +40283,7 @@ const DriveRecovery = (() => {
     queue(id);
     return true;
   }
-  return {claim,store,verify,preserve,read,prepare,restore,stop,status,resume};
+  return {guardAccount,remove,claim,store,verify,preserve,read,prepare,restore,stop,status,resume};
 })();
 window.LocalizationShortcutsV66 = (() => {
   const STORAGE_KEY = 'classroom-seating-planner-shortcuts-v1';
@@ -47158,7 +47711,8 @@ const ClassroomEngine=(()=>{
     const o=put(l,type,x,y,rotation);
     if(o.type==='table'){
       let j=1;while(l.objects.some(q=>q.label==='Table '+j))j++;
-      o.label='Table '+j;table(l,o,n);
+      if(!o.art)o.label='Table '+j;
+      table(l,o,o.art?o.capacity:n);
     }
     if(!StudioModel.constrain(linked(l,o),l.canvas))throw Error('This piece needs more space. Try fewer places or a larger room.');
     return o;
@@ -47222,6 +47776,12 @@ const ClassroomEngine=(()=>{
   }
   // Find a maximum matching first. A student with no eligible place remains waiting.
   // Then improve preferences without trading away any hard requirement.
+  function eligible(student,d,r=effectiveStudentRequirements(student),groups=state.groups.filter(g=>g.studentIds.includes(student.id))){
+    return (!r.ada||d.nearAda)&&(r.surface==='any'||r.surface===d.surface)
+      &&(r.front!=='require'||d.frontRatio<=.42)&&!r.excludedZoneIds.some(z=>d.zoneIds.includes(z))
+      &&(!d.anchorGroupIds.length||groups.some(g=>d.anchorGroupIds.includes(g.id)));
+  }
+  const fits=eligible;
   function arrange(l,filter=null,repeat=null){
     const roster=seatingStudents(),pool=new Set(roster.map(s=>s.id));
     const all=freeformObjectsSorted(seats(l)),info=rules(l);
@@ -47234,10 +47794,7 @@ const ClassroomEngine=(()=>{
       }else open.push(i);
     });
     function eligible(id,i){
-      const r=req.get(id),d=info[i];
-      return (!r.ada||d.nearAda)&&(r.surface==='any'||r.surface===d.surface)
-        &&(r.front!=='require'||d.frontRatio<=.42)&&!r.excludedZoneIds.some(z=>d.zoneIds.includes(z))
-        &&(!d.anchorGroupIds.length||groups.get(id).some(g=>d.anchorGroupIds.includes(g.id)));
+      return fits(null,info[i],req.get(id),groups.get(id));
     }
     function cost(id,i){
       const r=req.get(id),d=info[i];
@@ -47325,7 +47882,7 @@ const ClassroomEngine=(()=>{
     if(geometry)ClassPeriods.publish();
     state.zones=l.zones;renderAll();
   }
-  return {catalog,center,title,seats,chairs,tableOf,unit,linked,fixed,soft,hits,fresh,make,add,table,resizeAround,template,outfits,rules,alerts,shuffled,arrange,commit};
+  return {eligible,catalog,center,title,seats,chairs,tableOf,unit,linked,fixed,soft,hits,fresh,make,add,table,resizeAround,template,outfits,rules,alerts,shuffled,arrange,commit};
 })();
 // Top-down plan symbols use the same geometry in the editor, chart and printed map.
 const ClassroomFloor=(()=>{
@@ -47372,6 +47929,7 @@ const ClassroomFloor=(()=>{
     '<g transform="scale(.61) rotate(55)">'+repeat(6,leaf)+'</g>'+dot(0,0,7,'#c9df82');
   const book=rect(1,3,49,62,5,'#d2b88a')+rect(0,0,49,59,4,'#fffdf7','#d5b584')+rect(0,0,8,59,2,'#5090b2')+repeat(4,i=>path('M14 '+(13+9*i)+'h25','#c1d2dd',2));
   function symbol(o,member=false){
+    if(o.art)return ItemDesigner.draw(o,symbol({...o,art:null},member));
     const {width:w,height:h,type}=o, cx=w/2,cy=h/2;
     const scaled=(x,y,s)=>`<g transform="scale(${w/x} ${h/y})">${s}</g>`;
     switch(type){
@@ -47438,7 +47996,7 @@ const ClassroomFloor=(()=>{
       const num=seat?numbers.get(o.id):0;
       const label=seat?((opt.names!==false&&name)||'Seat '+num):E.title(o);
       let body=rect(0,0,ow,oh,5,'transparent')+`<g class="cf-object">${symbol(o,part)}</g>`;
-      if(o.type==='table'||['board','lab','station','walkway','ada'].includes(o.type)||(!seat&&o.label&&o.label!==E.catalog[o.type]?.[0])){
+      if(o.type==='table'||['board','lab','station','walkway','ada'].includes(o.type)||(!seat&&!o.art&&o.label&&o.label!==E.catalog[o.type]?.[0])){
         const str=(o.label||E.title(o)).slice(0,33);
         const angle=Math.abs(r)%360;
         const size=Math.max(15,Math.min(o.type==='table'?38:30,ow/(str.length*.59+1),oh*.56));
@@ -47747,7 +48305,7 @@ window.Classroom=(()=>{
   function rosterPanel(){
     const pupil=getStudent(chosen),s=pupil&&assigned(chosen);
     const targetList=pupil?`<div class="cp-target"><b>${esc(studentDisplay(pupil))}</b><select id="cpTarget" aria-label="Choose a desk or table"><option value="">Choose a desk or table…</option>${room.objects.map((o,i)=>o.type==='table'||o.type==='seat'?option(i,o.type==='table'?E.title(o)+' · '+E.chairs(room,o).filter(s=>!s.assignedStudentId&&!E.fixed(room,s)).length+' open':'#'+(seatList().indexOf(o)+1)+' · '+(E.tableOf(room,o)?.label||o.label||'Desk')+(o.assignedStudentId?' · Occupied':'')):'').join('')}</select>
-      <div class="cp-actions">${btn('needs-'+state.students.indexOf(pupil),'Needs')}${s?btn('unseat','Unseat')+btn('pin',E.fixed(room,s)?'Unlock':'Lock','',''):''}${ib('cancel','close','Stop placing')}</div></div>`:'';
+      <div class="cp-actions">${btn('needs-'+state.students.indexOf(pupil),'Needs')}${btn('seatReview','Alternatives')}${s?btn('unseat','Unseat')+btn('pin',E.fixed(room,s)?'Unlock':'Lock','',''):''}${ib('cancel','close','Stop placing')}</div></div>`:'';
     return `<div class="cp-between"><h2>Students</h2>${ib('add','plus','Add students')}</div>
       ${targetList}${find('Filter','Name, ID or grade')}${state.groups.length?'<select id="cpGroup" aria-label="Filter by group"><option value="">All groups</option>'+state.groups.map(g=>option(g.id,g.name,groupFilter)).join('')+'</select>':''}
       ${check('Waiting','Waiting only',onlyWaiting)}<div id="cpList">${studentList()}</div>
@@ -47758,7 +48316,7 @@ window.Classroom=(()=>{
     if(o)return inspector(o);
     return `<div class="cp-between"><h2>Furniture</h2>${ib('roomSize','settings','Room settings')}</div>
       <div class="cp-muted">Drag an item or tap it, then tap the floor.</div>
-      ${btn('deskSet','Add a set of desks','plus')}<div class="cp-catalog">${StudioModel.furnitureGroups().map(([label,types])=>'<h3>'+esc(label)+'</h3><div>'+types.map(k=>
+      ${btn('designer','Item designer','design')}${btn('deskSet','Add a set of desks','plus')}<div class="cp-catalog">${StudioModel.furnitureGroups().map(([label,types])=>'<h3>'+esc(label)+'</h3><div>'+types.map(k=>
         `<button type="button" draggable="true" data-kit="${k}" data-cp="kit-${k}" aria-pressed="${armed===k}">${F.miniature(k)}<span>${esc(StudioModel.furniture(k)[0])}</span></button>`).join('')+'</div>').join('')}</div>${btn('roomSize','Room settings','settings')}`;
   }
   const num='type="number" step="1"';
@@ -47771,6 +48329,7 @@ window.Classroom=(()=>{
     const canAttach=many&&tables.length===1&&current().some(a=>!['table','seat'].includes(a.type))&&current().every(a=>a.type!=='seat'||a.tableRef===tables[0].id);
     const attached=t&&!many?extras.map(a=>`<div class="cp-between cp-attached"><span>${esc(E.title(a))}</span>${btn('detach-'+room.objects.indexOf(a),'Detach','','',locks?'disabled':'')}</div>`).join(''):'';
     return `<div class="cp-between"><h2>${many?'Selection':esc(StudioModel.furniture(o.type)?.[0]||'Object')}</h2>${ib('clear','close','Back to furniture')}</div>
+      ${!many?btn('customize','Customize item','design','',locks?'disabled':''):''}
       <div class="cp-fields">
       ${many?selected.size+' objects selected':field('Label','Name',o.label,'maxlength="60"')+
         (t?`<div class="cp-duo">${field('Capacity','Capacity',members.length||4,num+' min="1" max="16"')}<label>Shape<select id="cpShape">${option('rect','Rectangle',o.shape)}${option('round','Round',o.shape)}</select></label></div>
@@ -47893,6 +48452,7 @@ window.Classroom=(()=>{
     if(page==='review'){
       const waiting=seatingStudents().filter(s=>!assigned(s.id)),alerts=E.alerts(room);
       return stats()+`<div class="cp-panel cp-fill"><div class="cp-between"><h2>Waiting · ${waiting.length}</h2>${btn('nav-chart','Assign seats','chart')}</div>
+        ${btn('seatReview','Preview repairs & alternatives','review')}
         <p>${waiting.map(s=>esc(studentDisplay(s))).join(', ')||'No students waiting.'}</p>
         <h2>Seating checks · ${alerts.length}</h2>${alerts.map(a=>`<p class="cp-line">${esc(a.message)}</p>`).join('')||'<p>No conflicts found for seated students.</p>'}
         <div class="cp-between"><h2>Room check</h2>${btn('nav-design','Edit room','design')}</div>
@@ -47902,6 +48462,7 @@ window.Classroom=(()=>{
       ['drive-files','Drive classrooms','Open my classrooms and files shared with me.','save'],
       ['team-log','Team activity','Comments, suggestions, room reservations and seating history.','list'],
       ['drive-team','Work together','Follow saved changes, see editors or review a conflict.','share'],
+      ...(APP_CONFIG.district.rosterPrint?[['rollCall','Emergency roster','Check names, attendance marks and guests.','list']]:[]),
       ['print','Print the room','Save the floor plan as SVG or print a copy.','print'],
       ['printOptions','All print options','Choose student details or prepare substitute notes.','list'],
       ['safe','Safe sharing','Review fields and select a sharing preset.','share'],
@@ -48095,6 +48656,22 @@ window.Classroom=(()=>{
   }
   function saveEdit(label,geometry=true){
     guard();E.commit(room,label,geometry);start=false;render();
+  }
+  function designItem(edit){
+    guard();
+    const item=edit?get(inspected):null;
+    if(item)locked(current());
+    ItemDesigner.open({item,guard,refresh:type=>{
+      select(null);armed=type;render();if(type)notify('Tap the floor to place your item.');
+    },apply:(draft,label)=>{
+      const copy=E.fresh(),o=copy.objects.find(v=>v.id===item.id);
+      if(!o)throw Error('The item changed. Reopen the designer.');
+      locked(E.linked(copy,o));
+      E.resizeAround(o,draft.width,draft.height);o.label=label;o.art=draft.art;
+      if(o.type==='table')E.table(copy,o,draft.capacity);
+      if(!StudioModel.constrain(E.linked(copy,o),copy.canvas))throw Error('Choose a smaller size or enlarge the room.');
+      E.commit(copy,'Customize room item',true);room=E.fresh();select(get(o.id));render();
+    }});
   }
   function placeObject(type,point){
     guard();
@@ -48375,6 +48952,7 @@ window.Classroom=(()=>{
     switch(a){
       case 'print':return mapDialog();
       case 'printMap':return printMap();
+      case 'rollCall':return RollCall.open();
       case 'saveMap':return downloadText('Room-plan.svg',$('Map').firstElementChild.outerHTML,'image/svg+xml;charset=utf-8');
       case 'printOptions':dismiss();return el('printBtn').click();
       case 'deskSet':return patternDialog();
@@ -48386,7 +48964,10 @@ window.Classroom=(()=>{
         el('openPlanningToolsBtn').click();
         return document.querySelector('#planningToolsModal [data-intelligence-tab]')?.click();
       case 'snapshot':return el('snapshotQuickBtn').click();
+      case 'designer':return designItem(false);
+      case 'customize':return designItem(true);
       case 'roomTools':return toolMenu('Room tools',['roomSize','deskSet','studio','twin','zones','savedRooms','presets','audit','activities']);
+      case 'seatReview':return SeatReview.open(chosen);
       case 'seatTools':return toolMenu('Seat options',['today','plans','generate','section-requirements','nav-review','clearSeats']);
       case 'savedRooms':return el('openRoomTemplatesBtn').click();
       case 'presets':return el('openFreeformPresetsBtn').click();
@@ -48562,6 +49143,7 @@ window.Classroom=(()=>{
     });
   }
   function key(e){
+    if(document.querySelector('dialog[open]'))return;
     if(detail){
       if(e.key==='Escape'&&drawer){action('menu');$('DetailMenu').focus();}
       return;

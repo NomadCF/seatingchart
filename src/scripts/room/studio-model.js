@@ -36,7 +36,7 @@ const StudioModel = (() => {
   function furniture(kind){
     if(Object.hasOwn(catalog,kind))return catalog[kind];
     const custom=customObjectForType(kind);
-    return custom?[custom.label,180,112]:null;
+    return custom?[custom.label,custom.design?.width||180,custom.design?.height||112]:null;
   }
   const patterns = {row:'Row',pairs:'Pairs',pod:'Table pod',arc:'Horseshoe',circle:'Circle',banks:'Split rows'};
   const center = roomObjectCenter;
@@ -148,6 +148,13 @@ const StudioModel = (() => {
     return true;
   }
   function make(kind,x,y,rotation=0){
+    const custom=isCustomCellType(kind)&&customObjectForType(kind);
+    if(custom?.design){
+      const spec=ItemDesigner.recipe(custom.design);
+      const piece=make(spec.kind,x,y,rotation);
+      return Object.assign(piece,{label:custom.label,art:spec.art,width:spec.width,height:spec.height,
+        x:x-spec.width/2,y:y-spec.height/2,capacity:piece.type==='table'?spec.capacity:0});
+    }
     const [label,width,height]=furniture(kind) || [objectLabel(kind),180,112];
     const o=normalizeFreeformObject({rotation,type:kind==='round'?'table':kind,width,height,shape:kind==='round'?'round':'rect',label:kind==='seat'?'':label});
     o.x=x-width/2;o.y=y-height/2;

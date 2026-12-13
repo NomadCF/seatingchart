@@ -36,16 +36,18 @@ const ClassroomHome = (() => {
       finally{button.disabled=false;}
     };
     node.showModal();
+    node.querySelector('[data-hub=close]').focus({preventScroll:true});
     return node;
   }
   function open(){
     persistActiveClass();
     const filters=['All','Favorites','My classrooms','Shared with me','Recently opened','Archived','Needs attention'];
-    const node=panel('My classrooms',`<div class="hubBar"><input type="search" id="hubFind" placeholder="Find a class or owner" aria-label="Find a class or owner"><select id="hubFilter" aria-label="Classroom list">${filters.map(s=>'<option>'+s+'</option>').join('')}</select><button data-hub="connect">Refresh Drive</button><button class="secondary" data-hub="browse">Open Drive file</button><button class="secondary" data-hub="periods">Periods &amp; schedules</button><button data-hub="new">New class</button></div>
+    const node=panel('My classrooms',`<div class="hubBar"><input type="search" id="hubFind" placeholder="Find a class or owner" aria-label="Find a class or owner"><select id="hubFilter" aria-label="Classroom list">${filters.map(s=>'<option>'+s+'</option>').join('')}</select><button data-hub="connect">Refresh Drive</button><button class="secondary" data-hub="browse">Open Drive file</button><button class="secondary" data-hub="periods">Periods &amp; schedules</button><button class="secondary" data-hub="recovery">Data &amp; recovery</button><button data-hub="new">New class</button></div>
       <div id="hubCards"></div>`,async(action,button)=>{
         const item=shown[Number(button.dataset.index)];
         if(action==='connect')return refresh();
         if(action==='browse'){close();return openGoogleDriveFileChooser();}
+        if(action==='recovery')return RecoveryCenter.open();
         if(action==='periods')return ClassPeriods.open();
         if(['new','archive'].includes(action)&&!SharedDriveCollaborationV64.currentUserCanEdit('classes'))throw Error('Class management access required.');
         if(action==='new'){close();return newClass();}

@@ -903,7 +903,7 @@ const SharedDriveCollaborationV64 = (() => {
     collaborationDocumentsEqual,
     viewerClassData,
     encryptedViewerPayload,
-    refreshCurrentUserAccess,
+    fetchCurrentDriveUser,refreshCurrentUserAccess,
     currentInterfaceMode,
     currentUserCanEdit,
     applyInterfacePolicy,

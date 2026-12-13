@@ -3,6 +3,13 @@
 const DriveRecovery = (() => {
   const key = id => 'classroom-recovery:' + id;
   const read = async id => (await BrowserDataStore.getRecord(key(id)))?.value;
+  const remove=id=>BrowserDataStore.deleteRecord(key(id));
+  async function guardAccount(id){
+    const previous=(await read(id))?.account;
+    if(!previous)return;
+    const user=await SharedDriveCollaborationV64.fetchCurrentDriveUser(false);
+    if(user.permissionId!==previous)throw Error('Drive account changed. Reconnect the original account before saving.');
+  }
   const patch = (id, appProperties) => googleDriveFetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?supportsAllDrives=true&fields=id', {
     method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({appProperties})
   }, false);
@@ -32,10 +39,24 @@ const DriveRecovery = (() => {
   window.addEventListener('online',resume);
   async function store(id,payload,pending=false) {
     if (!id || !payload || !JSON.parse(payload).encrypted) return false;
+    const epoch=uiState.browserSaveEpoch;
     const base = pending && uiState.sharedDriveBaseFileId===id && uiState.sharedDriveBaseDocument
       ? await encryptText(JSON.stringify(uiState.sharedDriveBaseDocument)) : null;
-    const record = {payload,pending,base,checksum:googleDriveConfig().remoteMd5,at:Date.now()};
-    const ok=await BrowserDataStore.putRecord(key(id),record);
+    const previous=await read(id);
+    const account=(pending?previous?.account:'')||uiState.googleDriveUser?.permissionId||previous?.account||'';
+    if(epoch!==uiState.browserSaveEpoch)return false;
+    // Keep distinct, confirmed versions only. Staging an upload cannot evict a pending edit.
+    const checksum=googleDriveConfig().remoteMd5;
+    const versions=(previous?.versions||[]).slice();
+    if(previous&&!previous.pending&&previous.payload!==payload&&(pending||previous.checksum!==checksum)){
+      versions.unshift({payload:previous.payload,at:previous.at,checksum:previous.checksum});
+    }
+    const record = {account,payload,pending,base,checksum,at:Date.now(),versions:versions.slice(0,APP_CONFIG.district.recoveryVersions)};
+    let ok=await BrowserDataStore.putRecord(key(id),record);
+    if(!ok&&record.versions.length&&epoch===uiState.browserSaveEpoch){
+      record.versions=[];
+      ok=await BrowserDataStore.putRecord(key(id),record);
+    }
     if (id===googleDriveConfig().fileId) {
       if (!ok) status('Browser recovery unavailable');
       else if (pending) queue(id);
@@ -100,5 +121,5 @@ const DriveRecovery = (() => {
     queue(id);
     return true;
   }
-  return {claim,store,verify,preserve,read,prepare,restore,stop,status,resume};
+  return {guardAccount,remove,claim,store,verify,preserve,read,prepare,restore,stop,status,resume};
 })();

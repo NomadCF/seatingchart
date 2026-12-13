@@ -14,7 +14,7 @@
   function rosterPanel(){
     const pupil=getStudent(chosen),s=pupil&&assigned(chosen);
     const targetList=pupil?`<div class="cp-target"><b>${esc(studentDisplay(pupil))}</b><select id="cpTarget" aria-label="Choose a desk or table"><option value="">Choose a desk or table…</option>${room.objects.map((o,i)=>o.type==='table'||o.type==='seat'?option(i,o.type==='table'?E.title(o)+' · '+E.chairs(room,o).filter(s=>!s.assignedStudentId&&!E.fixed(room,s)).length+' open':'#'+(seatList().indexOf(o)+1)+' · '+(E.tableOf(room,o)?.label||o.label||'Desk')+(o.assignedStudentId?' · Occupied':'')):'').join('')}</select>
-      <div class="cp-actions">${btn('needs-'+state.students.indexOf(pupil),'Needs')}${s?btn('unseat','Unseat')+btn('pin',E.fixed(room,s)?'Unlock':'Lock','',''):''}${ib('cancel','close','Stop placing')}</div></div>`:'';
+      <div class="cp-actions">${btn('needs-'+state.students.indexOf(pupil),'Needs')}${btn('seatReview','Alternatives')}${s?btn('unseat','Unseat')+btn('pin',E.fixed(room,s)?'Unlock':'Lock','',''):''}${ib('cancel','close','Stop placing')}</div></div>`:'';
     return `<div class="cp-between"><h2>Students</h2>${ib('add','plus','Add students')}</div>
       ${targetList}${find('Filter','Name, ID or grade')}${state.groups.length?'<select id="cpGroup" aria-label="Filter by group"><option value="">All groups</option>'+state.groups.map(g=>option(g.id,g.name,groupFilter)).join('')+'</select>':''}
       ${check('Waiting','Waiting only',onlyWaiting)}<div id="cpList">${studentList()}</div>
@@ -25,7 +25,7 @@
     if(o)return inspector(o);
     return `<div class="cp-between"><h2>Furniture</h2>${ib('roomSize','settings','Room settings')}</div>
       <div class="cp-muted">Drag an item or tap it, then tap the floor.</div>
-      ${btn('deskSet','Add a set of desks','plus')}<div class="cp-catalog">${StudioModel.furnitureGroups().map(([label,types])=>'<h3>'+esc(label)+'</h3><div>'+types.map(k=>
+      ${btn('designer','Item designer','design')}${btn('deskSet','Add a set of desks','plus')}<div class="cp-catalog">${StudioModel.furnitureGroups().map(([label,types])=>'<h3>'+esc(label)+'</h3><div>'+types.map(k=>
         `<button type="button" draggable="true" data-kit="${k}" data-cp="kit-${k}" aria-pressed="${armed===k}">${F.miniature(k)}<span>${esc(StudioModel.furniture(k)[0])}</span></button>`).join('')+'</div>').join('')}</div>${btn('roomSize','Room settings','settings')}`;
   }
   const num='type="number" step="1"';
@@ -38,6 +38,7 @@
     const canAttach=many&&tables.length===1&&current().some(a=>!['table','seat'].includes(a.type))&&current().every(a=>a.type!=='seat'||a.tableRef===tables[0].id);
     const attached=t&&!many?extras.map(a=>`<div class="cp-between cp-attached"><span>${esc(E.title(a))}</span>${btn('detach-'+room.objects.indexOf(a),'Detach','','',locks?'disabled':'')}</div>`).join(''):'';
     return `<div class="cp-between"><h2>${many?'Selection':esc(StudioModel.furniture(o.type)?.[0]||'Object')}</h2>${ib('clear','close','Back to furniture')}</div>
+      ${!many?btn('customize','Customize item','design','',locks?'disabled':''):''}
       <div class="cp-fields">
       ${many?selected.size+' objects selected':field('Label','Name',o.label,'maxlength="60"')+
         (t?`<div class="cp-duo">${field('Capacity','Capacity',members.length||4,num+' min="1" max="16"')}<label>Shape<select id="cpShape">${option('rect','Rectangle',o.shape)}${option('round','Round',o.shape)}</select></label></div>

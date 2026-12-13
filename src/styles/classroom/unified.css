@@ -2,7 +2,7 @@
 #confirmReminderRow[hidden] {display:none!important}
 #confirmReminderRow:not([hidden]) { display:flex; align-items:center; gap:9px; margin:16px 0; cursor:pointer; }
 #confirmReminderRow input { width:auto; }
-#studentEditModal.needs-only .modal-body > :not(.student-requirements-card,.button-row) { display:none; }
+#studentEditModal.needs-only .modal-body > :not(.student-requirements-card,.button-row,.student-overview) { display:none; }
 #studentEditModal.needs-only .modal { max-width:720px; }
 #studentEditModal.needs-only .student-requirements-card { margin:0; }
 #studentEditModal.needs-only .button-row { position:sticky; bottom:0; padding:10px 0; background:var(--panel,white); z-index:1; }
@@ -38,4 +38,46 @@ body.cp-detail .v4-workflow-shell {display:none!important}
   #guidedLessonPopover .guided-learning-shortcuts{display:none}
   #guidedLessonPopover .guided-learning-actions button { padding-inline:7px; }
   #guidedLessonPopover .guided-learning-actions-right { margin-left:auto; }
+}
+
+#itemStudio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr) minmax(0,1.15fr);gap:16px;margin-bottom:12px}
+#itemStudio>div{background:white;border:1px solid #cbd9e7;border-radius:14px;padding:14px;min-width:0}
+#itemStudio input:not([type=checkbox],[type=color]),#itemStudio select{width:100%}
+#itemStudio fieldset{border:0;padding:0;min-inline-size:0}
+#itemStudio .itemPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+#itemStudio [hidden]{display:none!important}
+#itemStudio label{font-size:13px;color:#264863}
+#itemCanvas{display:block;width:100%;height:260px;touch-action:none;border-radius:10px;background:radial-gradient(#b6c8dc 1px,transparent 1px) 0 0/16px 16px,#eff5fa}
+#itemCanvas [data-layer]{cursor:grab}
+#itemStudio input[type=color]{padding:3px;width:55px;min-height:36px}
+.student-overview{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;margin:0 0 10px}
+@media(max-width:820px){
+  #itemStudio{grid-template-columns:1fr}
+  #itemCanvas{height:180px}
+  #itemStudio>div:nth-child(2){grid-row:1}
+}
+#classroomHub [hidden],#studentEditModal [hidden]{display:none!important}
+#classroomHub header{display:flex!important;justify-content:space-between!important}
+#classroomHub #itemStudio input[type=color]{height:38px}
+#classroomHub .seatChoice{margin:8px 0}
+#rollCallPrint{display:none}
+:is(#rollCallPrint,#rosterSheet) table{width:100%;border-collapse:collapse}
+:is(#rollCallPrint,#rosterSheet) :is(th,td){text-align:left;border:1px solid #a1b3c3;padding:6px;overflow-wrap:anywhere}
+#rosterSheet{overflow:auto}
+#classroomHub :focus-visible{outline:3px solid #1271b4;outline-offset:2px}
+@media(prefers-reduced-motion:reduce){#cpPaper .teamChanged{animation:none;outline:3px solid #007563}}
+@media print{
+  body:has(#rollCallPrint){display:block!important;margin:0!important;height:auto!important;overflow:visible!important}
+  body:has(#rollCallPrint)>:not(#rollCallPrint){display:none!important}
+  body #rollCallPrint{display:block!important;background:white;color:black;font:12pt Arial,sans-serif}
+  #rollCallPrint tr{break-inside:avoid}
+  #rollCallPrint thead{display:table-header-group}
+}
+@media(max-width:820px) and (min-height:600px){
+  #classroomHub:has(#itemStudio){scroll-padding-top:calc(17dvh + 103px)}
+  #classroomHub:has(#itemStudio) header{position:sticky!important;top:0;z-index:4;height:56px;padding:6px 14px}
+  #itemStudio>div:nth-child(2){position:sticky;top:56px;z-index:3;padding:6px 10px;box-shadow:0 4px 14px #1d456522}
+  #itemStudio #itemCanvas{height:17dvh}
+  #itemStudio #itemInfo{font-size:12px}
+  #itemStudio #itemInfo+p{display:none}
 }

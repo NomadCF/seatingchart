@@ -96,6 +96,7 @@
     });
   }
   function key(e){
+    if(document.querySelector('dialog[open]'))return;
     if(detail){
       if(e.key==='Escape'&&drawer){action('menu');$('DetailMenu').focus();}
       return;

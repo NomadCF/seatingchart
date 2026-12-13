@@ -10,8 +10,8 @@ const ClassroomTeam=(()=>{
     items.push({id:uid('entry'),author:actor(),at:Date.now(),...entry});
     if(items.length>80)items.splice(0,items.length-80);
   }
-  function assertFree(){
-    const lock=activeClassRecord()?.teamReservation;
+  function assertFree(cls=activeClassRecord()){
+    const lock=cls?.teamReservation;
     if(lock?.until>Date.now()&&lock.by!==token())throw Error('Room reserved by '+lock.author+' until '+new Date(lock.until).toLocaleTimeString());
   }
   function record(layout,reason){
@@ -37,6 +37,13 @@ const ClassroomTeam=(()=>{
     }
     ClassroomEngine.commit(room,'Reverse '+entry.text);
   }
+  function comparison(entry){
+    if(!entry.changes?.length)return '';
+    const seats=ClassroomEngine.seats(state.freeformLayout);
+    const name=id=>id?esc(getStudent(id)?studentDisplay(getStudent(id)):'Former student'):'Empty';
+    return '<details><summary>Compare '+entry.changes.length+' places</summary><table><thead><tr><th>Seat</th><th>Before</th><th>After</th></tr></thead><tbody>'+
+      entry.changes.map(p=>'<tr><th>'+(seats.findIndex(s=>s.id===p.id)+1||'Removed')+'</th><td>'+name(p.from)+'</td><td>'+name(p.to)+'</td></tr>').join('')+'</tbody></table></details>';
+  }
   function open(){
     const cls=activeClassRecord();
     const groups=[['Room',state.freeformLayout.objects.map((o,i)=>[o.id,o.label||o.type+' '+(i+1)])],['Student',state.students.map(s=>[s.id,studentDisplay(s)])],['Group',state.groups.map(g=>[g.id,g.name])]];
@@ -51,8 +58,9 @@ const ClassroomTeam=(()=>{
       <textarea id="teamMessage" maxlength="500" placeholder="Leave a comment for the teaching team"></textarea>
       <div class="hubBar"><button data-hub="comment">Post comment</button><button class="secondary" data-hub="suggestion">Suggest a change</button></div>
       <p>Comments are included in the encrypted planner. Save to Drive to share them.</p>
-      <div class="hubCards">${items.map((e,i)=>`<article><strong style="color:${color(String(e.author))}">${esc(e.author)}</strong><small>${new Date(e.at).toLocaleString()}</small><b>${esc(e.subject||'Chart')}</b><span>${esc(e.text)}</span>
-      ${e.changes?.length?'<button class="secondary" data-hub="undo" data-index="'+i+'">Undo this move</button>':''}
+      <div class="hubBar"><input id="teamSearch" type="search" placeholder="Search team activity" aria-label="Search team activity"><label><input type="checkbox" id="teamOpenOnly"> Unresolved discussions</label></div>
+      <div class="hubCards" id="teamEntries">${items.map((e,i)=>`<article><strong style="color:${color(String(e.author))}">${esc(e.author)}</strong><small>${new Date(e.at).toLocaleString()}</small><b>${esc(e.subject||'Chart')}</b><span>${esc(e.text)}</span>
+      ${comparison(e)}${e.changes?.length?'<button class="secondary" data-hub="undo" data-index="'+i+'">Undo this move</button>':''}
       ${e.target?'<button class="secondary" data-hub="resolve" data-index="'+i+'">'+(e.resolved?'Reopen':'Resolve')+'</button>':''}</article>`).join('')}</div>`,async(a,b)=>{
       if(cls!==activeClassRecord()||uiState.pageLocked||uiState.visibilityMode)throw Error('Reopen this class.');
       if(a==='notes')return ClassPrivacy.view();
@@ -71,6 +79,14 @@ const ClassroomTeam=(()=>{
       }
       renderAll();open();
     });
+    const filter=()=>{
+      const query=el('teamSearch').value.trim().toLowerCase();
+      Array.from(el('teamEntries').children).forEach((card,i)=>{
+        const item=items[i];
+        card.style.display=(!card.textContent.toLowerCase().includes(query)||el('teamOpenOnly').checked&&(!item.target||item.resolved))?'none':'';
+      });
+    };
+    el('teamSearch').oninput=el('teamOpenOnly').onchange=filter;
     return node;
   }
   function highlight(base,remote){

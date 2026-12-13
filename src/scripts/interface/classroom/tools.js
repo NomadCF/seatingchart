@@ -21,6 +21,7 @@
     if(page==='review'){
       const waiting=seatingStudents().filter(s=>!assigned(s.id)),alerts=E.alerts(room);
       return stats()+`<div class="cp-panel cp-fill"><div class="cp-between"><h2>Waiting · ${waiting.length}</h2>${btn('nav-chart','Assign seats','chart')}</div>
+        ${btn('seatReview','Preview repairs & alternatives','review')}
         <p>${waiting.map(s=>esc(studentDisplay(s))).join(', ')||'No students waiting.'}</p>
         <h2>Seating checks · ${alerts.length}</h2>${alerts.map(a=>`<p class="cp-line">${esc(a.message)}</p>`).join('')||'<p>No conflicts found for seated students.</p>'}
         <div class="cp-between"><h2>Room check</h2>${btn('nav-design','Edit room','design')}</div>
@@ -30,6 +31,7 @@
       ['drive-files','Drive classrooms','Open my classrooms and files shared with me.','save'],
       ['team-log','Team activity','Comments, suggestions, room reservations and seating history.','list'],
       ['drive-team','Work together','Follow saved changes, see editors or review a conflict.','share'],
+      ...(APP_CONFIG.district.rosterPrint?[['rollCall','Emergency roster','Check names, attendance marks and guests.','list']]:[]),
       ['print','Print the room','Save the floor plan as SVG or print a copy.','print'],
       ['printOptions','All print options','Choose student details or prepare substitute notes.','list'],
       ['safe','Safe sharing','Review fields and select a sharing preset.','share'],

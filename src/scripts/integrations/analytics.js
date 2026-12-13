@@ -2,7 +2,7 @@ let googleAnalyticsLoadPromise = null;
 let googleAnalyticsConfigured = false;
 
 function googleAnalyticsEnabled() {
-  return safeStorageGet('localStorage', GOOGLE_ANALYTICS_DISABLED_STORAGE_KEY) !== 'true';
+  return APP_CONFIG.district.allowAnalytics && safeStorageGet('localStorage', GOOGLE_ANALYTICS_DISABLED_STORAGE_KEY) !== 'true';
 }
 
 function googleAnalyticsRuntimeSupported() {
@@ -15,6 +15,7 @@ function updateGoogleAnalyticsStatus(message = '') {
   const status = el('googleAnalyticsSettingsStatus');
   const enabled = googleAnalyticsEnabled();
   const checkbox = el('settingGoogleAnalyticsEnabled');
+  if(checkbox)checkbox.disabled=!APP_CONFIG.district.allowAnalytics;
   if (checkbox && checkbox.checked !== enabled) checkbox.checked = enabled;
   if (!status) return;
   if (message) { status.textContent = message; return; }
@@ -69,7 +70,7 @@ async function initializeGoogleAnalytics() {
 }
 
 function setGoogleAnalyticsEnabled(enabled, options = {}) {
-  const next = !!enabled;
+  const next = APP_CONFIG.district.allowAnalytics && !!enabled;
   const persisted = next
     ? safeStorageRemove('localStorage', GOOGLE_ANALYTICS_DISABLED_STORAGE_KEY)
     : safeStorageSet('localStorage', GOOGLE_ANALYTICS_DISABLED_STORAGE_KEY, 'true');

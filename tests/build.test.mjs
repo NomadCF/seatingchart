@@ -127,3 +127,19 @@ test('rebuild both copies, report stale outputs without fixing them, and validat
   assert.equal(fs.readFileSync(hosted, 'utf8'), 'old');
   assert.equal(fs.readFileSync(portable, 'utf8'), updated);
 });
+
+test('planner globals and static control IDs are unique across the source modules', () => {
+  const source = new URL('../src/',import.meta.url);
+  const names=new Map();
+  for (const name of fs.readdirSync(source,{recursive:true})) {
+    if (!name.endsWith('.js')&&!name.endsWith('.html'))continue;
+    const text=fs.readFileSync(new URL(name,source),'utf8');
+    const pattern=name.endsWith('.js')?/^(?:async\s+)?function\s+([\w$]+)\s*\(/gm:/\sid="([a-zA-Z][\w-]*)"/g;
+    for (const [,key] of text.matchAll(pattern)) {
+      const identifier=(name.endsWith('.js')?'function ':'id ')+key;
+      assert.ok(!names.has(identifier),identifier+' repeated in '+name+' and '+names.get(identifier));
+      names.set(identifier,name);
+    }
+  }
+  assert.ok(names.size>100);
+});

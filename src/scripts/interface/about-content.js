@@ -69,6 +69,12 @@ const RELEASE_HISTORY = [
     date: APP_LAST_UPDATED,
     title: 'One classroom',
     current: true,
+    changes: ['Item designer, seating previews, protected note editing, offline recovery and roll call.']
+  },
+  {
+    version:'8.5.0',
+    date:'December 13, 2026',
+    title:'Linked periods',
     changes: ["Link class periods to one room, start a clean school year, schedule rotations and restore temporary seating."]
   },
   {

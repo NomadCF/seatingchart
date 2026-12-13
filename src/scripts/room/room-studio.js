@@ -513,7 +513,9 @@ const RoomStudio = (() => {
     next.pendingLayout=false;
     if(firstDesign)next.canvas.roomArt=true;
     const destination=seating.active()?'seating':'room';
+    try{ClassroomTeam.assertFree();ClassPeriods.validate(next);}catch(error){return say(error.message);}
     pushUndoSnapshot('Before applying room draft');
+    ClassroomTeam.record(next,'Apply room draft');
     state.layoutMode='freeform';state.freeformLayout=next;state.zones=draft.zones;
     for(const o of next.objects){
       const cell=state.cells[o.cellKey];
@@ -528,6 +530,7 @@ const RoomStudio = (() => {
     window.ActivityLayoutsV701.saveActive({persist:false});
     close();
     ProductExperience.setWorkflow(destination);
+    ClassPeriods.publish();
     commitFreeformLayoutChange('room-studio',{fullRender:true});
     const classId=state.activeClassId;
     if(firstDesign)requestAnimationFrame(()=>{

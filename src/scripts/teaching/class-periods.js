@@ -4,6 +4,7 @@ const ClassPeriods=(()=>{
   const engine=()=>ClassroomEngine;
   function cleanRoom(layout) {
     const room=roomOnlyFreeformLayout(layout);
+    room.roomHistory=[];
     room.activityLayouts=room.testingMode=room.stationRotations=null;
     for(const obj of room.objects){obj.comment='';obj.zoneIds=[];}
     return room;
@@ -30,6 +31,7 @@ const ClassPeriods=(()=>{
   function validate(layout) {
     const ids=new Set(engine().seats(layout).map(o=>o.id));
     for(const other of peers(activeClassRecord())) {
+      ClassroomTeam.assertFree(other);
       if(engine().seats(other.freeformLayout).some(s=>s.assignedStudentId&&!ids.has(s.id)))throw Error('A desk is occupied in '+other.name+'. Clear it there or unlink that period first.');
     }
   }
@@ -45,7 +47,7 @@ const ClassPeriods=(()=>{
         const prev=existing.get(o.id);
         for(const key of ['assignedStudentId','manual','locked','comment','anchorGroupIds','zoneIds'])if(prev)o[key]=prev[key];
       }
-      for(const key of ['activityLayouts','testingMode','stationRotations'])copy[key]=dest[key];
+      for(const key of ['activityLayouts','testingMode','stationRotations','roomHistory'])copy[key]=dest[key];
       other.freeformLayout=copy;
       other.rows=state.rows;other.cols=state.cols;
       const seats=new Map(engine().seats(copy).map(o=>[o.cellKey,o]));
@@ -135,7 +137,7 @@ const ClassPeriods=(()=>{
       <article><h3>Temporary seating</h3>${held?'<p>Through '+esc(held.end)+'</p><button data-hub="restore">Restore regular seats</button><button class="secondary" data-hub="keep">Keep current seats instead</button>':'<p>Save regular seats first, then rearrange. They return after the selected date.</p><label>Through<input type="date" id="periodEnd" min="'+classroomDay()+'"></label><button data-hub="hold">Start temporary seating</button>'}
       <h3>Carry over needs</h3>${opts?'<select aria-label="Source class" id="periodSource">'+opts+'</select><p>Replace needs for matching IDs and names. Room zones are cleared. Notes stay separate.</p><button class="secondary" data-hub="needs">Copy matching needs</button>':'<p>Add another class to copy needs.</p>'}</article>
       <article><h3>Seat rotation</h3><p>Runs when this class is open and idle. End attendance first. Shared classes require Work together.</p><label>First rotation<input id="rotateDate" type="date" value="${esc(cls.nextRotation||'')}"></label>
-      <label>Repeat every <input id="rotateDays" type="number" min="1" max="365" value="${cls.rotationDays||7}"> days</label>
+      <label>Repeat every <input id="rotateDays" type="number" min="1" max="365" value="${cls.rotationDays||APP_CONFIG.district.rotationDays}"> days</label>
       <button data-hub="schedule">Save schedule</button><button class="secondary" data-hub="off">Stop schedule</button><button class="secondary" data-hub="rotate">Rotate now</button>
       <p>Recent rotations · ${recent.length} of 12 tracked. Repeated seats get lower priority.</p>
       <button class="secondary" data-hub="fair">Review fairness</button></article></div>`,(a)=>{

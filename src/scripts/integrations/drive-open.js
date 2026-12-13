@@ -278,6 +278,8 @@ async function openDriveDocument(file, options) {
   } catch {
     throw Error('Local changes could not be combined safely. Use My classrooms → Download recovery and open that backup with its original password. Your pending edits remain on this device.');
   }
+  if(recovery)await DriveRecovery.guardAccount(file.id);
+  else if(!uiState.googleDriveUser)await SharedDriveCollaborationV64.fetchCurrentDriveUser(false);
   const latest = await driveFileInfo(file.id);
   if (file.md5Checksum !== latest.md5Checksum) throw new Error('The classroom changed while opening. Open it again.');
   file = latest;

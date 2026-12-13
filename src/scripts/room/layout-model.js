@@ -40,6 +40,7 @@ function normalizeFreeformObject(object, index = 0) {
   const type = source.type || 'seat';
   const isSeat = type === 'seat';
   return {
+    ...(source.art?{art:ItemDesigner.art(source.art)}:{}),
     id: source.id || uid('freeform-object'),
     cellKey: source.cellKey ? String(source.cellKey) : '',
     tableRef: type!=='table' && source.tableRef ? String(source.tableRef) : '',

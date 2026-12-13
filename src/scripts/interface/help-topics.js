@@ -1,5 +1,16 @@
 const HELP_GUIDE_SECTIONS = [
   {
+    id:'designer9',category:'Classroom',title:'Item designer and classroom review',
+    keywords:'furniture custom artwork layers library resize print roll call emergency recovery verify alternatives repairs',
+    intro:'Select Room designer → Item designer. Choose a base item, set dimensions and add colored shapes. Use the numeric controls or drag layers.',
+    items:[
+      {title:'Create or edit',text:'Save & place adds a design to this class. Tap the floor. Select a placed item and choose Customize item to change just that copy. Pick a saved design and update it to change future placements.'},
+      {title:'Preview repairs & alternatives',text:'Open Review, select a student or group, and compare the suggested changes. Apply preview commits the changes. Close to leave seats unchanged.'},
+      {title:'Data & recovery',text:'Open My classrooms → Data & recovery to verify encrypted Drive copies offline. Download before deleting. Pending uploads may be your only copy.'},
+      {title:'Emergency roster',text:'Open Print & share → Emergency roster. Confirm the date and check today’s attendance and guests before printing.'}
+    ],tips:[],warnings:[],examples:[]
+  },
+  {
     id:'periods',category:'Classroom',title:'My classrooms · Periods & schedules',
     keywords:'rollover year linked shared rooms school rotation temporary seating matching needs favorites archive team activity protected notes',
     intro:'Open My classrooms in the sidebar. Search by name, favorite a class or refresh authorized Drive files. Open Periods & schedules for the active class.',

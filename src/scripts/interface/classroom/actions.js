@@ -51,6 +51,7 @@
     switch(a){
       case 'print':return mapDialog();
       case 'printMap':return printMap();
+      case 'rollCall':return RollCall.open();
       case 'saveMap':return downloadText('Room-plan.svg',$('Map').firstElementChild.outerHTML,'image/svg+xml;charset=utf-8');
       case 'printOptions':dismiss();return el('printBtn').click();
       case 'deskSet':return patternDialog();
@@ -62,7 +63,10 @@
         el('openPlanningToolsBtn').click();
         return document.querySelector('#planningToolsModal [data-intelligence-tab]')?.click();
       case 'snapshot':return el('snapshotQuickBtn').click();
+      case 'designer':return designItem(false);
+      case 'customize':return designItem(true);
       case 'roomTools':return toolMenu('Room tools',['roomSize','deskSet','studio','twin','zones','savedRooms','presets','audit','activities']);
+      case 'seatReview':return SeatReview.open(chosen);
       case 'seatTools':return toolMenu('Seat options',['today','plans','generate','section-requirements','nav-review','clearSeats']);
       case 'savedRooms':return el('openRoomTemplatesBtn').click();
       case 'presets':return el('openFreeformPresetsBtn').click();

@@ -190,12 +190,14 @@ async function writeGoogleDriveSaveFile(options = {}) {
     updateGoogleDriveStatus('Saving encrypted copy to Google Drive...');
     await ensureGoogleDriveToken(reason !== 'auto');
     const cfg = googleDriveConfig();
+    if(!cfg.fileId&&!uiState.googleDriveUser)await SharedDriveCollaborationV64.fetchCurrentDriveUser(false);
     const folderId = cfg.fileId ? cfg.folderId : await ensureGoogleDriveAppFolder();
     let expected = options.expectedChecksum || cfg.remoteMd5;
     const guarded = DrivePollingV66.isLive() || reason === 'auto' || pageSettings().googleDriveConflictPolicy !== 'overwrite';
     if (!guarded && !options.expectedChecksum) expected = '';
     SharedDriveCollaborationV64.assertCanWriteCurrentDriveFile();
     if (cfg.fileId) {
+      await DriveRecovery.guardAccount(cfg.fileId);
       lease = await DriveRecovery.claim(cfg.fileId);
       if (cfg.fileId !== googleDriveConfig().fileId || uiState.pageLocked || !autosaveRequestStillCurrent(options)) return false;
     }

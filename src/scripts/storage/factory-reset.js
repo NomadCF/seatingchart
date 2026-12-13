@@ -1,10 +1,13 @@
 function clearAllLocalData() {
   closeSettingsModal();
-  showInAppConfirm('Clear local saved chart data, snapshots, session keys, lock PIN, Presentation PIN, save prompts, dismissed hints, and local app preferences from this browser? Export first if you need a copy.', async () => {
+  showInAppConfirm('Clear local saved chart data, including unsynced Drive recovery copies, snapshots, session keys, lock PIN, Presentation PIN, save prompts, dismissed hints, and local app preferences from this browser? Export first if you need a copy.', async () => {
     uiState.browserSaveEpoch += 1;
     clearAutosaveSchedule();
     clearTimeout(uiState.pageSettingsPersistTimer);
     uiState.pageSettingsPersistTimer = null;
+    DriveRecovery.stop();
+    let failedRecovery=false;
+    try{await BrowserDataStore.recoveryRecords(true);}catch{failedRecovery=true;}
     await BrowserDataStore.removePrimarySave();
     await BrowserDataStore.removeSnapshotIndex();
     const localResult = clearPlannerWebStorage('localStorage');
@@ -18,7 +21,7 @@ function clearAllLocalData() {
     uiState.encryptionEnabled = false;
     uiState.linkedSaveLastSignature = currentSaveSignature();
     uiState.linkedSaveStatus = uiState.linkedSaveHandle ? uiState.linkedSaveStatus : 'No linked file selected.';
-    const blockedCount = localResult.failed.length + sessionResult.failed.length;
+    const blockedCount = Number(failedRecovery)+localResult.failed.length + sessionResult.failed.length;
     setLiveStatusMessage(blockedCount
       ? `Local browser data was cleared where permitted, but ${blockedCount} storage item${blockedCount === 1 ? '' : 's'} could not be removed. The current open chart remains in memory until you reset or reload.`
       : 'Local browser data, snapshots, saved PIN hashes, and planner preferences cleared. The current open chart remains in memory until you reset or reload.');

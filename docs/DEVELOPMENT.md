@@ -63,3 +63,22 @@ npm run test:browser
 ```
 
 The suite covers desktop and emulated mobile Chromium. The [offline check](../tests/browser/portable.spec.mjs) opens a separate copy of the downloaded file without network access, runs Quick shuffle and seats a sample class. Check signed-in Google services, district-specific imports and physical touch devices separately when those features change.
+
+## District deployments
+
+For a district-hosted build, edit `APP_CONFIG.district` in [config.js](../src/scripts/core/config.js), rebuild both HTML files, and deploy the same revision to all editors. Keep the configuration free of passwords, student data and private credentials. These are build settings. They do not change Drive permissions.
+
+| Field | Default | Purpose |
+| --- | --- | --- |
+| `name` | Empty | Optional district heading on the emergency roster |
+| `allowAnalytics` | true | Set to false to disable analytics for this build |
+| `rosterPrint` | true | Set to false to remove emergency roster printing |
+| `rotationDays` | 7 | Default scheduling interval in calendar days, 1 through 365 |
+| `reviewAfterDays` | 90 | Age at which the recovery center recommends a retention review |
+| `recoveryVersions` | 2 | Number of earlier confirmed local versions per Drive file. Set to 0 for only the latest copy. Older copies are trimmed at the next write. |
+
+Before a pilot, use two test accounts and fictional data to check invitations, view-only access, loss of access, Google Picker, simultaneous saves, offline edits, ownership handoff and revocation. Keep a separate encrypted backup before upgrading. Validate physical touch devices, assistive technology and your supported browsers.
+
+## Maintaining item designs
+
+[Item designer](../src/scripts/room/item-designer.js) stores bounded numeric shape data and allowlisted artwork. The class library uses customObjects. Each placed object has its own art data and native furniture type. A layer cannot create a seat. Use the existing table engine to make chairs. Keep the on-screen chart, draft, room map and palette on the same symbol renderer. Update [the release tests](../tests/browser/release-nine.spec.mjs) when adding item properties.

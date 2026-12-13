@@ -168,7 +168,8 @@ window.DrivePollingV66 = (() => {
     if (document.hidden || !meta.capabilities?.canEdit || !SharedDriveCollaborationV64.currentUserCanEdit('save') || now - lastBeat < 40000) return;
     const name = Array.from(uiState.googleDriveUser?.displayName || 'Editor').slice(0, 14).join('').replace(/\|/g, ' ');
     const tool = document.querySelector('.cp-rail [aria-current="page"]')?.dataset.cp?.replace('nav-', '') || document.body.dataset.workflow || 'planner';
-    const focus=el('studentEditModal')?.classList.contains('show')?'student':el('classroomHub')?'discussion':tool;
+    const seat=ClassroomEngine.seats(state.freeformLayout).findIndex(s=>s.assignedStudentId&&s.assignedStudentId===el('editStudentOriginalId')?.value);
+    const focus=el('studentEditModal')?.classList.contains('show')?(seat<0?'student':'seat '+(seat+1)):el('classroomHub')?'discussion':tool;
     changes[presenceKey] = [now, focus.slice(0, 14), name].join('|');
     try {
       await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(meta.id)}?supportsAllDrives=true&fields=id`, {
@@ -187,6 +188,9 @@ window.DrivePollingV66 = (() => {
     for (const cls of remote.classes) {
       const old = base.classes.find(c => c.id === cls.id);
       if (!old) { sections.add('classes'); continue; }
+      const known=new Set((old.teamLog||[]).map(e=>e.id));
+      const discussions=(cls.teamLog||[]).filter(e=>e.target&&!known.has(e.id));
+      if(discussions.length)sections.add(discussions.some(e=>e.text.startsWith('Suggestion'))?'new suggestion in Team activity':'new team comment');
       for (const [key, label] of Object.entries({ students:'student details', groups:'groups', cells:'seats', freeformLayout:'room layout', todaySession:'attendance', name:'class name', seatingPlans:'plans' })) {
         if (stableJsonStringify(old[key] ?? null) !== stableJsonStringify(cls[key] ?? null)) sections.add(label);
       }
@@ -319,7 +323,7 @@ window.DrivePollingV66 = (() => {
       <div class="modal drive-polling-modal"><div class="panel-header"><div><span class="v44-modal-eyebrow">Collaboration without a server</span><h2 id="drivePollingTitle">Work together in Drive</h2></div><button id="closeDrivePollingBtn" class="secondary mobile-compact-close" type="button" aria-label="Close">Close</button></div><div class="modal-body"><p id="driveTeamFile" class="hint"></p><div class="warningbox"><label class="checkline"><input type="checkbox" id="driveLiveEnabled"> Follow this classroom every 15 seconds</label>Editors share their display name and current tool in Drive metadata. Saved changes appear when you finish editing. Conflicting edits require review. Enable Drive autosave or save manually.<p id="driveTeamDetails" role="status"></p></div><section class="section"><label class="checkline"><input id="drivePollingEnabled" type="checkbox"> Use slower alerts only when collaboration is off</label><div class="field"><label for="drivePollingMinutes">Check interval</label><select id="drivePollingMinutes"><option value="2">Every 2 minutes</option><option value="5">Every 5 minutes</option><option value="10">Every 10 minutes</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option></select></div><div class="button-row"><button id="saveDrivePollingBtn" type="button">Save collaboration checks</button><button id="checkDriveNowBtn" class="secondary" type="button">Check now</button><button id="openSharedDriveFromPollingBtn" class="secondary" type="button">Open sharing manager</button></div><p id="drivePollingStatus" class="hint">Checks are disabled.</p></section><details class="section" id="driveClassCopy"><summary>Create a separate file for this class</summary>
           <p>Copy <strong id="driveCopyName"></strong> to My Drive with a new password. This includes the current roster, seat assignments, student needs, groups and room. Other classes, snapshots, archived students and room templates stay behind. You choose who to invite later.</p>
           <label>Private student notes <select id="copyNotes"><option value="omit">Leave out</option><option value="seal">Protect with a separate password</option><option value="include">Include for everyone with file access</option></select></label>
-          <div id="copySecret" hidden><p>This protects a snapshot of existing private notes. Any new notes entered later in the regular editor will be shared.</p><label>Notes password<input type="password" id="copyNotesPassword" autocomplete="new-password"></label><label>Confirm notes password<input type="password" id="copyNotesConfirm" autocomplete="new-password"></label></div>
+          <div id="copySecret" hidden><p>Edit these notes separately in Team activity → Protected notes. Any new notes entered later in the regular editor will be shared.</p><label>Notes password<input type="password" id="copyNotesPassword" autocomplete="new-password"></label><label>Confirm notes password<input type="password" id="copyNotesConfirm" autocomplete="new-password"></label></div>
           <label class="checkline"><input type="checkbox" id="copyExtra"> Include attendance, public and substitute notes, and saved seating plans</label>
           <label>New classroom password<input type="password" autocomplete="new-password" id="driveClassPassword" maxlength="256"></label>
           <label>Confirm password<input type="password" autocomplete="new-password" id="driveClassConfirm" maxlength="256"></label>

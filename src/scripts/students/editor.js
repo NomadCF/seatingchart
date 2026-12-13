@@ -66,6 +66,19 @@ function openStudentEditModal(studentId, {needsOnly = false} = {}) {
   const modal = el('studentEditModal');
   modal.classList.toggle('needs-only', needsOnly);
   modal.dataset.classId = state.activeClassId;
+  const places=ClassroomEngine.seats(state.freeformLayout);
+  const index=places.findIndex(o=>o.assignedStudentId===studentId);
+  const teams=state.groups.filter(g=>g.studentIds.includes(studentId)).map(g=>g.name);
+  const count=(activeClassRecord().rotationHistory||[]).filter(r=>r.places.some(p=>p.student===studentId)).length;
+  el('studentOverview').textContent=[index<0?'Waiting':'Seat '+(index+1),...teams,count+' previous rotations'].join(' · ');
+  const details=el('showStudentDetails');
+  details.hidden=!needsOnly;
+  details.onclick=()=>{
+    modal.classList.remove('needs-only');details.hidden=true;
+    el('studentEditTitle').textContent='Edit '+studentDisplay(student);
+    el('saveStudentEditBtn').textContent='Save student';
+    el('editFirstName').focus();
+  };
   el('studentEditTitle').textContent = (needsOnly ? 'Seating needs · ' : 'Edit ') + studentDisplay(student);
   el('saveStudentEditBtn').textContent = needsOnly ? 'Save needs' : 'Save student';
   modal.classList.add('show');

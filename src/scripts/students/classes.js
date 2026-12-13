@@ -294,6 +294,8 @@ function duplicateActiveClass() {
   if (!cls) return;
   const copy = normalizeClassRecord(deepClone(cls));
   copy.id = uid('class');
+  Object.assign(copy,{roomLink:'',nextRotation:'',rotationDays:0,rotationHistory:[],temporarySeats:null,
+    teamLog:[],teamReservation:null,archived:false});
   copy.name = `${cls.name} Copy`;
   copy.createdAt = new Date().toISOString();
   copy.updatedAt = new Date().toISOString();

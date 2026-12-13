@@ -1,4 +1,4 @@
-# Classroom Seating Planner · 8.5.0
+# Classroom Seating Planner · 9.0.0
 
 Open the [hosted planner](https://nomadcf.github.io/seatingchart/) or download the [portable HTML file](../dist/Classroom-Seating-Planner.html) and open it in a current desktop browser. The portable build works offline for local tasks. A downloaded copy has its own browser storage. Before moving a real class from the hosted site, make an encrypted backup there, then use **Open save or backup** on the welcome screen. Keep the original backup. Older versions do not know about the new furniture fields.
 
@@ -15,6 +15,12 @@ Use **My classrooms** in the sidebar to find a class by name or owner. Select **
 
 Use **Needs attention** to check pending saves. If the connection drops, keep the browser data intact and reconnect. Reopen the same file to compare pending edits with the latest saved version. Choose **Download recovery** on the Drive card to keep a separate encrypted copy. Open it with the original password. Keep a backup before clearing site data.
 
+### Data & recovery
+
+Open **My classrooms → Data & recovery** even when disconnected. The active Drive file shows its name. Other files show a short ID suffix so class names are not stored in a separate index. Use **Recovery version** to choose an earlier confirmed copy when available. Enter that copy’s password and select **Verify** to check decryption, structure and the backup manifest without opening it. Download the version you want before using **Open save or backup**.
+
+The planner keeps up to two earlier confirmed versions per file when storage permits. Pending edits take priority. Protect your own backups. **Delete** removes all local recovery versions for an inactive file after a second confirmation. **Clear Local Data** also removes pending edits and dashboard preferences. Neither operation removes the file from Google Drive.
+
 ## Periods & schedules
 
 - Choose **My classrooms → Periods & schedules → Create linked period** for another class in the same physical room. Room designer changes follow linked active periods within this file. Rosters and seating stay separate. Clear occupied desks in the affected periods before removing them.
@@ -25,6 +31,8 @@ Use **Needs attention** to check pending saves. If the connection drops, keep th
 ## Team activity
 
 Open **Print & share → Team activity** to post a comment or suggestion, resolve a discussion, or undo a seat change that still matches the recorded move. Reserve the room for ten minutes during a redesign. Save to Drive so other editors receive the reservation. A reservation depends on each editor receiving the update. For simultaneous changes, review conflicts before saving. Older clients and external file replacements can bypass these checks.
+
+Filter **Team activity** by keyword or unresolved discussions. **Compare** shows the before and after assignments of recorded, reversible moves. On copies created with separately protected notes, choose **Protected notes** and enter the separate password. Editors with roster and save access can save changes here. The window closes after one minute. Ordinary notes remain readable with the classroom password.
 
 Use the sharing manager to request an expiration for a new invitation. Check the resulting access in Drive. For an ownership change, follow **Manage ownership in Google Drive** and complete the handoff there. Give the recipient the appropriate password separately.
 
@@ -42,7 +50,7 @@ If **Create a Safer Save File?** appears, you can check **Don’t remind me agai
 
 **Choose what to share.** A Drive file can hold multiple classes. Everyone who can open it with its password can read its contents, including private notes. A planner role limits controls in this app. It cannot remove records from a file.
 
-1. Save your current work. In **Print & share → Work together**, choose **Create a separate file for this class**. Use a new password just for this classroom. The encrypted copy in My Drive includes the current roster and seating. By default it leaves out private notes, attendance, substitute notes and saved plans. Review the optional fields before creating it. Choose a separate notes password for a read-only snapshot of private notes. Any regular notes added later are readable by people with the classroom password. It excludes other classes, archived students, snapshots and room templates. Your original remains open and independent.
+1. Save your current work. In **Print & share → Work together**, choose **Create a separate file for this class**. Use a new password just for this classroom. The encrypted copy in My Drive includes the current roster and seating. By default it leaves out private notes, attendance, substitute notes and saved plans. Review the optional fields before creating it. Choose a separate notes password for a separately encrypted set of private notes. Any regular notes added later are readable by people with the classroom password. It excludes other classes, archived students, snapshots and room templates. Your original remains open and independent.
 2. Open **Print & share → Drive classrooms**. Choose the new file under **My classrooms**. Check **Work together** and open the file. Opening switches the active file and browser recovery copy. Save a separate backup first if needed.
 3. Under **Work together → Open sharing manager**, invite each teacher as a Drive editor and allow saving. Give them the classroom password separately. For someone who only needs a chart, use a limited viewer export.
 4. Other teachers open the hosted planner with the Google account that received access. Choose **Shared with me** or **Shared drives**. Search by owner or file name. Check the access label and enable **Work together** on each device.
@@ -76,6 +84,33 @@ Daily tasks use the current room. Open a saved chart from an earlier version and
 3. Add desks individually or place a row, pairs, split rows, a horseshoe or a circle with **Add a set of desks**. Choose quantity, spacing and rotation before placing the set. Use Shift-click or the multiple-selection button to move, rotate, duplicate or remove a selection. Arrow keys move the selection by a grid step. Hold Shift for smaller adjustments.
 4. Select a table and set its name, shape, capacity, height and accessibility. Press **Apply changes**. Each table has 1 to 16 places. Occupied, locked, reserved or annotated seats are protected when you lower capacity. A copied table starts empty.
 5. Select desks or tables and choose **Create zone** to name an area. Use **Groups & rules** for preferences and reservations. **Done** returns to the chart. Changes apply as you work. Undo and redo are available in the header.
+
+## Design your own item
+
+Choose **Room designer → Item designer**. If the side panel shows a selected item, use **Back to furniture** first.
+
+![Making a six-place garden table with plant artwork and a star](classroom/Item-designer.png)
+
+1. Name the design and select **Behaves like**. Student desks accept assignments. Tables have 1–16 real chairs. The planner expands a table when the chairs need more space. A plant, shelf or decoration adds no seats.
+2. Set width and depth. Keep the original artwork as a starting point or clear **Show original artwork** to draw from scratch. **Recolor** applies to the base.
+3. Select a shape or built-in illustration and choose **Add layer**. A desk illustration added as a layer is decorative. Only the base controls seating. Use **Attach an item** instead to keep an accessory independently movable.
+4. Drag a layer, or choose it from **Layer** and enter its position and size as percentages. Rotate, copy, remove, raise or lower it. A design can have up to 40 layers. The outer dimensions determine the space it occupies.
+5. Choose **Save & place**, then tap the room. To place more copies, find the item under **Custom items**. **Save as new design** adds a reusable design without placing it.
+6. Select an existing object and choose **Customize item → Apply to item** to update that instance. Unlock it first if necessary. To change future copies, open **Item designer**, choose a saved design and select **Update saved design**. Deleting a design leaves placed items intact.
+
+Saved designs belong to the class and travel with its encrypted save. Use a different name when making a variant. Avoid student information in item labels or artwork. Older clients may discard the new artwork when saving. Update everyone before sharing a file.
+
+## Review and repair seating
+
+From the chart, select a student and choose **Alternatives**, or select **Review → Preview repairs & alternatives**. The panel shows current seat information and up to three eligible open places. It ranks fewer rule warnings first, then fewer repeats across previous rotations. Review the proposed move before applying it.
+
+**Fix only conflicts & waiting** keeps unaffected students in place. It may leave a student waiting when another move would be necessary. **Preview group shuffle** limits changes to the selected group. Review the before and after counts. Choose **Apply preview** or close the window to cancel. The planner checks the chart again before applying.
+
+Choose **Needs → Full student details** to edit names and notes without losing changes already made in the needs panel.
+
+## Emergency roster
+
+Choose **Print & share → Emergency roster**. Verify attendance and guests before printing. If attendance is paused or from a different date, the printout lists the regular roster without old attendance marks. The printed checklist excludes student notes and seating requirements. Handle printed names according to your school's procedures.
 
 ## Move a table and its chairs together
 

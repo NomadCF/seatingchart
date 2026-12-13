@@ -281,6 +281,30 @@ const BrowserDataStore = (() => {
     return fallback;
   }
 
+  async function recoveryRecords(clear=false) {
+    const db=await openDatabase();
+    if(!db)throw Error('Browser recovery storage is unavailable.');
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(APP_DATABASE_STORE,clear?'readwrite':'readonly');
+      const store=tx.objectStore(APP_DATABASE_STORE),rows=[];
+      const prefix='classroom-recovery:';
+      const cursor=store.openCursor(IDBKeyRange.bound(prefix,prefix+'\uffff'));
+      cursor.onsuccess=()=>{
+        const entry=cursor.result;
+        if(!entry)return;
+        if(clear)entry.delete();
+        else {
+          const {at,pending,payload,base,versions=[]}=entry.value.value;
+          rows.push({id:entry.key.slice(prefix.length),at,pending,versions:versions.map(v=>v.at),
+            size:new Blob([payload,base||'',...versions.map(v=>v.payload)]).size});
+        }
+        entry.continue();
+      };
+      tx.oncomplete=()=>resolve(rows.sort((a,b)=>b.at-a.at));
+      tx.onabort=()=>reject(Error('Recovery storage operation failed.'));
+    });
+  }
+
   async function removePrimarySave() {
     await deleteRecord(APP_PRIMARY_SAVE_KEY);
     await deleteRecord(APP_PRIMARY_SAVE_BACKUP_KEY);
@@ -369,6 +393,7 @@ const BrowserDataStore = (() => {
     getPrimarySaveDetailed,
     setSnapshotIndex,
     getSnapshotIndex,
+    recoveryRecords,deleteRecord,
     removePrimarySave,
     removeSnapshotIndex,
     clearDatabase,

@@ -18,6 +18,22 @@
   function saveEdit(label,geometry=true){
     guard();E.commit(room,label,geometry);start=false;render();
   }
+  function designItem(edit){
+    guard();
+    const item=edit?get(inspected):null;
+    if(item)locked(current());
+    ItemDesigner.open({item,guard,refresh:type=>{
+      select(null);armed=type;render();if(type)notify('Tap the floor to place your item.');
+    },apply:(draft,label)=>{
+      const copy=E.fresh(),o=copy.objects.find(v=>v.id===item.id);
+      if(!o)throw Error('The item changed. Reopen the designer.');
+      locked(E.linked(copy,o));
+      E.resizeAround(o,draft.width,draft.height);o.label=label;o.art=draft.art;
+      if(o.type==='table')E.table(copy,o,draft.capacity);
+      if(!StudioModel.constrain(E.linked(copy,o),copy.canvas))throw Error('Choose a smaller size or enlarge the room.');
+      E.commit(copy,'Customize room item',true);room=E.fresh();select(get(o.id));render();
+    }});
+  }
   function placeObject(type,point){
     guard();
     const o=E.add(room,type,point.x,point.y);

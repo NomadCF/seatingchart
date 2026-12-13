@@ -92,7 +92,8 @@ const ClassroomEngine=(()=>{
     const o=put(l,type,x,y,rotation);
     if(o.type==='table'){
       let j=1;while(l.objects.some(q=>q.label==='Table '+j))j++;
-      o.label='Table '+j;table(l,o,n);
+      if(!o.art)o.label='Table '+j;
+      table(l,o,o.art?o.capacity:n);
     }
     if(!StudioModel.constrain(linked(l,o),l.canvas))throw Error('This piece needs more space. Try fewer places or a larger room.');
     return o;
@@ -156,6 +157,12 @@ const ClassroomEngine=(()=>{
   }
   // Find a maximum matching first. A student with no eligible place remains waiting.
   // Then improve preferences without trading away any hard requirement.
+  function eligible(student,d,r=effectiveStudentRequirements(student),groups=state.groups.filter(g=>g.studentIds.includes(student.id))){
+    return (!r.ada||d.nearAda)&&(r.surface==='any'||r.surface===d.surface)
+      &&(r.front!=='require'||d.frontRatio<=.42)&&!r.excludedZoneIds.some(z=>d.zoneIds.includes(z))
+      &&(!d.anchorGroupIds.length||groups.some(g=>d.anchorGroupIds.includes(g.id)));
+  }
+  const fits=eligible;
   function arrange(l,filter=null,repeat=null){
     const roster=seatingStudents(),pool=new Set(roster.map(s=>s.id));
     const all=freeformObjectsSorted(seats(l)),info=rules(l);
@@ -168,10 +175,7 @@ const ClassroomEngine=(()=>{
       }else open.push(i);
     });
     function eligible(id,i){
-      const r=req.get(id),d=info[i];
-      return (!r.ada||d.nearAda)&&(r.surface==='any'||r.surface===d.surface)
-        &&(r.front!=='require'||d.frontRatio<=.42)&&!r.excludedZoneIds.some(z=>d.zoneIds.includes(z))
-        &&(!d.anchorGroupIds.length||groups.get(id).some(g=>d.anchorGroupIds.includes(g.id)));
+      return fits(null,info[i],req.get(id),groups.get(id));
     }
     function cost(id,i){
       const r=req.get(id),d=info[i];
@@ -259,5 +263,5 @@ const ClassroomEngine=(()=>{
     if(geometry)ClassPeriods.publish();
     state.zones=l.zones;renderAll();
   }
-  return {catalog,center,title,seats,chairs,tableOf,unit,linked,fixed,soft,hits,fresh,make,add,table,resizeAround,template,outfits,rules,alerts,shuffled,arrange,commit};
+  return {eligible,catalog,center,title,seats,chairs,tableOf,unit,linked,fixed,soft,hits,fresh,make,add,table,resizeAround,template,outfits,rules,alerts,shuffled,arrange,commit};
 })();

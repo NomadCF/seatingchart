@@ -43,6 +43,7 @@ const ClassroomFloor=(()=>{
     '<g transform="scale(.61) rotate(55)">'+repeat(6,leaf)+'</g>'+dot(0,0,7,'#c9df82');
   const book=rect(1,3,49,62,5,'#d2b88a')+rect(0,0,49,59,4,'#fffdf7','#d5b584')+rect(0,0,8,59,2,'#5090b2')+repeat(4,i=>path('M14 '+(13+9*i)+'h25','#c1d2dd',2));
   function symbol(o,member=false){
+    if(o.art)return ItemDesigner.draw(o,symbol({...o,art:null},member));
     const {width:w,height:h,type}=o, cx=w/2,cy=h/2;
     const scaled=(x,y,s)=>`<g transform="scale(${w/x} ${h/y})">${s}</g>`;
     switch(type){
@@ -109,7 +110,7 @@ const ClassroomFloor=(()=>{
       const num=seat?numbers.get(o.id):0;
       const label=seat?((opt.names!==false&&name)||'Seat '+num):E.title(o);
       let body=rect(0,0,ow,oh,5,'transparent')+`<g class="cf-object">${symbol(o,part)}</g>`;
-      if(o.type==='table'||['board','lab','station','walkway','ada'].includes(o.type)||(!seat&&o.label&&o.label!==E.catalog[o.type]?.[0])){
+      if(o.type==='table'||['board','lab','station','walkway','ada'].includes(o.type)||(!seat&&!o.art&&o.label&&o.label!==E.catalog[o.type]?.[0])){
         const str=(o.label||E.title(o)).slice(0,33);
         const angle=Math.abs(r)%360;
         const size=Math.max(15,Math.min(o.type==='table'?38:30,ow/(str.length*.59+1),oh*.56));

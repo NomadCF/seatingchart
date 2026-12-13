@@ -1,6 +1,6 @@
 # Classroom Seating Planner
 
-**Classroom edition 8.5.0** · [Open the planner](https://nomadcf.github.io/seatingchart/) · [Teacher guide](docs/CLASSROOM.md) · [Offline file](dist/Classroom-Seating-Planner.html) · [What changed](CHANGELOG.md)
+**Classroom edition 9.0.0** · [Open the planner](https://nomadcf.github.io/seatingchart/) · [Teacher guide](docs/CLASSROOM.md) · [Offline file](dist/Classroom-Seating-Planner.html) · [What changed](CHANGELOG.md)
 
 Pick a student at random, make groups for a lesson, or build a seating chart that matches your classroom. The planner runs in your browser. You can try it without a Google account or a student roster.
 
@@ -10,6 +10,9 @@ Pick a student at random, make groups for a lesson, or build a seating chart tha
 
 | I want to… | Start here |
 | --- | --- |
+| Make furniture or decorations | Use [Item designer](docs/CLASSROOM.md#design-your-own-item). Start with a built-in item, layer artwork, and place or reuse the result. |
+| Repair placements | Open **Review → Preview repairs & alternatives** to check proposed changes before applying them. |
+| Verify a Drive recovery file | Open **My classrooms → Data & recovery** and choose **Verify**. |
 | Pick a name or make random groups | Choose **Quick shuffle** on the welcome screen. Paste one name per line and select **Pick one**, **Make groups** or **Random seats**. No password is needed. This temporary list leaves your saved chart alone. |
 | Explore a finished classroom | Set a planner password and choose **Try a sample class** in an empty class. Move a table or swap two students. Use the class menu to create a separate class for your roster. |
 | Seat my own class | Choose individual desks, tables, a mixed layout, a discussion circle or an empty room. In **Students**, paste names or import a roster. On **Seating chart**, choose a student and then a desk, chair or table. **Seat waiting** fills open places while keeping existing assignments. |

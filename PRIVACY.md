@@ -12,7 +12,7 @@ The hosted application enables Google Analytics by default. To opt out, open **S
 
 ## Shared classroom activity
 
-When you enable Work together on a Drive file, the visible planner checks for saved changes every 15 seconds. Editors publish a short display name, current tool, random tab identifier and timestamp in Drive app metadata about every 45 seconds. These fields are outside the encrypted classroom payload. The planner hides inactive entries after approximately 90 seconds. A subsequent editor update can remove expired entries. Activity can also appear in Drive history. Turn off Work together to stop publishing updates.
+When you enable Work together on a Drive file, the visible planner checks for saved changes every 15 seconds. Editors publish a short display name, current tool or occupied seat number when editing a student, random tab identifier and timestamp in Drive app metadata about every 45 seconds. These fields are outside the encrypted classroom payload. The planner hides inactive entries after approximately 90 seconds. A subsequent editor update can remove expired entries. Activity can also appear in Drive history. Turn off Work together to stop publishing updates.
 
 A shared planner file can contain multiple classes and private notes. Create a separate class copy with a different password before sharing a single class. Opening a Drive file switches the local browser recovery copy.
 
@@ -34,6 +34,6 @@ The application provides reset and local-data clearing tools. Users should also 
 
 ## Shared classroom recovery and notes
 
-The browser retains encrypted recovery records for individual Drive file IDs, including an encrypted original revision when edits are pending. Favorites and last-opened times are local browser preferences. Disconnecting Drive does not erase these records. Back up pending work before clearing site data on a shared computer.
+The browser retains encrypted recovery records for individual Drive file IDs, including an encrypted original revision when edits are pending and up to two earlier confirmed revisions by default. The recovery index includes the Drive file ID, the available account permission ID, revision checksums, pending state and times. Favorites and last-opened times are local browser preferences. Disconnecting Drive does not erase these records. Back up pending work before clearing site data on a shared computer.
 
-The separate-class sharing workflow omits private notes by default. Optionally seal a read-only snapshot with a separate password. Notes entered later in the ordinary editor, activity history, comments and suggestions are part of the classroom file. Anyone with the file and its classroom password can read those ordinary records regardless of their interface profile. Removing Drive access does not recall downloaded copies.
+The separate-class sharing workflow omits private notes by default. Optionally seal notes with a separate password. Authorized editors who know that password can update them in Protected notes. Notes entered later in the ordinary editor, activity history, comments and suggestions are part of the classroom file. Anyone with the file and its classroom password can read those ordinary records regardless of their interface profile. Removing Drive access does not recall downloaded copies.

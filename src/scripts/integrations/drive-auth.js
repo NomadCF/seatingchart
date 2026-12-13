@@ -121,6 +121,7 @@ async function googleDriveFetch(url, options = {}, interactive = true) {
     uiState.googleDriveTokenExpiresAt = 0;
     clearGoogleDriveTokenSession();
     token = await ensureGoogleDriveToken(true);
+    if(!['GET','HEAD'].includes((options.method||'GET').toUpperCase()))throw Error('Drive sign-in changed. Review the account and retry the save.');
     response = await send();
   }
   if (!response.ok) {
