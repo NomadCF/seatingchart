@@ -81,9 +81,12 @@
       case 'today':dismiss();return ClassroomWorkflowV53.openTodayMode();
       case 'plans':return ClassroomWorkflowV53.openSeatingPlans();
       case 'drive-files':return openGoogleDriveFileChooser();
+      case 'team-log':return ClassroomTeam.open();
       case 'drive-team':return DrivePollingV66.open();
       case 'safe':return ModernizationSuite.openSafeShare();
       case 'packs':return window.PlannerPacksV720.open();
+      case 'periods':return ClassPeriods.open();
+      case 'home':return ClassroomHome.open();
       case 'classes':return modal('Manage classes','<p>'+esc(state.classes.find(c=>c.id===state.activeClassId)?.name||'')+'</p><div class="cp-duo">'+btn('newClass','New class','plus','primary')+btn('renameClass','Rename','design')+btn('copyClass','Duplicate','copy')+btn('deleteClass','Delete','trash','cp-danger')+'</div>');
       case 'sample':return loadLayout('teams',true);
       case 'templates':return modal('Choose a layout',layouts(false));

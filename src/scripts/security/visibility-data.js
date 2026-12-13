@@ -3,6 +3,7 @@ function sanitizedStudentForVisibility(student) {
   const cfg = pageSettings().visibility || {};
   return {
     ...source,
+    noteCategories: {private:"",substitute:"",public:""},
     grade: cfg.disableStudentEditing ? '' : source.grade,
     notesPrivate: '',
     notesSubstitute: '',
@@ -28,6 +29,7 @@ function sanitizedClassForVisibilityMode(classRecord) {
   });
   return {
     ...cls,
+    protectedNotes:"",teamLog:[],teamReservation:null,
     students: (cls.students || []).map(sanitizedStudentForVisibility),
     groups: cfg.hideGroupDetails ? [] : (cls.groups || []).map(group => ({ ...group })),
     zones: cfg.hideGroupDetails ? [] : (cls.zones || []).map(zone => ({ ...zone })),
@@ -38,6 +40,7 @@ function sanitizedClassForVisibilityMode(classRecord) {
 }
 
 function sanitizeInMemoryForVisibilityMode() {
+  ClassroomHome.close();
   persistActiveClass();
   const activeId = state.activeClassId;
   state.classes = (state.classes || []).map(sanitizedClassForVisibilityMode);

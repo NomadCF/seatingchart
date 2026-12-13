@@ -1,5 +1,16 @@
 const HELP_GUIDE_SECTIONS = [
   {
+    id:'periods',category:'Classroom',title:'My classrooms · Periods & schedules',
+    keywords:'rollover year linked shared rooms school rotation temporary seating matching needs favorites archive team activity protected notes',
+    intro:'Open My classrooms in the sidebar. Search by name, favorite a class or refresh authorized Drive files. Open Periods & schedules for the active class.',
+    items:[
+      {title:'Create linked period',text:'Give the next period a name. The new roster starts empty. Furniture changes made in Room designer follow linked periods within this file. Unlink before removing a desk that another period uses.'},
+      {title:'Start new year',text:'Use a fresh roster and an independent copy of the room. The earlier class remains available. Archive it when ready.'},
+      {title:'Temporary seating and rotations',text:'Start temporary seating before changes. The original seats return after the chosen date. Scheduled rotations protect locked places and discourage repeat seats. The class must be open, visible and idle, with attendance ended. For Drive, turn on Work together.'},
+      {title:'Team activity',text:'In Print & share, choose Team activity to comment, suggest a change, reserve the room or reverse a seating move. A protected notes copy requires its own password. Regular new notes are still shared.'}
+    ],tips:[],warnings:[],examples:[]
+  },
+  {
     "id": "classroom-guides",
     "title": "Guide me and keyboard shortcuts",
     "category": "Help",
@@ -223,7 +234,7 @@ const HELP_GUIDE_SECTIONS = [
     "items": [
       {
         "title": "Share just one class",
-        "text": "In Print & share → Work together, choose Create a separate file for this class. Set a different password. The new encrypted file in My Drive includes the roster, notes, attendance and plans. Other classes, snapshots, archived students and room templates stay behind. Open the new copy before you invite anyone."
+        "text": "In Print & share → Work together, choose Create a separate file for this class. Set a different password. The new file includes the roster and seating needs. Private notes are excluded by default. You can protect a copy of them with a separate password. Attendance and plans are optional. Other classes, snapshots, archived students and room templates stay behind. Open the new copy before you invite anyone."
       },
       {
         "title": "Where the owner chooses people",

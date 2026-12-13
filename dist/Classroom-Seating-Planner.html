@@ -6,7 +6,7 @@
   <meta name="license" content="MIT License" />
   <meta name="spdx-license-identifier" content="MIT" />
   <meta name="copyright" content="Copyright (c) 2026 Chris L. Franklin" />
-  <meta name="app-version" content="8.0.1" />
+  <meta name="app-version" content="8.5.0" />
   <meta name="description" content="Create a seating chart, design your classroom, assign students to desks and tables, and plan groups and daily activities." />
   <meta name="build-channel" content="Classroom edition" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -2691,7 +2691,30 @@ body[data-theme="linux"] .class-setup-review-row{background:var(--panel-bg, #0f1
 #classroom #driveTeamStatus { display:block; flex:none; width:100%; text-align:left; font-size:12px; line-height:1.4; color:#12544c; background:#ecfdf5; border:1px solid #a7dfcc; border-radius:9px; padding:8px; overflow-wrap:anywhere; max-height:8em; overflow:auto; }
 #driveTeamActivity { display:block; font-weight:500; margin-top:2px; }
 #googleDriveFileModal .modal-body { overflow:auto; }
-#googleDriveFileList .google-drive-file-details span { overflow-wrap:anywhere; }.guided-learning-overlay[aria-hidden="true"]{display:none
+#googleDriveFileList .google-drive-file-details span { overflow-wrap:anywhere; }
+
+#classroom .cp-home {background:#224b71;color:white;border:1px solid #7395b5;flex:none}
+#driveSyncLabel{display:block;font-weight:700;margin-top:4px}
+#classroomHub{width:min(1000px,95vw);max-height:90dvh;padding:0;border:0;border-radius:18px;color:#183650;background:#f4f8fc;box-shadow:0 24px 80px #09274855}
+#classroomHub::backdrop{background:#091d37a6}
+#classroomHub header{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;background:#153b5e;color:white;position:sticky;top:0;z-index:1}
+#classroomHub header button{width:auto!important;max-width:100px;flex:0 0 auto;margin:0 0 0 auto}
+#classroomHub header h2{margin:0;color:white;font-size:21px}
+#classroomHub section{padding:18px}
+#classroomHub article{display:grid;gap:9px;align-content:start;background:white;border:1px solid #c8d8e6;border-radius:12px;padding:14px;overflow-wrap:anywhere;min-width:0}
+#classroomHub h3,#classroomHub p{margin:5px 0}
+#classroomHub :is(input,select){width:auto;max-width:100%;min-width:0}
+#classroomHub label{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+#classroomHub .hubBar{display:flex;gap:7px;flex-wrap:wrap;align-items:center}
+#classroomHub button{padding:8px 12px;font-size:13px}
+#hubCards,.hubCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:14px;margin-top:16px}
+#classroomHub .hubPreview{display:grid;place-items:center;height:145px;background:#e7eff8;border-radius:9px;color:#325576;overflow:hidden}
+#classroomHub .hubPreview svg.cf-floor{width:100%!important;height:140px!important;min-height:0;max-width:100%;overflow:hidden}
+#classroomHub .hubPreview{grid-template:145px / minmax(0,1fr)}
+#hubStatus{color:#794910;overflow-wrap:anywhere}
+body.visibility-mode :is(#driveTeamStatus,#remoteDriveChangeBanner,#driveTeamDetails,#driveCollaborationLedger){display:none!important}
+#cpPaper .teamChanged{animation:teamFlash 5s ease-out}
+@keyframes teamFlash{0%,65%{filter:drop-shadow(0 0 15px #00856e) brightness(1.15)}100%{filter:none}}.guided-learning-overlay[aria-hidden="true"]{display:none
 }.guided-learning-overlay.dialog-auxiliary-covered{visibility:hidden;pointer-events:none
 }.guided-learning-scrim{position:absolute;inset:0;background:transparent;pointer-events:none
 }.guided-learning-spotlight{position:fixed;z-index:1;border:3px solid #ffffff;border-radius:14px;box-shadow:0 0 0 9999px rgba(15, 23, 42, 0.46),
@@ -7552,7 +7575,11 @@ body.cp-detail .v4-workflow-shell {display:none!important}
         <details style="margin:10px 0"><summary>Missing a shared classroom?</summary>
           <p class="hint">Only files authorized for this planner appear here. Paste a Drive file link to check access. A link alone cannot grant permission.</p>
           <div class="google-drive-file-toolbar"><input id="driveSharedLink" type="url" aria-label="Shared Google Drive link" placeholder="https://drive.google.com/…"><button type="button" id="driveFindLink">Find file</button></div>
-          <button type="button" id="drivePickerShared" hidden>Choose in Google Drive</button>
+          <details id="driveKeySetup"><summary>Configure Google Picker for this tab</summary>
+            <p class="hint">Use only a restricted browser API key for this planner’s Google Cloud project. Never enter an OAuth secret or a classroom password here.</p>
+            <input type="password" id="pickerBrowserKey" aria-label="Picker browser key" autocomplete="off"><button type="button" id="usePickerKey">Use browser key</button>
+          </details>
+          <button type="button" id="drivePickerShared"  hidden>Choose in Google Drive</button>
         </details>
         <div id="googleDriveFileList" class="google-drive-file-list" role="radiogroup" aria-label="Available Google Drive saves"></div>
         <p class="hint">Opening replaces the current planner and browser recovery copy. Save your work first. Editors share the entire file, including notes and snapshots.</p>
@@ -7796,12 +7823,12 @@ body.cp-detail .v4-workflow-shell {display:none!important}
 const APP_CONFIG = Object.freeze({
   name: 'Classroom Seating Planner',
   shortName: 'Seating Planner',
-  version: '8.0.1',
+  version: '8.5.0',
   copyrightHolder: 'Chris L. Franklin',
   copyrightYear: '2026',
   releaseDate: '2026-12-13',
   releaseDateDisplay: 'December 13, 2026',
-  buildDate: '2026-12-13T16:42:00Z',
+  buildDate: '2026-12-13T17:10:00Z',
   commit: 'local',
   environment: 'production',
   dataSchemaVersion: 13,
@@ -7853,6 +7880,9 @@ const COLLABORATION_AREA_LABELS = Object.freeze({
 });
 const COLLABORATION_PRESETS = Object.freeze({
   full: Object.freeze({ setup: 'edit', room: 'edit', seating: 'edit', review: 'edit', save: 'edit', share: 'edit', settings: 'edit', classes: 'edit' }),
+  coteacher: Object.freeze({setup:'edit',room:'edit',seating:'edit',review:'edit',save:'edit',share:'view',settings:'view',classes:'view'}),
+  aide: Object.freeze({setup:'view',room:'view',seating:'edit',review:'edit',save:'edit',share:'none',settings:'none',classes:'view'}),
+  substitute: Object.freeze({setup:'none',room:'view',seating:'view',review:'edit',save:'edit',share:'none',settings:'none',classes:'none'}),
   seating: Object.freeze({ setup: 'view', room: 'view', seating: 'edit', review: 'view', save: 'edit', share: 'none', settings: 'none', classes: 'view' }),
   room: Object.freeze({ setup: 'view', room: 'edit', seating: 'view', review: 'view', save: 'edit', share: 'none', settings: 'none', classes: 'view' }),
   roster: Object.freeze({ setup: 'edit', room: 'view', seating: 'view', review: 'view', save: 'edit', share: 'none', settings: 'none', classes: 'view' }),
@@ -8095,8 +8125,38 @@ const RELEASE_HISTORY = [
   {
     version: APP_REVISION,
     date: APP_LAST_UPDATED,
-    title: 'One classroom with shared Drive editing',
+    title: 'One classroom',
     current: true,
+    changes: ["Link class periods to one room, start a clean school year, schedule rotations and restore temporary seating."]
+  },
+  {
+    version: '8.4.0',
+    date: 'December 13, 2026',
+    title: 'One classroom',
+    changes: ["Limit shared copies, protect private notes separately, and set collaborator roles and expiring invitations."]
+  },
+  {
+    version: '8.3.0',
+    date: 'December 13, 2026',
+    title: 'One classroom',
+    changes: ["Discuss students and furniture, highlight incoming changes, reserve the room and undo individual seating moves."]
+  },
+  {
+    version: '8.2.0',
+    date: 'December 13, 2026',
+    title: 'One classroom',
+    changes: ["Find personal, shared, recent, favorite and archived classrooms together, with room previews and recovery status."]
+  },
+  {
+    version: '8.1.0',
+    date: 'December 13, 2026',
+    title: 'One classroom',
+    changes: ["Coordinate Drive uploads, verify saves, and keep separate encrypted recovery copies for disconnected classrooms."]
+  },
+  {
+    version: '8.0.1',
+    date: 'December 13, 2026',
+    title: 'One classroom with shared Drive editing',
     changes: [
       'Find your own classrooms and those shared with you under Print & share → Drive classrooms.',
       'Use Work together to create a separate file for one class and follow saved changes every 15 seconds.',
@@ -10382,6 +10442,9 @@ function scrubSensitiveDomForLock() {
 }
 
 function wipeInMemoryChartDataForLock() {
+  uiState.pickerBrowserKey='';
+  ClassroomHome.close();
+  DriveRecovery.stop();
   DrivePollingV66.leave();
   uiState.driveLocalBase = null;
   uiState.sharedDriveBaseDocument = null;
@@ -14032,6 +14095,14 @@ function normalizeClassRecord(record, index = 0) {
     })) : [],
     requirementPresets: Array.isArray(cls.requirementPresets) ? cls.requirementPresets.map(normalizeRequirementPreset) : [],
     ruleOverrides: Array.isArray(cls.ruleOverrides) ? cls.ruleOverrides.map(normalizeRuleOverride).filter(item => item.id) : [],
+    roomLink:String(cls.roomLink||'').slice(0,120),
+    nextRotation:/^\d{4}-\d{2}-\d{2}$/.test(cls.nextRotation)?cls.nextRotation:'',
+    rotationDays: Number.isInteger(cls.rotationDays)&&cls.rotationDays>0&&cls.rotationDays<=365?cls.rotationDays:0,
+    rotationHistory:Array.isArray(cls.rotationHistory)?cls.rotationHistory.filter(r=>Array.isArray(r?.places)).slice(-12):[],
+    temporarySeats:Array.isArray(cls.temporarySeats?.places)?deepClone(cls.temporarySeats):null,
+    protectedNotes: typeof cls.protectedNotes==='string'?cls.protectedNotes:'',
+    teamLog: Array.isArray(cls.teamLog)?cls.teamLog.filter(e=>e&&typeof e.text==='string'&&typeof e.author==='string').slice(-80):[],
+    teamReservation: cls.teamReservation?.until>Date.now()?cls.teamReservation:null,
     guidedPractice: Boolean(cls.guidedPractice),
     guidedLessonId: String(cls.guidedLessonId || '').slice(0, 80),
     guidedCreatedAt: String(cls.guidedCreatedAt || '').slice(0, 40),
@@ -14173,7 +14244,9 @@ function renderClassManager() {
 function switchClass(classId) {
   if (!classId || classId === state.activeClassId) return;
   persistActiveClass();
-  applyClassToState(classId);
+  applyClassToState(classId,{restoreGeometrySession:false});
+  setTimeout(ClassPeriods.check,1000);
+  ClassroomHome.visit(classId);
   renderAll();
 }
 
@@ -17450,6 +17523,7 @@ function sanitizedStudentForVisibility(student) {
   const cfg = pageSettings().visibility || {};
   return {
     ...source,
+    noteCategories: {private:"",substitute:"",public:""},
     grade: cfg.disableStudentEditing ? '' : source.grade,
     notesPrivate: '',
     notesSubstitute: '',
@@ -17475,6 +17549,7 @@ function sanitizedClassForVisibilityMode(classRecord) {
   });
   return {
     ...cls,
+    protectedNotes:"",teamLog:[],teamReservation:null,
     students: (cls.students || []).map(sanitizedStudentForVisibility),
     groups: cfg.hideGroupDetails ? [] : (cls.groups || []).map(group => ({ ...group })),
     zones: cfg.hideGroupDetails ? [] : (cls.zones || []).map(zone => ({ ...zone })),
@@ -17485,6 +17560,7 @@ function sanitizedClassForVisibilityMode(classRecord) {
 }
 
 function sanitizeInMemoryForVisibilityMode() {
+  ClassroomHome.close();
   persistActiveClass();
   const activeId = state.activeClassId;
   state.classes = (state.classes || []).map(sanitizedClassForVisibilityMode);
@@ -18294,7 +18370,7 @@ function googleDriveConfig() {
     fileVersion: String(cfg.googleDriveFileVersion || '').trim(),
     headRevisionId: String(cfg.googleDriveHeadRevisionId || '').trim(),
     remoteMd5: String(cfg.googleDriveRemoteMd5 || '').trim(),
-    pickerApiKey: GOOGLE_PICKER_API_KEY,
+    pickerApiKey: GOOGLE_PICKER_API_KEY || uiState.pickerBrowserKey || '',
     pickerAppId: GOOGLE_PICKER_APP_ID
   };
 }
@@ -18747,7 +18823,14 @@ async function createDriveClassCopy() {
     copy.roomTemplates = [];
     copy.appSnapshots = [];
     copy.classes[0].snapshots = [];
+    Object.assign(copy.classes[0],{roomLink:'',rotationHistory:[],temporarySeats:null,nextRotation:'',rotationDays:0});
+    copy.classes[0].teamLog=[];
+    copy.classes[0].teamReservation=null;
     copy.classes[0].rosterArchive = [];
+    const mode=el('copyNotes').value;
+    const secret=el('copyNotesPassword').value;
+    if(mode==='seal' && secret!==el('copyNotesConfirm').value)throw Error('Private notes passwords do not match.');
+    await ClassPrivacy.restrict(copy.classes[0],mode,secret,password,el('copyExtra').checked);
     copy.pageSettings = {};
     copy.preferences = {};
     copy.collaborationAccess = normalizeCollaborationAccess(null);
@@ -18761,6 +18844,7 @@ async function createDriveClassCopy() {
     // Use My Drive root to avoid inheriting a folder's existing sharing permissions.
     const saved = await uploadGoogleDriveCurrentSave(payload, '', '', name);
     el('driveClassPassword').value = el('driveClassConfirm').value = '';
+    el('copyNotesPassword').value=el('copyNotesConfirm').value='';
     result.textContent = 'Created ' + saved.name + ' in My Drive. Your original stays open. Open the new file before sharing it with editors.';
   } catch (error) {
     result.textContent = error.message;
@@ -18829,8 +18913,10 @@ async function writeGoogleDriveSaveFile(options = {}) {
   if (!CrossTabCoordinator.canWrite({ announce: options.announce !== false })) return false;
   const reason = options.reason || 'manual';
   const announce = options.announce !== false;
-  if (uiState.googleDriveBusy || uiState.driveOpening || uiState.sharedDriveMergePending) return false;
-  let preparedSave = null;
+  if (uiState.visibilityMode || uiState.googleDriveBusy || uiState.driveOpening || uiState.sharedDriveMergePending) return false;
+  let preparedSave = null, lease = null;
+  const originalId = googleDriveConfig().fileId;
+  if (originalId) DriveRecovery.status('Synchronizing…');
   try {
     if (!autosaveRequestStillCurrent(options)) return false;
 
@@ -18853,6 +18939,10 @@ async function writeGoogleDriveSaveFile(options = {}) {
     const guarded = DrivePollingV66.isLive() || reason === 'auto' || pageSettings().googleDriveConflictPolicy !== 'overwrite';
     if (!guarded && !options.expectedChecksum) expected = '';
     SharedDriveCollaborationV64.assertCanWriteCurrentDriveFile();
+    if (cfg.fileId) {
+      lease = await DriveRecovery.claim(cfg.fileId);
+      if (cfg.fileId !== googleDriveConfig().fileId || uiState.pageLocked || !autosaveRequestStillCurrent(options)) return false;
+    }
     if (!options.forceOverwrite && cfg.fileId && guarded) {
       const conflict = await ModernizationSuite.googleDriveConflict(cfg.fileId, cfg);
       if (conflict) {
@@ -18873,7 +18963,13 @@ async function writeGoogleDriveSaveFile(options = {}) {
           expected = conflict.md5Checksum;
           updateGoogleDriveStatus('Google Drive revision metadata changed, but the classroom content did not. Continuing the save without a false conflict.');
         } else {
+          await lease.release();
+          lease = null;
           uiState.googleDriveBusy = false;
+          if (options.reconcile && remoteInspection && uiState.sharedDriveBaseFileId===cfg.fileId) {
+            DriveRecovery.status('Review changes');
+            return await SharedDriveCollaborationV64.mergeRemoteDriveChanges({reason:'reconcile'});
+          }
           if (reason === 'auto' && DrivePollingV66.isLive()) {
             const backedUp = await writeLocalBrowserSave({reason: 'google-drive-fallback', announce:false, skipDurablePrompt:true});
             setSaveFallbackWarning(backedUp ? 'Drive changed. Local edits are saved in this browser. Review and merge before saving to Drive.' : 'Drive changed and browser backup failed. Download a backup before merging.');
@@ -18899,7 +18995,10 @@ async function writeGoogleDriveSaveFile(options = {}) {
     let etag = '';
     if (target) {
       if (target !== cfg.fileId) throw new Error('The active file changed. Retry the save.');
+      if (!await DriveRecovery.store(target,preparedSave.payload,true)) throw Error('Browser recovery unavailable. Download a backup before trying again.');
+      DriveRecovery.status('Synchronizing…');
       const latest = await driveFileInfo(target);
+      if (!lease.valid(latest)) throw Error('The Drive write reservation changed. Please retry.');
       if (!latest.capabilities?.canEdit) throw new Error('This file is view only.');
       if (expected && latest.md5Checksum !== expected) throw new Error('The classroom changed while saving. Review the newer edits first.');
       if (!expected && guarded && !options.forceOverwrite && !cfg.headRevisionId && !cfg.fileVersion && !cfg.lastSavedAt) throw new Error('Reopen this Drive file to verify its content.');
@@ -18908,6 +19007,8 @@ async function writeGoogleDriveSaveFile(options = {}) {
     if (!autosaveRequestStillCurrent(options) || uiState.pageLocked || target !== googleDriveConfig().fileId) return false;
     const saved = await uploadGoogleDriveCurrentSave(preparedSave.payload, folderId, etag);
     if (!autosaveRequestStillCurrent(options) || uiState.pageLocked || target !== googleDriveConfig().fileId) return false;
+    if (target) await DriveRecovery.verify(target,saved);
+    if (uiState.pageLocked || target !== googleDriveConfig().fileId) return false;
     commitPreparedSave(preparedSave);
     const now = saved.modifiedTime || new Date().toISOString();
     updateGoogleDriveSettings({
@@ -18920,6 +19021,7 @@ async function writeGoogleDriveSaveFile(options = {}) {
       googleDriveHeadRevisionId: String(saved.headRevisionId || ''),
       googleDriveRemoteMd5: String(saved.md5Checksum || '')
     });
+    await DriveRecovery.store(saved.id,preparedSave.payload);
     uiState.googleDriveLastSyncAt = now;
     uiState.linkedSaveLastSignature = currentSaveSignature();
     completeAutosaveCycle();
@@ -18961,6 +19063,7 @@ async function writeGoogleDriveSaveFile(options = {}) {
     updateSaveHealthPanel();
     return false;
   } finally {
+    if(lease) await lease.release();
     uiState.googleDriveBusy = false;
   }
 }
@@ -19159,6 +19262,16 @@ async function openGoogleDriveFileChooser(options = {}) {
   el('driveSharedLink').value = '';
   el('driveLiveOpen').checked = false;
   el('drivePickerShared').hidden = !googlePickerConfigured();
+  el('driveKeySetup').hidden = googlePickerConfigured();
+  el('usePickerKey').onclick=()=>{
+    const value=el('pickerBrowserKey').value.trim();
+    el('pickerBrowserKey').value='';
+    if(!/^AIza[\w-]{35}$/.test(value)){el('googleDriveFileStatus').textContent='Enter a valid restricted Google browser key.';return;}
+    uiState.pickerBrowserKey=value;
+    el('drivePickerShared').hidden=!googlePickerConfigured();
+    el('driveKeySetup').hidden=googlePickerConfigured();
+    el('googleDriveFileStatus').textContent=googlePickerConfigured()?'Choose a file in Google Drive to authorize it.':'Open the hosted planner to use Picker.';
+  };
   uiState.googleDriveChooserContext = { direct: true, fromWelcome: !!options.fromWelcome };
   uiState.googleDriveSelectedFileId = '';
   const search = el('googleDriveFileSearch');
@@ -19169,6 +19282,7 @@ async function openGoogleDriveFileChooser(options = {}) {
 }
 
 function closeGoogleDriveFileChooser({ returnToWelcome = true } = {}) {
+  el('pickerBrowserKey').value='';
   el('googleDriveFileModal')?.classList.remove('show');
   const context = uiState.googleDriveChooserContext;
   uiState.googleDriveChooserContext = null;
@@ -19188,7 +19302,10 @@ async function loadGoogleDriveFileById(file, options = {}) {
   const previousKey = currentSessionEncryptionKey();
   const previousId = googleDriveConfig().fileId;
   clearTimeout(uiState.pageSettingsPersistTimer);
-  try { return await openDriveDocument(file, options); }
+  try {
+    if (options.direct) await DriveRecovery.preserve();
+    return await openDriveDocument(file, options);
+  }
   catch (error) {
     if (googleDriveConfig().fileId === previousId && currentSessionEncryptionKey() !== previousKey && !uiState.pageLocked) setSessionEncryptionKey(previousKey);
     throw error;
@@ -19225,6 +19342,12 @@ async function openDriveDocument(file, options) {
   const oldSettings = pageSettings();
   const { parsed, encrypted } = await parseSupportedPayloadText(text, 'Google Drive save', { allowComponents: false });
   if (!encrypted) throw new Error('Open an encrypted Drive classroom.');
+  let recovery;
+  try {
+    recovery=await DriveRecovery.prepare(file.id);
+  } catch {
+    throw Error('Local changes could not be combined safely. Use My classrooms → Download recovery and open that backup with its original password. Your pending edits remain on this device.');
+  }
   const latest = await driveFileInfo(file.id);
   if (file.md5Checksum !== latest.md5Checksum) throw new Error('The classroom changed while opening. Open it again.');
   file = latest;
@@ -19253,7 +19376,13 @@ async function openDriveDocument(file, options) {
   resetDriveHistory();
   uiState.linkedSaveLastSignature = currentSaveSignature();
   completeAutosaveCycle();
+  DriveRecovery.stop();
+  if(recovery) {
+    DriveRecovery.restore(file.id,recovery);
+    setLiveStatusMessage('Local edits recovered. Drive will compare both versions before saving.');
+  } else await DriveRecovery.store(file.id,text);
   DrivePollingV66.join(file, options.live === true);
+  ClassroomHome.visit(file.id,true);
   if (options.fromWelcome) {
     if (typeof StartupRecoveryV45 !== 'undefined') StartupRecoveryV45.completeExternalLoad();
     safeStorageSet('localStorage', WELCOME_SETUP_STORAGE_KEY, 'true');
@@ -19340,6 +19469,8 @@ async function loadFromGoogleDriveFile(options = {}) {
 }
 
 function forgetGoogleDriveLink() {
+  uiState.pickerBrowserKey='';
+  DriveRecovery.stop();
   DrivePollingV66.leave();
   SharedDriveCollaborationV64.applyDriveCapabilities(null);
   uiState.driveLocalBase = null;
@@ -19491,6 +19622,7 @@ async function writeLocalBrowserSave(options = {}) {
     if (!autosaveRequestStillCurrent(options) || saveEpoch !== uiState.browserSaveEpoch) return false;
     if (!await BrowserDataStore.setPrimarySave(preparedSave.payload)) throw new Error('Browser storage is unavailable or full. No local save was written. Choose a linked file, Google Drive, or download a backup.');
     if (!autosaveRequestStillCurrent(options) || saveEpoch !== uiState.browserSaveEpoch) return false;
+    if (reason==='google-drive-fallback' && googleDriveConfig().fileId) await DriveRecovery.store(googleDriveConfig().fileId,preparedSave.payload,true);
     commitPreparedSave(preparedSave);
     const now = new Date().toISOString();
     // A settings-only browser write must not acknowledge classroom edits still pending on Drive.
@@ -20282,6 +20414,17 @@ function refreshSeatEditModal() {
 
 const HELP_GUIDE_SECTIONS = [
   {
+    id:'periods',category:'Classroom',title:'My classrooms · Periods & schedules',
+    keywords:'rollover year linked shared rooms school rotation temporary seating matching needs favorites archive team activity protected notes',
+    intro:'Open My classrooms in the sidebar. Search by name, favorite a class or refresh authorized Drive files. Open Periods & schedules for the active class.',
+    items:[
+      {title:'Create linked period',text:'Give the next period a name. The new roster starts empty. Furniture changes made in Room designer follow linked periods within this file. Unlink before removing a desk that another period uses.'},
+      {title:'Start new year',text:'Use a fresh roster and an independent copy of the room. The earlier class remains available. Archive it when ready.'},
+      {title:'Temporary seating and rotations',text:'Start temporary seating before changes. The original seats return after the chosen date. Scheduled rotations protect locked places and discourage repeat seats. The class must be open, visible and idle, with attendance ended. For Drive, turn on Work together.'},
+      {title:'Team activity',text:'In Print & share, choose Team activity to comment, suggest a change, reserve the room or reverse a seating move. A protected notes copy requires its own password. Regular new notes are still shared.'}
+    ],tips:[],warnings:[],examples:[]
+  },
+  {
     "id": "classroom-guides",
     "title": "Guide me and keyboard shortcuts",
     "category": "Help",
@@ -20505,7 +20648,7 @@ const HELP_GUIDE_SECTIONS = [
     "items": [
       {
         "title": "Share just one class",
-        "text": "In Print & share → Work together, choose Create a separate file for this class. Set a different password. The new encrypted file in My Drive includes the roster, notes, attendance and plans. Other classes, snapshots, archived students and room templates stay behind. Open the new copy before you invite anyone."
+        "text": "In Print & share → Work together, choose Create a separate file for this class. Set a different password. The new file includes the roster and seating needs. Private notes are excluded by default. You can protect a copy of them with a separate password. Attendance and plans are optional. Other classes, snapshots, archived students and room templates stay behind. Open the new copy before you invite anyone."
       },
       {
         "title": "Where the owner chooses people",
@@ -27348,7 +27491,14 @@ const ModernizationSuite = (() => {
       customObjects: copyLayout ? deepClone(source.customObjects || []) : [],
       rosterArchive: [], archived: false, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
     });
-    if (clearAssignments) {
+    next.roomLink='';next.nextRotation='';next.rotationDays=0;next.rotationHistory=[];next.temporarySeats=null;
+    next.teamLog=[];next.teamReservation=null;next.protectedNotes='';
+    if(!copyRoster){
+      next.seatingPlans=[];next.snapshots=[];next.rosterSourceGroups=[];next.rosterImportHistory=[];
+      next.todaySession=normalizeTodaySession({});next.freeformLayout=ClassPeriods.cleanRoom(next.freeformLayout);
+      Object.values(next.cells).forEach(c=>{c.comment='';});
+    }
+    if (clearAssignments||!copyRoster) {
       Object.values(next.cells || {}).forEach(cell => { cell.assignedStudentId = null; cell.manual = false; });
       (next.freeformLayout?.objects || []).forEach(obj => { if (obj.type === 'seat') { obj.assignedStudentId = null; obj.manual = false; obj.locked = false; } });
     }
@@ -36133,6 +36283,9 @@ const SharedDriveCollaborationV64 = (() => {
   function presetOptionsMarkup(selected = 'full') {
     const options = [
       ['full', 'Full editor'],
+      ['coteacher','Co-teacher'],
+      ['aide','Classroom aide'],
+      ['substitute','Substitute · review and attendance'],
       ['seating', 'Seating assistant'],
       ['room', 'Room designer'],
       ['roster', 'Roster and rules editor'],
@@ -36388,7 +36541,7 @@ const SharedDriveCollaborationV64 = (() => {
   }
 
   async function driveMetadata(fileId) {
-    const response = await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=id,name,modifiedTime,webViewLink,version,md5Checksum,headRevisionId,capabilities(canEdit,canShare,canCopy),permissions(id,type,role,emailAddress,displayName,domain,deleted,pendingOwner)`, { method: 'GET' });
+    const response = await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?supportsAllDrives=true&fields=id,name,ownedByMe,modifiedTime,webViewLink,version,md5Checksum,headRevisionId,capabilities(canEdit,canShare,canCopy),permissions(id,type,role,emailAddress,displayName,domain,deleted,pendingOwner,expirationTime)`, { method: 'GET' });
     return response.json();
   }
 
@@ -36397,6 +36550,9 @@ const SharedDriveCollaborationV64 = (() => {
     if (!fileId) throw new Error('Save or load a Google Drive file before managing sharing.');
     const meta = await driveMetadata(fileId);
     applyDriveCapabilities(meta.capabilities || null);
+    const link=trustedGoogleDriveWebLink(meta.webViewLink);
+    node('ownershipDrive').hidden=!link||!meta.ownedByMe;
+    if(link)node('ownershipDrive').href=link;
     permissionRows = Array.isArray(meta.permissions) ? meta.permissions : [];
     await refreshCurrentUserAccess(true);
     renderPermissions(meta);
@@ -36427,7 +36583,7 @@ const SharedDriveCollaborationV64 = (() => {
       const policy = own ? defaultPolicyForRole('writer', { ...permission, permissionId: permission.id }) : collaborationPolicy(permission.id, driveRole, permission);
       const current = String(uiState.googleDriveUser?.permissionId || '') === String(permission.id || '');
       const scope = `permission-${permission.id}`;
-      return `<div class="shared-drive-permission-row" data-permission-row="${escapeHtml(permission.id)}"><div class="shared-drive-permission-identity"><strong>${escapeHtml(identity)}${current ? ' <span class="pill">Current account</span>' : ''}</strong><span>${escapeHtml(permission.type || 'user')} · ${escapeHtml(permission.role || 'unknown')} · ${escapeHtml(accessSummary(policy))}</span></div>${own ? '<div class="button-row"><span class="pill">Owner · Full editor</span></div>' : `<div class="shared-drive-permission-controls"><div class="button-row"><select data-share-role="${escapeHtml(permission.id)}" aria-label="Drive access role for ${escapeHtml(identity)}"><option value="reader"${driveRole === 'reader' ? ' selected' : ''}>Drive Viewer</option><option value="writer"${driveRole === 'writer' ? ' selected' : ''}>Drive Editor</option></select><select data-collaboration-preset="${escapeHtml(permission.id)}" aria-label="Interface access preset for ${escapeHtml(identity)}">${presetOptionsMarkup(policy.preset)}</select><button type="button" class="tiny danger" data-remove-permission="${escapeHtml(permission.id)}">Remove</button></div><details class="shared-drive-capability-details"><summary>Customize hidden, view-only, and editable areas</summary><div class="shared-drive-capability-grid" data-collaboration-grid="${escapeHtml(scope)}">${capabilityGridMarkup(policy, scope)}</div><div class="button-row"><button type="button" class="tiny secondary" data-save-interface-policy="${escapeHtml(permission.id)}">Save interface access</button></div></details></div>`}</div>`;
+      return `<div class="shared-drive-permission-row" data-permission-row="${escapeHtml(permission.id)}"><div class="shared-drive-permission-identity"><strong>${escapeHtml(identity)}${permission.expirationTime?' · Expires '+escapeHtml(new Date(permission.expirationTime).toLocaleString()):''}${current ? ' <span class="pill">Current account</span>' : ''}</strong><span>${escapeHtml(permission.type || 'user')} · ${escapeHtml(permission.role || 'unknown')} · ${escapeHtml(accessSummary(policy))}</span></div>${own ? '<div class="button-row"><span class="pill">Owner · Full editor</span></div>' : `<div class="shared-drive-permission-controls"><div class="button-row"><select data-share-role="${escapeHtml(permission.id)}" aria-label="Drive access role for ${escapeHtml(identity)}"><option value="reader"${driveRole === 'reader' ? ' selected' : ''}>Drive Viewer</option><option value="writer"${driveRole === 'writer' ? ' selected' : ''}>Drive Editor</option></select><select data-collaboration-preset="${escapeHtml(permission.id)}" aria-label="Interface access preset for ${escapeHtml(identity)}">${presetOptionsMarkup(policy.preset)}</select><button type="button" class="tiny danger" data-remove-permission="${escapeHtml(permission.id)}">Remove</button></div><details class="shared-drive-capability-details"><summary>Customize hidden, view-only, and editable areas</summary><div class="shared-drive-capability-grid" data-collaboration-grid="${escapeHtml(scope)}">${capabilityGridMarkup(policy, scope)}</div><div class="button-row"><button type="button" class="tiny secondary" data-save-interface-policy="${escapeHtml(permission.id)}">Save interface access</button></div></details></div>`}</div>`;
     }).join('') : '<div class="hint">No collaborator permissions were returned. The owner permission may be hidden by account policy.</div>';
   }
 
@@ -36437,13 +36593,34 @@ const SharedDriveCollaborationV64 = (() => {
     const role = node('sharedDriveRole')?.value === 'writer' ? 'writer' : 'reader';
     if (!fileId) throw new Error('Save or load a Google Drive file first.');
     if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error('Enter a valid email address.');
-    const params = new URLSearchParams({ fields: 'id,type,role,emailAddress,displayName', sendNotificationEmail: node('sharedDriveNotify')?.checked ? 'true' : 'false' });
+    const expiration=ClassPrivacy.expiry(node('inviteExpiry').value);
+    const meta=await driveMetadata(fileId);
+    if(!Array.isArray(meta.permissions) || meta.permissions.some(p=>p.type==='user'&&!p.deleted&&!p.emailAddress))
+      throw Error('Cannot verify existing permissions. Manage this invitation in Google Drive.');
+    if(meta.permissions.some(p=>!p.deleted && p.emailAddress?.toLowerCase()===email.toLowerCase()))
+      throw Error('This account already has access. Manage its existing permission in Drive.');
+    if(fileId!==googleDriveConfig().fileId)throw Error('The classroom changed. Reopen sharing.');
+    const params = new URLSearchParams({ supportsAllDrives:'true',fields: 'id,type,role,emailAddress,displayName,expirationTime', sendNotificationEmail: node('sharedDriveNotify')?.checked ? 'true' : 'false' });
     const message = String(node('sharedDriveMessage')?.value || '').trim();
     if (message && node('sharedDriveNotify')?.checked) params.set('emailMessage', message.slice(0, 1000));
     const response = await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}/permissions?${params.toString()}`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'user', role, emailAddress: email })
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'user', role, emailAddress: email, ...expiration })
     });
     const created = await response.json();
+    if(!created.id || meta.permissions.some(p=>p.id===created.id))
+      throw Error('Cannot verify a new permission. Check access immediately in Drive.');
+    async function revokeInvitation(){
+      try {
+        await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}/permissions/${encodeURIComponent(created.id)}?supportsAllDrives=true`, {method:'DELETE'});
+      } catch {
+        throw Error('The invitation may still be active. Check access immediately in Google Drive.');
+      }
+    }
+    if(expiration.expirationTime && Date.parse(created.expirationTime)!==Date.parse(expiration.expirationTime)) {
+      await revokeInvitation();
+      throw Error('Google did not confirm the requested expiration. The invitation was revoked.');
+    }
+    if(fileId!==googleDriveConfig().fileId){await revokeInvitation();throw Error('The classroom changed. Invitation revoked.');}
     const preset = String(node('sharedDriveInterfacePreset')?.value || (role === 'reader' ? 'reviewer' : 'full'));
     const policy = policyFromCapabilityContainer(node('sharedDriveCapabilityGrid'), { permissionId: created.id, email, displayName: created.displayName || '', driveRole: role, preset });
     setStoredPolicy(policy);
@@ -36451,9 +36628,10 @@ const SharedDriveCollaborationV64 = (() => {
       await persistCollaborationAccess('add-collaborator-interface-access');
     } catch (error) {
       deleteStoredPolicy(created.id);
-      try { await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}/permissions/${encodeURIComponent(created.id)}`, { method: 'DELETE' }); } catch {   }
+      await revokeInvitation();
       throw new Error(`The collaborator was not added because the interface permission profile could not be saved: ${error.message}`);
     }
+    node('inviteExpiry').value='';
     if (node('sharedDriveEmail')) node('sharedDriveEmail').value = '';
     await listPermissions();
     setLiveStatusMessage(`${email} was added as ${role === 'writer' ? 'a Drive editor' : 'a Drive viewer'} with ${accessSummary(policy)} interface access.`);
@@ -36947,6 +37125,7 @@ const SharedDriveCollaborationV64 = (() => {
     if (installed) return;
     installed = true;
     appendMarkup();
+    node('addSharedDrivePermissionBtn').parentElement.insertAdjacentHTML('beforebegin','<label>Optional access expiration (local time)<input type="datetime-local" id="inviteExpiry"></label><p>Access profiles limit controls. Anyone with the password can read the full file. Use a filtered copy for limited sharing.</p><a id="ownershipDrive" target="_blank" rel="noopener noreferrer" hidden>Manage ownership in Google Drive</a>');
     installEntryPoint();
     installEvents();
     applyDriveCapabilities(uiState.googleDriveCapabilities);
@@ -37439,7 +37618,7 @@ window.PlanningToolsV66 = (() => {
 
   function planSeatDescriptors(plan) {
     const descriptors = [];
-    Object.entries(plan?.cells || {}).forEach(([key, cell]) => {
+    if(!plan?.freeformLayout?.objects?.some(o=>o.type==='seat')) Object.entries(plan?.cells || {}).forEach(([key, cell]) => {
       if (cell?.type !== 'seat') return;
       descriptors.push({ key, x: Number(cell.col) || 0, y: Number(cell.row) || 0, studentId: String(cell.assignedStudentId || '') });
     });
@@ -37462,7 +37641,13 @@ window.PlanningToolsV66 = (() => {
       cells: state.cells,
       freeformLayout: state.freeformLayout
     });
-    return [current, ...(state.seatingPlans || []).filter(plan => plan.status !== 'archived').map(normalizeSeatingPlan)];
+    const rounds=(activeClassRecord()?.rotationHistory||[]).map(r=>{
+      const places=new Map(r.places.map(p=>[p.id,p.student]));
+      const layout=normalizeFreeformLayout(state.freeformLayout);
+      for(const o of layout.objects)o.assignedStudentId=places.get(o.id)||null;
+      return {id:r.id,name:'Rotation '+r.date,createdAt:r.date,freeformLayout:layout};
+    });
+    return [current, ...rounds, ...(state.seatingPlans || []).filter(plan => plan.status !== 'archived').map(normalizeSeatingPlan)];
   }
 
   function fairnessAnalysis() {
@@ -38728,10 +38913,22 @@ window.DrivePollingV66 = (() => {
     }
     const summary = [others.length ? others.join(', ') : 'No other active editors', lastEdit].filter(Boolean).join(' · ');
     report(summary);
+    const activity=el('driveTeamActivity');
+    if(activity&&others.length) {
+      activity.replaceChildren();
+      for(const person of others){
+        const chip=document.createElement('span');
+        chip.style.cssText='display:block;font-weight:bold;color:'+ClassroomTeam.color(person.split(' · ')[0]);
+        chip.textContent='● '+person;
+        activity.append(chip);
+      }
+      activity.append(lastEdit);
+    }
     if (document.hidden || !meta.capabilities?.canEdit || !SharedDriveCollaborationV64.currentUserCanEdit('save') || now - lastBeat < 40000) return;
     const name = Array.from(uiState.googleDriveUser?.displayName || 'Editor').slice(0, 14).join('').replace(/\|/g, ' ');
     const tool = document.querySelector('.cp-rail [aria-current="page"]')?.dataset.cp?.replace('nav-', '') || document.body.dataset.workflow || 'planner';
-    changes[presenceKey] = [now, tool.slice(0, 14), name].join('|');
+    const focus=el('studentEditModal')?.classList.contains('show')?'student':el('classroomHub')?'discussion':tool;
+    changes[presenceKey] = [now, focus.slice(0, 14), name].join('|');
     try {
       await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(meta.id)}?supportsAllDrives=true&fields=id`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
@@ -38757,18 +38954,18 @@ window.DrivePollingV66 = (() => {
   }
 
   function editing() {
-    return pointerDown || document.activeElement?.matches('textarea,input,select,[contenteditable=true]')
+    return !!el('classroomHub') || pointerDown || document.activeElement?.matches('textarea,input,select,[contenteditable=true]')
       || document.querySelector('.modal-backdrop.show:not(#drivePollingModal),.cp-dialog,[role=dialog][open]')
       || uiState.sharedDriveMergePending;
   }
 
   async function checkNow(options = {}) {
-    if (checking || !uiState.appReady || uiState.startupRecoveryPending || uiState.googleDriveBusy || uiState.autosaveInProgress || uiState.driveOpening || uiState.pageLocked) return false;
+    if (checking || uiState.visibilityMode || !uiState.appReady || uiState.startupRecoveryPending || uiState.googleDriveBusy || uiState.autosaveInProgress || uiState.driveOpening || uiState.pageLocked) return false;
     const config = googleDriveConfig();
     const id = config.fileId;
     const live = isLive(id);
     const ticket = sequence;
-    const current = () => sequence === ticket && googleDriveConfig().fileId === id && !uiState.pageLocked
+    const current = () => sequence === ticket && googleDriveConfig().fileId === id && !uiState.pageLocked && !uiState.visibilityMode
       && !uiState.driveOpening && !uiState.googleDriveBusy && !uiState.autosaveInProgress && (!live || isLive(id));
     if (!id || !hasUsableGoogleDriveToken()) {
       const message = 'Reconnect Google Drive and open a classroom to check changes.';
@@ -38826,10 +39023,14 @@ window.DrivePollingV66 = (() => {
         clearAutosaveSchedule();
         clearFreeformGeometrySession();
         importStateCore(JSON.stringify(next));
+        ClassroomTeam.highlight(reference,remote);
         resetDriveHistory();
         updateGoogleDriveSettings({ googleDriveFileVersion: String(latest.version || ''), googleDriveRemoteMd5: latest.md5Checksum,
           googleDriveHeadRevisionId: latest.headRevisionId || '', googleDriveLastSavedAt: latest.modifiedTime || '', googleDriveFileName: latest.name }, { persist: false });
         api.captureBaseDocument(remote, id);
+        const mirrored = await encryptText(JSON.stringify(remote));
+        if(current() && clean()) await DriveRecovery.store(id,mirrored);
+        if(!current() || !clean())return true;
         uiState.linkedSaveLastSignature = currentSaveSignature();
         completeAutosaveCycle();
         ensureBanner().hidden = true;
@@ -38875,7 +39076,10 @@ window.DrivePollingV66 = (() => {
     modal.setAttribute('aria-labelledby', 'drivePollingTitle');
     modal.innerHTML = `
       <div class="modal drive-polling-modal"><div class="panel-header"><div><span class="v44-modal-eyebrow">Collaboration without a server</span><h2 id="drivePollingTitle">Work together in Drive</h2></div><button id="closeDrivePollingBtn" class="secondary mobile-compact-close" type="button" aria-label="Close">Close</button></div><div class="modal-body"><p id="driveTeamFile" class="hint"></p><div class="warningbox"><label class="checkline"><input type="checkbox" id="driveLiveEnabled"> Follow this classroom every 15 seconds</label>Editors share their display name and current tool in Drive metadata. Saved changes appear when you finish editing. Conflicting edits require review. Enable Drive autosave or save manually.<p id="driveTeamDetails" role="status"></p></div><section class="section"><label class="checkline"><input id="drivePollingEnabled" type="checkbox"> Use slower alerts only when collaboration is off</label><div class="field"><label for="drivePollingMinutes">Check interval</label><select id="drivePollingMinutes"><option value="2">Every 2 minutes</option><option value="5">Every 5 minutes</option><option value="10">Every 10 minutes</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option></select></div><div class="button-row"><button id="saveDrivePollingBtn" type="button">Save collaboration checks</button><button id="checkDriveNowBtn" class="secondary" type="button">Check now</button><button id="openSharedDriveFromPollingBtn" class="secondary" type="button">Open sharing manager</button></div><p id="drivePollingStatus" class="hint">Checks are disabled.</p></section><details class="section" id="driveClassCopy"><summary>Create a separate file for this class</summary>
-          <p>Copy <strong id="driveCopyName"></strong> to My Drive with a new password. This includes the current roster, private notes, plans and attendance. Other classes, snapshots, archived students and room templates stay behind. You choose who to invite later.</p>
+          <p>Copy <strong id="driveCopyName"></strong> to My Drive with a new password. This includes the current roster, seat assignments, student needs, groups and room. Other classes, snapshots, archived students and room templates stay behind. You choose who to invite later.</p>
+          <label>Private student notes <select id="copyNotes"><option value="omit">Leave out</option><option value="seal">Protect with a separate password</option><option value="include">Include for everyone with file access</option></select></label>
+          <div id="copySecret" hidden><p>This protects a snapshot of existing private notes. Any new notes entered later in the regular editor will be shared.</p><label>Notes password<input type="password" id="copyNotesPassword" autocomplete="new-password"></label><label>Confirm notes password<input type="password" id="copyNotesConfirm" autocomplete="new-password"></label></div>
+          <label class="checkline"><input type="checkbox" id="copyExtra"> Include attendance, public and substitute notes, and saved seating plans</label>
           <label>New classroom password<input type="password" autocomplete="new-password" id="driveClassPassword" maxlength="256"></label>
           <label>Confirm password<input type="password" autocomplete="new-password" id="driveClassConfirm" maxlength="256"></label>
           <button type="button" id="createDriveClassCopy">Create encrypted copy</button>
@@ -38883,6 +39087,7 @@ window.DrivePollingV66 = (() => {
         </details>
         <section class="section"><h3>Shared-file editing notice</h3><p class="muted">The next save records this device’s current workflow and timestamp in the shared planner metadata. Other editors see the information after loading or checking the file.</p><button id="recordDrivePresenceBtn" class="secondary" type="button">Record my editing notice</button></section><section class="section"><h3>Recent collaboration activity</h3><div id="driveCollaborationLedger" class="planning-history-list" aria-live="polite"><p class="muted">No collaboration activity has been recorded yet.</p></div></section></div></div>`;
     document.body.appendChild(modal);
+    el('copyNotes').onchange=()=>{el('copySecret').hidden=el('copyNotes').value!=='seal';};
     el('createDriveClassCopy').addEventListener('click', createDriveClassCopy);
     el('closeDrivePollingBtn')?.addEventListener('click', close);
     el('saveDrivePollingBtn')?.addEventListener('click', () => {
@@ -38921,6 +39126,10 @@ window.DrivePollingV66 = (() => {
     el('driveCopyName').textContent = activeClassName();
     el('driveTeamFile').textContent = [uiState.driveFileGroup,googleDriveConfig().fileName].filter(Boolean).join(' · ') || 'Open a Drive classroom to follow changes.';
     el('driveClassCopy').hidden = !SharedDriveCollaborationV64.currentUserCanEdit('share') || uiState.googleDriveCapabilities?.canCopy === false;
+    el('copyNotes').value='omit';
+    el('copySecret').hidden=true;
+    el('copyExtra').checked=false;
+    el('copyNotesPassword').value=el('copyNotesConfirm').value='';
     el('driveClassCopy').open = false;
     el('driveClassCopyResult').textContent = '';
     el('driveClassPassword').value = el('driveClassConfirm').value = '';
@@ -38937,6 +39146,7 @@ window.DrivePollingV66 = (() => {
 
   function close() {
     el('driveClassPassword').value = el('driveClassConfirm').value = '';
+    el('copyNotesPassword').value=el('copyNotesConfirm').value='';
     el('drivePollingModal')?.classList.remove('show');
     DialogManager.synchronize();
   }
@@ -38986,6 +39196,542 @@ window.DrivePollingV66 = (() => {
 
 'use strict';
 
+// Room membership is local to a single planner. Only physical geometry follows a link.
+const ClassPeriods=(()=>{
+  const esc=escapeHtml;
+  const engine=()=>ClassroomEngine;
+  function cleanRoom(layout) {
+    const room=roomOnlyFreeformLayout(layout);
+    room.activityLayouts=room.testingMode=room.stationRotations=null;
+    for(const obj of room.objects){obj.comment='';obj.zoneIds=[];}
+    return room;
+  }
+  function create(name,year,linked) {
+    if(!SharedDriveCollaborationV64.currentUserCanEdit('classes'))throw Error('Class management access required.');
+    if(!name.trim())throw Error('Name the new class first.');
+    persistActiveClass();
+    const source=activeClassRecord(),next=createClassRecord(name.trim().slice(0,80));
+    next.academicYear=year.trim().slice(0,20);
+    next.layoutMode='freeform';
+    next.rows=source.rows;next.cols=source.cols;
+    next.freeformLayout=cleanRoom(source.freeformLayout);
+    next.cells=Object.fromEntries(Object.entries(source.cells).map(([k,v])=>[k,{row:v.row,col:v.col,type:v.type,assignedStudentId:null,manual:false,anchorGroupIds:[],zoneIds:[]}]));
+    next.customObjects=deepClone(source.customObjects);
+    if(linked)next.roomLink=source.roomLink ||= uid('space');
+    state.classes.push(next);
+    switchClass(next.id);
+    return next;
+  }
+  function peers(cls){
+    return cls?.roomLink?state.classes.filter(other=>!other.archived&&other!==cls&&other.roomLink===cls.roomLink):[];
+  }
+  function validate(layout) {
+    const ids=new Set(engine().seats(layout).map(o=>o.id));
+    for(const other of peers(activeClassRecord())) {
+      if(engine().seats(other.freeformLayout).some(s=>s.assignedStudentId&&!ids.has(s.id)))throw Error('A desk is occupied in '+other.name+'. Clear it there or unlink that period first.');
+    }
+  }
+  function publish(){
+    const cls=activeClassRecord(),others=peers(cls);
+    if(!others.length)return;
+    validate(state.freeformLayout);
+    for(const other of others){
+      const dest=other.freeformLayout;
+      const existing=new Map(dest.objects.map(o=>[o.id,o]));
+      const copy=cleanRoom(state.freeformLayout);
+      for(const o of copy.objects){
+        const prev=existing.get(o.id);
+        for(const key of ['assignedStudentId','manual','locked','comment','anchorGroupIds','zoneIds'])if(prev)o[key]=prev[key];
+      }
+      for(const key of ['activityLayouts','testingMode','stationRotations'])copy[key]=dest[key];
+      other.freeformLayout=copy;
+      other.rows=state.rows;other.cols=state.cols;
+      const seats=new Map(engine().seats(copy).map(o=>[o.cellKey,o]));
+      other.cells=Object.fromEntries(Object.entries(state.cells).map(([k,v])=>{
+        const seat=seats.get(k);
+        return [k,{...other.cells[k],row:v.row,col:v.col,type:v.type,assignedStudentId:seat?.assignedStudentId||null,
+          manual:!!seat?.manual,anchorGroupIds:seat?.anchorGroupIds||[],zoneIds:seat?.zoneIds||[]}];
+      }));
+    }
+  }
+  function capture(){
+    return engine().seats(state.freeformLayout).map(o=>({id:o.id,student:o.assignedStudentId||null,manual:!!o.manual}));
+  }
+  function temporary(end){
+    if(!end||end<classroomDay())throw Error('Choose today or a future date.');
+    const cls=activeClassRecord();
+    if(cls.temporarySeats)throw Error('End the existing temporary plan first.');
+    cls.temporarySeats={end,places:capture()};
+    scheduleLinkedAutoSave();
+  }
+  function restore(){
+    const cls=activeClassRecord();
+    if(!cls?.temporarySeats)return;
+    const E=engine(),room=E.fresh(),byId=new Map(E.seats(room).map(o=>[o.id,o]));
+    const records=cls.temporarySeats.places;
+    if(records.length!==byId.size||records.some(p=>!byId.has(p.id)||p.student&&!state.students.some(s=>s.id===p.student)))throw Error('Roster or room changed. Review the temporary plan before restoring.');
+    for(const p of records)Object.assign(byId.get(p.id),{assignedStudentId:p.student,manual:p.manual});
+    E.commit(room,'Restore regular seating');
+    cls.temporarySeats=null;
+    scheduleLinkedAutoSave();
+  }
+  function rotate(date=classroomDay()){
+    const E=engine(),cls=activeClassRecord(),room=E.fresh(),original=capture();
+    const history=[...(cls.rotationHistory||[]),{id:uid('round'),date,places:original}].slice(-12);
+    const repeat=new Map();
+    for(const round of history)for(const p of round.places)if(p.student){
+      const key=JSON.stringify([p.student,p.id]);repeat.set(key,(repeat.get(key)||0)+1);
+    }
+    const waiting=E.arrange(room,null,repeat);
+    if(waiting||E.alerts(room).length)throw Error('Rotation needs review. Check requirements and seat count in Review.');
+    E.commit(room,'Rotate seats');
+    cls.rotationHistory=history;
+    scheduleLinkedAutoSave();
+  }
+  function check(){
+    if(!uiState.appReady||uiState.visibilityMode||uiState.pageLocked||uiState.driveOpening||uiState.googleDriveBusy||document.hidden||
+      !CrossTabCoordinator.canWrite({announce:false})||!SharedDriveCollaborationV64.currentUserCanEdit('seating')||
+      document.querySelector('dialog[open],.modal-backdrop.show')||document.activeElement?.matches('input,textarea,select'))return;
+    const cls=activeClassRecord(),day=classroomDay();
+    if(!cls||cls.archived||state.todaySession?.active)return;
+    try{
+      if(cls.temporarySeats){
+        if(cls.temporarySeats.end<day){restore();setLiveStatusMessage('Regular seating restored.');}
+        return;
+      }
+      if(!cls.nextRotation||day<cls.nextRotation||!cls.rotationDays)return;
+      if(googleDriveConfig().fileId && !DrivePollingV66.isLive())return;
+      rotate(day);
+      const date=new Date();date.setDate(date.getDate()+cls.rotationDays);
+      cls.nextRotation=classroomDay(date);scheduleLinkedAutoSave();
+      setLiveStatusMessage('Scheduled seating rotation completed.');
+    }catch(error){setLiveStatusMessage(error.message);}
+  }
+  function carry(source){
+    if(!SharedDriveCollaborationV64.currentUserCanEdit('setup'))throw Error('Roster access required.');
+    const matches=state.students.map(s=>[s,source.students.find(old=>old.id===s.id&&old.firstName===s.firstName&&old.lastName===s.lastName)]).filter(([,old])=>old);
+    if(!matches.length)throw Error('No matching student IDs and names.');
+    pushUndoSnapshot('Copy seating needs');
+    for(const [s,old] of matches)s.requirements={...deepClone(old.requirements),preferredZoneIds:[],excludedZoneIds:[],minDistanceStudentIds:old.requirements.minDistanceStudentIds.filter(id=>state.students.some(x=>x.id===id))};
+    renderAll();return matches.length;
+  }
+  function open(){
+    const cls=activeClassRecord(),linked=peers(cls),other=state.classes.filter(c=>c!==cls);
+    const opts=other.map((c,i)=>'<option value="'+i+'">'+esc(c.name)+'</option>').join('');
+    const E=engine(),room=E.fresh(),seats=E.seats(room);
+    const ids=state.students.map(s=>s.id);
+    const issues=[E.alerts(room).length+' seating conflicts',ids.length-new Set(ids).size+' duplicate IDs',ids.filter(id=>!seats.some(s=>s.assignedStudentId===id)).length+' waiting',E.hits(room).size+' overlapping objects'];
+    const recent=cls.rotationHistory||[];
+    const held=cls.temporarySeats;
+    const node=ClassroomHome.panel('Periods & schedules',`<h3>${esc(cls.name)}</h3><p>${issues.join(' · ')}</p>
+      <div class="hubCards">
+      <article><h3>Room & school year</h3><p>${linked.length?'Furniture linked to '+esc(linked.map(c=>c.name).join(', ')):'No linked periods.'}</p>
+      <label>Class name<input id="periodName" maxlength="80" placeholder="Period 2"></label><label>School year<input id="periodYear" maxlength="20" placeholder="2027–28"></label>
+      <p>Start with the current room and an empty roster. Linked periods follow Room designer changes. A new year gets an independent room.</p>
+      <button data-hub="period">Create linked period</button><button class="secondary" data-hub="year">Start new year</button>
+      ${cls.roomLink?'<button class="secondary" data-hub="unlink">Unlink this period</button>':''}</article>
+      <article><h3>Temporary seating</h3>${held?'<p>Through '+esc(held.end)+'</p><button data-hub="restore">Restore regular seats</button><button class="secondary" data-hub="keep">Keep current seats instead</button>':'<p>Save regular seats first, then rearrange. They return after the selected date.</p><label>Through<input type="date" id="periodEnd" min="'+classroomDay()+'"></label><button data-hub="hold">Start temporary seating</button>'}
+      <h3>Carry over needs</h3>${opts?'<select aria-label="Source class" id="periodSource">'+opts+'</select><p>Replace needs for matching IDs and names. Room zones are cleared. Notes stay separate.</p><button class="secondary" data-hub="needs">Copy matching needs</button>':'<p>Add another class to copy needs.</p>'}</article>
+      <article><h3>Seat rotation</h3><p>Runs when this class is open and idle. End attendance first. Shared classes require Work together.</p><label>First rotation<input id="rotateDate" type="date" value="${esc(cls.nextRotation||'')}"></label>
+      <label>Repeat every <input id="rotateDays" type="number" min="1" max="365" value="${cls.rotationDays||7}"> days</label>
+      <button data-hub="schedule">Save schedule</button><button class="secondary" data-hub="off">Stop schedule</button><button class="secondary" data-hub="rotate">Rotate now</button>
+      <p>Recent rotations · ${recent.length} of 12 tracked. Repeated seats get lower priority.</p>
+      <button class="secondary" data-hub="fair">Review fairness</button></article></div>`,(a)=>{
+      if(cls!==activeClassRecord()||uiState.visibilityMode||uiState.pageLocked)throw Error('Reopen the active class.');
+      if(a==='period'||a==='year'){
+        create(el('periodName').value,el('periodYear').value,a==='period');
+        ClassroomHome.close();Classroom.navigate('chart');return;
+      }
+      if(a==='fair'){ClassroomHome.close();PlanningToolsV66.open('history');return;}
+      if(a==='needs'){el('hubStatus').textContent=carry(other[el('periodSource').value])+' students updated.';return;}
+      const permission=a==='unlink'?'classes':'seating';
+      if(!SharedDriveCollaborationV64.currentUserCanEdit(permission))throw Error('Editor access required for this action.');
+      if(a==='unlink')cls.roomLink='';
+      if(a==='hold')temporary(el('periodEnd').value);
+      if(a==='restore')restore();
+      if(a==='keep')cls.temporarySeats=null;
+      if(a==='rotate'){if(held||state.todaySession?.active)throw Error('End temporary seating and attendance first.');rotate();}
+      if(a==='off'){cls.nextRotation='';cls.rotationDays=0;}
+      if(a==='schedule'){
+        const days=Number(el('rotateDays').value),date=el('rotateDate').value;
+        if(!Number.isInteger(days)||days<1||days>365||!date||date<classroomDay())throw Error('Choose a date and an interval from 1 to 365 days.');
+        cls.nextRotation=date;cls.rotationDays=days;
+      }
+      scheduleLinkedAutoSave();open();
+    });
+    return node;
+  }
+  window.addEventListener('focus',()=>setTimeout(check,1000));
+  setInterval(check,60000);
+  return {open,create,validate,publish,check,temporary,restore,rotate,carry,cleanRoom};
+})();
+const ClassPrivacy=(()=>{
+  function expiry(value){
+    if(!value)return {};
+    const when=new Date(value),limit=new Date();
+    limit.setFullYear(limit.getFullYear()+1);
+    if(!Number.isFinite(+when)||+when<=Date.now()||when>limit)throw Error('Choose a future expiration within one year.');
+    return {expirationTime:when.toISOString()};
+  }
+  async function restrict(cls,mode,secret,teamPassword,details=false){
+    const notes=cls.students.filter(s=>s.notesPrivate).map(s=>({id:s.id,text:s.notesPrivate}));
+    cls.protectedNotes='';
+    if(mode==='seal'){
+      if(Array.from(secret).length<MIN_PASSWORD_LENGTH||[teamPassword,currentSessionEncryptionKey()].includes(secret))
+        throw Error('Use a separate private notes password with at least '+MIN_PASSWORD_LENGTH+' characters.');
+      cls.protectedNotes=await encryptTextWithSecret(JSON.stringify(notes),secret,'private-notes');
+    }
+    if(mode!=='include'){
+      // Strip duplicate legacy fields and any embedded student records, too.
+      const clear=obj=>{
+        if(!obj||typeof obj!=='object')return;
+        for(const [k,v] of Object.entries(obj)){
+          if(['notesPrivate','privateNotes','private notes','Private Notes'].includes(k))obj[k]='';
+          else if(k==='noteCategories'&&v)v.private='';
+          else clear(v);
+        }
+      };
+      clear(cls);
+    }
+    cls.importProfiles=[];cls.rosterImportHistory=[];cls.rosterSourceGroups=[];
+    if(!details){
+      cls.todaySession=normalizeTodaySession({});
+      cls.seatingPlans=[];
+      cls.freeformLayout.testingMode=cls.freeformLayout.stationRotations=cls.freeformLayout.activityLayouts=null;
+      for(const o of cls.freeformLayout.objects)o.comment='';
+      cls.students=cls.students.filter(s=>!s.todayGuest).map(s=>normalizeStudent({...s,notesPublic:'',notesSubstitute:'',noteCategories:{},sourceIdentifiers:{},sourceCourseId:'',sourceUserId:''}));
+      const enrolled=new Set(cls.students.map(s=>s.id));
+      for(const o of [...Object.values(cls.cells),...cls.freeformLayout.objects]) {
+        if(!enrolled.has(o.assignedStudentId))o.assignedStudentId=null;
+        if('comment' in o)o.comment='';
+      }
+      for(const g of cls.groups)g.studentIds=g.studentIds.filter(id=>enrolled.has(id));
+    }
+    return cls;
+  }
+  function view(){
+    const cls=activeClassRecord();
+    if(!cls.protectedNotes)throw Error('There are no separately protected notes in this class.');
+    ClassroomHome.panel('Protected notes','<p>These notes were captured when the copy was created. New notes in the regular editor are visible to file recipients.</p><label>Notes password <input id="notesKey" type="password" autocomplete="off"></label><button data-hub="view">View for one minute</button><div id="notesBody"></div>',async(a,b,node)=>{
+      const key=el('notesKey').value;el('notesKey').value='';
+      if(!key)throw Error('Enter the notes password.');
+      const notes=JSON.parse(await decryptTextEnvelope(JSON.parse(cls.protectedNotes),key));
+      if(!node.open||uiState.pageLocked||uiState.visibilityMode||cls!==activeClassRecord())return;
+      el('notesBody').innerHTML=notes.map(n=>{
+        const student=state.students.find(s=>s.id===n.id);
+        return student?'<article><b>'+escapeHtml(studentDisplay(student))+'</b><p>'+escapeHtml(n.text)+'</p></article>':'';
+      }).join('')||'No private notes.';
+      setTimeout(()=>{if(node.open)ClassroomHome.close();},60000);
+    });
+  }
+  return {expiry,restrict,view};
+})();
+const ClassroomTeam=(()=>{
+  const esc=escapeHtml;
+  const actor=()=>uiState.googleDriveUser?.displayName || 'This device';
+  const token=()=>uiState.googleDriveUser?.permissionId || appDeviceId();
+  const color=name=>'hsl('+parseInt(hashString(name),36)%360+' 55% 35%)';
+  const fields=['assignedStudentId','x','y','rotation','manual','locked'];
+  const log=()=>activeClassRecord().teamLog ||= [];
+  function add(entry){
+    const items=log();
+    items.push({id:uid('entry'),author:actor(),at:Date.now(),...entry});
+    if(items.length>80)items.splice(0,items.length-80);
+  }
+  function assertFree(){
+    const lock=activeClassRecord()?.teamReservation;
+    if(lock?.until>Date.now()&&lock.by!==token())throw Error('Room reserved by '+lock.author+' until '+new Date(lock.until).toLocaleTimeString());
+  }
+  function record(layout,reason){
+    if(uiState.visibilityMode||!activeClassRecord())return;
+    const old=new Map(state.freeformLayout.objects.map(o=>[o.id,o]));
+    const patches=[];
+    for(const item of layout.objects){
+      const before=old.get(item.id);
+      if(!before)continue;
+      for(const field of fields)if(before[field]!==item[field])patches.push({id:item.id,field,from:before[field]??null,to:item[field]??null});
+    }
+    const reversible=old.size===layout.objects.length&&layout.objects.every(o=>old.has(o.id))&&patches.length<=120&&patches.every(p=>p.field==='assignedStudentId');
+    add({text:reason,changes:reversible?patches:[]});
+  }
+  function revert(entry){
+    if(!SharedDriveCollaborationV64.currentUserCanEdit('seating'))throw Error('Seating permission required.');
+    const room=ClassroomEngine.fresh();
+    if(!entry?.changes?.length)throw Error('No seating move selected.');
+    for(const p of entry.changes){
+      const o=room.objects.find(item=>item.id===p.id);
+      if(!o || p.field!=='assignedStudentId' || ClassroomEngine.fixed(room,o) || (o.assignedStudentId??null)!==p.to || (p.from&&!state.students.some(s=>s.id===p.from)))throw Error('This seat has changed. Review the chart before undoing.');
+      o.assignedStudentId=p.from;
+    }
+    ClassroomEngine.commit(room,'Reverse '+entry.text);
+  }
+  function open(){
+    const cls=activeClassRecord();
+    const groups=[['Room',state.freeformLayout.objects.map((o,i)=>[o.id,o.label||o.type+' '+(i+1)])],['Student',state.students.map(s=>[s.id,studentDisplay(s)])],['Group',state.groups.map(g=>[g.id,g.name])]];
+    const targets=[['class',cls.name],...groups.flatMap(([kind,list])=>list.map(([id,label])=>[kind+':'+id,kind+' · '+label]))];
+    const items=[...log()].reverse();
+    const lock=cls.teamReservation?.until>Date.now()?cls.teamReservation:null;
+    const node=ClassroomHome.panel('Team activity',`<h3>${esc(cls.name)}</h3>
+      ${cls.protectedNotes?'<button data-hub="notes">Protected notes</button>':''}
+      <p>${lock?'Room reserved by '+esc(lock.author)+' until '+new Date(lock.until).toLocaleTimeString():'Reserve the layout for 10 minutes during a redesign. Other editors see the reservation after syncing.'}</p>
+      <button data-hub="reserve">${lock?'Release reservation':'Reserve room'}</button>
+      <label>Discuss <select id="teamTarget">${targets.map(([,label],i)=>'<option value="'+i+'">'+esc(label)+'</option>').join('')}</select></label>
+      <textarea id="teamMessage" maxlength="500" placeholder="Leave a comment for the teaching team"></textarea>
+      <div class="hubBar"><button data-hub="comment">Post comment</button><button class="secondary" data-hub="suggestion">Suggest a change</button></div>
+      <p>Comments are included in the encrypted planner. Save to Drive to share them.</p>
+      <div class="hubCards">${items.map((e,i)=>`<article><strong style="color:${color(String(e.author))}">${esc(e.author)}</strong><small>${new Date(e.at).toLocaleString()}</small><b>${esc(e.subject||'Chart')}</b><span>${esc(e.text)}</span>
+      ${e.changes?.length?'<button class="secondary" data-hub="undo" data-index="'+i+'">Undo this move</button>':''}
+      ${e.target?'<button class="secondary" data-hub="resolve" data-index="'+i+'">'+(e.resolved?'Reopen':'Resolve')+'</button>':''}</article>`).join('')}</div>`,async(a,b)=>{
+      if(cls!==activeClassRecord()||uiState.pageLocked||uiState.visibilityMode)throw Error('Reopen this class.');
+      if(a==='notes')return ClassPrivacy.view();
+      if(!SharedDriveCollaborationV64.currentUserCanEdit('save'))throw Error('Editor access required.');
+      if(a==='undo')revert(items[b.dataset.index]);
+      else if(a==='resolve'){const entry=items[b.dataset.index];entry.resolved=!entry.resolved;}
+      else if(a==='reserve'){
+        if(!SharedDriveCollaborationV64.currentUserCanEdit('room'))throw Error('Room editor access required.');
+        assertFree();
+        cls.teamReservation=lock?null:{author:actor(),by:token(),until:Date.now()+600000};
+        add({text:lock?'Released room':'Reserved room for 10 minutes'});
+      }else{
+        const [target,label]=targets[el('teamTarget').value],text=el('teamMessage').value.trim();
+        if(!text)throw Error('Enter a message first.');
+        add({target,subject:label,text:(a==='suggestion'?'Suggestion · ':'')+text});
+      }
+      renderAll();open();
+    });
+    return node;
+  }
+  function highlight(base,remote){
+    const a=base.classes.find(c=>c.id===state.activeClassId),b=remote.classes.find(c=>c.id===state.activeClassId);
+    if(!a||!b)return;
+    const prior=new Map(a.freeformLayout.objects.map(o=>[o.id,o]));
+    const changed=new Set(b.freeformLayout.objects.filter(o=>fields.some(f=>prior.get(o.id)?.[f]!==o[f])).map(o=>o.id));
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{
+      if(uiState.visibilityMode)return;
+      document.querySelectorAll('#cpPaper [data-item]').forEach(g=>{
+        if(changed.has(state.freeformLayout.objects[g.dataset.item]?.id))g.classList.add('teamChanged');
+      });
+    }));
+  }
+  return {open,record,revert,highlight,assertFree,color};
+})();
+const ClassroomHome = (() => {
+  const esc=escapeHtml;
+  const metaKey='planner-home-v1';
+  let dialog;
+  const preferences=()=>{
+    try {return JSON.parse(safeStorageGet('localStorage',metaKey)||'{}')||{};} catch {return {};}
+  };
+  const identity=(id,file)=>file?'drive:'+id:'class:'+id;
+  function change(key,fields) {
+    const data=preferences();
+    data[key]={...data[key],...fields};
+    safeStorageSet('localStorage',metaKey,JSON.stringify(data));
+  }
+  const visit=(id,file=false)=>change(identity(id,file),{at:Date.now()});
+  function close(){
+    if(dialog){dialog.close();dialog.remove();dialog=null;}
+  }
+  function panel(title,body,action) {
+    if(uiState.pageLocked||uiState.visibilityMode)throw Error('Return to the unlocked teacher view first.');
+    close();
+    const node=document.createElement('dialog');
+    node.id='classroomHub';
+    node.setAttribute('aria-labelledby','hubTitle');
+    node.className='no-print';
+    node.innerHTML='<header><h2 id="hubTitle">'+esc(title)+'</h2><button type="button" class="secondary" data-hub="close">Close</button></header><section>'+body+'<p role="status" id="hubStatus"></p></section>';
+    document.body.appendChild(node);
+    dialog=node;
+    node.oncancel=event=>{event.preventDefault();close();};
+    node.onclick=async event=>{
+      const button=event.target.closest('[data-hub]');
+      if(!button)return;
+      if(button.dataset.hub==='close')return close();
+      button.disabled=true;
+      try{await action(button.dataset.hub,button,node);}
+      catch(error){if(dialog===node)el('hubStatus').textContent=error.message;else setLiveStatusMessage(error.message);}
+      finally{button.disabled=false;}
+    };
+    node.showModal();
+    return node;
+  }
+  function open(){
+    persistActiveClass();
+    const filters=['All','Favorites','My classrooms','Shared with me','Recently opened','Archived','Needs attention'];
+    const node=panel('My classrooms',`<div class="hubBar"><input type="search" id="hubFind" placeholder="Find a class or owner" aria-label="Find a class or owner"><select id="hubFilter" aria-label="Classroom list">${filters.map(s=>'<option>'+s+'</option>').join('')}</select><button data-hub="connect">Refresh Drive</button><button class="secondary" data-hub="browse">Open Drive file</button><button class="secondary" data-hub="periods">Periods &amp; schedules</button><button data-hub="new">New class</button></div>
+      <div id="hubCards"></div>`,async(action,button)=>{
+        const item=shown[Number(button.dataset.index)];
+        if(action==='connect')return refresh();
+        if(action==='browse'){close();return openGoogleDriveFileChooser();}
+        if(action==='periods')return ClassPeriods.open();
+        if(['new','archive'].includes(action)&&!SharedDriveCollaborationV64.currentUserCanEdit('classes'))throw Error('Class management access required.');
+        if(action==='new'){close();return newClass();}
+        if(!item)return;
+        if(action==='star'){change(item.key,{star:!item.star});return render();}
+        if(action==='recover'){
+          const copy=await DriveRecovery.read(item.id);
+          if(copy)downloadText('classroom-recovery.json',copy.payload);
+          return;
+        }
+        if(action==='archive'){
+          if(!item.cls.archived && !state.classes.some(c=>!c.archived&&c!==item.cls))throw Error('Keep at least one active class.');
+          pushUndoSnapshot('Change class archive');
+          item.cls.archived=!item.cls.archived;
+          if(item.cls.archived&&item.id===state.activeClassId)switchClass(state.classes.find(c=>!c.archived).id);
+          renderAll();render();return;
+        }
+        if(item.cls){
+          close();switchClass(item.id);visit(item.id);Classroom.navigate('chart');return;
+        }
+        close();
+        await openGoogleDriveFileChooser();
+        uiState.googleDriveSelectedFileId=item.id;
+        renderGoogleDriveFileList();listSelectedDriveFile();
+      });
+    let shown=[],files=[],copies=new Map();
+    function render(){
+      if(node!==dialog)return;
+      const prefs=preferences(),filter=el('hubFilter').value,search=el('hubFind').value.toLowerCase().trim();
+      const cfg=googleDriveConfig();
+      const shared=['Shared with me','Shared drives'].includes(uiState.driveFileGroup)&&!!cfg.fileId;
+      const records=state.classes.map(cls=>({cls,id:cls.id,name:cls.name,group:shared?'Shared with me':'My classrooms',
+        info:[cls.academicYear,cls.term,cls.students.length+' students',cls.id===state.activeClassId?'Current':'',cfg.fileId?uiState.driveSyncLabel:'This browser'].filter(Boolean).join(' · '),
+        pending:!!(cfg.fileId && (copies.get(cfg.fileId)?.pending || !hasUsableGoogleDriveToken()))}));
+      for(const f of files)records.push({id:f.id,name:f.name,group:f.ownedByMe?'My classrooms':'Shared with me',
+        info:[driveFileGroup(f),f.owners?.[0]?.displayName,driveFileAccess(f),copies.get(f.id)?.pending?'Sync pending':'',cfg.fileId===f.id?uiState.driveTeamStatus:''].filter(Boolean).join(' · '),pending:copies.get(f.id)?.pending});
+      shown=records.map(item=>{
+        const key=identity(item.id,!item.cls);
+        return {...item,key,...prefs[key]};
+      }).filter(x=>(x.name+' '+x.info).toLowerCase().includes(search)&&(filter==='Archived'?x.cls?.archived:!x.cls?.archived&&
+        (filter==='All'||filter===x.group||filter==='Favorites'&&x.star||filter==='Recently opened'&&x.at||filter==='Needs attention'&&x.pending)));
+      if(filter==='Recently opened')shown.sort((a,b)=>b.at-a.at);
+      el('hubCards').innerHTML=shown.map((x,i)=>{
+        const button=(a,label)=>'<button class="secondary" data-index="'+i+'" data-hub="'+a+'">'+label+'</button>';
+        const plan=x.cls?ClassroomFloor.plan(x.cls.freeformLayout,{prefix:'hub'+i}):'<strong>Drive file</strong>';
+        return `<article><div class="hubPreview">${plan}</div><h3>${esc(x.name)}</h3><small>${esc(x.info)}</small>
+        <div class="hubBar">${!x.cls?.archived?button('open','Open'):''}${button('star',x.star?'★ Favorite':'☆ Favorite')}${x.cls?button('archive',x.cls.archived?'Restore':'Archive'):copies.has(x.id)?button('recover','Download recovery'):''}</div></article>`;
+      }).join('')||'<p>No matching classrooms.</p>';
+    }
+    async function refresh(){
+      el('hubStatus').textContent='Checking Drive…';
+      const result=await listGoogleDriveSaveFiles();
+      if(dialog!==node)return;
+      files=result;
+      await Promise.all(files.map(async f=>{const copy=await DriveRecovery.read(f.id);if(copy)copies.set(f.id,{pending:copy.pending});}));
+      if(dialog!==node)return;
+      el('hubStatus').textContent=files.length+' authorized Drive files. Unlock a file to preview its rooms.';
+      render();
+    }
+    el('hubFind').oninput=el('hubFilter').onchange=render;
+    render();
+    if(hasUsableGoogleDriveToken())void refresh().catch(e=>{if(node===dialog)el('hubStatus').textContent=e.message;});
+  }
+  return {open,panel,close,visit};
+})();
+// Each editor advertises a unique intent. A competing intent can delay the save,
+// but cannot replace or clear the other editor's intent. Old clients can bypass this.
+const DriveRecovery = (() => {
+  const key = id => 'classroom-recovery:' + id;
+  const read = async id => (await BrowserDataStore.getRecord(key(id)))?.value;
+  const patch = (id, appProperties) => googleDriveFetch('https://www.googleapis.com/drive/v3/files/' + encodeURIComponent(id) + '?supportsAllDrives=true&fields=id', {
+    method:'PATCH', headers:{'Content-Type':'application/json'}, body:JSON.stringify({appProperties})
+  }, false);
+  const pause = ms => new Promise(resolve => setTimeout(resolve,ms));
+  let retry, pendingId = '';
+  function status(message) {
+    uiState.driveSyncLabel = message;
+    if (el('driveSyncLabel')) el('driveSyncLabel').textContent = message;
+  }
+  function stop() { clearTimeout(retry); pendingId=''; status(''); }
+  function queue(id) {
+    clearTimeout(retry);
+    pendingId=id;
+    status('Saved locally · Drive pending');
+    retry=setTimeout(resume, 20000);
+  }
+  function resume() {
+    if (!pendingId || pendingId !== googleDriveConfig().fileId || pageSettings().preferredStorage!=='googleDrive' || uiState.pageLocked || !uiState.appReady) return;
+    if (uiState.visibilityMode || !SharedDriveCollaborationV64.currentUserCanEdit('save')) {status('Local edits pending · check access');return;}
+    if (!navigator.onLine || !hasUsableGoogleDriveToken() || uiState.googleDriveBusy || uiState.driveOpening || uiState.sharedDriveMergePending || document.hidden) {
+      queue(pendingId);
+      if (!hasUsableGoogleDriveToken()) status('Saved locally · Reconnect Drive');
+      return;
+    }
+    void writeGoogleDriveSaveFile({reason:'auto',announce:false,reconcile:true});
+  }
+  window.addEventListener('online',resume);
+  async function store(id,payload,pending=false) {
+    if (!id || !payload || !JSON.parse(payload).encrypted) return false;
+    const base = pending && uiState.sharedDriveBaseFileId===id && uiState.sharedDriveBaseDocument
+      ? await encryptText(JSON.stringify(uiState.sharedDriveBaseDocument)) : null;
+    const record = {payload,pending,base,checksum:googleDriveConfig().remoteMd5,at:Date.now()};
+    const ok=await BrowserDataStore.putRecord(key(id),record);
+    if (id===googleDriveConfig().fileId) {
+      if (!ok) status('Browser recovery unavailable');
+      else if (pending) queue(id);
+      else { stop(); status('Saved to Drive'); }
+    }
+    return ok;
+  }
+  async function preserve() {
+    const id=googleDriveConfig().fileId;
+    if (!id || id!==uiState.sharedDriveBaseFileId || !uiState.appReady || uiState.pageLocked || SharedDriveCollaborationV64.matchesLocalBase()) return;
+    if (!await store(id,await exportPayload('all'),true)) throw Error('Save a backup before switching. Browser recovery is full.');
+  }
+  async function claim(id) {
+    const token='writer_'+crypto.getRandomValues(new Uint32Array(2)).join('');
+    const release=()=>patch(id,{[token]:null}).catch(()=>{});
+    const active=meta=>Object.entries(meta.appProperties||{}).filter(([k,v])=>/^writer_\d+$/.test(k)&&Number(v)>Date.now()).map(([k])=>k);
+    for(let i=0;i<5;i++) {
+      const meta=await driveFileInfo(id);
+      if(!meta.capabilities?.canEdit) throw Error('Drive access is view only.');
+      if(!active(meta).length) {
+        const expires=Date.now()+90000;
+        const changes={[token]:String(expires)};
+        for(const k of Object.keys(meta.appProperties||{})) if(/^writer_\d+$/.test(k)&&Number(meta.appProperties[k])<=Date.now()) changes[k]=null;
+        await patch(id,changes);
+        try {
+          await pause(180);
+          const latest=await driveFileInfo(id);
+          const writers=active(latest);
+          if(writers.length===1 && writers[0]===token && Date.now()<expires-60000) return {release,valid:m=>active(m).length===1 && active(m)[0]===token && Date.now()<expires-45000};
+        } catch(e) { await release(); throw e; }
+        await release();
+      }
+      status('Waiting for another editor');
+      await pause(250+Math.random()*450);
+    }
+    throw Error('A Drive writer is busy. Your changes will be retried.');
+  }
+  async function verify(id,saved) {
+    const after=await driveFileInfo(id);
+    if(!saved.md5Checksum || after.md5Checksum!==saved.md5Checksum) throw Error('Cannot confirm this upload. Your edit is retained for review.');
+  }
+  async function prepare(id) {
+    const item=await read(id);
+    if(!item?.pending)return null;
+    if(!item.base)throw Error('Missing original revision.');
+    const secret=currentSessionEncryptionKey();
+    const data=JSON.parse(await decryptTextEnvelope(JSON.parse(item.payload),secret));
+    const base=JSON.parse(await decryptTextEnvelope(JSON.parse(item.base),secret));
+    await verifyBackupManifest(data);
+    assertSupportedSaveDocument(base);
+    validateImportDocument(data,'Local recovery');
+    return {item,data,base};
+  }
+  function restore(id,{item,data,base}) {
+    if(id!==googleDriveConfig().fileId || uiState.pageLocked)throw Error('Unlock before recovering edits.');
+    data.pageSettings=pageSettings();
+    clearFreeformGeometrySession();
+    importStateCore(JSON.stringify(data));
+    uiState.sharedDriveBaseDocument=base;
+    uiState.driveLocalBase=base;
+    updateGoogleDriveSettings({googleDriveRemoteMd5:item.checksum},{persist:false});
+    queue(id);
+    return true;
+  }
+  return {claim,store,verify,preserve,read,prepare,restore,stop,status,resume};
+})();
 window.LocalizationShortcutsV66 = (() => {
   const STORAGE_KEY = 'classroom-seating-planner-shortcuts-v1';
   const LOCALE_KEY = 'classroom-seating-planner-locale-v1';
@@ -46476,7 +47222,7 @@ const ClassroomEngine=(()=>{
   }
   // Find a maximum matching first. A student with no eligible place remains waiting.
   // Then improve preferences without trading away any hard requirement.
-  function arrange(l,filter=null){
+  function arrange(l,filter=null,repeat=null){
     const roster=seatingStudents(),pool=new Set(roster.map(s=>s.id));
     const all=freeformObjectsSorted(seats(l)),info=rules(l);
     const at=new Map(),assigned=new Map(),open=[];
@@ -46495,7 +47241,7 @@ const ClassroomEngine=(()=>{
     }
     function cost(id,i){
       const r=req.get(id),d=info[i];
-      let v=0;
+      let v=repeat?3*(repeat.get(JSON.stringify([id,all[i].id]))||0):0;
       if(r.aisle&&!d.edge)v+=8;
       if(r.front==='prefer'&&d.frontRatio>.45)v+=8;
       if(r.side==='left'&&d.sideRatio>.5||r.side==='right'&&d.sideRatio<.5)v+=6;
@@ -46557,7 +47303,9 @@ const ClassroomEngine=(()=>{
     const ss=seats(l),ids=ss.map(o=>o.assignedStudentId).filter(Boolean);
     if(ss.length>900)throw Error('The room supports up to 900 places.');
     if(new Set(ids).size!==ids.length)throw Error('A student appears twice. Check the seating chart.');
+    if(geometry){ClassroomTeam.assertFree();ClassPeriods.validate(l);}
     pushUndoSnapshot(reason);
+    ClassroomTeam.record(l,reason);
     additions.forEach(addStudent);
     const keys=new Set(ss.map(o=>o.cellKey).filter(Boolean));
     const empty=gridSeatEntriesSorted().filter(([key,c])=>!keys.has(key)&&!c.anchorGroupIds.length&&!c.comment);
@@ -46574,6 +47322,7 @@ const ClassroomEngine=(()=>{
     resetFreeformGeometryCache();
     window.ActivityLayoutsV701.saveActive({persist:false});
     persistFreeformGeometrySession(reason);
+    if(geometry)ClassPeriods.publish();
     state.zones=l.zones;renderAll();
   }
   return {catalog,center,title,seats,chairs,tableOf,unit,linked,fixed,soft,hits,fresh,make,add,table,resizeAround,template,outfits,rules,alerts,shuffled,arrange,commit};
@@ -46941,8 +47690,9 @@ window.Classroom=(()=>{
     return `<div class="cp-mast">${ib('menu','menu','Menu')}${brand}${ib('save','save','Save & backup')}</div>
       <div id="cpBackdrop" data-cp="menu"></div>
       <aside class="cp-rail">${brand}
+        ${btn('home','My classrooms','logo','cp-home')}
         ${detail?'<div class="cp-dock-slot"></div>':`<div class="cp-class"><label for="cpClass">Current class</label><select id="cpClass">${state.classes.filter(c=>!c.archived||c.id===state.activeClassId).map(c=>option(c.id,c.name,state.activeClassId)).join('')}</select>${ib('classes','settings','Manage classes')}</div>`}
-        ${googleDriveConfig().fileId && pageSettings().preferredStorage==='googleDrive' ? `<button id="driveTeamStatus" class="secondary" type="button"><strong>${esc(uiState.driveFileGroup || 'Google Drive')}</strong><span id="driveTeamActivity">${esc(uiState.driveTeamStatus || googleDriveConfig().fileName || 'Work together')}</span></button>` : ''}
+        ${googleDriveConfig().fileId && pageSettings().preferredStorage==='googleDrive' ? `<button id="driveTeamStatus" class="secondary" type="button"><strong>${esc(uiState.driveFileGroup || 'Google Drive')}</strong><span id="driveTeamActivity">${esc(uiState.driveTeamStatus || googleDriveConfig().fileName || 'Work together')}</span><span id="driveSyncLabel" role="status">${esc(uiState.driveSyncLabel || '')}</span></button>` : ''}
         <nav>${link('chart')}${link('design')}${link('students')}${link('groups')}
         <div class="cp-rule"></div>${link('shuffle')}${link('review')}${link('tools')}${link('share')}
         </nav>
@@ -47150,6 +47900,7 @@ window.Classroom=(()=>{
     }
     if(page==='share')return cards([
       ['drive-files','Drive classrooms','Open my classrooms and files shared with me.','save'],
+      ['team-log','Team activity','Comments, suggestions, room reservations and seating history.','list'],
       ['drive-team','Work together','Follow saved changes, see editors or review a conflict.','share'],
       ['print','Print the room','Save the floor plan as SVG or print a copy.','print'],
       ['printOptions','All print options','Choose student details or prepare substitute notes.','list'],
@@ -47170,6 +47921,7 @@ window.Classroom=(()=>{
       ['test','Testing mode','Check seat spacing for exams.','review','test spacing assessment']
     ]],
     ['Class & students',[
+      ['periods','Periods & schedules','Link rooms, start a school year or rotate seats.','room','rollover temporary history calendar fairness'],
       ['advanced-setup','Class setup','See progress and next steps.','list','overview'],
       ['import','Import roster','Map columns and reconcile changes.','share','csv upload student file'],
       ['section-students','Roster tools','Search by grade, edit or archive students.','students','pupil names filters'],
@@ -47653,9 +48405,12 @@ window.Classroom=(()=>{
       case 'today':dismiss();return ClassroomWorkflowV53.openTodayMode();
       case 'plans':return ClassroomWorkflowV53.openSeatingPlans();
       case 'drive-files':return openGoogleDriveFileChooser();
+      case 'team-log':return ClassroomTeam.open();
       case 'drive-team':return DrivePollingV66.open();
       case 'safe':return ModernizationSuite.openSafeShare();
       case 'packs':return window.PlannerPacksV720.open();
+      case 'periods':return ClassPeriods.open();
+      case 'home':return ClassroomHome.open();
       case 'classes':return modal('Manage classes','<p>'+esc(state.classes.find(c=>c.id===state.activeClassId)?.name||'')+'</p><div class="cp-duo">'+btn('newClass','New class','plus','primary')+btn('renameClass','Rename','design')+btn('copyClass','Duplicate','copy')+btn('deleteClass','Delete','trash','cp-danger')+'</div>');
       case 'sample':return loadLayout('teams',true);
       case 'templates':return modal('Choose a layout',layouts(false));

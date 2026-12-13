@@ -13,6 +13,7 @@ async function writeLocalBrowserSave(options = {}) {
     if (!autosaveRequestStillCurrent(options) || saveEpoch !== uiState.browserSaveEpoch) return false;
     if (!await BrowserDataStore.setPrimarySave(preparedSave.payload)) throw new Error('Browser storage is unavailable or full. No local save was written. Choose a linked file, Google Drive, or download a backup.');
     if (!autosaveRequestStillCurrent(options) || saveEpoch !== uiState.browserSaveEpoch) return false;
+    if (reason==='google-drive-fallback' && googleDriveConfig().fileId) await DriveRecovery.store(googleDriveConfig().fileId,preparedSave.payload,true);
     commitPreparedSave(preparedSave);
     const now = new Date().toISOString();
     // A settings-only browser write must not acknowledge classroom edits still pending on Drive.

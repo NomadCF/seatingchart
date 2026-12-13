@@ -28,6 +28,7 @@
     }
     if(page==='share')return cards([
       ['drive-files','Drive classrooms','Open my classrooms and files shared with me.','save'],
+      ['team-log','Team activity','Comments, suggestions, room reservations and seating history.','list'],
       ['drive-team','Work together','Follow saved changes, see editors or review a conflict.','share'],
       ['print','Print the room','Save the floor plan as SVG or print a copy.','print'],
       ['printOptions','All print options','Choose student details or prepare substitute notes.','list'],
@@ -48,6 +49,7 @@
       ['test','Testing mode','Check seat spacing for exams.','review','test spacing assessment']
     ]],
     ['Class & students',[
+      ['periods','Periods & schedules','Link rooms, start a school year or rotate seats.','room','rollover temporary history calendar fairness'],
       ['advanced-setup','Class setup','See progress and next steps.','list','overview'],
       ['import','Import roster','Map columns and reconcile changes.','share','csv upload student file'],
       ['section-students','Roster tools','Search by grade, edit or archive students.','students','pupil names filters'],

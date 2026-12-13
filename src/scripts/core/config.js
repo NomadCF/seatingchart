@@ -3,12 +3,12 @@
 const APP_CONFIG = Object.freeze({
   name: 'Classroom Seating Planner',
   shortName: 'Seating Planner',
-  version: '8.0.1',
+  version: '8.5.0',
   copyrightHolder: 'Chris L. Franklin',
   copyrightYear: '2026',
   releaseDate: '2026-12-13',
   releaseDateDisplay: 'December 13, 2026',
-  buildDate: '2026-12-13T16:42:00Z',
+  buildDate: '2026-12-13T17:10:00Z',
   commit: 'local',
   environment: 'production',
   dataSchemaVersion: 13,
@@ -60,6 +60,9 @@ const COLLABORATION_AREA_LABELS = Object.freeze({
 });
 const COLLABORATION_PRESETS = Object.freeze({
   full: Object.freeze({ setup: 'edit', room: 'edit', seating: 'edit', review: 'edit', save: 'edit', share: 'edit', settings: 'edit', classes: 'edit' }),
+  coteacher: Object.freeze({setup:'edit',room:'edit',seating:'edit',review:'edit',save:'edit',share:'view',settings:'view',classes:'view'}),
+  aide: Object.freeze({setup:'view',room:'view',seating:'edit',review:'edit',save:'edit',share:'none',settings:'none',classes:'view'}),
+  substitute: Object.freeze({setup:'none',room:'view',seating:'view',review:'edit',save:'edit',share:'none',settings:'none',classes:'none'}),
   seating: Object.freeze({ setup: 'view', room: 'view', seating: 'edit', review: 'view', save: 'edit', share: 'none', settings: 'none', classes: 'view' }),
   room: Object.freeze({ setup: 'view', room: 'edit', seating: 'view', review: 'view', save: 'edit', share: 'none', settings: 'none', classes: 'view' }),
   roster: Object.freeze({ setup: 'edit', room: 'view', seating: 'view', review: 'view', save: 'edit', share: 'none', settings: 'none', classes: 'view' }),

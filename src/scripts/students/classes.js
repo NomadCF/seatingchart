@@ -72,6 +72,14 @@ function normalizeClassRecord(record, index = 0) {
     })) : [],
     requirementPresets: Array.isArray(cls.requirementPresets) ? cls.requirementPresets.map(normalizeRequirementPreset) : [],
     ruleOverrides: Array.isArray(cls.ruleOverrides) ? cls.ruleOverrides.map(normalizeRuleOverride).filter(item => item.id) : [],
+    roomLink:String(cls.roomLink||'').slice(0,120),
+    nextRotation:/^\d{4}-\d{2}-\d{2}$/.test(cls.nextRotation)?cls.nextRotation:'',
+    rotationDays: Number.isInteger(cls.rotationDays)&&cls.rotationDays>0&&cls.rotationDays<=365?cls.rotationDays:0,
+    rotationHistory:Array.isArray(cls.rotationHistory)?cls.rotationHistory.filter(r=>Array.isArray(r?.places)).slice(-12):[],
+    temporarySeats:Array.isArray(cls.temporarySeats?.places)?deepClone(cls.temporarySeats):null,
+    protectedNotes: typeof cls.protectedNotes==='string'?cls.protectedNotes:'',
+    teamLog: Array.isArray(cls.teamLog)?cls.teamLog.filter(e=>e&&typeof e.text==='string'&&typeof e.author==='string').slice(-80):[],
+    teamReservation: cls.teamReservation?.until>Date.now()?cls.teamReservation:null,
     guidedPractice: Boolean(cls.guidedPractice),
     guidedLessonId: String(cls.guidedLessonId || '').slice(0, 80),
     guidedCreatedAt: String(cls.guidedCreatedAt || '').slice(0, 40),
@@ -213,7 +221,9 @@ function renderClassManager() {
 function switchClass(classId) {
   if (!classId || classId === state.activeClassId) return;
   persistActiveClass();
-  applyClassToState(classId);
+  applyClassToState(classId,{restoreGeometrySession:false});
+  setTimeout(ClassPeriods.check,1000);
+  ClassroomHome.visit(classId);
   renderAll();
 }
 

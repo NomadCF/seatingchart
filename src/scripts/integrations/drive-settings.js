@@ -10,7 +10,7 @@ function googleDriveConfig() {
     fileVersion: String(cfg.googleDriveFileVersion || '').trim(),
     headRevisionId: String(cfg.googleDriveHeadRevisionId || '').trim(),
     remoteMd5: String(cfg.googleDriveRemoteMd5 || '').trim(),
-    pickerApiKey: GOOGLE_PICKER_API_KEY,
+    pickerApiKey: GOOGLE_PICKER_API_KEY || uiState.pickerBrowserKey || '',
     pickerAppId: GOOGLE_PICKER_APP_ID
   };
 }

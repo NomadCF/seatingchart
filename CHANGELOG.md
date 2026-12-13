@@ -1,3 +1,23 @@
+## 8.5.0 - 2026-12-13
+
+Link class periods to one room, start a clean school year, schedule rotations and restore temporary seating.
+
+## 8.4.0 - 2026-12-13
+
+Limit shared copies, protect private notes separately, and set collaborator roles and expiring invitations.
+
+## 8.3.0 - 2026-12-13
+
+Discuss students and furniture, highlight incoming changes, reserve the room and undo individual seating moves.
+
+## 8.2.0 - 2026-12-13
+
+Find personal, shared, recent, favorite and archived classrooms together, with room previews and recovery status.
+
+## 8.1.0 - 2026-12-13
+
+Coordinate Drive uploads, verify saves, and keep separate encrypted recovery copies for disconnected classrooms.
+
 ## 8.0.1 - 2026-12-13
 
 ### Google Drive collaboration

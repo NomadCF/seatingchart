@@ -17,7 +17,7 @@ test('authorized Drive classrooms, presence, incoming edits and conflicting chan
       if(url.includes('files?'))return Response.json({files:[file,{...file,id:'own',ownedByMe:true,name:'My class',owners:[]},{...file,id:'view',name:'Period 3',capabilities:{canEdit:false}}]});
       if(url.includes('alt=media'))return new Response(team.payload);
       if(url.includes('/upload/')){team.uploads++;return Response.json(file);}
-      if(options.method==='PATCH')team.patches.push(JSON.parse(options.body));
+      if(options.method==='PATCH'){team.patches.push(JSON.parse(options.body));Object.assign(file.appProperties,JSON.parse(options.body).appProperties);}
       return Response.json(file);
     };
     team.change=async(name)=>{
@@ -146,9 +146,25 @@ test('two editors follow each other, merge independent edits and respect a downg
       await DrivePollingV66.checkNow();
       return [state.students[0].firstName,state.students[0].lastName];
     })).toEqual(['Morgan','Brown']);
+    // Both editors start with the same revision. Force overlapping save attempts.
+    const results=await Promise.all([a,b].map((p,i)=>p.evaluate(async i=>{
+      if(i)state.students[0].lastName='Blue'; else state.students[0].firstName='Jules';
+      return writeGoogleDriveSaveFile({reason:'auto',announce:false});
+    },i)));
+    expect(results.filter(Boolean).length).toBeLessThanOrEqual(1);
+    for (const p of [a,b]) {
+      if(await p.evaluate(async()=>!!(await DriveRecovery.read('file'))?.pending)) {
+        expect(await p.evaluate(()=>writeGoogleDriveSaveFile({reason:'auto',announce:false,reconcile:true}))).toBe(true);
+      }
+    }
+    expect(await a.evaluate(async text=>{
+      const cls=JSON.parse(await decryptTextEnvelope(JSON.parse(text),currentSessionEncryptionKey())).classes[0];
+      return [cls.students[0].firstName,cls.students[0].lastName];
+    },data)).toEqual(['Jules','Blue']);
+    const beforeViewer=writes;
     viewer=true;
     await b.evaluate(()=>DrivePollingV66.checkNow());
     expect(await b.evaluate(()=>uiState.googleDriveAccessRole)).toBe('reader');
-    expect(writes).toBe(3);
+    expect(writes).toBe(beforeViewer);
   } finally { await Promise.all([a.close(),b.close()]); }
 });

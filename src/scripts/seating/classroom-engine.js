@@ -156,7 +156,7 @@ const ClassroomEngine=(()=>{
   }
   // Find a maximum matching first. A student with no eligible place remains waiting.
   // Then improve preferences without trading away any hard requirement.
-  function arrange(l,filter=null){
+  function arrange(l,filter=null,repeat=null){
     const roster=seatingStudents(),pool=new Set(roster.map(s=>s.id));
     const all=freeformObjectsSorted(seats(l)),info=rules(l);
     const at=new Map(),assigned=new Map(),open=[];
@@ -175,7 +175,7 @@ const ClassroomEngine=(()=>{
     }
     function cost(id,i){
       const r=req.get(id),d=info[i];
-      let v=0;
+      let v=repeat?3*(repeat.get(JSON.stringify([id,all[i].id]))||0):0;
       if(r.aisle&&!d.edge)v+=8;
       if(r.front==='prefer'&&d.frontRatio>.45)v+=8;
       if(r.side==='left'&&d.sideRatio>.5||r.side==='right'&&d.sideRatio<.5)v+=6;
@@ -237,7 +237,9 @@ const ClassroomEngine=(()=>{
     const ss=seats(l),ids=ss.map(o=>o.assignedStudentId).filter(Boolean);
     if(ss.length>900)throw Error('The room supports up to 900 places.');
     if(new Set(ids).size!==ids.length)throw Error('A student appears twice. Check the seating chart.');
+    if(geometry){ClassroomTeam.assertFree();ClassPeriods.validate(l);}
     pushUndoSnapshot(reason);
+    ClassroomTeam.record(l,reason);
     additions.forEach(addStudent);
     const keys=new Set(ss.map(o=>o.cellKey).filter(Boolean));
     const empty=gridSeatEntriesSorted().filter(([key,c])=>!keys.has(key)&&!c.anchorGroupIds.length&&!c.comment);
@@ -254,6 +256,7 @@ const ClassroomEngine=(()=>{
     resetFreeformGeometryCache();
     window.ActivityLayoutsV701.saveActive({persist:false});
     persistFreeformGeometrySession(reason);
+    if(geometry)ClassPeriods.publish();
     state.zones=l.zones;renderAll();
   }
   return {catalog,center,title,seats,chairs,tableOf,unit,linked,fixed,soft,hits,fresh,make,add,table,resizeAround,template,outfits,rules,alerts,shuffled,arrange,commit};

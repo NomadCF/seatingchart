@@ -79,7 +79,14 @@ async function createDriveClassCopy() {
     copy.roomTemplates = [];
     copy.appSnapshots = [];
     copy.classes[0].snapshots = [];
+    Object.assign(copy.classes[0],{roomLink:'',rotationHistory:[],temporarySeats:null,nextRotation:'',rotationDays:0});
+    copy.classes[0].teamLog=[];
+    copy.classes[0].teamReservation=null;
     copy.classes[0].rosterArchive = [];
+    const mode=el('copyNotes').value;
+    const secret=el('copyNotesPassword').value;
+    if(mode==='seal' && secret!==el('copyNotesConfirm').value)throw Error('Private notes passwords do not match.');
+    await ClassPrivacy.restrict(copy.classes[0],mode,secret,password,el('copyExtra').checked);
     copy.pageSettings = {};
     copy.preferences = {};
     copy.collaborationAccess = normalizeCollaborationAccess(null);
@@ -93,6 +100,7 @@ async function createDriveClassCopy() {
     // Use My Drive root to avoid inheriting a folder's existing sharing permissions.
     const saved = await uploadGoogleDriveCurrentSave(payload, '', '', name);
     el('driveClassPassword').value = el('driveClassConfirm').value = '';
+    el('copyNotesPassword').value=el('copyNotesConfirm').value='';
     result.textContent = 'Created ' + saved.name + ' in My Drive. Your original stays open. Open the new file before sharing it with editors.';
   } catch (error) {
     result.textContent = error.message;
@@ -161,8 +169,10 @@ async function writeGoogleDriveSaveFile(options = {}) {
   if (!CrossTabCoordinator.canWrite({ announce: options.announce !== false })) return false;
   const reason = options.reason || 'manual';
   const announce = options.announce !== false;
-  if (uiState.googleDriveBusy || uiState.driveOpening || uiState.sharedDriveMergePending) return false;
-  let preparedSave = null;
+  if (uiState.visibilityMode || uiState.googleDriveBusy || uiState.driveOpening || uiState.sharedDriveMergePending) return false;
+  let preparedSave = null, lease = null;
+  const originalId = googleDriveConfig().fileId;
+  if (originalId) DriveRecovery.status('Synchronizing…');
   try {
     if (!autosaveRequestStillCurrent(options)) return false;
 
@@ -185,6 +195,10 @@ async function writeGoogleDriveSaveFile(options = {}) {
     const guarded = DrivePollingV66.isLive() || reason === 'auto' || pageSettings().googleDriveConflictPolicy !== 'overwrite';
     if (!guarded && !options.expectedChecksum) expected = '';
     SharedDriveCollaborationV64.assertCanWriteCurrentDriveFile();
+    if (cfg.fileId) {
+      lease = await DriveRecovery.claim(cfg.fileId);
+      if (cfg.fileId !== googleDriveConfig().fileId || uiState.pageLocked || !autosaveRequestStillCurrent(options)) return false;
+    }
     if (!options.forceOverwrite && cfg.fileId && guarded) {
       const conflict = await ModernizationSuite.googleDriveConflict(cfg.fileId, cfg);
       if (conflict) {
@@ -205,7 +219,13 @@ async function writeGoogleDriveSaveFile(options = {}) {
           expected = conflict.md5Checksum;
           updateGoogleDriveStatus('Google Drive revision metadata changed, but the classroom content did not. Continuing the save without a false conflict.');
         } else {
+          await lease.release();
+          lease = null;
           uiState.googleDriveBusy = false;
+          if (options.reconcile && remoteInspection && uiState.sharedDriveBaseFileId===cfg.fileId) {
+            DriveRecovery.status('Review changes');
+            return await SharedDriveCollaborationV64.mergeRemoteDriveChanges({reason:'reconcile'});
+          }
           if (reason === 'auto' && DrivePollingV66.isLive()) {
             const backedUp = await writeLocalBrowserSave({reason: 'google-drive-fallback', announce:false, skipDurablePrompt:true});
             setSaveFallbackWarning(backedUp ? 'Drive changed. Local edits are saved in this browser. Review and merge before saving to Drive.' : 'Drive changed and browser backup failed. Download a backup before merging.');
@@ -231,7 +251,10 @@ async function writeGoogleDriveSaveFile(options = {}) {
     let etag = '';
     if (target) {
       if (target !== cfg.fileId) throw new Error('The active file changed. Retry the save.');
+      if (!await DriveRecovery.store(target,preparedSave.payload,true)) throw Error('Browser recovery unavailable. Download a backup before trying again.');
+      DriveRecovery.status('Synchronizing…');
       const latest = await driveFileInfo(target);
+      if (!lease.valid(latest)) throw Error('The Drive write reservation changed. Please retry.');
       if (!latest.capabilities?.canEdit) throw new Error('This file is view only.');
       if (expected && latest.md5Checksum !== expected) throw new Error('The classroom changed while saving. Review the newer edits first.');
       if (!expected && guarded && !options.forceOverwrite && !cfg.headRevisionId && !cfg.fileVersion && !cfg.lastSavedAt) throw new Error('Reopen this Drive file to verify its content.');
@@ -240,6 +263,8 @@ async function writeGoogleDriveSaveFile(options = {}) {
     if (!autosaveRequestStillCurrent(options) || uiState.pageLocked || target !== googleDriveConfig().fileId) return false;
     const saved = await uploadGoogleDriveCurrentSave(preparedSave.payload, folderId, etag);
     if (!autosaveRequestStillCurrent(options) || uiState.pageLocked || target !== googleDriveConfig().fileId) return false;
+    if (target) await DriveRecovery.verify(target,saved);
+    if (uiState.pageLocked || target !== googleDriveConfig().fileId) return false;
     commitPreparedSave(preparedSave);
     const now = saved.modifiedTime || new Date().toISOString();
     updateGoogleDriveSettings({
@@ -252,6 +277,7 @@ async function writeGoogleDriveSaveFile(options = {}) {
       googleDriveHeadRevisionId: String(saved.headRevisionId || ''),
       googleDriveRemoteMd5: String(saved.md5Checksum || '')
     });
+    await DriveRecovery.store(saved.id,preparedSave.payload);
     uiState.googleDriveLastSyncAt = now;
     uiState.linkedSaveLastSignature = currentSaveSignature();
     completeAutosaveCycle();
@@ -293,6 +319,7 @@ async function writeGoogleDriveSaveFile(options = {}) {
     updateSaveHealthPanel();
     return false;
   } finally {
+    if(lease) await lease.release();
     uiState.googleDriveBusy = false;
   }
 }

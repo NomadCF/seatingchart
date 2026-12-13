@@ -13,7 +13,11 @@
         <details style="margin:10px 0"><summary>Missing a shared classroom?</summary>
           <p class="hint">Only files authorized for this planner appear here. Paste a Drive file link to check access. A link alone cannot grant permission.</p>
           <div class="google-drive-file-toolbar"><input id="driveSharedLink" type="url" aria-label="Shared Google Drive link" placeholder="https://drive.google.com/…"><button type="button" id="driveFindLink">Find file</button></div>
-          <button type="button" id="drivePickerShared" hidden>Choose in Google Drive</button>
+          <details id="driveKeySetup"><summary>Configure Google Picker for this tab</summary>
+            <p class="hint">Use only a restricted browser API key for this planner’s Google Cloud project. Never enter an OAuth secret or a classroom password here.</p>
+            <input type="password" id="pickerBrowserKey" aria-label="Picker browser key" autocomplete="off"><button type="button" id="usePickerKey">Use browser key</button>
+          </details>
+          <button type="button" id="drivePickerShared"  hidden>Choose in Google Drive</button>
         </details>
         <div id="googleDriveFileList" class="google-drive-file-list" role="radiogroup" aria-label="Available Google Drive saves"></div>
         <p class="hint">Opening replaces the current planner and browser recovery copy. Save your work first. Editors share the entire file, including notes and snapshots.</p>

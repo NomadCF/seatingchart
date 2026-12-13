@@ -8,7 +8,7 @@ window.PlanningToolsV66 = (() => {
 
   function planSeatDescriptors(plan) {
     const descriptors = [];
-    Object.entries(plan?.cells || {}).forEach(([key, cell]) => {
+    if(!plan?.freeformLayout?.objects?.some(o=>o.type==='seat')) Object.entries(plan?.cells || {}).forEach(([key, cell]) => {
       if (cell?.type !== 'seat') return;
       descriptors.push({ key, x: Number(cell.col) || 0, y: Number(cell.row) || 0, studentId: String(cell.assignedStudentId || '') });
     });
@@ -31,7 +31,13 @@ window.PlanningToolsV66 = (() => {
       cells: state.cells,
       freeformLayout: state.freeformLayout
     });
-    return [current, ...(state.seatingPlans || []).filter(plan => plan.status !== 'archived').map(normalizeSeatingPlan)];
+    const rounds=(activeClassRecord()?.rotationHistory||[]).map(r=>{
+      const places=new Map(r.places.map(p=>[p.id,p.student]));
+      const layout=normalizeFreeformLayout(state.freeformLayout);
+      for(const o of layout.objects)o.assignedStudentId=places.get(o.id)||null;
+      return {id:r.id,name:'Rotation '+r.date,createdAt:r.date,freeformLayout:layout};
+    });
+    return [current, ...rounds, ...(state.seatingPlans || []).filter(plan => plan.status !== 'archived').map(normalizeSeatingPlan)];
   }
 
   function fairnessAnalysis() {

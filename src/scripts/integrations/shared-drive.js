@@ -37,6 +37,9 @@ const SharedDriveCollaborationV64 = (() => {
   function presetOptionsMarkup(selected = 'full') {
     const options = [
       ['full', 'Full editor'],
+      ['coteacher','Co-teacher'],
+      ['aide','Classroom aide'],
+      ['substitute','Substitute · review and attendance'],
       ['seating', 'Seating assistant'],
       ['room', 'Room designer'],
       ['roster', 'Roster and rules editor'],
@@ -292,7 +295,7 @@ const SharedDriveCollaborationV64 = (() => {
   }
 
   async function driveMetadata(fileId) {
-    const response = await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=id,name,modifiedTime,webViewLink,version,md5Checksum,headRevisionId,capabilities(canEdit,canShare,canCopy),permissions(id,type,role,emailAddress,displayName,domain,deleted,pendingOwner)`, { method: 'GET' });
+    const response = await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?supportsAllDrives=true&fields=id,name,ownedByMe,modifiedTime,webViewLink,version,md5Checksum,headRevisionId,capabilities(canEdit,canShare,canCopy),permissions(id,type,role,emailAddress,displayName,domain,deleted,pendingOwner,expirationTime)`, { method: 'GET' });
     return response.json();
   }
 
@@ -301,6 +304,9 @@ const SharedDriveCollaborationV64 = (() => {
     if (!fileId) throw new Error('Save or load a Google Drive file before managing sharing.');
     const meta = await driveMetadata(fileId);
     applyDriveCapabilities(meta.capabilities || null);
+    const link=trustedGoogleDriveWebLink(meta.webViewLink);
+    node('ownershipDrive').hidden=!link||!meta.ownedByMe;
+    if(link)node('ownershipDrive').href=link;
     permissionRows = Array.isArray(meta.permissions) ? meta.permissions : [];
     await refreshCurrentUserAccess(true);
     renderPermissions(meta);
@@ -331,7 +337,7 @@ const SharedDriveCollaborationV64 = (() => {
       const policy = own ? defaultPolicyForRole('writer', { ...permission, permissionId: permission.id }) : collaborationPolicy(permission.id, driveRole, permission);
       const current = String(uiState.googleDriveUser?.permissionId || '') === String(permission.id || '');
       const scope = `permission-${permission.id}`;
-      return `<div class="shared-drive-permission-row" data-permission-row="${escapeHtml(permission.id)}"><div class="shared-drive-permission-identity"><strong>${escapeHtml(identity)}${current ? ' <span class="pill">Current account</span>' : ''}</strong><span>${escapeHtml(permission.type || 'user')} · ${escapeHtml(permission.role || 'unknown')} · ${escapeHtml(accessSummary(policy))}</span></div>${own ? '<div class="button-row"><span class="pill">Owner · Full editor</span></div>' : `<div class="shared-drive-permission-controls"><div class="button-row"><select data-share-role="${escapeHtml(permission.id)}" aria-label="Drive access role for ${escapeHtml(identity)}"><option value="reader"${driveRole === 'reader' ? ' selected' : ''}>Drive Viewer</option><option value="writer"${driveRole === 'writer' ? ' selected' : ''}>Drive Editor</option></select><select data-collaboration-preset="${escapeHtml(permission.id)}" aria-label="Interface access preset for ${escapeHtml(identity)}">${presetOptionsMarkup(policy.preset)}</select><button type="button" class="tiny danger" data-remove-permission="${escapeHtml(permission.id)}">Remove</button></div><details class="shared-drive-capability-details"><summary>Customize hidden, view-only, and editable areas</summary><div class="shared-drive-capability-grid" data-collaboration-grid="${escapeHtml(scope)}">${capabilityGridMarkup(policy, scope)}</div><div class="button-row"><button type="button" class="tiny secondary" data-save-interface-policy="${escapeHtml(permission.id)}">Save interface access</button></div></details></div>`}</div>`;
+      return `<div class="shared-drive-permission-row" data-permission-row="${escapeHtml(permission.id)}"><div class="shared-drive-permission-identity"><strong>${escapeHtml(identity)}${permission.expirationTime?' · Expires '+escapeHtml(new Date(permission.expirationTime).toLocaleString()):''}${current ? ' <span class="pill">Current account</span>' : ''}</strong><span>${escapeHtml(permission.type || 'user')} · ${escapeHtml(permission.role || 'unknown')} · ${escapeHtml(accessSummary(policy))}</span></div>${own ? '<div class="button-row"><span class="pill">Owner · Full editor</span></div>' : `<div class="shared-drive-permission-controls"><div class="button-row"><select data-share-role="${escapeHtml(permission.id)}" aria-label="Drive access role for ${escapeHtml(identity)}"><option value="reader"${driveRole === 'reader' ? ' selected' : ''}>Drive Viewer</option><option value="writer"${driveRole === 'writer' ? ' selected' : ''}>Drive Editor</option></select><select data-collaboration-preset="${escapeHtml(permission.id)}" aria-label="Interface access preset for ${escapeHtml(identity)}">${presetOptionsMarkup(policy.preset)}</select><button type="button" class="tiny danger" data-remove-permission="${escapeHtml(permission.id)}">Remove</button></div><details class="shared-drive-capability-details"><summary>Customize hidden, view-only, and editable areas</summary><div class="shared-drive-capability-grid" data-collaboration-grid="${escapeHtml(scope)}">${capabilityGridMarkup(policy, scope)}</div><div class="button-row"><button type="button" class="tiny secondary" data-save-interface-policy="${escapeHtml(permission.id)}">Save interface access</button></div></details></div>`}</div>`;
     }).join('') : '<div class="hint">No collaborator permissions were returned. The owner permission may be hidden by account policy.</div>';
   }
 
@@ -341,13 +347,34 @@ const SharedDriveCollaborationV64 = (() => {
     const role = node('sharedDriveRole')?.value === 'writer' ? 'writer' : 'reader';
     if (!fileId) throw new Error('Save or load a Google Drive file first.');
     if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error('Enter a valid email address.');
-    const params = new URLSearchParams({ fields: 'id,type,role,emailAddress,displayName', sendNotificationEmail: node('sharedDriveNotify')?.checked ? 'true' : 'false' });
+    const expiration=ClassPrivacy.expiry(node('inviteExpiry').value);
+    const meta=await driveMetadata(fileId);
+    if(!Array.isArray(meta.permissions) || meta.permissions.some(p=>p.type==='user'&&!p.deleted&&!p.emailAddress))
+      throw Error('Cannot verify existing permissions. Manage this invitation in Google Drive.');
+    if(meta.permissions.some(p=>!p.deleted && p.emailAddress?.toLowerCase()===email.toLowerCase()))
+      throw Error('This account already has access. Manage its existing permission in Drive.');
+    if(fileId!==googleDriveConfig().fileId)throw Error('The classroom changed. Reopen sharing.');
+    const params = new URLSearchParams({ supportsAllDrives:'true',fields: 'id,type,role,emailAddress,displayName,expirationTime', sendNotificationEmail: node('sharedDriveNotify')?.checked ? 'true' : 'false' });
     const message = String(node('sharedDriveMessage')?.value || '').trim();
     if (message && node('sharedDriveNotify')?.checked) params.set('emailMessage', message.slice(0, 1000));
     const response = await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}/permissions?${params.toString()}`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'user', role, emailAddress: email })
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ type: 'user', role, emailAddress: email, ...expiration })
     });
     const created = await response.json();
+    if(!created.id || meta.permissions.some(p=>p.id===created.id))
+      throw Error('Cannot verify a new permission. Check access immediately in Drive.');
+    async function revokeInvitation(){
+      try {
+        await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}/permissions/${encodeURIComponent(created.id)}?supportsAllDrives=true`, {method:'DELETE'});
+      } catch {
+        throw Error('The invitation may still be active. Check access immediately in Google Drive.');
+      }
+    }
+    if(expiration.expirationTime && Date.parse(created.expirationTime)!==Date.parse(expiration.expirationTime)) {
+      await revokeInvitation();
+      throw Error('Google did not confirm the requested expiration. The invitation was revoked.');
+    }
+    if(fileId!==googleDriveConfig().fileId){await revokeInvitation();throw Error('The classroom changed. Invitation revoked.');}
     const preset = String(node('sharedDriveInterfacePreset')?.value || (role === 'reader' ? 'reviewer' : 'full'));
     const policy = policyFromCapabilityContainer(node('sharedDriveCapabilityGrid'), { permissionId: created.id, email, displayName: created.displayName || '', driveRole: role, preset });
     setStoredPolicy(policy);
@@ -355,9 +382,10 @@ const SharedDriveCollaborationV64 = (() => {
       await persistCollaborationAccess('add-collaborator-interface-access');
     } catch (error) {
       deleteStoredPolicy(created.id);
-      try { await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}/permissions/${encodeURIComponent(created.id)}`, { method: 'DELETE' }); } catch {   }
+      await revokeInvitation();
       throw new Error(`The collaborator was not added because the interface permission profile could not be saved: ${error.message}`);
     }
+    node('inviteExpiry').value='';
     if (node('sharedDriveEmail')) node('sharedDriveEmail').value = '';
     await listPermissions();
     setLiveStatusMessage(`${email} was added as ${role === 'writer' ? 'a Drive editor' : 'a Drive viewer'} with ${accessSummary(policy)} interface access.`);
@@ -851,6 +879,7 @@ const SharedDriveCollaborationV64 = (() => {
     if (installed) return;
     installed = true;
     appendMarkup();
+    node('addSharedDrivePermissionBtn').parentElement.insertAdjacentHTML('beforebegin','<label>Optional access expiration (local time)<input type="datetime-local" id="inviteExpiry"></label><p>Access profiles limit controls. Anyone with the password can read the full file. Use a filtered copy for limited sharing.</p><a id="ownershipDrive" target="_blank" rel="noopener noreferrer" hidden>Manage ownership in Google Drive</a>');
     installEntryPoint();
     installEvents();
     applyDriveCapabilities(uiState.googleDriveCapabilities);

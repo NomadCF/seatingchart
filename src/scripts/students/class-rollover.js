@@ -56,7 +56,14 @@
       customObjects: copyLayout ? deepClone(source.customObjects || []) : [],
       rosterArchive: [], archived: false, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString()
     });
-    if (clearAssignments) {
+    next.roomLink='';next.nextRotation='';next.rotationDays=0;next.rotationHistory=[];next.temporarySeats=null;
+    next.teamLog=[];next.teamReservation=null;next.protectedNotes='';
+    if(!copyRoster){
+      next.seatingPlans=[];next.snapshots=[];next.rosterSourceGroups=[];next.rosterImportHistory=[];
+      next.todaySession=normalizeTodaySession({});next.freeformLayout=ClassPeriods.cleanRoom(next.freeformLayout);
+      Object.values(next.cells).forEach(c=>{c.comment='';});
+    }
+    if (clearAssignments||!copyRoster) {
       Object.values(next.cells || {}).forEach(cell => { cell.assignedStudentId = null; cell.manual = false; });
       (next.freeformLayout?.objects || []).forEach(obj => { if (obj.type === 'seat') { obj.assignedStudentId = null; obj.manual = false; obj.locked = false; } });
     }

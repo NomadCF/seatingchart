@@ -52,6 +52,9 @@ function scrubSensitiveDomForLock() {
 }
 
 function wipeInMemoryChartDataForLock() {
+  uiState.pickerBrowserKey='';
+  ClassroomHome.close();
+  DriveRecovery.stop();
   DrivePollingV66.leave();
   uiState.driveLocalBase = null;
   uiState.sharedDriveBaseDocument = null;

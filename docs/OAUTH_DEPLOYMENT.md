@@ -42,3 +42,5 @@ After changing Google credentials, verify all of the following in a fresh browse
 4. Google Picker either opens successfully or reports its specific missing configuration
 5. disconnect/reconnect does not expose or retain stale tokens in diagnostics
 6. Analytics preference remains independent of Google authorization
+
+On the hosted planner, expand **Missing a shared classroom?** to enter a restricted browser key for the current tab. Reloading the page or disconnecting clears it. To configure a deployment, set `APP_CONFIG.googlePickerApiKey` before building. The repository ships with this field empty. Test with a second account and a shared planner file that this app has never opened.

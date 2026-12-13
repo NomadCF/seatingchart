@@ -67,8 +67,38 @@ const RELEASE_HISTORY = [
   {
     version: APP_REVISION,
     date: APP_LAST_UPDATED,
-    title: 'One classroom with shared Drive editing',
+    title: 'One classroom',
     current: true,
+    changes: ["Link class periods to one room, start a clean school year, schedule rotations and restore temporary seating."]
+  },
+  {
+    version: '8.4.0',
+    date: 'December 13, 2026',
+    title: 'One classroom',
+    changes: ["Limit shared copies, protect private notes separately, and set collaborator roles and expiring invitations."]
+  },
+  {
+    version: '8.3.0',
+    date: 'December 13, 2026',
+    title: 'One classroom',
+    changes: ["Discuss students and furniture, highlight incoming changes, reserve the room and undo individual seating moves."]
+  },
+  {
+    version: '8.2.0',
+    date: 'December 13, 2026',
+    title: 'One classroom',
+    changes: ["Find personal, shared, recent, favorite and archived classrooms together, with room previews and recovery status."]
+  },
+  {
+    version: '8.1.0',
+    date: 'December 13, 2026',
+    title: 'One classroom',
+    changes: ["Coordinate Drive uploads, verify saves, and keep separate encrypted recovery copies for disconnected classrooms."]
+  },
+  {
+    version: '8.0.1',
+    date: 'December 13, 2026',
+    title: 'One classroom with shared Drive editing',
     changes: [
       'Find your own classrooms and those shared with you under Print & share → Drive classrooms.',
       'Use Work together to create a separate file for one class and follow saved changes every 15 seconds.',

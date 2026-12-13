@@ -31,3 +31,9 @@ Audience-specific sharing and printing controls are intended to let teachers dis
 ## Local clearing
 
 The application provides reset and local-data clearing tools. Users should also remove exported files, downloaded backups, shared Drive files, and browser downloads separately when those copies are no longer needed.
+
+## Shared classroom recovery and notes
+
+The browser retains encrypted recovery records for individual Drive file IDs, including an encrypted original revision when edits are pending. Favorites and last-opened times are local browser preferences. Disconnecting Drive does not erase these records. Back up pending work before clearing site data on a shared computer.
+
+The separate-class sharing workflow omits private notes by default. Optionally seal a read-only snapshot with a separate password. Notes entered later in the ordinary editor, activity history, comments and suggestions are part of the classroom file. Anyone with the file and its classroom password can read those ordinary records regardless of their interface profile. Removing Drive access does not recall downloaded copies.

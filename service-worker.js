@@ -1,5 +1,5 @@
 /* Classroom Seating Planner hosted PWA service worker. */
-const CACHE_VERSION = 'classroom-seating-planner-v8.0.1';
+const CACHE_VERSION = 'classroom-seating-planner-v8.5.0';
 const CORE_CACHE = `${CACHE_VERSION}-core`;
 const CORE_ASSETS = [
   './',

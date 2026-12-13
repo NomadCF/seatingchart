@@ -1,4 +1,4 @@
-# Classroom Seating Planner · 8.0.1
+# Classroom Seating Planner · 8.5.0
 
 Open the [hosted planner](https://nomadcf.github.io/seatingchart/) or download the [portable HTML file](../dist/Classroom-Seating-Planner.html) and open it in a current desktop browser. The portable build works offline for local tasks. A downloaded copy has its own browser storage. Before moving a real class from the hosted site, make an encrypted backup there, then use **Open save or backup** on the welcome screen. Keep the original backup. Older versions do not know about the new furniture fields.
 
@@ -8,6 +8,25 @@ Open the [hosted planner](https://nomadcf.github.io/seatingchart/) or download t
 - **Add students** accepts First Last or Last, First, one student per line. Use the grade field for a whole list, or import a file if you have mixed grades and existing student IDs. **Add & seat** shuffles all unlocked placements.
 - **Try a sample class** creates a saved example with 24 fictional students in an empty class. Use the class menu to make a separate class for your own roster.
 - **Table groups**, **Individual desks**, **Mixed seating**, **Discussion circle** and **Empty room** are editable starting points. Choose **Individual desks** for rows of desks. Use **Add a set of desks** to add more places as needed.
+
+## My classrooms
+
+Use **My classrooms** in the sidebar to find a class by name or owner. Select **Refresh Drive** to list authorized files. Choose **Shared with me** for other owners’ files. Open a file to unlock its room previews. **Favorite** and **Recently opened** are browser preferences. **Archive** moves a class out of the active list in its planner file. Use **Archived → Restore** to bring it back.
+
+Use **Needs attention** to check pending saves. If the connection drops, keep the browser data intact and reconnect. Reopen the same file to compare pending edits with the latest saved version. Choose **Download recovery** on the Drive card to keep a separate encrypted copy. Open it with the original password. Keep a backup before clearing site data.
+
+## Periods & schedules
+
+- Choose **My classrooms → Periods & schedules → Create linked period** for another class in the same physical room. Room designer changes follow linked active periods within this file. Rosters and seating stay separate. Clear occupied desks in the affected periods before removing them.
+- Choose **Start new year** for an independent room with an empty roster. Import the new roster first. **Copy matching needs** replaces requirements for matching student IDs and names, leaving room zones and notes behind.
+- Start **Temporary seating** before moving students. Regular seats return after the selected day. Choose **Keep current seats instead** to make the temporary positions permanent.
+- **Save schedule** sets a rotation interval in calendar days. Checks run while the class is open, visible and idle. End attendance and temporary seating first. For Drive files, enable **Work together**. The planner favors seats used less often over the last 12 rounds and keeps locked seats.
+
+## Team activity
+
+Open **Print & share → Team activity** to post a comment or suggestion, resolve a discussion, or undo a seat change that still matches the recorded move. Reserve the room for ten minutes during a redesign. Save to Drive so other editors receive the reservation. A reservation depends on each editor receiving the update. For simultaneous changes, review conflicts before saving. Older clients and external file replacements can bypass these checks.
+
+Use the sharing manager to request an expiration for a new invitation. Check the resulting access in Drive. For an ownership change, follow **Manage ownership in Google Drive** and complete the handoff there. Give the recipient the appropriate password separately.
 
 ## Find help while you work
 
@@ -23,7 +42,7 @@ If **Create a Safer Save File?** appears, you can check **Don’t remind me agai
 
 **Choose what to share.** A Drive file can hold multiple classes. Everyone who can open it with its password can read its contents, including private notes. A planner role limits controls in this app. It cannot remove records from a file.
 
-1. Save your current work. In **Print & share → Work together**, choose **Create a separate file for this class**. Use a new password just for this classroom. The encrypted copy in My Drive includes the current roster, notes, attendance and plans. It excludes other classes, archived students, snapshots and room templates. Your original remains open and independent.
+1. Save your current work. In **Print & share → Work together**, choose **Create a separate file for this class**. Use a new password just for this classroom. The encrypted copy in My Drive includes the current roster and seating. By default it leaves out private notes, attendance, substitute notes and saved plans. Review the optional fields before creating it. Choose a separate notes password for a read-only snapshot of private notes. Any regular notes added later are readable by people with the classroom password. It excludes other classes, archived students, snapshots and room templates. Your original remains open and independent.
 2. Open **Print & share → Drive classrooms**. Choose the new file under **My classrooms**. Check **Work together** and open the file. Opening switches the active file and browser recovery copy. Save a separate backup first if needed.
 3. Under **Work together → Open sharing manager**, invite each teacher as a Drive editor and allow saving. Give them the classroom password separately. For someone who only needs a chart, use a limited viewer export.
 4. Other teachers open the hosted planner with the Google account that received access. Choose **Shared with me** or **Shared drives**. Search by owner or file name. Check the access label and enable **Work together** on each device.
