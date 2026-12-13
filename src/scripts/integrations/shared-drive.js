@@ -267,6 +267,7 @@ const SharedDriveCollaborationV64 = (() => {
       const parsed = typeof documentValue === 'string' ? JSON.parse(documentValue) : cloneJsonValue(documentValue);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Drive base document must be an object.');
       uiState.sharedDriveBaseDocument = parsed;
+      uiState.driveLocalBase = JSON.parse(exportState('all', { commitIdentity: false }));
       uiState.sharedDriveBaseFileId = String(fileId || googleDriveConfig().fileId || '');
       return true;
     } catch (_) {
@@ -274,6 +275,10 @@ const SharedDriveCollaborationV64 = (() => {
       uiState.sharedDriveBaseFileId = '';
       return false;
     }
+  }
+
+  function matchesLocalBase() {
+    return !!uiState.driveLocalBase && collaborationDocumentsEqual(uiState.driveLocalBase, JSON.parse(exportState('all', { commitIdentity: false })));
   }
 
   function captureBaseFromCurrent(fileId = '') {
@@ -532,6 +537,7 @@ const SharedDriveCollaborationV64 = (() => {
   }
 
   function resolveDriveMergeMetadata(path, base, local, remote) {
+    if (path === '$.activeClassId') return { handled:true, value:local };
     if (path === '$.backupManifest') return { handled: true, value: undefined };
     if (path === '$.saveIdentity') return { handled: true, value: mergedDriveSaveIdentity(base, local, remote) };
     if (path === '$.exportedAt') return { handled: true, value: driveMergeTimestamp([base, local, remote], 'latest') };
@@ -551,6 +557,7 @@ const SharedDriveCollaborationV64 = (() => {
     const copy = cloneJsonValue(documentValue || {});
     if (!copy || typeof copy !== 'object' || Array.isArray(copy)) return copy;
     delete copy.exportedAt;
+    delete copy.activeClassId;
     delete copy.saveIdentity;
     delete copy.backupManifest;
     delete copy.pageSettings;
@@ -574,6 +581,7 @@ const SharedDriveCollaborationV64 = (() => {
 
   function finalizeMergedDriveDocument(documentValue, context = {}) {
     const merged = cloneJsonValue(documentValue || {});
+    if (merged.classes?.length && !merged.classes.some(cls => cls.id === merged.activeClassId)) merged.activeClassId = merged.classes[0].id;
     delete merged.backupManifest;
     merged.exportedAt = driveMergeTimestamp([
       context.base?.exportedAt,
@@ -590,7 +598,12 @@ const SharedDriveCollaborationV64 = (() => {
     return merged;
   }
 
-  function mergeThreeWay(base, local, remote, path = '$', conflicts = []) {
+  function mergeThreeWay(base, local, remote, path = '$', conflicts = [], choices = []) {
+    const conflict = () => {
+      const choice = choices[conflicts.length] === 'remote' ? 'remote' : 'local';
+      conflicts.push({path, base:cloneJsonValue(base), local:cloneJsonValue(local), remote:cloneJsonValue(remote), choice});
+      return cloneJsonValue(choice === 'remote' ? remote : local);
+    };
     if (equal(local, remote)) return cloneJsonValue(local);
     const metadataResolution = resolveDriveMergeMetadata(path, base, local, remote);
     if (metadataResolution.handled) return cloneJsonValue(metadataResolution.value);
@@ -605,46 +618,35 @@ const SharedDriveCollaborationV64 = (() => {
         const r = new Map(remote.map(item => [String(item.id), item]));
         const result = [];
         for (const id of new Set([...b.keys(), ...l.keys(), ...r.keys()])) {
-          const merged = mergeThreeWay(b.get(id), l.get(id), r.get(id), `${path}[id=${id}]`, conflicts);
+          const merged = mergeThreeWay(b.get(id), l.get(id), r.get(id), `${path}[id=${id}]`, conflicts, choices);
           if (merged !== undefined) result.push(merged);
         }
         return result;
       }
-      conflicts.push({ path, base: cloneJsonValue(base), local: cloneJsonValue(local), remote: cloneJsonValue(remote), choice: 'local' });
-      return cloneJsonValue(local);
+      return conflict();
     }
     const objects = [base, local, remote].every(value => value && typeof value === 'object' && !Array.isArray(value));
     if (objects) {
       const result = {};
       for (const key of new Set([...Object.keys(base), ...Object.keys(local), ...Object.keys(remote)])) {
-        const merged = mergeThreeWay(base[key], local[key], remote[key], `${path}.${key}`, conflicts);
+        const merged = mergeThreeWay(base[key], local[key], remote[key], `${path}.${key}`, conflicts, choices);
         if (merged !== undefined) result[key] = merged;
       }
       return result;
     }
-    conflicts.push({ path, base: cloneJsonValue(base), local: cloneJsonValue(local), remote: cloneJsonValue(remote), choice: 'local' });
-    return cloneJsonValue(local);
-  }
-
-  function setPath(root, path, value) {
-    const tokens = path.replace(/^\$\.?/, '').split('.').filter(Boolean);
-    let current = root;
-    for (let index = 0; index < tokens.length - 1; index += 1) {
-      const token = tokens[index];
-      const match = token.match(/^(.+)\[id=(.+)\]$/);
-      if (match) current = (current[match[1]] || []).find(item => String(item.id) === match[2]);
-      else current = current[token];
-      if (!current) return;
-    }
-    const last = tokens[tokens.length - 1];
-    if (last) current[last] = cloneJsonValue(value);
+    return conflict();
   }
 
   async function remotePlainDocument(fileId) {
-    const response = await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?alt=media`, { method: 'GET' });
+    const response = await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?supportsAllDrives=true&alt=media`, { cache: 'no-store' }, false);
     const text = await readResponseTextWithinLimits(response, 'remote Google Drive save', IMPORT_LIMITS.saveBytes);
     let parsed = JSON.parse(text);
-    if (parsed?.encrypted) parsed = JSON.parse(await decryptTextEnvelope(parsed, currentSessionEncryptionKey()));
+    const envelope = assertSupportedEncryptedEnvelope(parsed, 'remote Google Drive save');
+    parsed = JSON.parse(await decryptTextEnvelope(envelope, currentSessionEncryptionKey()));
+    validateImportDocument(parsed, 'remote Google Drive save');
+    assertEnvelopePayloadCompatibility(envelope, parsed, 'remote Google Drive save');
+    await verifyBackupManifest(parsed, 'remote Google Drive save');
+    migrateLegacyGroupTerminologyDocument(parsed);
     assertSupportedSaveDocument(parsed, 'remote Google Drive save');
     return parsed;
   }
@@ -667,7 +669,10 @@ const SharedDriveCollaborationV64 = (() => {
     const base = uiState.sharedDriveBaseFileId === fileId && uiState.sharedDriveBaseDocument ? cloneJsonValue(uiState.sharedDriveBaseDocument) : null;
     if (!base) throw new Error('This tab does not have a base revision for three-way merge. Reload the Drive file, then retry.');
     const local = JSON.parse(exportState('all'));
+    const meta = await driveFileInfo(fileId);
     const remote = await remotePlainDocument(fileId);
+    if (!meta.md5Checksum || (await driveFileInfo(fileId)).md5Checksum !== meta.md5Checksum) throw new Error('Drive changed during review. Retry the merge.');
+    saveOptions = { ...saveOptions, expectedChecksum: meta.md5Checksum, mergeFileId: fileId };
     const conflicts = [];
     const merged = mergeThreeWay(base, local, remote, '$', conflicts);
     const mergeContext = { base, local, remote };
@@ -680,17 +685,25 @@ const SharedDriveCollaborationV64 = (() => {
   }
 
   async function applyMergedDocument(documentToApply, saveOptions = {}, mergeContext = {}) {
+    const unchanged = () => googleDriveConfig().fileId === saveOptions.mergeFileId && collaborationDocumentsEqual(mergeContext.local, JSON.parse(exportState('all', {commitIdentity:false})));
+    if (!unchanged()) throw new Error('Local changes detected. Review again.');
     const rollback = createHistorySnapshot();
     try {
       const finalized = finalizeMergedDriveDocument(documentToApply, mergeContext);
       const manifested = await addBackupManifest(JSON.stringify(finalized, null, 2), 'all');
-      await importStateDirectFromText(manifested, 'three-way merged Google Drive save');
+      const { parsed } = await parseSupportedPayloadText(manifested, 'merged Drive save');
+      const latest = await driveFileInfo(saveOptions.mergeFileId);
+      if (!unchanged() || latest.md5Checksum !== saveOptions.expectedChecksum) throw new Error('Changes detected during review. Review again.');
+      clearFreeformGeometrySession();
+      importStateCore(JSON.stringify(parsed));
       const saved = await writeGoogleDriveSaveFile({ ...saveOptions, forceOverwrite: true, announce: true });
       if (!saved) throw new Error('The merged document could not be saved to Google Drive.');
+      if (el('remoteDriveChangeBanner')) el('remoteDriveChangeBanner').hidden = true;
+      resetDriveHistory();
       setLiveStatusMessage('Remote and local Google Drive changes were merged and saved.');
       return true;
     } catch (error) {
-      restoreHistorySnapshot(rollback);
+      if (googleDriveConfig().fileId === saveOptions.mergeFileId && collaborationDocumentsEqual(documentToApply, JSON.parse(exportState('all', {commitIdentity:false})))) restoreHistorySnapshot(rollback);
       throw error;
     }
   }
@@ -698,10 +711,11 @@ const SharedDriveCollaborationV64 = (() => {
   async function commitMergeChoices() {
     const pending = uiState.sharedDriveMergePending;
     if (!pending) return false;
-    node('driveMergeConflictList').querySelectorAll('[data-merge-choice]').forEach(select => {
-      const conflict = pending.conflicts[Number(select.dataset.mergeChoice)];
-      if (conflict && select.value === 'remote') setPath(pending.merged, conflict.path, conflict.remote);
-    });
+    // Replay with the selected values. IDs can contain punctuation, and a
+    // deletion must remove the array item rather than set a synthetic property.
+    const choices = Array.from(node('driveMergeConflictList').querySelectorAll('[data-merge-choice]'), select => select.value);
+    const { base, local, remote } = pending.mergeContext;
+    pending.merged = mergeThreeWay(base, local, remote, '$', [], choices);
     node('driveMergeModal').classList.remove('show');
     uiState.sharedDriveMergePending = null;
     return applyMergedDocument(pending.merged, pending.saveOptions, pending.mergeContext);
@@ -850,6 +864,7 @@ const SharedDriveCollaborationV64 = (() => {
     applyDriveCapabilities,
     assertCanWriteCurrentDriveFile,
     captureBaseDocument,
+    matchesLocalBase,
     captureBaseFromCurrent,
     tryOpenEncryptedViewerPayload,
     inspectRemoteDriveChange,

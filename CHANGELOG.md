@@ -1,3 +1,12 @@
+## 8.0.1 - 2026-12-13
+
+### Google Drive collaboration
+
+- Find authorized saves by owner and distinguish personal, shared and shared-drive files.
+- Create a separately encrypted copy of one class without changing the original file.
+- Follow saved edits, see recent editors and review conflicting changes before merging.
+- Prevent the Drive manager from redirecting saves without loading the selected file. Check for stale merges and ignore metadata-only changes.
+
 ## 8.0.0 - 2026-12-13
 
 ### One classroom

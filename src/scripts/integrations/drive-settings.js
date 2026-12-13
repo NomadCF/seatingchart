@@ -55,7 +55,7 @@ function schedulePageSettingsPersistence(reason = 'settings') {
   clearTimeout(uiState.pageSettingsPersistTimer);
   uiState.pageSettingsPersistTimer = setTimeout(() => {
     uiState.pageSettingsPersistTimer = null;
-    void writeLocalBrowserSave({ reason, announce: false, preserveFallbackWarning: true });
+    if (!uiState.driveOpening && !uiState.googleDriveBusy) void writeLocalBrowserSave({ reason, announce: false, preserveFallbackWarning: true });
   }, 450);
 }
 

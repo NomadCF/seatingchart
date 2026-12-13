@@ -77,7 +77,7 @@ function ensureFreeformLayout({ rebuildMissing = false } = {}) {
     }
   }
   restoreFreeformGeometryFromCache({ seedIfEmpty: true });
-  state.freeformLayout.nextZ = Math.max(Number(state.freeformLayout.nextZ) || 1, ...state.freeformLayout.objects.map(obj => Number(obj.zIndex) || 1)) + 1;
+  state.freeformLayout.nextZ = Math.max(Number(state.freeformLayout.nextZ) || 1, ...state.freeformLayout.objects.map(obj => (Number(obj.zIndex) || 1) + 1));
   return state.freeformLayout;
 }
 

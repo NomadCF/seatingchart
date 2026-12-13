@@ -11,6 +11,8 @@ function wireEvents() {
   el('closeGoogleDriveFileBtn')?.addEventListener('click', () => closeGoogleDriveFileChooser());
   el('cancelGoogleDriveFileBtn')?.addEventListener('click', () => closeGoogleDriveFileChooser());
   el('refreshGoogleDriveFilesBtn')?.addEventListener('click', () => { void refreshGoogleDriveFileChooser(); });
+  el('driveFindLink')?.addEventListener('click', findSharedClassroom);
+  el('drivePickerShared')?.addEventListener('click', () => DistrictIntegrationsV57.openGooglePicker({ ...uiState.googleDriveChooserContext, live: el('driveLiveOpen').checked }));
   el('googleDriveFileSearch')?.addEventListener('input', renderGoogleDriveFileList);
   el('openGoogleDriveFileBtn')?.addEventListener('click', () => { void openSelectedGoogleDriveFile(); });
   el('welcomeImportJson')?.addEventListener('change', importExistingSaveFromWelcome);

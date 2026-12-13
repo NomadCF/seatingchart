@@ -23,8 +23,8 @@ async function listGoogleDriveFilesForQuery(q) {
   do {
     const params = new URLSearchParams({
       q,
-      fields: 'nextPageToken,files(id,name,modifiedTime,createdTime,size,mimeType,parents,appProperties,webViewLink,version,md5Checksum,headRevisionId,ownedByMe,capabilities(canEdit,canShare,canTrash,canRename,canCopy),permissionIds)',
-      spaces: 'drive',
+      fields: 'nextPageToken,files(id,name,modifiedTime,createdTime,size,mimeType,parents,appProperties,webViewLink,version,md5Checksum,headRevisionId,ownedByMe,owners(displayName,emailAddress),driveId,shared,capabilities(canEdit,canShare,canTrash,canRename,canCopy),permissionIds)',
+      spaces: 'drive', supportsAllDrives: 'true', includeItemsFromAllDrives: 'true',
       pageSize: '100',
       orderBy: 'modifiedTime desc'
     });
@@ -49,23 +49,65 @@ async function listGoogleDriveSaveFiles() {
   const appFiles = await listGoogleDriveFilesForQuery(appQuery);
   appFiles.forEach(file => {
     if (!file?.id) return;
+    if (file.appProperties?.kind === 'shared-viewer') { found.set(file.id,file); return; }
     try {
       readSchemaCompatibility({
         dataSchemaVersion: file.appProperties?.dataSchemaVersion,
         minimumReaderSchemaVersion: file.appProperties?.minimumReaderSchemaVersion
       }, `Google Drive file ${file.name || file.id}`);
       found.set(file.id, file);
-    } catch (error) {
-       
-    }
+    } catch { /* Hide files outside this reader’s supported schema range. */ }
   });
   return Array.from(found.values()).sort((a, b) => String(b.modifiedTime || '').localeCompare(String(a.modifiedTime || '')));
+}
+
+function driveFileGroup(file) {
+  if (file.driveId) return 'Shared drives';
+  return file.ownedByMe === true ? 'My classrooms' : file.ownedByMe === false ? 'Shared with me' : 'Other files';
+}
+
+function driveFileAccess(file) {
+  return file.appProperties?.kind === 'shared-viewer' || file.capabilities?.canEdit === false
+    ? 'View only' : file.capabilities?.canEdit ? 'Editor' : 'Check access';
+}
+
+async function driveFileInfo(id) {
+  const fields = 'id,name,trashed,modifiedTime,size,mimeType,appProperties,webViewLink,version,md5Checksum,headRevisionId,ownedByMe,owners(displayName,emailAddress),driveId,shared,capabilities(canEdit,canShare,canCopy),lastModifyingUser(displayName)';
+  const response = await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?supportsAllDrives=true&fields=${fields}`, { cache: 'no-store' }, false);
+  const meta = await response.json();
+  meta.etag = response.headers.get('ETag') || '';
+  if (meta.trashed || meta.id !== id) throw new Error('This classroom is unavailable.');
+  return meta;
+}
+
+async function findSharedClassroom() {
+  const status = el('googleDriveFileStatus');
+  try {
+    const link = new URL(trustedGoogleDriveWebLink(el('driveSharedLink').value.trim()));
+    const id = link.pathname.match(/\/file\/d\/([\w-]+)/)?.[1] || link.searchParams.get('id');
+    if (!id || !/^[\w-]+$/.test(id)) throw new Error('Enter a Drive file link.');
+    await ensureGoogleDriveToken(true);
+    const file = await driveFileInfo(id);
+    if (file.appProperties?.app !== GOOGLE_DRIVE_APP_PROPERTY) throw new Error('Choose a planner save.');
+    uiState.googleDriveFiles = [file, ...(uiState.googleDriveFiles || []).filter(f => f.id !== id)];
+    uiState.googleDriveSelectedFileId = id;
+    el('googleDriveFileSearch').value = '';
+    renderGoogleDriveFileList();
+    listSelectedDriveFile();
+    status.textContent = 'Found ' + file.name + '. Check the owner and open the selected file.';
+  } catch (err) {
+    status.textContent = 'Could not open that link. Check your Google account and file access. Newly shared files may need Google Picker authorization. ' + err.message;
+  }
+}
+
+function listSelectedDriveFile() {
+  el('googleDriveFileList').querySelector('.selected')?.scrollIntoView({ block: 'nearest' });
 }
 
 function renderGoogleDriveFileList() {
   const list = el('googleDriveFileList');
   const search = String(el('googleDriveFileSearch')?.value || '').trim().toLowerCase();
-  const files = (uiState.googleDriveFiles || []).filter(file => !search || String(file.name || '').toLowerCase().includes(search));
+  const files = (uiState.googleDriveFiles || []).filter(file => !search || [file.name, file.owners?.[0]?.displayName, file.owners?.[0]?.emailAddress].join(' ').toLowerCase().includes(search));
   if (!list) return;
   list.innerHTML = '';
   if (!files.length) {
@@ -78,34 +120,45 @@ function renderGoogleDriveFileList() {
     el('openGoogleDriveFileBtn').disabled = true;
     return;
   }
-  files.forEach(file => {
-    const row = document.createElement('label');
-    row.className = `google-drive-file-row${uiState.googleDriveSelectedFileId === file.id ? ' selected' : ''}`;
-    const radio = document.createElement('input');
-    radio.type = 'radio';
-    radio.name = 'googleDriveSaveFile';
-    radio.value = file.id;
-    radio.checked = uiState.googleDriveSelectedFileId === file.id;
-    radio.setAttribute('aria-label', `Select ${file.name || 'Google Drive save'}`);
-    const details = document.createElement('span');
-    details.className = 'google-drive-file-details';
-    const name = document.createElement('strong');
-    name.textContent = file.name || 'Unnamed Google Drive save';
-    const meta = document.createElement('span');
-    const modified = file.modifiedTime ? new Date(file.modifiedTime).toLocaleString() : 'Unknown date';
-    meta.textContent = `Modified ${modified} · ${googleDriveFileSizeLabel(file.size)}`;
-    details.append(name, meta);
-    const badge = document.createElement('span');
-    badge.className = 'google-drive-file-badge';
-    badge.textContent = file.appProperties?.kind === 'current-save' ? 'Current save' : 'Planner JSON';
-    radio.addEventListener('change', () => {
-      uiState.googleDriveSelectedFileId = file.id;
-      renderGoogleDriveFileList();
-      el('openGoogleDriveFileBtn').disabled = false;
+  for (const group of ['My classrooms','Shared with me','Shared drives','Other files']) {
+    const rows = files.filter(f => driveFileGroup(f) === group);
+    if (!rows.length) continue;
+    const heading = document.createElement('h3');
+    heading.textContent = group + ' (' + rows.length + ')';
+    heading.style.margin = '8px 0 2px';
+    list.appendChild(heading);
+    rows.forEach(file => {
+      const row = document.createElement('label');
+      row.className = `google-drive-file-row${uiState.googleDriveSelectedFileId === file.id ? ' selected' : ''}`;
+      const radio = document.createElement('input');
+      radio.type = 'radio';
+      radio.name = 'googleDriveSaveFile';
+      radio.value = file.id;
+      radio.checked = uiState.googleDriveSelectedFileId === file.id;
+      radio.setAttribute('aria-label', `Select ${file.name || 'Google Drive save'}`);
+      const details = document.createElement('span');
+      details.className = 'google-drive-file-details';
+      const name = document.createElement('strong');
+      name.textContent = file.name || 'Unnamed Google Drive save';
+      const meta = document.createElement('span');
+      const modified = file.modifiedTime ? new Date(file.modifiedTime).toLocaleString() : 'Unknown date';
+      meta.textContent = `Modified ${modified} · ${googleDriveFileSizeLabel(file.size)}`;
+      const owner = file.owners?.[0];
+      if (owner && !file.ownedByMe) meta.textContent = (owner.displayName || owner.emailAddress || 'Shared') + ' · ' + meta.textContent;
+      if (file.id === googleDriveConfig().fileId) name.textContent += ' · Current';
+      details.append(name, meta);
+      const badge = document.createElement('span');
+      badge.className = 'google-drive-file-badge';
+      badge.textContent = driveFileAccess(file);
+      radio.addEventListener('change', () => {
+        uiState.googleDriveSelectedFileId = file.id;
+        renderGoogleDriveFileList();
+        el('openGoogleDriveFileBtn').disabled = false;
+      });
+      row.append(radio, details, badge);
+      list.appendChild(row);
     });
-    row.append(radio, details, badge);
-    list.appendChild(row);
-  });
+  }
   el('openGoogleDriveFileBtn').disabled = !uiState.googleDriveSelectedFileId || !files.some(file => file.id === uiState.googleDriveSelectedFileId);
 }
 
@@ -119,7 +172,7 @@ async function refreshGoogleDriveFileChooser() {
   try {
     uiState.googleDriveFiles = await listGoogleDriveSaveFiles();
     const previous = uiState.googleDriveSelectedFileId;
-    if (!uiState.googleDriveFiles.some(file => file.id === previous)) uiState.googleDriveSelectedFileId = uiState.googleDriveFiles[0]?.id || '';
+    if (!uiState.googleDriveFiles.some(file => file.id === previous)) uiState.googleDriveSelectedFileId = '';
     if (status) status.textContent = uiState.googleDriveFiles.length
       ? `${uiState.googleDriveFiles.length} available app-created save${uiState.googleDriveFiles.length === 1 ? '' : 's'} found. Choose the file to open.`
       : 'Google Drive connected successfully, but no app-created encrypted saves are available to this app.';
@@ -136,7 +189,10 @@ async function refreshGoogleDriveFileChooser() {
 }
 
 async function openGoogleDriveFileChooser(options = {}) {
-  uiState.googleDriveChooserContext = { direct: !!options.direct, fromWelcome: !!options.fromWelcome };
+  el('driveSharedLink').value = '';
+  el('driveLiveOpen').checked = false;
+  el('drivePickerShared').hidden = !googlePickerConfigured();
+  uiState.googleDriveChooserContext = { direct: true, fromWelcome: !!options.fromWelcome };
   uiState.googleDriveSelectedFileId = '';
   const search = el('googleDriveFileSearch');
   if (search) search.value = '';
@@ -152,32 +208,66 @@ function closeGoogleDriveFileChooser({ returnToWelcome = true } = {}) {
   if (returnToWelcome && context?.fromWelcome && !uiState.appReady) openWelcomeSecurityModal();
 }
 
+function resetDriveHistory() {
+  uiState.undoStack = [];
+  uiState.redoStack = [];
+  uiState.undoHistoryLabels = [];
+  uiState.redoHistoryLabels = [];
+}
+
 async function loadGoogleDriveFileById(file, options = {}) {
-  if (!file?.id) throw new Error('Choose a Google Drive save first.');
-  if (!file.version || !file.modifiedTime || !file.headRevisionId) {
-    try {
-      const metadataResponse = await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?fields=id,name,modifiedTime,size,mimeType,webViewLink,version,md5Checksum,headRevisionId,capabilities(canEdit,canShare,canCopy),permissionIds`, { method: 'GET' });
-      file = { ...file, ...(await metadataResponse.json()) };
-    } catch (_) {   }
+  if (uiState.driveOpening || uiState.sharedDriveMergePending) return false;
+  uiState.driveOpening = true;
+  const previousKey = currentSessionEncryptionKey();
+  const previousId = googleDriveConfig().fileId;
+  clearTimeout(uiState.pageSettingsPersistTimer);
+  try { return await openDriveDocument(file, options); }
+  catch (error) {
+    if (googleDriveConfig().fileId === previousId && currentSessionEncryptionKey() !== previousKey && !uiState.pageLocked) setSessionEncryptionKey(previousKey);
+    throw error;
   }
+  finally {
+    uiState.driveOpening = false;
+    if (uiState.autosaveDirtySince && !uiState.pageLocked) scheduleLinkedAutoSave('pending-save');
+  }
+}
+
+async function openDriveDocument(file, options) {
+  if (!file?.id) throw new Error('Choose a Google Drive save first.');
+  if (uiState.googleDriveBusy || uiState.autosaveInProgress) throw new Error('Wait for the current save to finish.');
+  await ensureGoogleDriveToken(true);
+  file = await driveFileInfo(file.id);
+  if (typeof file.capabilities?.canEdit !== 'boolean') throw new Error('Cannot confirm Drive access.');
   updateGoogleDriveStatus(`Downloading encrypted save from Google Drive: ${file.name || 'selected save'}...`);
-  const response = await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`, { method: 'GET' });
+  const response = await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?supportsAllDrives=true&alt=media`, { method: 'GET' });
   assertImportByteLengthWithinLimits(file.size, `Google Drive save ${file.name || ''}`.trim(), IMPORT_LIMITS.saveBytes);
   const text = await readResponseTextWithinLimits(response, `Google Drive save ${file.name || ''}`.trim(), IMPORT_LIMITS.saveBytes);
   const viewerHandled = await SharedDriveCollaborationV64.tryOpenEncryptedViewerPayload(text, file);
   if (viewerHandled) {
-    SharedDriveCollaborationV64.applyDriveCapabilities(file.capabilities || null);
+    closeGoogleDriveFileChooser({ returnToWelcome: false });
     return true;
   }
+  closeGoogleDriveFileChooser({ returnToWelcome: false });
   if (options.fromWelcome) {
-    closeGoogleDriveFileChooser({ returnToWelcome: false });
     closeWelcomeSecurityModal();
   }
-  let loadedDriveDocument = null;
-  if (options.direct) loadedDriveDocument = await importStateDirectFromText(text, `Google Drive save ${file.name || ''}`.trim());
-  else await importStateFromText(text, `Google Drive save ${file.name || ''}`.trim());
+  if (!options.direct) {
+    await importStateFromText(text, `Google Drive save ${file.name || ''}`.trim());
+    return true;
+  }
+  const oldSettings = pageSettings();
+  const { parsed, encrypted } = await parseSupportedPayloadText(text, 'Google Drive save', { allowComponents: false });
+  if (!encrypted) throw new Error('Open an encrypted Drive classroom.');
+  const latest = await driveFileInfo(file.id);
+  if (file.md5Checksum !== latest.md5Checksum) throw new Error('The classroom changed while opening. Open it again.');
+  file = latest;
+  if (!options.fromWelcome && uiState.pageLocked) throw new Error('Unlock the planner before switching.');
+  if (uiState.googleDriveBusy) throw new Error('Wait for the current save to finish.');
+  clearAutosaveSchedule();
+  clearFreeformGeometrySession();
+  importStateCore(JSON.stringify({ ...parsed, pageSettings: { ...parsed.pageSettings,
+    autoSaveMinutes: oldSettings.autoSaveMinutes, googleDriveConflictPolicy: oldSettings.googleDriveConflictPolicy } }));
   SharedDriveCollaborationV64.applyDriveCapabilities(file.capabilities || null);
-  await SharedDriveCollaborationV64.refreshCurrentUserAccess(false);
   updateGoogleDriveSettings({
     preferredStorage: 'googleDrive',
     googleDriveFileId: file.id,
@@ -186,21 +276,27 @@ async function loadGoogleDriveFileById(file, options = {}) {
     googleDriveFileVersion: String(file.version || ''),
     googleDriveHeadRevisionId: String(file.headRevisionId || ''),
     googleDriveRemoteMd5: String(file.md5Checksum || '')
-  });
+  }, {persist:false});
   clearSaveFallbackWarning();
-  updateGoogleDriveStatus(options.direct ? `Loaded Google Drive save: ${file.name || 'selected save'}.` : `Restore options opened for Google Drive save: ${file.name || 'selected save'}.`);
-  setLiveStatusMessage(options.direct ? `Google Drive save loaded: ${file.name || 'selected save'}.` : 'Google Drive save downloaded. Choose what to restore.');
+  updateGoogleDriveStatus(`Loaded ${driveFileGroup(file)} · ${file.name} · ${driveFileAccess(file)}`);
+  setLiveStatusMessage(`Google Drive save loaded: ${file.name}.`);
   updateSaveSetupDismissed(true);
   updateSaveHealthPanel();
-  if (loadedDriveDocument) SharedDriveCollaborationV64.captureBaseDocument(loadedDriveDocument, file.id);
-  else SharedDriveCollaborationV64.captureBaseFromCurrent(file.id);
-  if (options.fromWelcome && options.direct) {
+  SharedDriveCollaborationV64.captureBaseDocument(parsed, file.id);
+  resetDriveHistory();
+  uiState.linkedSaveLastSignature = currentSaveSignature();
+  completeAutosaveCycle();
+  DrivePollingV66.join(file, options.live === true);
+  if (options.fromWelcome) {
     if (typeof StartupRecoveryV45 !== 'undefined') StartupRecoveryV45.completeExternalLoad();
     safeStorageSet('localStorage', WELCOME_SETUP_STORAGE_KEY, 'true');
     uiState.appReady = true;
     uiState.linkedSaveLastSignature = currentSaveSignature();
-    await ensureAppSnapshotsLoaded({ force: true });
-    await writeLocalBrowserSave({ reason: 'google-drive-load', announce: false, skipDurablePrompt: true });
+  }
+  await SharedDriveCollaborationV64.refreshCurrentUserAccess(false);
+  clearTimeout(uiState.pageSettingsPersistTimer);
+  if (uiState.appReady && !uiState.pageLocked && SharedDriveCollaborationV64.matchesLocalBase()) {
+    if (!await writeLocalBrowserSave({ reason: 'google-drive-load', announce: false, skipDurablePrompt: true })) setSaveFallbackWarning('Classroom opened, but the browser recovery copy could not be written.');
   }
   return true;
 }
@@ -212,7 +308,7 @@ async function openSelectedGoogleDriveFile() {
   const button = el('openGoogleDriveFileBtn');
   if (button) button.disabled = true;
   try {
-    return await loadGoogleDriveFileById(file, context);
+    return await loadGoogleDriveFileById(file, { ...context, live: el('driveLiveOpen').checked });
   } catch (err) {
     updateGoogleDriveStatus(`Google Drive load failed: ${err.message}`);
     setLiveStatusMessage(`Google Drive load failed: ${err.message}`);
@@ -234,7 +330,7 @@ async function openSelectedGoogleDriveFile() {
         dataChanged: false,
         snapshotCreated: false,
         remedy: 'Reconnect Google Drive, confirm access to the file, and enter the matching encryption password. A canceled password prompt is not treated as data loss.',
-        retry: () => loadGoogleDriveFileById(file, context)
+        retry: () => loadGoogleDriveFileById(file, { ...context, live: el('driveLiveOpen').checked })
       });
     }
     return false;
@@ -277,6 +373,12 @@ async function loadFromGoogleDriveFile(options = {}) {
 }
 
 function forgetGoogleDriveLink() {
+  DrivePollingV66.leave();
+  SharedDriveCollaborationV64.applyDriveCapabilities(null);
+  uiState.driveLocalBase = null;
+  uiState.sharedDriveMergePending = null;
+  uiState.sharedDriveBaseDocument = null;
+  uiState.sharedDriveBaseFileId = '';
   const tokenToRevoke = uiState.googleDriveAccessToken;
   if (tokenToRevoke && window.google?.accounts?.oauth2?.revoke) {
     try { window.google.accounts.oauth2.revoke(tokenToRevoke, () => {}); }

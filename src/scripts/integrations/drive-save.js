@@ -61,9 +61,47 @@ function googleDriveCurrentSaveFileName() {
   return `seating-chart-${classPart}-current-encrypted.json`;
 }
 
-async function uploadGoogleDriveCurrentSave(payload, folderId) {
-  const cfg = googleDriveConfig();
-  const fileName = cfg.fileName || googleDriveCurrentSaveFileName();
+// Create a separate file without changing the personal planner or its save target.
+async function createDriveClassCopy() {
+  const button = el('createDriveClassCopy');
+  const result = el('driveClassCopyResult');
+  const password = el('driveClassPassword').value;
+  const confirmation = el('driveClassConfirm').value;
+  if (button.disabled) return;
+  button.disabled = true;
+  try {
+    if (!SharedDriveCollaborationV64.currentUserCanEdit('share') || uiState.googleDriveCapabilities?.canCopy === false)
+      throw new Error('This classroom does not allow copying.');
+    if (Array.from(password).length < MIN_PASSWORD_LENGTH || password.length > 256 || password !== confirmation)
+      throw new Error('Enter the same new password twice, at least ' + MIN_PASSWORD_LENGTH + ' characters long.');
+    if (password === currentSessionEncryptionKey()) throw new Error('Choose a separate password for the classroom copy.');
+    const copy = JSON.parse(exportState('current', {commitIdentity:false}));
+    copy.roomTemplates = [];
+    copy.appSnapshots = [];
+    copy.classes[0].snapshots = [];
+    copy.classes[0].rosterArchive = [];
+    copy.pageSettings = {};
+    copy.preferences = {};
+    copy.collaborationAccess = normalizeCollaborationAccess(null);
+    copy.saveIdentity = nextSaveIdentity(copy, {baseIdentity:{}, advanceRevision:true, commitIdentity:false});
+    const name = googleDriveCurrentSaveFileName().replace('-current-encrypted.json', '-team-' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.json');
+    result.textContent = 'Creating a separate encrypted file…';
+    await ensureGoogleDriveToken(true);
+    const text = await addBackupManifest(JSON.stringify(copy), 'current');
+    const payload = await encryptTextWithSecret(text, password, 'current');
+    if (uiState.pageLocked) throw new Error('Unlock the planner and try again.');
+    // Use My Drive root to avoid inheriting a folder's existing sharing permissions.
+    const saved = await uploadGoogleDriveCurrentSave(payload, '', '', name);
+    el('driveClassPassword').value = el('driveClassConfirm').value = '';
+    result.textContent = 'Created ' + saved.name + ' in My Drive. Your original stays open. Open the new file before sharing it with editors.';
+  } catch (error) {
+    result.textContent = error.message;
+  } finally { button.disabled = false; }
+}
+
+async function uploadGoogleDriveCurrentSave(payload, folderId, etag, newFileName = '') {
+  const cfg = newFileName ? {} : googleDriveConfig();
+  const fileName = newFileName || cfg.fileName || googleDriveCurrentSaveFileName();
   const metadata = {
     name: fileName,
     mimeType: 'application/json',
@@ -76,15 +114,16 @@ async function uploadGoogleDriveCurrentSave(payload, folderId) {
       minimumReaderSchemaVersion: String(MIN_SUPPORTED_DATA_SCHEMA_VERSION)
     }
   };
+  if (cfg.fileId) delete metadata.name;
   if (!cfg.fileId && folderId) metadata.parents = [folderId];
   const { boundary, body } = googleDriveMultipartBody(metadata, payload, 'application/json');
   const isUpdate = !!cfg.fileId;
   const url = isUpdate
-    ? `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(cfg.fileId)}?uploadType=multipart&fields=id,name,modifiedTime,webViewLink,version,md5Checksum,headRevisionId,capabilities(canEdit,canShare)`
-    : 'https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,modifiedTime,webViewLink,version,md5Checksum,headRevisionId,capabilities(canEdit,canShare)';
+    ? `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(cfg.fileId)}?supportsAllDrives=true&uploadType=multipart&fields=id,name,modifiedTime,webViewLink,version,md5Checksum,headRevisionId,capabilities(canEdit,canShare)`
+    : 'https://www.googleapis.com/upload/drive/v3/files?supportsAllDrives=true&uploadType=multipart&fields=id,name,modifiedTime,webViewLink,version,md5Checksum,headRevisionId,capabilities(canEdit,canShare)';
   const response = await googleDriveFetch(url, {
     method: isUpdate ? 'PATCH' : 'POST',
-    headers: { 'Content-Type': `multipart/related; boundary=${boundary}` },
+    headers: { 'Content-Type': `multipart/related; boundary=${boundary}`, ...(isUpdate && etag ? { 'If-Match': etag } : {}) },
     body
   });
   return response.json();
@@ -122,28 +161,34 @@ async function writeGoogleDriveSaveFile(options = {}) {
   if (!CrossTabCoordinator.canWrite({ announce: options.announce !== false })) return false;
   const reason = options.reason || 'manual';
   const announce = options.announce !== false;
+  if (uiState.googleDriveBusy || uiState.driveOpening || uiState.sharedDriveMergePending) return false;
   let preparedSave = null;
   try {
     if (!autosaveRequestStillCurrent(options)) return false;
-    if (uiState.googleDriveBusy) return false;
+
     syncGoogleDriveInputsToSettings(document.activeElement?.id?.startsWith('saveOption') ? 'saveOptions' : 'settings');
     if (!googleDriveConfigured()) throw new Error('Google Drive is not configured for this build.');
     if (!currentSessionEncryptionKey()) throw new Error('A session encryption password is required before saving to Google Drive.');
     if (reason === 'auto' && !hasUsableGoogleDriveToken()) {
-      const fallbackMessage = 'Google Drive auto-save needs a fresh sign-in token. Saved an encrypted browser fallback until Google Drive saves successfully again.';
+      const localSave = await writeLocalBrowserSave({ reason: 'google-drive-fallback', announce: false, preserveFallbackWarning: true, autosaveGeneration: options.autosaveGeneration });
+      const fallbackMessage = localSave ? 'Google Drive needs a fresh sign-in. Your changes are saved in this browser. Reconnect and save to Drive.' : 'Google Drive sign-in expired and browser backup failed. Download a backup now.';
       updateGoogleDriveStatus('Google Drive auto-save is pending. Use Save to Google Drive or Load from Google Drive to refresh access.');
       setSaveFallbackWarning(fallbackMessage);
-      await writeLocalBrowserSave({ reason: 'google-drive-fallback', announce: false, preserveFallbackWarning: true, autosaveGeneration: options.autosaveGeneration });
       return false;
     }
     uiState.googleDriveBusy = true;
     updateGoogleDriveStatus('Saving encrypted copy to Google Drive...');
-    const folderId = await ensureGoogleDriveAppFolder();
+    await ensureGoogleDriveToken(reason !== 'auto');
     const cfg = googleDriveConfig();
+    const folderId = cfg.fileId ? cfg.folderId : await ensureGoogleDriveAppFolder();
+    let expected = options.expectedChecksum || cfg.remoteMd5;
+    const guarded = DrivePollingV66.isLive() || reason === 'auto' || pageSettings().googleDriveConflictPolicy !== 'overwrite';
+    if (!guarded && !options.expectedChecksum) expected = '';
     SharedDriveCollaborationV64.assertCanWriteCurrentDriveFile();
-    if (!options.forceOverwrite && cfg.fileId && pageSettings().googleDriveConflictPolicy !== 'overwrite') {
+    if (!options.forceOverwrite && cfg.fileId && guarded) {
       const conflict = await ModernizationSuite.googleDriveConflict(cfg.fileId, cfg);
       if (conflict) {
+        if (conflict.unverified) throw new Error(conflict.reasons.join(' '));
         let remoteInspection = null;
         try {
           remoteInspection = await SharedDriveCollaborationV64.inspectRemoteDriveChange(cfg.fileId);
@@ -157,15 +202,21 @@ async function writeGoogleDriveSaveFile(options = {}) {
             googleDriveHeadRevisionId: String(conflict.headRevisionId || cfg.headRevisionId || ''),
             googleDriveRemoteMd5: String(conflict.md5Checksum || cfg.remoteMd5 || '')
           }, { persist: false });
-          SharedDriveCollaborationV64.captureBaseDocument(remoteInspection.remote, cfg.fileId);
+          expected = conflict.md5Checksum;
           updateGoogleDriveStatus('Google Drive revision metadata changed, but the classroom content did not. Continuing the save without a false conflict.');
         } else {
           uiState.googleDriveBusy = false;
-          if (pageSettings().googleDriveConflictPolicy === 'copy') {
+          if (reason === 'auto' && DrivePollingV66.isLive()) {
+            const backedUp = await writeLocalBrowserSave({reason: 'google-drive-fallback', announce:false, skipDurablePrompt:true});
+            setSaveFallbackWarning(backedUp ? 'Drive changed. Local edits are saved in this browser. Review and merge before saving to Drive.' : 'Drive changed and browser backup failed. Download a backup before merging.');
+            void DrivePollingV66.checkNow({announce:false});
+            return false;
+          }
+          if (!DrivePollingV66.isLive() && pageSettings().googleDriveConflictPolicy === 'copy') {
             updateGoogleDriveSettings({ googleDriveFileId: '', googleDriveFileName: '' }, { persist: false });
           } else {
             return ModernizationSuite.saveConflict(`The Google Drive copy changed after this tab's last confirmed save. ${conflict.reasons?.join(' ') || `Remote modified time: ${new Date(conflict.modifiedTime).toLocaleString()}.`}`, {
-              overwrite: () => writeGoogleDriveSaveFile({ ...options, forceOverwrite: true, announce: true }),
+              overwrite: () => writeGoogleDriveSaveFile({ ...options, forceOverwrite: true, expectedChecksum: conflict.md5Checksum, announce: true }),
               copy: () => { updateGoogleDriveSettings({ googleDriveFileId: '', googleDriveFileName: '' }, { persist: false }); return writeGoogleDriveSaveFile({ ...options, forceOverwrite: true, announce: true }); },
               merge: () => SharedDriveCollaborationV64.mergeRemoteDriveChanges(options),
               cancel: () => setLiveStatusMessage('Google Drive save canceled. The newer remote copy was preserved.')
@@ -176,8 +227,19 @@ async function writeGoogleDriveSaveFile(options = {}) {
     }
     preparedSave = await prepareExportPayload('all');
     if (!autosaveRequestStillCurrent(options)) return false;
-    const saved = await uploadGoogleDriveCurrentSave(preparedSave.payload, folderId);
-    if (!autosaveRequestStillCurrent(options)) return false;
+    const target = googleDriveConfig().fileId;
+    let etag = '';
+    if (target) {
+      if (target !== cfg.fileId) throw new Error('The active file changed. Retry the save.');
+      const latest = await driveFileInfo(target);
+      if (!latest.capabilities?.canEdit) throw new Error('This file is view only.');
+      if (expected && latest.md5Checksum !== expected) throw new Error('The classroom changed while saving. Review the newer edits first.');
+      if (!expected && guarded && !options.forceOverwrite && !cfg.headRevisionId && !cfg.fileVersion && !cfg.lastSavedAt) throw new Error('Reopen this Drive file to verify its content.');
+      etag = latest.etag;
+    }
+    if (!autosaveRequestStillCurrent(options) || uiState.pageLocked || target !== googleDriveConfig().fileId) return false;
+    const saved = await uploadGoogleDriveCurrentSave(preparedSave.payload, folderId, etag);
+    if (!autosaveRequestStillCurrent(options) || uiState.pageLocked || target !== googleDriveConfig().fileId) return false;
     commitPreparedSave(preparedSave);
     const now = saved.modifiedTime || new Date().toISOString();
     updateGoogleDriveSettings({
@@ -201,14 +263,20 @@ async function writeGoogleDriveSaveFile(options = {}) {
     updateSaveHealthPanel();
     await writeLocalBrowserSave({ reason: 'google-drive-mirror', announce: false, preparedSave, autosaveGeneration: options.autosaveGeneration });
     SharedDriveCollaborationV64.captureBaseDocument(preparedSave.document, saved.id || pageSettings().googleDriveFileId || '');
+    if (!SharedDriveCollaborationV64.collaborationDocumentsEqual(preparedSave.document, JSON.parse(exportState('all', { commitIdentity:false })))) {
+      uiState.driveLocalBase = preparedSave.document;
+      uiState.linkedSaveLastSignature = '';
+      scheduleLinkedAutoSave('pending-save');
+    }
+    if (!target) DrivePollingV66.join({ id: saved.id, ownedByMe: true }, false);
     SharedDriveCollaborationV64.applyDriveCapabilities(saved.capabilities || uiState.googleDriveCapabilities);
     await SharedDriveCollaborationV64.refreshCurrentUserAccess(false);
     return true;
   } catch (err) {
     if (!autosaveRequestStillCurrent(options)) return false;
-    const fallbackMessage = `Google Drive save failed: ${err.message}. Saved an encrypted browser fallback for now. The warning will clear after the next successful Google Drive save.`;
     updateGoogleDriveStatus(`Google Drive save failed: ${err.message}`);
-    await writeLocalBrowserSave({ reason: 'google-drive-fallback', announce: false, preserveFallbackWarning: true, preparedSave, autosaveGeneration: options.autosaveGeneration });
+    const backedUp = await writeLocalBrowserSave({ reason: 'google-drive-fallback', announce: false, preserveFallbackWarning: true, autosaveGeneration: options.autosaveGeneration });
+    const fallbackMessage = `Google Drive save failed: ${err.message}. ${backedUp ? 'Saved an encrypted browser backup.' : 'Browser backup also failed. Download a backup now.'}`;
     setSaveFallbackWarning(fallbackMessage);
     if (announce || reason !== 'auto') {
       setLiveStatusMessage(fallbackMessage);
@@ -218,7 +286,7 @@ async function writeGoogleDriveSaveFile(options = {}) {
         error: err,
         dataChanged: false,
         snapshotCreated: false,
-        remedy: 'The browser fallback remains available. Reconnect Google Drive, review any remote conflict, and retry the save.',
+        remedy: fallbackMessage,
         retry: () => writeGoogleDriveSaveFile({ ...options, announce: true })
       });
     }

@@ -80,8 +80,10 @@ The schema-compatible payload parsed successfully${encrypted ? ' and decrypted w
     if (!fileId || !hasUsableGoogleDriveToken()) return null;
     const known = typeof baseline === 'string' ? { lastSavedAt: baseline } : (baseline || {});
     try {
-      const response = await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=id,name,modifiedTime,size,version,md5Checksum,headRevisionId`, { method:'GET' }, false);
+      const response = await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?supportsAllDrives=true&fields=id,name,modifiedTime,size,version,md5Checksum,headRevisionId`, { method:'GET' }, false);
       const meta = await response.json();
+      // Presence heartbeats change Drive metadata without changing the encrypted bytes.
+      if (known.remoteMd5 && known.remoteMd5 === meta.md5Checksum) return null;
       const reasons = [];
       if (known.fileVersion && meta.version && String(meta.version) !== String(known.fileVersion)) reasons.push(`Remote version changed from ${known.fileVersion} to ${meta.version}.`);
       if (known.headRevisionId && meta.headRevisionId && String(meta.headRevisionId) !== String(known.headRevisionId)) reasons.push('The remote head revision changed.');

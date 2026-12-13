@@ -11,8 +11,9 @@ const SharingWorkspace = (() => {
       ['room', 'Files and images', 'Export assignments, findings, a chart, a blank room or a support bundle.', 'Export tools', 'data-open-export-support', 'exportSupportShareCard']
     ]],
     ['Work together in Google Drive', [
+      ['save', 'Drive classrooms', 'Open your own classrooms or a file shared with you.', 'Open Drive classrooms', 'id="driveClassroomsBtn"'],
       ['share', 'People and permissions', 'Choose collaborators, assign Drive roles and set editing permissions.', 'Choose people and access', 'id="openSharedDriveManagerBtn"'],
-      ['review', 'Shared file updates', 'Check for new versions and review changes before merging.', 'Configure Drive checks', 'data-open-drive-polling', 'drivePollingShareCard']
+      ['review', 'Shared file updates', 'See active editors, follow saved edits and review conflicting changes.', 'Configure Drive checks', 'data-open-drive-polling', 'drivePollingShareCard']
     ]]
   ];
 

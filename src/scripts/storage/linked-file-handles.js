@@ -161,7 +161,8 @@ function currentSaveSignature() {
   persistActiveClass();
   try {
     return hashString(JSON.stringify({
-      classes: state.classes || [],
+      classes: (state.classes || []).map(({updatedAt, ...data}) => data),
+      collaborationAccess: state.collaborationAccess,
       activeClassId: state.activeClassId || '',
       roomTemplates: state.roomTemplates || [],
       pageSettings: mergePageSettings(uiState.pageSettings)

@@ -1,19 +1,26 @@
   <div id="googleDriveFileModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="googleDriveFileTitle" aria-describedby="googleDriveFileStatus">
     <div class="modal google-drive-file-modal">
       <div class="panel-header">
-        <h2 id="googleDriveFileTitle">Choose a Google Drive Save</h2>
+        <h2 id="googleDriveFileTitle">Open a Drive classroom</h2>
         <button id="closeGoogleDriveFileBtn" class="tiny secondary" type="button">Close</button>
       </div>
       <div class="modal-body">
         <div id="googleDriveFileStatus" class="hint" aria-live="polite">Connect to Google Drive to list encrypted saves created by this app.</div>
         <div class="google-drive-file-toolbar" style="margin-top:10px;">
-          <div class="field" style="margin:0;"><label for="googleDriveFileSearch">Search available saves</label><input id="googleDriveFileSearch" type="search" autocomplete="off" placeholder="Search by file name" /></div>
+          <div class="field" style="margin:0;"><label for="googleDriveFileSearch">Search available saves</label><input id="googleDriveFileSearch" type="search" autocomplete="off" placeholder="Search by file or owner" /></div>
           <button id="refreshGoogleDriveFilesBtn" class="secondary" type="button">Refresh List</button>
         </div>
+        <details style="margin:10px 0"><summary>Missing a shared classroom?</summary>
+          <p class="hint">Only files authorized for this planner appear here. Paste a Drive file link to check access. A link alone cannot grant permission.</p>
+          <div class="google-drive-file-toolbar"><input id="driveSharedLink" type="url" aria-label="Shared Google Drive link" placeholder="https://drive.google.com/…"><button type="button" id="driveFindLink">Find file</button></div>
+          <button type="button" id="drivePickerShared" hidden>Choose in Google Drive</button>
+        </details>
         <div id="googleDriveFileList" class="google-drive-file-list" role="radiogroup" aria-label="Available Google Drive saves"></div>
+        <p class="hint">Opening replaces the current planner and browser recovery copy. Save your work first. Editors share the entire file, including notes and snapshots.</p>
+        <label class="checkline"><input type="checkbox" id="driveLiveOpen"> Work together every 15 seconds. Editors share their display name and current tool in Drive file metadata.</label>
         <div class="button-row" style="margin-top:12px; justify-content:flex-end;">
           <button id="cancelGoogleDriveFileBtn" class="secondary" type="button">Cancel</button>
-          <button id="openGoogleDriveFileBtn" type="button" disabled>Open Selected Save</button>
+          <button id="openGoogleDriveFileBtn" type="button" disabled>Open classroom</button>
         </div>
       </div>
     </div>

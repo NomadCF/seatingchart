@@ -28,6 +28,7 @@
       <div id="cpBackdrop" data-cp="menu"></div>
       <aside class="cp-rail">${brand}
         ${detail?'<div class="cp-dock-slot"></div>':`<div class="cp-class"><label for="cpClass">Current class</label><select id="cpClass">${state.classes.filter(c=>!c.archived||c.id===state.activeClassId).map(c=>option(c.id,c.name,state.activeClassId)).join('')}</select>${ib('classes','settings','Manage classes')}</div>`}
+        ${googleDriveConfig().fileId && pageSettings().preferredStorage==='googleDrive' ? `<button id="driveTeamStatus" class="secondary" type="button"><strong>${esc(uiState.driveFileGroup || 'Google Drive')}</strong><span id="driveTeamActivity">${esc(uiState.driveTeamStatus || googleDriveConfig().fileName || 'Work together')}</span></button>` : ''}
         <nav>${link('chart')}${link('design')}${link('students')}${link('groups')}
         <div class="cp-rule"></div>${link('shuffle')}${link('review')}${link('tools')}${link('share')}
         </nav>

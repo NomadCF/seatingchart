@@ -27,6 +27,8 @@
         <p>${E.hits(room).size} items overlap. Check walking space and accessibility in the actual classroom.</p></div>`;
     }
     if(page==='share')return cards([
+      ['drive-files','Drive classrooms','Open my classrooms and files shared with me.','save'],
+      ['drive-team','Work together','Follow saved changes, see editors or review a conflict.','share'],
       ['print','Print the room','Save the floor plan as SVG or print a copy.','print'],
       ['printOptions','All print options','Choose student details or prepare substitute notes.','list'],
       ['safe','Safe sharing','Review fields and select a sharing preset.','share'],

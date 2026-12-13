@@ -308,7 +308,7 @@ const DistrictIntegrationsV57 = (() => {
       const files = await listGoogleDriveSaveFiles();
       uiState.googleDriveFiles = files;
       if (status) status.textContent = `${files.length} planner save${files.length === 1 ? '' : 's'} available.`;
-      if (list) list.innerHTML = files.length ? files.map(file => `<article class="drive-manager-row" data-drive-file-id="${escapeHtml(file.id)}"><div><strong>${escapeHtml(file.name||'Unnamed save')}</strong><span>Modified ${escapeHtml(file.modifiedTime?new Date(file.modifiedTime).toLocaleString():'unknown')} · version ${escapeHtml(file.version||'unknown')}</span></div><div class="drive-manager-actions"><button class="tiny secondary" data-drive-action="active" type="button">Use</button><button class="tiny secondary" data-drive-action="revisions" type="button">Revisions</button><button class="tiny secondary" data-drive-action="rename" type="button">Rename</button><button class="tiny secondary" data-drive-action="copy" type="button">Duplicate</button><button class="tiny secondary" data-drive-action="open" type="button">Drive</button><button class="tiny danger" data-drive-action="trash" type="button">Trash</button></div></article>`).join('') : '<div class="restore-empty">No planner saves are currently visible to this app.</div>';
+      if (list) list.innerHTML = files.length ? files.map(file => `<article class="drive-manager-row" data-drive-file-id="${escapeHtml(file.id)}"><div><strong>${escapeHtml(file.name||'Unnamed save')}</strong><span>${driveFileGroup(file)} · ${driveFileAccess(file)} · Modified ${escapeHtml(file.modifiedTime?new Date(file.modifiedTime).toLocaleString():'unknown')} · version ${escapeHtml(file.version||'unknown')}</span></div><div class="drive-manager-actions"><button class="tiny secondary" data-drive-action="active" type="button">Open classroom</button><button class="tiny secondary" data-drive-action="revisions" type="button">Revisions</button><button class="tiny secondary" data-drive-action="rename" type="button">Rename</button><button class="tiny secondary" data-drive-action="copy" type="button">Duplicate</button><button class="tiny secondary" data-drive-action="open" type="button">Drive</button><button class="tiny danger" data-drive-action="trash" type="button">Trash</button></div></article>`).join('') : '<div class="restore-empty">No planner saves are currently visible to this app.</div>';
       return files;
     } catch (err) {
       if (status) status.textContent = `Drive manager failed: ${err.message}`;
@@ -335,9 +335,11 @@ const DistrictIntegrationsV57 = (() => {
     try {
       file = (uiState.googleDriveFiles || []).find(item => item.id === id) || await fetchDriveFileMetadata(id);
       if (action === 'active') {
-        const meta = await fetchDriveFileMetadata(id);
-        updateGoogleDriveSettings({ preferredStorage:'googleDrive', googleDriveFileId:id, googleDriveFileName:meta.name||'', googleDriveLastSavedAt:meta.modifiedTime||'', googleDriveFileVersion:String(meta.version||''), googleDriveHeadRevisionId:String(meta.headRevisionId||''), googleDriveRemoteMd5:String(meta.md5Checksum||'') });
-        setLiveStatusMessage(`${meta.name || 'Drive save'} is now the active Drive save.`);
+        closeDriveManager();
+        await openGoogleDriveFileChooser();
+        uiState.googleDriveSelectedFileId = id;
+        renderGoogleDriveFileList();
+        listSelectedDriveFile();
         return;
       }
       if (action === 'open') {

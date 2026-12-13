@@ -60,7 +60,7 @@ test('command search finds out-of-order words and opens Planner Packs',async ({p
 test('sharing destinations open their own dialogs',async ({page})=>{
   await page.evaluate(()=>Classroom.navigate('share'));
   await page.click('.cp-main [data-cp=advanced-share]');
-  await expect(page.locator('#v4ShareDashboard .v4-share-card')).toHaveCount(7);
+  await expect(page.locator('#v4ShareDashboard .v4-share-card')).toHaveCount(8);
   await page.locator('#exportSupportShareCard button').click();
   await expect(page.locator('#exportSupportModal')).toBeVisible();
   await page.keyboard.press('Escape');

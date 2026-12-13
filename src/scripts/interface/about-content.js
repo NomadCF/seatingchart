@@ -67,8 +67,18 @@ const RELEASE_HISTORY = [
   {
     version: APP_REVISION,
     date: APP_LAST_UPDATED,
-    title: 'One classroom',
+    title: 'One classroom with shared Drive editing',
     current: true,
+    changes: [
+      'Find your own classrooms and those shared with you under Print & share → Drive classrooms.',
+      'Use Work together to create a separate file for one class and follow saved changes every 15 seconds.',
+      'See recent editors, merge independent changes and review conflicting edits before saving.'
+    ]
+  },
+  {
+    version: '8.0.0',
+    date: 'December 13, 2026',
+    title: 'One classroom',
     changes: [
       'Design and seat in one room with shared furniture, tables and desk sets. Older grid saves open automatically.',
       'Open Needs beside a student to adjust seating preferences and access requirements.',

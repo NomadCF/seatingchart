@@ -15,8 +15,15 @@ async function writeLocalBrowserSave(options = {}) {
     if (!autosaveRequestStillCurrent(options) || saveEpoch !== uiState.browserSaveEpoch) return false;
     commitPreparedSave(preparedSave);
     const now = new Date().toISOString();
-    uiState.linkedSaveLastSignature = currentSaveSignature();
-    completeAutosaveCycle();
+    // A settings-only browser write must not acknowledge classroom edits still pending on Drive.
+    const pendingDrive = pageSettings().preferredStorage === 'googleDrive' && uiState.sharedDriveBaseFileId
+      && uiState.sharedDriveBaseFileId === googleDriveConfig().fileId && !reason.startsWith('google-drive-')
+      && !SharedDriveCollaborationV64.matchesLocalBase();
+    const changedDuringWrite = reason === 'google-drive-mirror' && !options.preparedSave && !SharedDriveCollaborationV64.matchesLocalBase();
+    if (!pendingDrive && !changedDuringWrite) {
+      uiState.linkedSaveLastSignature = currentSaveSignature();
+      completeAutosaveCycle();
+    }
     updateSaveMeta({ localLastSavedAt: now, localSaveActive: true, linkedLastSavedAt: saveMeta().linkedLastSavedAt || '' });
     if (reason === 'auto') await createAutosaveSnapshot('Auto snapshot');
     if (!options.preserveFallbackWarning && !String(reason).includes('fallback')) clearSaveFallbackWarning();
@@ -133,7 +140,7 @@ function autosaveRequestStillCurrent(options = {}) {
 }
 
 async function runScheduledAutoSave(trigger = 'idle') {
-  if (uiState.autosaveInProgress || !uiState.appReady || uiState.pageLocked || uiState.startupRecoveryPending) return false;
+  if (uiState.driveOpening || uiState.autosaveInProgress || !uiState.appReady || uiState.pageLocked || uiState.startupRecoveryPending) return false;
   const currentSignature = currentSaveSignature();
   if (currentSignature === uiState.linkedSaveLastSignature) {
     completeAutosaveCycle();

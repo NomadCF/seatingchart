@@ -65,3 +65,8 @@
   }
 }.guided-learning-overlay{position:fixed;inset:0;z-index:var(--auxiliary-stack-z, 69990);display:block;pointer-events:none
 }
+
+#classroom #driveTeamStatus { display:block; flex:none; width:100%; text-align:left; font-size:12px; line-height:1.4; color:#12544c; background:#ecfdf5; border:1px solid #a7dfcc; border-radius:9px; padding:8px; overflow-wrap:anywhere; max-height:8em; overflow:auto; }
+#driveTeamActivity { display:block; font-weight:500; margin-top:2px; }
+#googleDriveFileModal .modal-body { overflow:auto; }
+#googleDriveFileList .google-drive-file-details span { overflow-wrap:anywhere; }

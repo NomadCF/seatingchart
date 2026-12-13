@@ -1,4 +1,4 @@
-# Classroom Seating Planner · 8.0
+# Classroom Seating Planner · 8.0.1
 
 Open the [hosted planner](https://nomadcf.github.io/seatingchart/) or download the [portable HTML file](../dist/Classroom-Seating-Planner.html) and open it in a current desktop browser. The portable build works offline for local tasks. A downloaded copy has its own browser storage. Before moving a real class from the hosted site, make an encrypted backup there, then use **Open save or backup** on the welcome screen. Keep the original backup. Older versions do not know about the new furniture fields.
 
@@ -18,6 +18,20 @@ Select **Guide me** at the top of a page to follow the controls on screen. **Nex
 Use at least **8 characters** for a new planner or viewer password. A longer passphrase is recommended. Uppercase letters, numbers and symbols are optional. Use the exact password, including spaces, when opening a saved file. Changing the planner password does not change older downloads. The separate screen lock and presentation controls also accept numeric PINs of at least six digits.
 
 If **Create a Safer Save File?** appears, you can check **Don’t remind me again on this browser**. To turn it back on, open **Save & backup** and check **Remind me to save a copy outside this browser**. This preference only affects that reminder. Keep a separate encrypted backup.
+
+## Work together in Google Drive
+
+**Choose what to share.** A Drive file can hold multiple classes. Everyone who can open it with its password can read its contents, including private notes. A planner role limits controls in this app. It cannot remove records from a file.
+
+1. Save your current work. In **Print & share → Work together**, choose **Create a separate file for this class**. Use a new password just for this classroom. The encrypted copy in My Drive includes the current roster, notes, attendance and plans. It excludes other classes, archived students, snapshots and room templates. Your original remains open and independent.
+2. Open **Print & share → Drive classrooms**. Choose the new file under **My classrooms**. Check **Work together** and open the file. Opening switches the active file and browser recovery copy. Save a separate backup first if needed.
+3. Under **Work together → Open sharing manager**, invite each teacher as a Drive editor and allow saving. Give them the classroom password separately. For someone who only needs a chart, use a limited viewer export.
+4. Other teachers open the hosted planner with the Google account that received access. Choose **Shared with me** or **Shared drives**. Search by owner or file name. Check the access label and enable **Work together** on each device.
+5. Keep Drive autosave enabled or save manually. The planner checks for changes every 15 seconds in a visible tab. It waits while you type, drag or use a dialog. The sidebar shows recent editors and the latest incoming change. Click the status to check now or turn off collaboration. Editor indicators expire after roughly 90 seconds without an update.
+6. If you have unsaved edits, choose **Review and merge**. Independent edits combine. For overlapping edits, compare the values and choose which to keep. If either copy changes again during review, start a fresh review. Coordinate major room rearrangements, since two simultaneous uploads can still race.
+
+**Missing a file?** Check the Google account and ask the owner to verify Drive access. Try **Missing a shared classroom?** with the Drive link. The planner can only see files Google has authorized for it. A link alone cannot grant that access. Some files require Google Picker, which needs a [configured browser key](OAUTH_DEPLOYMENT.md). Keep the original shared file for editing. A downloaded copy has its own history.
+
 
 ## Daily tasks
 

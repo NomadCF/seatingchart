@@ -219,11 +219,19 @@ const HELP_GUIDE_SECTIONS = [
     "category": "Share",
     "title": "Google Drive Sharing and Multi-User Collaboration",
     "keywords": "share drive save collaborator people user email viewer editor writer reader role permission multi-user multi user concurrent merge shared file picker notification revoke remove access hidden view only can edit preset custom seating assistant room designer reviewer",
-    "intro": "The editable multi-user workflow uses one encrypted Google Drive save. The file owner chooses people and roles in Share and collaborate. This is revision-aware shared-file editing with conflict detection and three-way merge, not live Google Docs-style cursor streaming.",
+    "intro": "Open Print & share → Drive classrooms to choose My classrooms, Shared with me or Shared drives. Search by owner or file name. Open switches to that entire file and replaces the browser recovery copy. Save your work first.",
     "items": [
       {
+        "title": "Share just one class",
+        "text": "In Print & share → Work together, choose Create a separate file for this class. Set a different password. The new encrypted file in My Drive includes the roster, notes, attendance and plans. Other classes, snapshots, archived students and room templates stay behind. Open the new copy before you invite anyone."
+      },
+      {
         "title": "Where the owner chooses people",
-        "text": "Open Save & Share, find Share Drive Save, and choose Share and collaborate. The same dialog is available from the disk menu as Share Drive Save with People, and from Settings > Google as Share Current Drive Save."
+        "text": "In Print & share → Work together, choose Open sharing manager. Give teachers Drive Editor access and permission to save. Send the classroom password separately."
+      },
+      {
+        "title": "Follow saved changes",
+        "text": "Each teacher checks Work together when opening the file. With the tab visible, the planner checks every 15 seconds and applies incoming changes when you finish editing. Keep autosave on or save manually. Editors share a short display name and current tool in Drive metadata. Select the sidebar status to see details or stop following."
       },
       {
         "title": "Prerequisite: an active Drive save",
@@ -263,7 +271,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "Concurrent edits and merge",
-        "text": "The app checks Drive revision metadata before saving. Non-overlapping classroom changes can be merged automatically. Export timestamps, save hashes and revisions, backup manifests, record update times, and device-local settings are resolved automatically and never shown as classroom conflicts. Only genuine overlapping classroom edits open Resolve Drive merge conflicts. Users do not see each other's seats move live."
+        "text": "The app checks Drive revision metadata before saving. Non-overlapping classroom changes can be merged automatically. Export timestamps, save hashes and revisions, backup manifests, record update times, and device-local settings are resolved automatically and never shown as classroom conflicts. Only genuine overlapping classroom edits open Resolve Drive merge conflicts. If the file changes during review, start a fresh review."
       },
       {
         "title": "Editable save versus encrypted viewer package",
@@ -280,7 +288,7 @@ const HELP_GUIDE_SECTIONS = [
       "Use the encrypted viewer package when the recipient needs a stable view rather than the editable master."
     ],
     "warnings": [
-      "Google Drive sharing does not provide live cursors or instant seat movement. Changes become visible after another user loads or refreshes the Drive copy.",
+      "Saved changes arrive after the next check. Quick simultaneous saves can still race. Coordinate large changes and keep backups.",
       "A Viewer cannot save changes back to the shared file. A recipient who needs to edit must receive Editor access from the owner and Can edit access for the relevant planner area.",
       "Planner interface profiles are convenience and workflow controls enforced by this application. They do not remove data from the encrypted save and are not a substitute for an encrypted purpose-limited viewer package when the recipient must not receive certain information.",
       "The application uses a narrow per-file Drive scope. A shared file may require Google Picker to grant this deployment access for the recipient."

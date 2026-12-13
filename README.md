@@ -1,6 +1,6 @@
 # Classroom Seating Planner
 
-**Classroom edition 8.0.0** · [Open the planner](https://nomadcf.github.io/seatingchart/) · [Teacher guide](docs/CLASSROOM.md) · [Offline file](dist/Classroom-Seating-Planner.html) · [What changed](CHANGELOG.md)
+**Classroom edition 8.0.1** · [Open the planner](https://nomadcf.github.io/seatingchart/) · [Teacher guide](docs/CLASSROOM.md) · [Offline file](dist/Classroom-Seating-Planner.html) · [What changed](CHANGELOG.md)
 
 Pick a student at random, make groups for a lesson, or build a seating chart that matches your classroom. The planner runs in your browser. You can try it without a Google account or a student roster.
 
@@ -16,6 +16,10 @@ Pick a student at random, make groups for a lesson, or build a seating chart tha
 | Start a lesson | Open **Teaching tools → Daily tasks** to take attendance, save or compare seating plans, generate seating, switch activity layouts, run station rotations or set up testing. [See all six walkthroughs](docs/CLASSROOM.md#daily-tasks). |
 
 **Guide me** walks through the page you are using. **Help & guides** offers 16 lessons, practice classes and a searchable reference. Older grids open in the same designer as new rooms.
+
+## Work together in Google Drive
+
+Under **Print & share**, choose **Drive classrooms** to open a personal or shared file. Turn on **Work together** to follow saved changes every 15 seconds while the planner is visible. To collaborate on just one class, [create a separate class file](docs/CLASSROOM.md#work-together-in-google-drive) before inviting editors.
 
 ## Make the chart fit your room
 

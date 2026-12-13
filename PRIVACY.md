@@ -10,6 +10,12 @@ The application operates in the browser. Classroom data is stored locally unless
 
 The hosted application enables Google Analytics by default. To opt out, open **Settings → Google** and clear **Allow anonymous usage analytics on this browser**. This preference stays in the current browser and is separate from your planner file. Analytics must not intentionally include student names, IDs, notes, seating assignments, encryption material, OAuth tokens, or planner file contents.
 
+## Shared classroom activity
+
+When you enable Work together on a Drive file, the visible planner checks for saved changes every 15 seconds. Editors publish a short display name, current tool, random tab identifier and timestamp in Drive app metadata about every 45 seconds. These fields are outside the encrypted classroom payload. The planner hides inactive entries after approximately 90 seconds. A subsequent editor update can remove expired entries. Activity can also appear in Drive history. Turn off Work together to stop publishing updates.
+
+A shared planner file can contain multiple classes and private notes. Create a separate class copy with a different password before sharing a single class. Opening a Drive file switches the local browser recovery copy.
+
 ## Google integrations
 
 Google Drive and Google Classroom access is initiated by the user. The app should request only the scopes needed for the selected feature. Google Drive planner files remain under the user's Google account and permissions.

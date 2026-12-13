@@ -52,6 +52,12 @@ function scrubSensitiveDomForLock() {
 }
 
 function wipeInMemoryChartDataForLock() {
+  DrivePollingV66.leave();
+  uiState.driveLocalBase = null;
+  uiState.sharedDriveBaseDocument = null;
+  uiState.sharedDriveBaseFileId = '';
+  uiState.sharedDriveMergePending = null;
+  el('driveMergeConflictList')?.replaceChildren();
   window.Classroom?.conceal();
   RoomStudio.close();
   TeamBuilder.close();

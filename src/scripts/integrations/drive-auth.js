@@ -89,6 +89,8 @@ async function ensureGoogleDriveToken(interactive = true, forceConsent = false) 
             reject(new Error(response?.error_description || response?.error || 'Google authorization was canceled or failed.'));
             return;
           }
+          safeStorageRemove('sessionStorage', GOOGLE_DRIVE_USER_SESSION_KEY);
+          uiState.googleDriveUser = null;
           uiState.googleDriveAccessToken = response.access_token || '';
           uiState.googleDriveTokenExpiresAt = Date.now() + (Number(response.expires_in || 3600) * 1000);
           cacheGoogleDriveTokenForSession();
