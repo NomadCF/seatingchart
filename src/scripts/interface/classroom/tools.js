@@ -1,28 +1,11 @@
   const roomTasks=()=>({twin:window.ClassroomDigitalTwinV700,activities:window.ActivityLayoutsV701,rotations:window.StationRotationsV702,test:window.TestingModeV703});
-  function openRoomTask(key,confirmed=false){
+  function openRoomTask(key){
     dismiss();
     const tool=roomTasks()[key];
-    const saved=state.freeformLayout?.initialized&&state.freeformLayout.objects.length;
-    if(state.layoutMode==='grid'){
-      if(!confirmed){
-        const copy=saved?'A room is already saved for this class. Open it and sync the grid seating to matching places. Your existing furniture will stay in the room.':
-          'This tool needs movable furniture. Create a room from this grid and keep its seating. You can switch back to the grid in Room controls.';
-        return emptyTask(roomTaskTitle(key),copy,'roomTask-'+key,saved?'Open saved room':'Use grid as room','design');
-      }
-      guard();
-      if(saved)switchLayoutMode('freeform');
-      else saveEdit('Convert to Freeform');
-      room=E.fresh();
-    }
     if(key==='test'&&!seatList().length)
       return emptyTask('Add places to test','Add desks or tables to preview student spacing.','nav-design','Open room designer','design');
     tool.open();
   }
-  function roomTaskTitle(key){
-    return directories[0][1].find(entry=>entry[0]===key)?.[1]||'Room measurements';
-  }
-
-
   function cards(items,summary={}){
     return '<div class="cp-cards">'+items.map(([action,label,note,k])=>btn(action,`<div><strong>${label}</strong><small>${note}</small>${summary[action]?`<span class="cp-task-status">${esc(summary[action])}</span>`:''}</div>`,k,'cp-tile')).join('')+'</div>';
   }
@@ -49,7 +32,7 @@
       ['safe','Safe sharing','Review fields and select a sharing preset.','share'],
       ['export','Export data','Save lists, reports or images.','list'],
       ['save','Save & backup','Protect your classes with an encrypted copy.','save'],
-      ['advanced-share','Sharing workspace','Presentation, printing and collaboration.','tools']
+      ['advanced-share','Presentation & collaboration','Show the chart to students or work with colleagues.','tools']
     ]);
     return toolsPage();
   }
@@ -77,15 +60,16 @@
       ['add','Add students','Paste names or start a new list.','plus','new class list']
     ]],
     ['Room & seating',[
-      ['advanced-room','Room views','Edit a Grid or Freeform floor plan.','design','design layouts desk table preset wall furniture'],
-      ['studio','Room Studio','Arrange and align furniture in layers.','logo','build pods table'],
-      ['advanced-seating','Seat options','Place students, lock seats and swap.','move','manual assignments seats'],
+      ['studio','Arrange a draft','Try alignments, desk patterns and pods before applying them.','logo','studio build pods table'],
+      ['savedRooms','Saved rooms','Reuse room templates across classes.','copy','save template restore'],
+      ['presets','Room presets','Insert a group of objects in this room.','design','lab pods testing'],
+      ['audit','Room audit','Check furniture spacing and room issues.','review','overlap access'],
       ['zones','Seating zones','Reserve areas and assign groups.','chart','locations'],
       ['twin','Room measurements','Set dimensions and check clearances.','design','digital twin ada accessibility'],
       ['advanced-review','Seating report','Check rules, conflicts and placements.','review','review insights analysis'],
       ['intelligence','Classroom Intelligence','Explore scenarios and repair conflicts.','tools','planning tools insights'],
-      ['nav-design','Room designer','Move and attach furniture to tables.','design','rotate layout floor plan'],
-      ['nav-chart','Seating chart','Place or swap students directly.','chart','assign']
+      ['nav-design','Room designer','Move and attach furniture to tables.','design','rotate layout floor plan desk table preset wall furniture'],
+      ['nav-chart','Seating chart','Place, lock or swap students directly.','chart','manual assignments seats']
     ]],
     ['Save & share',[
       ['advanced-share','Print & share','Present your chart or work together.','share','presentation collaboration drive'],
@@ -99,6 +83,17 @@
       ['guides','Guides & shortcuts','Explore step-by-step help.','help','tutorial']
     ]]
   ];
+  // Menus, Teaching tools and the help index use one action directory.
+  const entries=new Map(directories.flatMap(([,tools])=>tools).map(entry=>[entry[0],entry]));
+  function toolMenu(title,actions){
+    const local={
+      roomSize:['Room settings','Change room size and the front of the classroom.','settings'],
+      deskSet:['Add a set of desks','Choose a pattern and place it on the floor.','plus'],
+      'nav-review':['Review','Check seating needs, conflicts and students still waiting.','review'],
+      clearSeats:['Clear assignments','Return students to the waiting list.','close']
+    };
+    modal(title,'<div class="cp-menu-tools">'+cards(actions.map(id=>entries.get(id)||[id,...local[id]]))+'</div>');
+  }
   function toolResults(){
     const words=toolQuery.toLowerCase().trim().split(/\s+/);
     return directories.map(([name,entries],index)=>{

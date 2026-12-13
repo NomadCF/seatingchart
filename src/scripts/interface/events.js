@@ -156,48 +156,8 @@ function wireEvents() {
     if (event.key === 'Enter') el('settingsAddCustomObjectBtn').click();
   });
 
-  el('selectCellsBtn').addEventListener('click', () => { if (eyeModeBlocksRoomEditing()) return blockEyeModeAction('room'); toggleCellSelectionMode(); });
-  el('clearCellSelectionBtn').addEventListener('click', clearCellSelection);
   installGridEventDelegation();
-  document.addEventListener('mousemove', selectCellFromPointer);
-  document.addEventListener('mouseup', endCellSelection);
 
-  el('buildGridBtn').addEventListener('click', applyGridResizeFromInputs);
-  el('cancelGridResizeBtn')?.addEventListener('click', () => cancelGridResizeMode());
-  ['rowsInput', 'colsInput'].forEach(id => {
-    el(id)?.addEventListener('focus', () => enterGridResizeMode({ announce: false }));
-    el(id)?.addEventListener('input', () => {
-      enterGridResizeMode({ announce: false });
-      syncGridResizeControls();
-    });
-    el(id)?.addEventListener('keydown', event => {
-      if (event.key === 'Enter') {
-        event.preventDefault();
-        applyGridResizeFromInputs();
-      }
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        cancelGridResizeMode();
-      }
-    });
-  });
-
-  el('layoutModeSelect')?.addEventListener('change', event => switchLayoutMode(event.target.value));
-  el('convertGridToFreeformBtn')?.addEventListener('click', () => {
-    if (eyeModeBlocksRoomEditing()) return blockEyeModeAction('room');
-    showInAppConfirm('Convert the current grid into a freeform layout? Existing student assignments will be carried over into draggable seats.', () => {
-      rebuildFreeformFromGrid({ keepAssignments: true });
-      state.layoutMode = 'freeform';
-      renderAll();
-    }, { title: 'Convert Grid to Freeform?', confirmText: 'Convert', cancelText: 'Cancel' });
-  });
-  el('mapFreeformToGridBtn')?.addEventListener('click', () => {
-    if (eyeModeBlocksRoomEditing()) return blockEyeModeAction('room');
-    syncFreeformAssignmentsToGridByPosition();
-    state.layoutMode = 'grid';
-    renderAll();
-    setLiveStatusMessage('Freeform seat order was mapped back into the standard grid.');
-  });
   el('freeformCanvasWidthInput')?.addEventListener('change', updateFreeformCanvasSettings);
   el('freeformCanvasHeightInput')?.addEventListener('change', updateFreeformCanvasSettings);
   el('freeformGridSizeInput')?.addEventListener('change', updateFreeformCanvasSettings);
@@ -223,36 +183,6 @@ function wireEvents() {
   });
   el('toggleFreeformMinimapInlineBtn')?.addEventListener('click', () => {
     if (typeof ModernizationSuite?.toggleFreeformMinimap === 'function') ModernizationSuite.toggleFreeformMinimap();
-  });
-
-  el('makeAllSeatsBtn').addEventListener('click', () => {
-    if (state.layoutMode === 'freeform') return setLiveStatusMessage('Switch to Standard Grid to use All Seats. Use Freeform Add Object to add seats.');
-    if (eyeModeBlocksRoomEditing()) return blockEyeModeAction('room');
-    Object.values(state.cells).forEach(cell => cell.type = 'seat');
-    if (state.layoutMode === 'freeform') rebuildFreeformFromGrid({ keepAssignments: true });
-    renderAll();
-  });
-
-  el('emptyGridBtn').addEventListener('click', () => {
-    if (state.layoutMode === 'freeform') return setLiveStatusMessage('Switch to Standard Grid to empty the row/column grid. Delete freeform objects directly in Freeform mode.');
-    if (eyeModeBlocksRoomEditing()) return blockEyeModeAction('room');
-    showInAppConfirm('Set every grid cell to empty and clear assignments and anchors?', () => {
-      Object.values(state.cells).forEach(cell => {
-        cell.type = 'empty';
-        cell.assignedStudentId = null;
-        cell.manual = false;
-        cell.anchorGroupIds = [];
-      });
-      state.groups.forEach(b => b.anchorSeats = []);
-      if (state.layoutMode === 'freeform') rebuildFreeformFromGrid({ keepAssignments: false });
-      clearCellSelection();
-      renderAll();
-      setLiveStatusMessage('Grid emptied.');
-    }, {
-      title: 'Empty Grid?',
-      confirmText: 'Empty Grid',
-      cancelText: 'Cancel'
-    });
   });
 
   el('generateBtn').addEventListener('click', () => ModernizationSuite.startCandidateGeneration('generate'));
@@ -361,7 +291,7 @@ function wireEvents() {
       event.preventDefault();
       event.stopPropagation();
       if (eyeModeBlocksStudentEditing()) return blockEyeModeAction('student');
-      openStudentEditModal(editStudentBtn.getAttribute('data-edit-student-id'));
+      openStudentEditModal(editStudentBtn.getAttribute('data-edit-student-id'), {needsOnly: editStudentBtn.hasAttribute('data-needs-only')});
       hideStudentGroupContextMenu();
       return;
     }
@@ -583,19 +513,6 @@ function wireEvents() {
   el('mobileRoomPanBtn')?.addEventListener('click', toggleMobileRoomPan);
   installMobileRoomPanHandlers();
   syncMobileRoomPanUi();
-
-  el('designModeBtn').addEventListener('click', () => {
-    uiState.designMode = !uiState.designMode;
-    hideDesignModeTooltip();
-    applyDesignModeUi();
-    renderGrid();
-  });
-
-  el('designSizeSlider').addEventListener('input', event => {
-    uiState.designCellSize = clampNumber(event.target.value, 20, 72);
-    applyDesignModeUi();
-    if (uiState.designMode) renderGrid();
-  });
 
   el('settingsBtn').addEventListener('click', requestOpenSettingsModal);
   el('settingsAccessContinueBtn').addEventListener('click', attemptSettingsAccess);
@@ -950,6 +867,19 @@ function wireEvents() {
   });
   el('saveStudentEditBtn').addEventListener('click', () => {
     const oldId = el('editStudentOriginalId').value;
+    const editor = el('studentEditModal');
+    if (editor.dataset.classId !== String(state.activeClassId)) return closeStudentEditModal();
+    if (editor.classList.contains('needs-only')) {
+      const student = getStudent(oldId);
+      if (!student || eyeModeBlocksStudentEditing()) return closeStudentEditModal();
+      const needs = ModernizationSuite.readStudentRequirements(oldId);
+      pushUndoSnapshot('Edit seating needs');
+      student.requirements = needs;
+      closeStudentEditModal();
+      renderAll();
+      setLiveStatusMessage('Updated seating needs for ' + studentDisplay(student) + '.');
+      return;
+    }
     const sensitiveDraft = noteDraftFromFields('editStudentNotes');
     if (sensitiveNotesNeedEncryptionWarning(sensitiveDraft)) warnSensitiveNotesNeedEncryption(sensitiveDraft);
     const saved = updateStudentRecord(oldId, {

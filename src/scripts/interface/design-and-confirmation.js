@@ -2,15 +2,6 @@ function applyDesignModeUi() {
   document.body.classList.toggle('design-mode', !!uiState.designMode);
   document.body.style.setProperty('--design-cell-width', `${designCellWidth()}px`);
   document.body.style.setProperty('--design-cell-height', `${designCellHeight()}px`);
-  const designBtn = el('designModeBtn');
-  if (designBtn) {
-    designBtn.setAttribute('aria-pressed', uiState.designMode ? 'true' : 'false');
-    designBtn.textContent = uiState.designMode ? 'Design Mode: On' : 'Design Mode';
-  }
-  const sizeSlider = el('designSizeSlider');
-  if (sizeSlider && Number(sizeSlider.value) !== designCellWidth()) sizeSlider.value = String(designCellWidth());
-  const sizeValue = el('designSizeValue');
-  if (sizeValue) sizeValue.textContent = `${designCellWidth()}px`;
 }
 
 function ensureDesignModeTooltip() {
@@ -90,7 +81,14 @@ function showInAppConfirm(message, onConfirm, options = {}) {
     event.preventDefault();
     cancel();
   };
+  const reminder = el('suppressSaveReminder');
+  const reminderRow = el('confirmReminderRow');
+  reminder.checked = false;
+  reminderRow.hidden = !options.onDontRemind;
   const close = () => {
+    if (reminder.checked) options.onDontRemind?.();
+    reminder.checked = false;
+    reminderRow.hidden = true;
     modal.classList.remove('show');
     modal.setAttribute('aria-hidden', 'true');
     confirmBtn.onclick = null;

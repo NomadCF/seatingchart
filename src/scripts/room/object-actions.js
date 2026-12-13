@@ -1,6 +1,6 @@
 function addFreeformObject(type = null, overrides = {}) {
   ensureFreeformLayout();
-  const selectedType = type || el('freeformObjectTool')?.value || el('layoutTool')?.value || 'seat';
+  const selectedType = type || el('freeformObjectTool')?.value || 'seat';
   const centerX = 80 + (state.freeformLayout.objects.length % 8) * (DEFAULT_FREEFORM_GRID_CELL_WIDTH + DEFAULT_FREEFORM_GRID_GAP);
   const centerY = 80 + Math.floor(state.freeformLayout.objects.length / 8) * (DEFAULT_FREEFORM_GRID_CELL_HEIGHT + DEFAULT_FREEFORM_GRID_GAP);
   const obj = normalizeFreeformObject({
@@ -76,13 +76,13 @@ function clearFreeformRoom() {
   ensureFreeformLayout();
   const objectCount = (state.freeformLayout.objects || []).length;
   if (!objectCount) {
-    setLiveStatusMessage('The Freeform room is already blank.');
+    setLiveStatusMessage('The room is already blank.');
     return;
   }
   showInAppConfirm(
     `Remove all ${objectCount} Freeform object${objectCount === 1 ? '' : 's'}, including seats and defined room objects?
 
-Students, groups, zones, saved room history, and the Standard Grid layout are kept. You can also use Undo immediately after clearing.`,
+Students, groups, zones and saved room history are kept. You can also use Undo immediately after clearing.`,
     () => {
       pushUndoSnapshot('Before clearing freeform room');
       state.freeformLayout.objects = [];
@@ -93,9 +93,9 @@ Students, groups, zones, saved room history, and the Standard Grid layout are ke
       resetFreeformGeometryCache();
       clearFreeformGeometrySession();
       commitFreeformLayoutChange('freeform-clear-room', { render: true, syncToGrid: false });
-      setLiveStatusMessage('Freeform room cleared. The blank canvas is ready for a new floor plan.');
+      setLiveStatusMessage('room cleared. The blank canvas is ready for a new floor plan.');
     },
-    { title: 'Clear Freeform Room?', confirmText: 'Clear Room', cancelText: 'Cancel' }
+    { title: 'Clear Classroom?', confirmText: 'Clear Room', cancelText: 'Cancel' }
   );
 }
 

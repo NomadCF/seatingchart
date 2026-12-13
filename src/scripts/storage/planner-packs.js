@@ -1,7 +1,7 @@
 window.PlannerPacksV720 = (() => {
   'use strict';
 
-  const VERSION = '7.2.0';
+  const VERSION = APP_REVISION;
   const FORMAT = 'classroom-seating-planner-pack-v1';
   const SCHEMA_VERSION = 1;
   const STORAGE_KEY = 'planner-packs-v1';
@@ -37,17 +37,12 @@ window.PlannerPacksV720 = (() => {
   let observer = null;
   let refreshFrame = 0;
 
-  const list = value => Array.isArray(value) ? value : [];
-  const number = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
-  const clamp = (value, min, max, fallback = min) => Math.max(min, Math.min(max, number(value, fallback)));
-  const clone = value => {
-    if (typeof deepClone === 'function') return deepClone(value);
-    return JSON.parse(JSON.stringify(value ?? null));
-  };
-  const esc = value => typeof escapeHtml === 'function'
-    ? escapeHtml(String(value ?? ''))
-    : String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
-  const nowIso = () => new Date().toISOString();
+  const list = asArray;
+  const number = finiteNumber;
+  const clamp = clampNumber;
+  const clone = deepClone;
+  const esc = escapeHtml;
+  const nowIso = isoTimestamp;
   const makeId = prefix => {
     try { if (typeof uid === 'function') return uid(prefix); } catch (_) { /* fallback */ }
     return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
@@ -240,14 +235,7 @@ window.PlannerPacksV720 = (() => {
     };
   }
 
-  function activityLayoutName(id) {
-    try {
-      const store = window.ActivityLayoutsV701?.ensureStore?.({ reconcileActive:false });
-      return String(store?.layouts?.find(entry => String(entry.id) === String(id || ''))?.name || '');
-    } catch (_) {
-      return '';
-    }
-  }
+  const activityLayoutName = savedActivityName;
 
   function sanitizeRotationBlueprint(value, index = 0, candidates = []) {
     const source = value && typeof value === 'object' ? value : {};
@@ -634,11 +622,11 @@ window.PlannerPacksV720 = (() => {
   }
 
   function prepareActivityLayout(entry) {
-    if (state?.layoutMode !== 'freeform' || !state?.freeformLayout) return { ok:false, reason:'Activity Layout packs require a Freeform room.' };
+    if (state?.layoutMode !== 'freeform' || !state?.freeformLayout) return { ok:false, reason:'Activity Layout packs require a room.' };
     const liveObjects = list(state.freeformLayout.objects);
     const liveSeats = liveObjects.filter(object => object?.type === 'seat').slice().sort((a, b) => number(a.y) - number(b.y) || number(a.x) - number(b.x) || String(a.id || '').localeCompare(String(b.id || '')));
     const sourceSeats = list(entry?.objects).filter(object => object?.type === 'seat').slice().sort((a, b) => number(a.y) - number(b.y) || number(a.x) - number(b.x) || String(a.id || '').localeCompare(String(b.id || '')));
-    if (sourceSeats.length !== liveSeats.length) return { ok:false, reason:`${entry?.name || 'This Activity Layout'} has ${sourceSeats.length} seats but the current Freeform room has ${liveSeats.length}. Seat counts must match so student assignments are not silently changed.` };
+    if (sourceSeats.length !== liveSeats.length) return { ok:false, reason:`${entry?.name || 'This Activity Layout'} has ${sourceSeats.length} seats but the current room has ${liveSeats.length}. Seat counts must match so student assignments are not silently changed.` };
     const sourceCanvas = entry?.sourceCanvas || { width:2800, height:1800 };
     const targetCanvas = state.freeformLayout.canvas || { width:2800, height:1800 };
     const sx = Math.max(0.01, number(targetCanvas.width, 2800) / Math.max(1, number(sourceCanvas.width, 2800)));
@@ -711,7 +699,7 @@ window.PlannerPacksV720 = (() => {
     if (selected.requirementPresets) list(pack?.contents?.requirementPresets).forEach(item => currentRequirementKeys.has(requirementPresetKey(item)) ? result.requirementPresets.skip++ : result.requirementPresets.add++);
     if (selected.customObjects) list(pack?.contents?.customObjects).forEach(item => currentObjectKeys.has(customObjectKey(item)) ? result.customObjects.skip++ : result.customObjects.add++);
     if (selected.activityLayouts) {
-      if (state?.layoutMode !== 'freeform' || !activityStore) result.activityLayouts.blocked.push('Activity Layout content needs a Freeform room.');
+      if (state?.layoutMode !== 'freeform' || !activityStore) result.activityLayouts.blocked.push('Activity Layout content needs a room.');
       else list(pack?.contents?.activityLayouts).forEach(item => {
         const prepared = prepareActivityLayout(item);
         if (!prepared.ok) result.activityLayouts.blocked.push(prepared.reason);
@@ -720,7 +708,7 @@ window.PlannerPacksV720 = (() => {
       });
     }
     if (selected.rotationBlueprints) {
-      if (state?.layoutMode !== 'freeform' || !window.StationRotationsV702) result.rotationBlueprints.blocked.push('Station Rotation blueprints need a Freeform room and Station Rotations.');
+      if (state?.layoutMode !== 'freeform' || !window.StationRotationsV702) result.rotationBlueprints.blocked.push('Station Rotation blueprints need a room and Station Rotations.');
       else list(pack?.contents?.rotationBlueprints).forEach(blueprint => {
         const match = matchRotationStations(blueprint);
         if (match.complete && match.mappings.length >= 2) result.rotationBlueprints.add++;
@@ -728,7 +716,7 @@ window.PlannerPacksV720 = (() => {
       });
     }
     if (selected.testingProfiles) {
-      if (state?.layoutMode !== 'freeform' || !window.TestingModeV703) result.testingProfiles.blocked.push('Testing profiles need a Freeform room and Testing Mode.');
+      if (state?.layoutMode !== 'freeform' || !window.TestingModeV703) result.testingProfiles.blocked.push('Testing profiles need a room and Testing Mode.');
       else result.testingProfiles.add = Math.min(1, list(pack?.contents?.testingProfiles).length);
     }
     if (pack?.privacy?.floorPlanImagesIncluded) result.warnings.push('This pack contains embedded floor-plan images. Review them for student or classroom-identifying information before sharing or applying the related room template.');
@@ -1135,11 +1123,7 @@ window.PlannerPacksV720 = (() => {
     modal.classList.add('show');
   }
 
-  function close() {
-    const modal = document.getElementById(MODAL_ID);
-    if (!modal) return;
-    modal.classList.remove('show');
-  }
+  const close = hidePlannerDialog.bind(null,MODAL_ID);
 
   function ensureLaunchPoints() {
     const nav = document.querySelector('.planning-tools-tabs');
@@ -1204,10 +1188,7 @@ window.PlannerPacksV720 = (() => {
         open();
       }
     });
-    document.addEventListener('change', event => {
-      const target = event.target instanceof Element ? event.target : null;
-      if (target?.matches?.('#classSelect,#layoutModeSelect,[data-class-id]')) setTimeout(refreshUi, 0);
-    }, true);
+    onClassChange(refreshUi);
   }
 
   function install() {

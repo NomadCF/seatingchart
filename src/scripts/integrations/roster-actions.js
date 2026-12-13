@@ -19,7 +19,7 @@ window.InteroperabilityUiBridgeV69 = (() => {
   }
 
   install();
-  return Object.freeze({ version: '6.9.0', install });
+  return Object.freeze({ version: APP_REVISION, install });
 })();
 
 'use strict';

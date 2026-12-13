@@ -21,7 +21,7 @@
       today:today.active?`${today.date===classroomDay()?'':today.date+' · '}${people} present · ${today.absentStudentIds.length} absent`:`${people} on roster`,
       plans:plans?`${plans} saved`:'Save your first plan',
       generate:!people?'No students to seat':`${people} students · ${places} places`,
-      activities:active?active.name:state.layoutMode==='grid'?'Grid layout':'Current room',
+      activities:active?active.name:'Current room',
       rotations:rotation?`${rotation.name} · Round ${rotation.currentRound+1}`:stations<2?'Needs 2 tables or stations':`${stations} stations available`,
       test:places?`${places} places · Preview first`:'Add desks or tables'
     };

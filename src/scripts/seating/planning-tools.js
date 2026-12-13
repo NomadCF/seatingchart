@@ -6,17 +6,6 @@ window.PlanningToolsV66 = (() => {
 
   const WEEKDAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
-  function planAssignmentMap(plan) {
-    const map = new Map();
-    Object.entries(plan?.cells || {}).forEach(([key, cell]) => {
-      if (cell?.assignedStudentId) map.set(String(cell.assignedStudentId), `Grid ${key}`);
-    });
-    (plan?.freeformLayout?.objects || []).forEach(object => {
-      if (object?.type === 'seat' && object.assignedStudentId) map.set(String(object.assignedStudentId), `Freeform ${object.id}`);
-    });
-    return map;
-  }
-
   function planSeatDescriptors(plan) {
     const descriptors = [];
     Object.entries(plan?.cells || {}).forEach(([key, cell]) => {
@@ -259,7 +248,7 @@ window.PlanningToolsV66 = (() => {
     }).join('') : '<div class="successbox">No active seating-rule or student-need conflicts were found.</div>';
     const overrides = (state.ruleOverrides || []).length ? `<section class="section"><h3>Recorded overrides</h3>${state.ruleOverrides.map(item => `<div class="planning-override"><span>${escapeHtml(item.id)}</span><button class="tiny secondary" type="button" data-remove-rule-override="${escapeHtml(item.id)}">Restore warning</button></div>`).join('')}</section>` : '';
     body.innerHTML = `
-      <section class="section"><h3>Live seat-validity preview</h3><p class="muted">Choose a student to highlight every Grid or Freeform seat. Green seats meet current rules, yellow seats break a preference, and red seats are unavailable or create a required conflict.</p><div class="inline-control"><select id="planningGuidanceStudent"><option value="">Choose a student</option>${studentOptions}</select><button id="planningShowValidSeatsBtn" type="button">Show valid seats</button></div></section>
+      <section class="section"><h3>Live seat-validity preview</h3><p class="muted">Choose a student to highlight every classroom seat. Green seats meet current rules, yellow seats break a preference, and red seats are unavailable or create a required conflict.</p><div class="inline-control"><select id="planningGuidanceStudent"><option value="">Choose a student</option>${studentOptions}</select><button id="planningShowValidSeatsBtn" type="button">Show valid seats</button></div></section>
       <section class="section"><h3>Conflict-resolution actions</h3><div class="planning-finding-list">${findingsMarkup}</div></section>${overrides}`;
     el('planningShowValidSeatsBtn')?.addEventListener('click', () => {
       const id = el('planningGuidanceStudent')?.value;

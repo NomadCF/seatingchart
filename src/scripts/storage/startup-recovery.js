@@ -281,7 +281,6 @@ const StartupRecoveryV45 = (() => {
     if (installed) return;
     installed = true;
     document.body.classList.add('product-v45');
-    document.body.dataset.productExperience = '4.6';
     el('welcomeStartFreshBtn')?.addEventListener('click', () => void beginFreshStart());
     new MutationObserver(() => {
       if (el('welcomeSecurityModal')?.classList.contains('show')) syncWelcomeUi();

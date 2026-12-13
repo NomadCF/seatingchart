@@ -1,7 +1,7 @@
 window.InteroperabilityV69 = (() => {
   'use strict';
 
-  const VERSION = '6.9.0';
+  const VERSION = APP_REVISION;
   const ADAPTER_VERSION = 1;
   const PACKAGE_FORMAT = 'classroom-seating-planner-roster-import-v1';
   const STYLE_ID = 'interoperabilityV69Styles';
@@ -14,13 +14,11 @@ window.InteroperabilityV69 = (() => {
   let oneRosterSession = null;
   let microsoftSession = null;
 
-  const list = value => Array.isArray(value) ? value : [];
+  const list = asArray;
   const text = value => String(value ?? '').trim();
   const lower = value => text(value).toLocaleLowerCase();
-  const esc = value => typeof escapeHtml === 'function'
-    ? escapeHtml(String(value ?? ''))
-    : String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
-  const nowIso = () => new Date().toISOString();
+  const esc = escapeHtml;
+  const nowIso = isoTimestamp;
   const activeState = () => { try { return typeof state !== 'undefined' ? state : (window.state || null); } catch (_) { return window.state || null; } };
 
   function stableSourceSystem(value, fallback = 'csv') {

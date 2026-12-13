@@ -97,10 +97,11 @@ function blockEyeModeAction(kind, message = '') {
   return true;
 }
 
-function eyeModeBlocksSeatEditing() { return !!uiState.visibilityMode; }
-function eyeModeBlocksRoomEditing() { return !!uiState.visibilityMode; }
-function eyeModeBlocksStudentEditing() { return !!uiState.visibilityMode; }
-function eyeModeBlocksGroupEditing() { return !!uiState.visibilityMode; }
+function eyeModeBlocksEditing() { return !!uiState.visibilityMode; }
+const eyeModeBlocksSeatEditing = eyeModeBlocksEditing;
+const eyeModeBlocksRoomEditing = eyeModeBlocksEditing;
+const eyeModeBlocksStudentEditing = eyeModeBlocksEditing;
+const eyeModeBlocksGroupEditing = eyeModeBlocksEditing;
 
 function enterVisibilityMode() {
   uiState.visibilityPreviousNamesOnly = uiState.namesOnlyLayout;

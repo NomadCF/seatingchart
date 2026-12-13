@@ -1,8 +1,8 @@
-// A seating session only touches Room Studio's draft. The caller owns undo and apply.
+// A seating session only changes the room draft. The caller owns undo and apply.
 function createStudioSeating({root, draft, change, draw, say, locked}) {
   const $=id=>root.querySelector('#rs'+id);
   const roster=seatingStudents();
-  const seats=()=>draft.objects.filter(o=>o.type==='seat');
+  const seats=ClassroomEngine.seats.bind(null,draft);
   const canSeat=()=>studioAccess('seating') && studioAccess('setup');
   let chosen=null,dragged=null;
   const location=id=>seats().find(s=>s.assignedStudentId===id);

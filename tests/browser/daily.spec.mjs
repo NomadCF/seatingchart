@@ -214,7 +214,7 @@ test('layouts preview and compare, exam settings invalidate old results and orig
   expect(await chart(p)).toEqual(before);
 });
 
-test('empty class and grid give usable next steps without changing a grid on cancel',async({page:p})=>{
+test('daily tasks open directly from an individual desk room without conversion',async({page:p})=>{
   await open(p,false);
   await act(p,'generate');
   await expect(p.locator('#cpDialogTitle')).toContainText('Add students');
@@ -223,14 +223,15 @@ test('empty class and grid give usable next steps without changing a grid on can
   await p.click('#cpPopover [data-cp=dismiss]');
   if (!await p.locator('.cp-rail').isVisible()) await act(p,'menu');
   await act(p,'nav-chart');
-  await act(p,'grid');
+  await act(p,'layout-rows');
   await act(p,'add');
   await p.fill('#cpPaste','Robin Fox\nSam Lee');
   await act(p,'append');
   await tools(p);
   await act(p,'activities');
-  await p.click('#cpPopover [data-cp=dismiss]');
-  expect(await p.evaluate(()=>state.layoutMode)).toBe('grid');
+  await expect(p.locator('#activityLayoutsV701Modal')).toBeVisible();
+  await p.click('#activityLayoutsV701CloseBtn');
+  expect(await p.evaluate(()=>freeformSeatObjectsSorted().length)).toBe(24);
   await act(p,'generate');
   await expect(p.locator('#acceptSeatingCandidateBtn')).toBeEnabled();
   await p.click('#acceptSeatingCandidateBtn');
@@ -239,7 +240,6 @@ test('empty class and grid give usable next steps without changing a grid on can
   expect(before).toHaveLength(2);
   await tools(p);
   await act(p,'rotations');
-  await act(p,'roomTask-rotations');
   await expect(p.locator('#rotationSetupHelp')).toContainText('at least two');
   await p.click('#rotationSetupBtn');
   await expect(p.locator('#cpPaper')).toBeVisible();

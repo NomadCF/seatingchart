@@ -1,46 +1,17 @@
 // One set of scalable plan symbols for palette, drag previews and the working floor.
 const StudioDrawing = (() => {
   const defs = `<defs>
-    <linearGradient id="rsWood" x2="0" y2="1"><stop stop-color="#ffe5b7"/><stop offset="1" stop-color="#e9b578"/></linearGradient>
-    <linearGradient id="rsChair" x2="0" y2="1"><stop stop-color="#669dd9"/><stop offset="1" stop-color="#3169ac"/></linearGradient>
     <pattern id="rsFloorPattern" width="310" height="96" patternUnits="userSpaceOnUse">
       <path fill="#f7f3eb" d="M0 0H310V96H0Z"/><path fill="#f1ecdf" d="M0 0H310V32H0Z"/>
       <path d="M0 0H310M0 32H310M0 64H310M40 0v32m140 0v32M80 64v32" stroke="#e7dfd3" stroke-width="2"/>
     </pattern>
-    <pattern id="rsRug" width="24" height="24" patternUnits="userSpaceOnUse"><path fill="#9bcfc5" d="M0 0H24V24H0Z"/><path d="M0 12L12 0L24 12L12 24Z" fill="none" stroke="#80b8b3" stroke-width="2"/></pattern>
-    <pattern id="rsHatch" width="24" height="24" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path fill="#e7dcd7" d="M0 0H24V24H0Z"/><path stroke="#c6b6af" stroke-width="8" d="M0 0V24"/></pattern>
   </defs>`;
-  const rect=(x,y,w,h,r,fill,stroke='none',sw=2)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
-  function symbol(o) {
-    const {type,width:w,height:h}=o;
-    const wood=(x,y,width,height)=>rect(x,y+5,width,height,8,'#aa794b')+rect(x,y,width,height,8,'url(#rsWood)','#bb885a',3)+
-      `<path d="M${x+10} ${y+6}h${width-20}" stroke="#ffefcf" stroke-width="4"/>`;
-    const chair=rect(w*.29,h*.48,w*.42,h*.5,14,o.assignedStudentId?'#2ba99d':'url(#rsChair)','#295486',3)+rect(w*.29,h*.86,w*.42,h*.12,6,'#244a7c');
-    const label=(str,color='#30425a')=>`<text x="${w/2}" y="${h/2}" fill="${color}" font-size="${Math.min(26,h*.29,w/(str.length*.63))}" text-anchor="middle" dominant-baseline="central" font-weight="700">${escapeHtml(str)}</text>`;
-    switch(type){
-      case 'seat':return chair+wood(3,2,w-6,h*.65)+rect(w*.12,h*.15,w*.22,h*.31,3,'#fffcf4','#cdad86')+rect(w*.13,h*.17,w*.025,h*.27,1,'#6090cb')+rect(w*.77,h*.15,w*.035,h*.33,2,'#bf7341');
-      case 'teacher':return chair+wood(3,2,w-6,h*.68)+rect(w*.32,10,w*.36,h*.28,5,'#42516a','#243957')+rect(w*.34,15,w*.32,h*.20,3,'#91cbe1')+rect(w*.35,h*.41,w*.3,h*.13,2,'#edeae5','#a0aabb')+rect(w*.09,h*.13,w*.13,h*.31,3,'#eff9ff','#d0b48e')+`<circle cx="${w*.85}" cy="${h*.25}" r="${h*.09}" fill="#753e25" stroke="#f7fafc" stroke-width="6"/>`;
-      case 'door':return `<path d="M3 3V${h-3}A${w-6} ${h-6} 0 0 0 ${w-3} 3Z" fill="#9eb6c239" stroke="#81949d" stroke-width="3" stroke-dasharray="10 6"/>`+rect(0,0,10,h,3,'#8b603b');
-      case 'window':return rect(0,0,w,h,3,'#bde7fa','#557d98',4)+rect(w*.49,0,6,h,1,'#638eaa')+rect(4,h*.4,w-8,4,1,'white');
-      case 'wall':return rect(0,0,w,h,2,'#748199','#465874',4);
-      case 'board':return rect(0,0,w,h,6,'#23635e','#ae875e',6)+rect(w*.15,h-6,w*.7,6,2,'#ece9d8');
-      case 'table':return wood(2,2,w-4,h-8);
-      case 'shelf':return wood(1,1,w-2,h-7)+Array.from({length:Math.floor((w-18)/14)},(_,i)=>rect(10+i*14,8,12,h-20,2,['#34798e','#c66751','#8cae85','#f3d596','#395990'][i%5])).join('');
-      case 'cabinet':return wood(1,1,w-2,h-7)+rect(w/2,2,3,h-8,1,'#a07b56')+rect(w*.2,h*.7,w*.14,5,2,'#724733')+rect(w*.68,h*.7,w*.14,5,2,'#724733');
-      case 'sink':return rect(0,0,w,h,6,'#b7c8d0','#8397a3')+rect(w*.17,h*.14,w*.66,h*.74,10,'#e5f3f8','#96adb9',4)+rect(w*.46,2,w*.08,h*.4,4,'#78929e');
-      case 'carpet':return rect(0,0,w,h,14,'url(#rsRug)','#488f88',5)+rect(10,10,w-20,h-20,10,'none','#eaffe7',4);
-      case 'walkway':return rect(0,0,w,h,4,'#79bfc94d','#6ea4af')+label('Aisle');
-      case 'ada':return rect(0,0,w,h,12,'#bddcf677','#709dc1')+label('Access');
-      case 'blocked':return rect(0,0,w,h,4,'url(#rsHatch)')+label('Blocked');
-      case 'projector':return rect(0,0,w,h,9,'#fff','#5d7085',4)+rect(w*.4,-3,w*.3,h*.28,5,'#465771');
-      case 'station':case 'lab':return rect(1,1,w-2,h-2,12,type==='lab'?'#426075':'#377f80','#324c64',5)+label(o.label||StudioModel.catalog[type][0],'white');
-      default:return rect(0,0,w,h,8,safeColor(o.color,'#d1dbec'),'#8297ac')+label(o.label||objectLabel(type));
-    }
-  }
+  const rect=(...args)=>ClassroomFloor.rect(...args);
   function icon(key) {
+    if (StudioModel.furniture(key)) return ClassroomFloor.miniature(key);
     const items=StudioModel.pattern(key,key==='row'?3:key==='pod'?4:6,24);
     const b=StudioModel.bounds(items);
-    return `<svg aria-hidden="true" viewBox="${b.left-8} ${b.top-8} ${b.width+16} ${b.height+16}">${items.map(o=>`<g transform="translate(${o.x} ${o.y}) rotate(${o.rotation} ${o.width/2} ${o.height/2})">${symbol(o)}</g>`).join('')}</svg>`;
+    return `<svg aria-hidden="true" viewBox="${b.left-8} ${b.top-8} ${b.width+16} ${b.height+16}">${items.map(o=>`<g transform="translate(${o.x} ${o.y}) rotate(${o.rotation} ${o.width/2} ${o.height/2})">${ClassroomFloor.symbol(o)}</g>`).join('')}</svg>`;
   }
   // Namespace the shared classroom artwork. A floor preview, a studio draft and
   // the live canvas can all be mounted at the same time.
@@ -48,7 +19,6 @@ const StudioDrawing = (() => {
     return ClassroomFloor.defs.replaceAll('id="cf','id="'+prefix+'cf').replaceAll('url(#cf','url(#'+prefix+'cf');
   }
   function roomPiece(o,prefix){
-    if(o.type==='lab'||o.type==='station'||!Object.hasOwn(ClassroomEngine.catalog,o.type))return symbol(o);
     return ClassroomFloor.symbol(o,!!o.tableRef).replaceAll('url(#cf','url(#'+prefix+'cf');
   }
   function draw(svg,draft,selected,collisions,showNames) {
@@ -113,7 +83,7 @@ const StudioDrawing = (() => {
     const objects=new Map(layout.objects.map(o=>[String(o.id),o]));
     for(const node of grid.querySelectorAll('.freeform-object')){
       const o=objects.get(node.dataset.objectId);
-      if(!o || !Object.hasOwn(ClassroomEngine.catalog,o.type))continue;
+      if(!o || !StudioModel.furniture(o.type))continue;
       // Only generic symbols belong in this layer. Custom labels stay in native text.
       const art=roomPiece({...o,label:''},'detail').replaceAll('url(#rs','url(#map');
       node.insertAdjacentHTML('afterbegin',`<svg class="map-furniture no-print" aria-hidden="true" viewBox="0 0 ${o.width} ${o.height}" preserveAspectRatio="none">${art}</svg>`);

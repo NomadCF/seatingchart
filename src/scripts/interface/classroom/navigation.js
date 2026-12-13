@@ -24,7 +24,7 @@
     const title=titles[section]||tasks[detail][1];
     page=parent;
     $('DetailTitle').textContent=title;
-    $('FitRoom').hidden=state.layoutMode!=='freeform';
+    $('FitRoom').hidden=key!=='review';
     // Fit new classroom templates once, then leave each teacher's zoom alone.
     if(state.layoutMode==='freeform'&&['room','review','seating'].includes(key)&&newRooms.has(activeId)){
       const id=activeId;
@@ -74,12 +74,23 @@
     syncDetail();
     renderAll();
   }
+  function navigate(key){
+    if(!live||!visible()||!allowed()||!Object.hasOwn(pages,key))return false;
+    dismiss();
+    go(key);
+    return true;
+  }
   function go(key){
     if(detail&&uiState.designMode){
       uiState.designMode=false;hideDesignModeTooltip();applyDesignModeUi();
     }
-    if(detail&&uiState.gridResizeModeActive)cancelGridResizeMode({announce:false});
     leaveDetail();reset();page=key;toolQuery=toolGroup='';
-    if(state.students.length||state.freeformLayout?.initialized)start=false;
+    // Looking around must never replace a room. Only an explicit layout choice does that.
+    const workflow=key==='design'?'room':key==='chart'?'seating':'';
+    if(workflow && document.body.dataset.workflow!==workflow)
+      ProductExperience.setWorkflow(workflow,{silent:true});
+    if(key==='design')start=false;
+    if(key==='chart'&&state.freeformLayout?.pendingLayout&&!state.students.length)start=true;
+    if(state.students.length||!state.freeformLayout?.pendingLayout)start=false;
     render();root.scrollTop=0;
   }

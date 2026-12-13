@@ -1,3 +1,12 @@
+## 8.0.0 - 2026-12-13
+
+### One classroom
+
+- Use the same room and furniture in Design room and Seat students. Older grids open as individual desks with their assignments.
+- Edit seating needs directly from the chart or student list.
+- Follow guided lessons in the current workspace and search the expanded help.
+- Turn off the safer-save reminder on this browser and turn it back on in Save & Backup Options.
+
 ## 7.3.0 - 2026-12-13
 
 ### Classroom edition

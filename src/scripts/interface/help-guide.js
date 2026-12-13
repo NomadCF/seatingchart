@@ -47,22 +47,24 @@ function renderHelpGuide() {
     nav.innerHTML = sections.map(section => `<button type="button" data-help-nav="${escapeHtml(section.id)}">${escapeHtml(section.title)}</button>`).join('') || '<div class="help-guide-empty">No topics</div>';
   }
   if (content) {
-    content.innerHTML = sections.map(helpGuideSectionHtml).join('') || '<div class="help-guide-empty">No help topics match that search. Try “freeform keyboard”, “today attendance”, “CSV mapping”, “recovery backup”, “mobile seating”, “print”, or “settings”.</div>';
+    content.innerHTML = sections.map(helpGuideSectionHtml).join('') || '<div class="help-guide-empty">No help topics match that search. Try “room designer”, “today attendance”, “CSV mapping”, “recovery backup”, “mobile seating”, “print”, or “settings”.</div>';
   }
   applyTooltips(el('helpGuideModal') || document);
 }
 
-function openHelpGuideModal(search = '') {
+function openHelpGuideModal(search = '', view = search ? 'reference' : 'lessons') {
   const modal = el('helpGuideModal');
   const input = el('helpGuideSearch');
   if (!modal) return;
   if (input && search !== undefined) input.value = String(search || '');
-  renderHelpGuide();
+  if (window.GuidedLearning) window.GuidedLearning.setHelpView(view);
+  else renderHelpGuide();
   modal.classList.add('show');
-  setTimeout(() => {
-    if (window.GuidedLearning) el('helpGuideLessonsTab')?.focus?.({ preventScroll: true });
-    else el('helpGuideSearch')?.focus?.();
-  }, 0);
+  modal.querySelector('.modal-body').scrollTop=0;
+  requestAnimationFrame(()=>{
+    if(!modal.classList.contains('show'))return;
+    (view==='reference'?input:modal.querySelector('[aria-selected="true"]'))?.focus({preventScroll:true});
+  });
 }
 
 function closeHelpGuideModal() {

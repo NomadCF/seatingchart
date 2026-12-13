@@ -9,9 +9,16 @@ Make changes in [src](../src). From the repository root, run `npm run build` wit
 
 Both files contain the same HTML, CSS and JavaScript. Keep them in Git with the source. The browser loads the finished page without fetching anything from `src`.
 
+## Keep shared features together
+
+- Use the furniture definitions in [studio-model.js](../src/scripts/room/studio-model.js) and the SVG symbols in [classroom-floor.js](../src/scripts/room/classroom-floor.js) for both editing surfaces.
+- Maintain classroom routes in [navigation.js](../src/scripts/interface/classroom/navigation.js) and tool descriptions in [tools.js](../src/scripts/interface/classroom/tools.js). The help directory reads those descriptions.
+- Edit [lesson steps](../src/scripts/interface/lessons/content.js) to change a walkthrough and its searchable instructions together. Each target must be visible on desktop and mobile. Provide an alternative for a class with no roster.
+- The current editor always writes a room with movable objects. Cells are retained for old files and seat calculations. Keep schema versions independent of the app version.
+
 ## Where to edit
 
-Start with the behavior you want to change. For example, changing a printed student's label may involve the [grid print layout](../src/scripts/printing/grid.js), while adjusting the room map on the Classroom screen starts in the [floor renderer](../src/scripts/room/classroom-floor.js).
+For changes to the classroom, start with the [floor renderer](../src/scripts/room/classroom-floor.js).
 
 | Area | Starting points |
 | --- | --- |
@@ -19,7 +26,7 @@ Start with the behavior you want to change. For example, changing a printed stud
 | Classroom interface | [Shell](../src/scripts/interface/classroom.js), [navigation, rendering and actions](../src/scripts/interface/classroom), [screen styles](../src/styles/classroom) |
 | Students and groups | [Roster and groups](../src/scripts/students/roster-and-groups.js), [CSV import](../src/scripts/students/csv-import.js), [student editor](../src/scripts/students/editor.js), [dialogs](../src/html/students) |
 | Seating | [Classroom engine](../src/scripts/seating/classroom-engine.js), [rules](../src/scripts/seating/rules.js), [seat actions](../src/scripts/seating/seat-actions.js), [candidate generation](../src/scripts/seating/generate-candidates.js) |
-| Room designer | [Furniture and attachments](../src/scripts/room/furniture-and-attachments.js), [drawing](../src/scripts/room/classroom-floor.js), [Room Studio](../src/scripts/room/room-studio.js), [grid and Freeform tools](../src/scripts/room) |
+| Room designer | [Furniture and attachments](../src/scripts/room/furniture-and-attachments.js), [drawing](../src/scripts/room/classroom-floor.js), [drafts](../src/scripts/room/room-studio.js), [catalog](../src/scripts/room/studio-model.js), [older room conversion](../src/scripts/room/layout-switching.js) |
 | Daily tasks | [Attendance, plans and activities](../src/scripts/teaching), [dialogs](../src/html/teaching), [styles](../src/styles/classroom/daily-tasks.css) |
 | Security | [Encryption](../src/scripts/security/encryption.js), [credentials](../src/scripts/security/credentials.js), [locking](../src/scripts/security/page-lock.js), [dialogs](../src/html/security) |
 | Saving and restoring | [Autosave](../src/scripts/storage/autosave.js), [backups](../src/scripts/storage/backup-integrity.js), [restore](../src/scripts/storage/selective-restore.js), [undo](../src/scripts/storage/undo-redo.js) |

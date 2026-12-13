@@ -23,7 +23,7 @@ test('roster entry protects against blank records and duplicate IDs, then follow
   await page.evaluate(() => ClassSetupWorkspaceV54.setSection('overview'));
   await expect(page.locator('#studioNext')).toHaveText('Seat students');
   await page.locator('#studioNext').click();
-  await expect(page.locator('body')).toHaveAttribute('data-workflow','seating');
+  await expect(page.locator('#cpList [data-pupil]')).toHaveCount(1);
 });
 
 test('import shortcut stays on import and navigation remains in bounds', async ({page}) => {
@@ -58,7 +58,8 @@ test('command search finds out-of-order words and opens Planner Packs',async ({p
 });
 
 test('sharing destinations open their own dialogs',async ({page})=>{
-  await page.locator('.v4-workflow-step[data-workflow="share"]').click();
+  await page.evaluate(()=>Classroom.navigate('share'));
+  await page.click('.cp-main [data-cp=advanced-share]');
   await expect(page.locator('#v4ShareDashboard .v4-share-card')).toHaveCount(7);
   await page.locator('#exportSupportShareCard button').click();
   await expect(page.locator('#exportSupportModal')).toBeVisible();

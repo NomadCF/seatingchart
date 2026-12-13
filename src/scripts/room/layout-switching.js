@@ -1,4 +1,58 @@
+// Read pre-8 rooms once. Keep cell keys for assignments, saved plans and rule evaluation.
+function upgradeLegacyRoom() {
+  const newClass = state.freeformLayout?.pendingLayout && !state.freeformLayout.initialized;
+  if (state.layoutMode === 'freeform' && !newClass) return;
+  const layout = normalizeFreeformLayout(state.freeformLayout);
+  const grid = createFreeformObjectsFromGrid().filter(item => item.type !== 'empty');
+  if (!layout.initialized) {
+    layout.pendingLayout = !!newClass;
+    // Keep cell spacing stable for existing proximity rules, even on a larger canvas.
+    layout.canvas.width = Math.max(layout.canvas.width, state.cols * (DEFAULT_FREEFORM_GRID_CELL_WIDTH + DEFAULT_FREEFORM_GRID_GAP) + 80);
+    layout.canvas.height = Math.max(layout.canvas.height, state.rows * (DEFAULT_FREEFORM_GRID_CELL_HEIGHT + DEFAULT_FREEFORM_GRID_GAP) + 80);
+    layout.canvas.roomArt = true;
+    for (const item of grid) {
+      if (item.type !== 'seat') item.label = StudioModel.catalog[item.type]?.[0] || item.label;
+    }
+    layout.objects = grid;
+  } else {
+    // Keep existing geometry and table links. The last active grid owns its assignments,
+    // including explicitly cleared seats. Never revive intentionally deleted furniture.
+    const byKey = new Map(grid.map(o => [o.cellKey, o]));
+    const matched = new Set();
+    const assigned = new Set(grid.map(o => o.assignedStudentId).filter(Boolean));
+    for (const item of layout.objects.filter(o => o.type === 'seat')) {
+      const cell = byKey.get(item.cellKey);
+      if (cell?.type === 'seat' && !matched.has(item.cellKey)) {
+        item.assignedStudentId = cell.assignedStudentId;
+        item.locked = cell.manual || (!item.manual && item.locked);
+        item.manual = cell.manual;
+        item.zoneIds = cell.zoneIds;
+        item.anchorGroupIds = cell.anchorGroupIds;
+        if (cell.comment) item.comment = cell.comment;
+        matched.add(item.cellKey);
+      } else {
+        if (matched.has(item.cellKey)) item.cellKey = '';
+        if (assigned.has(item.assignedStudentId)) {
+          item.assignedStudentId = null;
+          item.manual = false;
+        }
+      }
+    }
+    const known = new Set([...layout.omittedGridKeys, ...layout.objects.map(o => o.cellKey)]);
+    const ids = new Set(layout.objects.map(o => o.id));
+    for (const item of grid) {
+      if (matched.has(item.cellKey) || (known.has(item.cellKey) && !item.assignedStudentId)) continue;
+      if (ids.has(item.id)) item.id = uid('freeform-object');
+      layout.objects.push(item);
+    }
+  }
+  state.layoutMode = 'freeform';
+  state.freeformLayout = normalizeFreeformLayout({...layout, initialized:true});
+  resetFreeformGeometryCache();
+}
+
 function ensureFreeformLayout({ rebuildMissing = false } = {}) {
+  upgradeLegacyRoom();
   state.freeformLayout = normalizeFreeformLayout(state.freeformLayout);
   const objects = state.freeformLayout.objects || [];
   if (!objects.length && !state.freeformLayout.initialized) {
@@ -25,16 +79,6 @@ function ensureFreeformLayout({ rebuildMissing = false } = {}) {
   restoreFreeformGeometryFromCache({ seedIfEmpty: true });
   state.freeformLayout.nextZ = Math.max(Number(state.freeformLayout.nextZ) || 1, ...state.freeformLayout.objects.map(obj => Number(obj.zIndex) || 1)) + 1;
   return state.freeformLayout;
-}
-
-function rebuildFreeformFromGrid({ keepAssignments = true } = {}) {
-  state.freeformLayout = normalizeFreeformLayout(state.freeformLayout);
-  state.freeformLayout.objects = createFreeformObjectsFromGrid({ keepAssignments });
-  state.freeformLayout.omittedGridKeys = [];
-  state.freeformLayout.initialized = true;
-  state.freeformLayout.nextZ = state.freeformLayout.objects.length + 1;
-  resetFreeformGeometryCache();
-  persistFreeformGeometrySession('freeform-rebuild-from-grid');
 }
 
 function syncGridAssignmentsToFreeformByPosition() {
@@ -83,39 +127,7 @@ function syncFreeformAssignmentsToGridByPosition() {
   });
 }
 
-function switchLayoutMode(mode) {
-  const nextMode = mode === 'freeform' ? 'freeform' : 'grid';
-  if (nextMode === state.layoutMode) {
-    ProductExperience?.syncMobileRoomActions?.();
-    return;
-  }
-  if (eyeModeBlocksRoomEditing()) return blockEyeModeAction('room');
-  if (uiState.gridResizeModeActive) cancelGridResizeMode({ announce: false });
-  if (state.layoutMode === 'freeform' && freeformSeatObjectsSorted().length > gridSeatEntriesSorted().length) {
-    if (freeformSeatObjectsSorted().length > 900 || !confirm('The room has more desks than the grid. Resize the grid to fit all desks? This replaces the grid pattern. Your Freeform room stays intact.')) {
-      if (el('layoutModeSelect')) el('layoutModeSelect').value='freeform';
-      return;
-    }
-    pushUndoSnapshot('Before fitting grid to room');
-    prepareGridMirrorFromFreeformSeats();
-  }
-  if (nextMode === 'freeform') {
-    state.layoutMode = 'freeform';
-    ensureFreeformLayout({ rebuildMissing: true });
-    syncGridAssignmentsToFreeformByPosition();
-  } else {
-    syncFreeformAssignmentsToGridByPosition();
-    state.layoutMode = 'grid';
-  }
-  clearCellSelection();
-  renderAll();
-  ProductExperience?.syncMobileRoomActions?.();
-  setLiveStatusMessage(nextMode === 'freeform' ? 'Switched to Freeform Room Layout.' : 'Switched to Standard Grid and kept linked seat assignments.');
-}
-
 function syncFreeformControlsFromState() {
-  const mode = el('layoutModeSelect');
-  if (mode && document.activeElement !== mode) mode.value = state.layoutMode === 'freeform' ? 'freeform' : 'grid';
   const layout = normalizeFreeformLayout(state.freeformLayout);
   const w = el('freeformCanvasWidthInput');
   const h = el('freeformCanvasHeightInput');

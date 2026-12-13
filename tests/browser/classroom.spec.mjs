@@ -40,7 +40,7 @@ test('guest picker runs before login without writing a roster',async({page:p})=>
 test('table capacity, grade search, locked swaps and protected occupied seats',async({page:p})=>{
   await open(p);await act(p,'layout-teams');
   await paste(p,'River King\nSam Ellis\nBaker, Rory');
-  await p.fill('#cpFilter','grade:5 King');await expect(p.locator('#cpList button')).toHaveCount(1);
+  await p.fill('#cpFilter','grade:5 King');await expect(p.locator('#cpList [data-pupil]')).toHaveCount(1);
   await p.fill('#cpFilter','');
   await act(p,'nav-design');
   const table=items(p,'table').first();await table.click();
@@ -161,7 +161,7 @@ test('place a horseshoe and seat only matching students without moving others',a
   await p.selectOption('#cpDestination',{index:1});await act(p,'fillNow');
   await expect.poll(()=>seatCount(p)).toBe(3);
   expect(await p.evaluate(()=>ClassroomEngine.seats(ClassroomEngine.fresh())[0].assignedStudentId===state.students[2].id)).toBeTruthy();
-  await expect(p.locator('#cpList button')).toHaveCount(2);
+  await expect(p.locator('#cpList [data-pupil]')).toHaveCount(2);
 });
 test('numbered and named floor plans do not expose private needs',async({page:p})=>{
   await open(p);await act(p,'sample');await act(p,'print');
@@ -177,12 +177,12 @@ test('numbered and named floor plans do not expose private needs',async({page:p}
   await act(p,'dismiss');await expect(p.locator('#cpPrintedRoom')).toHaveCount(0);
   expect(await seatCount(p)).toBe(24);
 });
-test('direct startup paste, grid seating and navigation to the previous workspace',async({page:p})=>{
+test('direct startup paste and round trip between chart and designer',async({page:p})=>{
   await open(p);await paste(p,'Avery Chen\nSam Ellis\nKai Ellis\nAli Gray',true);
   await expect.poll(()=>seatCount(p)).toBe(4);
-  await nav(p,'tools');await act(p,'advanced-room');
-  await expect(p.locator('#cpReturn')).toBeVisible();
-  await p.click('#cpReturn');await expect(p.locator('#cpList button')).toHaveCount(4);
+  await nav(p,'tools');await p.click('#cpToolList [data-cp=nav-design]');
+  await expect(p.locator('#classroom .cp-catalog')).toBeVisible();
+  await act(p,'nav-chart');await expect(p.locator('#cpList [data-pupil]')).toHaveCount(4);
   await act(p,'nav-design');await items(p,'seat').first().click();
   await p.fill('#cpLabel','North');await p.selectOption('#cpHeight','high');await p.check('#cpADA');await act(p,'update');
   expect(await p.evaluate(()=>ClassroomEngine.seats(ClassroomEngine.fresh()).some(s=>s.label==='North'&&s.surface==='high'&&s.accessible))).toBeTruthy();

@@ -142,6 +142,7 @@
     "integrations/roster-adapters.js",
     "integrations/roster-actions.js",
     "room/measurements.js",
+    "teaching/room-tools.js",
     "teaching/activity-layouts.js",
     "teaching/station-rotations.js",
     "teaching/testing-mode.js",
@@ -204,7 +205,8 @@
     "classroom": [
       "classroom/shell.css",
       "classroom/navigation.css",
-      "classroom/daily-tasks.css"
+      "classroom/daily-tasks.css",
+      "classroom/unified.css"
     ]
   }
 }

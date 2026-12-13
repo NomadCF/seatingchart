@@ -8,7 +8,7 @@ const DistrictIntegrationsV57 = (() => {
   let classroomCourses = [];
   let classroomStatusMessage = 'Not connected.';
 
-  const node = id => document.getElementById(id);
+  const node = el;
   function insertSettingsNavigationEntry(id, title, description, beforeId = 'settingsPageAboutBtn') {
     if (node(`settingsPage${id[0].toUpperCase()}${id.slice(1)}Btn`)) return null;
     const button = document.createElement('button');
@@ -674,7 +674,7 @@ const DistrictIntegrationsV57 = (() => {
     }),
     room: Object.freeze({
       label: 'Room layout only',
-      summary: 'Includes only the Grid or Freeform room geometry and room objects. Student records, assignments, grades, IDs, and notes are excluded.',
+      summary: 'Includes only the classroom room geometry and room objects. Student records, assignments, grades, IDs, and notes are excluded.',
       included: Object.freeze(['Room layout', 'Room objects']),
       anonymous: false,
       roomOnly: true,
@@ -869,7 +869,7 @@ const DistrictIntegrationsV57 = (() => {
     const title = `${cls.name || 'Classroom'} · Read-only`;
     const room = readOnlyRoomMarkup(cls, preset);
     const notes = readOnlyNotesMarkup(cls, preset);
-    const mode = cls.layoutMode === 'freeform' ? 'Freeform room' : `${Math.max(1, Number(cls.rows) || 1)} × ${Math.max(1, Number(cls.cols) || 1)} Grid`;
+    const mode = cls.layoutMode === 'freeform' ? 'room' : `${Math.max(1, Number(cls.rows) || 1)} × ${Math.max(1, Number(cls.cols) || 1)} Grid`;
     const body = `<header><h1>${escapeHtml(title)}</h1><p class="readonly-summary">${escapeHtml(mode)} · ${cls.students?.length || 0} included student${cls.students?.length === 1 ? '' : 's'}</p><div class="readonly-notice">Read-only classroom package generated ${escapeHtml(new Date().toLocaleString())}. It contains no editing controls, Settings, cloud credentials, or hidden source records.</div>${readOnlyProfileMarkup(preset)}</header><main class="readonly-content">${room}</main>${notes}`;
     return { title, body };
   }

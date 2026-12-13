@@ -28,13 +28,12 @@ window.Classroom=(()=>{
   const check=(id,label,value=false)=>`<label class="cp-check"><input type="checkbox" id="cp${id}" ${value?'checked':''}>${label}</label>`;
   const field=(id,label,value='',attr='')=>`<label>${label}<input id="cp${id}" value="${esc(String(value))}" ${attr}></label>`;
   const find=(id,placeholder)=>`<label class="cp-search">${icon('search')}<input type="search" id="cp${id}" aria-label="${placeholder}" placeholder="${placeholder}" autocomplete="off"></label>`;
-  const brand=`<div class="cp-brand"><i>${icon('logo')}</i><div>Seating Planner<small>CLASSROOM</small></div></div>`;
+  const brand=`<div class="cp-brand"><i>${icon('logo')}</i><div>Seating Planner<small>CLASSROOM · ${APP_REVISION.replace(/\.0$/,'')}</small></div></div>`;
   const names=['Avery Chen','Miles Park','Nora Reed','Eli Brooks','Zoe Lopez','Caleb Gray','Layla Patel','Ian Cole','Isla Davis','Omar Ali','Ella Kim','Kai Lewis','Mia Bell','Jack Ross','Aria Cruz','Liam Scott','Priya Shah','Noah Day','Sam Hill','Maya Lee','Anna King','Max Wells','Ava Perry','Ben Wright'];
   const pages={chart:'Seating chart',design:'Room designer',students:'Students',groups:'Groups & rules',shuffle:'Quick shuffle',review:'Review',tools:'Teaching tools',share:'Print & share'};
-  const palettes={seating:['seat','table','round','teacher','teacherArea','board'],structure:['wall','door','window','walkway','ada','blocked'],furniture:['carpet','plant','light','shelf','sofa','cushion','cabinet','sink','station','lab','projector']};
   let batch=null,root,page='chart',live=false,installed=false,room,chosen='',zoom=1,showNames=true,groupFilter='',query='',onlyWaiting=false,inspected='',selected=new Set(),armed='',multi=false,drag=null,frame=0,toastTimer,activeId='',start=false,drawer=false,focus=false;
   const tasks={
-    setup:['students','Class setup'],room:['design','Room views'],seating:['chart','Seat students'],
+    setup:['students','Class setup'],room:['design','Room designer'],seating:['chart','Seat students'],
     review:['review','Seating report'],share:['share','Print & share']
   };
   const newRooms=new Set();
@@ -59,6 +58,7 @@ window.Classroom=(()=>{
   }
   function conceal(){
     if(!installed)return;
+    window.GuidedLearning?.closeLesson();
     resumeTask=uiState.visibilityMode&&!uiState.pageLocked?(detail||resumeTask):'';
     leaveDetail();root.hidden=true;root.replaceChildren();room=null;reset();$('Return').hidden=true;$('Notice').hidden=true;
     document.body.classList.remove('cp-live');
@@ -68,7 +68,7 @@ window.Classroom=(()=>{
     if(!visible())return;
     if(!allowed()){live=false;conceal();return;}
     resumeTask='';leaveDetail();live=true;reset();page='chart';activeId=state.activeClassId;
-    start=state.layoutMode==='grid'&&!state.students.length&&!state.freeformLayout?.initialized&&state.rows===5&&state.cols===6&&Object.values(state.cells).every(c=>c.type==='seat'&&!c.comment&&!c.zoneIds?.length);
+    start=!state.students.length&&!!state.freeformLayout?.pendingLayout;
     render();
   }
   function refresh(){
@@ -89,7 +89,7 @@ window.Classroom=(()=>{
         if(!detail)return enter();
         activeId=state.activeClassId;reset();start=false;
       }
-      if(root.hidden||page!=='shuffle')render();
+      if(root.hidden||page!=='shuffle')render({background:true});
     });
   }
   // @include:interface/classroom/navigation.js
@@ -130,6 +130,11 @@ window.Classroom=(()=>{
     const shortcut=document.createElement('button');
     shortcut.id='cpReturn';shortcut.type='button';shortcut.hidden=true;
     head.append(shortcut);
+    const guide=document.createElement('button');
+    guide.type='button';guide.id='cpDetailGuide';
+    guide.innerHTML=icon('book')+'<span>Guide me</span>';guide.title='Guide me';guide.setAttribute('aria-label','Guide me');
+    guide.onclick=()=>window.GuidedLearning.forPage(page);
+    head.append(guide);
     $('Return').innerHTML=icon('chart')+'<span>Chart</span>';
     $('Return').setAttribute('aria-label','Seating chart');
     $('Return').title='Seating chart';
@@ -185,5 +190,6 @@ window.Classroom=(()=>{
     document.body.classList.remove('cp-boot');
     if(visible())enter();
   }
-  return {install,conceal,refresh,enter,openWorkspace,showTask,dailyAction};
+  return {install,conceal,refresh,enter,openWorkspace,showTask,dailyAction,navigate,
+    tools:()=>directories,currentPage:()=>page, available:()=>live&&visible()&&allowed()};
 })();

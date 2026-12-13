@@ -1,16 +1,7 @@
 // A table is one physical group, with a real planner seat for each place.
 // The room editor works on a copy. Only commit() writes to the active class.
 const ClassroomEngine=(()=>{
-  const catalog={
-    seat:['Student desk',188,130],table:['Table',460,218],round:['Round table',335,335],
-    teacher:['Teacher desk',340,172],teacherArea:['Teacher space',570,298],board:['Whiteboard',680,62],
-    wall:['Wall',420,42],door:['Door',184,184],window:['Window',335,35],
-    walkway:['Aisle',164,780],ada:['Access area',260,245],blocked:['No seating',240,190],
-    carpet:['Carpet',460,345],plant:['Plant',138,138],light:['Light',220,50],
-    shelf:['Bookcase',355,90],cabinet:['Cabinet',238,98],sink:['Sink',182,112],
-    station:['Activity station',294,202],lab:['Lab bench',440,160],projector:['Projector',113,93],
-    cushion:['Floor cushion',116,116],sofa:['Sofa',390,165]
-  };
+  const catalog=StudioModel.catalog;
   const title=o=>o.label||catalog[o.type]?.[0]||objectLabel(o.type);
   const center=StudioModel.center;
   const seats=l=>l.objects.filter(o=>o.type==='seat');
@@ -19,34 +10,11 @@ const ClassroomEngine=(()=>{
   const unit=(l,o)=>tableOf(l,o)||o;
   const linked=(l,o)=>StudioModel.expand(l,[o]);
   const fixed=(l,o)=>!!(o.locked||o.manual||l.groups.some(g=>g.id===o.groupId&&g.locked));
-  const soft=o=>['carpet','walkway','ada','light','teacherArea','empty'].includes(o.type);
-  function hits(l){
-    const items=l.objects.filter(o=>!soft(o));
-    const set=new Set();
-    const boxes=items.map(o=>({o,...freeformObjectBounds(o)})).sort((a,b)=>a.x-b.x);
-    for(let i=0;i<boxes.length;i++){
-      const a=boxes[i];
-      for(let j=i+1;j<boxes.length&&boxes[j].x<a.x+a.width-1;j++){
-        const b=boxes[j];
-        if(b.y>=a.y+a.height-1||a.y>=b.y+b.height-1||unit(l,a.o)===unit(l,b.o))continue;
-        if(freeformRectOverlaps(a.o,b.o,{padding:0})){set.add(a.o.id);set.add(b.o.id);}
-      }
-    }
-    return set;
-  }
+  const soft=o=>!StudioModel.solid(o);
+  const hits=layout=>StudioModel.conflicts(layout.objects);
   function fresh(){
+    upgradeLegacyRoom();
     const layout=normalizeFreeformLayout(state.freeformLayout);
-    if(state.layoutMode==='grid'){
-      layout.objects=createFreeformObjectsFromGrid().filter(o=>o.type!=='empty');
-      layout.groups=[];
-      layout.canvas.width=state.cols*250+100;layout.canvas.height=state.rows*185+125;
-      for(const o of layout.objects){
-        const cell=state.cells[o.cellKey];
-        o.x=50+(cell.col-.5)*250-o.width/2;
-        o.y=60+(cell.row-.5)*185-o.height/2;
-        if(o.type!=='seat'&&catalog[o.type])o.label=catalog[o.type][0];
-      }
-    }
     const byId=new Map(layout.objects.map(o=>[o.id,o]));
     const taken=new Set(seats(layout).map(o=>o.assignedStudentId).filter(Boolean));
     for(const s of layout.objects){
@@ -66,7 +34,7 @@ const ClassroomEngine=(()=>{
       }
       t.capacity=chairs(layout,t).length;
     }
-    for(const members of StudioModel.units(layout,{infer:state.layoutMode==='freeform'})){
+    for(const members of StudioModel.units(layout,{infer:true})){
       const anchors=members.filter(o=>o.type==='table');
       if(anchors.length!==1)continue;
       const [t]=anchors;
@@ -79,12 +47,7 @@ const ClassroomEngine=(()=>{
     }
     return {...layout,zones:deepClone(state.zones)};
   }
-  function make(kind,x,y){
-    const [label,width,height]=catalog[kind];
-    const o=normalizeFreeformObject({type:kind==='round'?'table':kind,width,height,shape:kind==='round'?'round':'rect',label:kind==='seat'?'':label});
-    o.x=x-width/2;o.y=y-height/2;
-    return o;
-  }
+  const make=StudioModel.make;
   function put(l,type,x,y,rotation=0){
     const o=make(type,x,y);o.rotation=rotation;o.zIndex=l.objects.length+1;
     l.objects.push(o);return o;
@@ -274,34 +237,23 @@ const ClassroomEngine=(()=>{
     const ss=seats(l),ids=ss.map(o=>o.assignedStudentId).filter(Boolean);
     if(ss.length>900)throw Error('The room supports up to 900 places.');
     if(new Set(ids).size!==ids.length)throw Error('A student appears twice. Check the seating chart.');
-    const grid=state.layoutMode==='grid';
-    if(grid&&geometry&&state.freeformLayout?.initialized&&state.freeformLayout.objects.length){
-      throw Error('There is a saved Freeform room. Switch to Freeform in Room controls before editing the room.');
-    }
     pushUndoSnapshot(reason);
     additions.forEach(addStudent);
-    if(grid&&!geometry){
-      for(const s of ss){const cell=state.cells[s.cellKey];if(cell){
-        Object.assign(cell,{manual:s.manual,assignedStudentId:s.assignedStudentId,zoneIds:s.zoneIds,surface:s.surface,accessible:s.accessible});
-      }}
-    }else{
-      const keys=new Set(ss.map(o=>o.cellKey).filter(Boolean));
-      const empty=gridSeatEntriesSorted().filter(([key,c])=>!keys.has(key)&&!c.anchorGroupIds.length&&!c.comment);
-      for(const s of ss)if(!s.cellKey&&empty.length){s.cellKey=empty.shift()[0];keys.add(s.cellKey);}
-      l.omittedGridKeys=Object.keys(state.cells).filter(k=>!l.objects.some(o=>o.cellKey===k));
-      l.groups=l.groups.filter(g=>l.objects.some(o=>o.groupId===g.id));
-      state.layoutMode='freeform';state.freeformLayout=normalizeFreeformLayout({...l,initialized:true});
-      if(grid)state.freeformLayout.canvas.roomArt=true;
-      for(const [key,c] of gridSeatEntriesSorted())if(!keys.has(key)){c.assignedStudentId=null;c.manual=false;}
-      for(const s of ss){
-        const c=state.cells[s.cellKey];
-        if(c?.type==='seat')Object.assign(c,{assignedStudentId:s.assignedStudentId,manual:s.manual,
-          zoneIds:[...s.zoneIds],anchorGroupIds:[...s.anchorGroupIds],accessible:s.accessible,surface:s.surface});
-      }
-      resetFreeformGeometryCache();
-      window.ActivityLayoutsV701.saveActive({persist:false});
-      persistFreeformGeometrySession(reason);
+    const keys=new Set(ss.map(o=>o.cellKey).filter(Boolean));
+    const empty=gridSeatEntriesSorted().filter(([key,c])=>!keys.has(key)&&!c.anchorGroupIds.length&&!c.comment);
+    for(const s of ss)if(!s.cellKey&&empty.length){s.cellKey=empty.shift()[0];keys.add(s.cellKey);}
+    l.omittedGridKeys=Object.keys(state.cells).filter(k=>!l.objects.some(o=>o.cellKey===k));
+    l.groups=l.groups.filter(g=>l.objects.some(o=>o.groupId===g.id));
+    state.layoutMode='freeform';state.freeformLayout=normalizeFreeformLayout({...l,initialized:true,pendingLayout:false});
+    for(const [key,c] of gridSeatEntriesSorted())if(!keys.has(key)){c.assignedStudentId=null;c.manual=false;}
+    for(const s of ss){
+      const c=state.cells[s.cellKey];
+      if(c?.type==='seat')Object.assign(c,{assignedStudentId:s.assignedStudentId,manual:s.manual,
+        zoneIds:[...s.zoneIds],anchorGroupIds:[...s.anchorGroupIds],accessible:s.accessible,surface:s.surface});
     }
+    resetFreeformGeometryCache();
+    window.ActivityLayoutsV701.saveActive({persist:false});
+    persistFreeformGeometrySession(reason);
     state.zones=l.zones;renderAll();
   }
   return {catalog,center,title,seats,chairs,tableOf,unit,linked,fixed,soft,hits,fresh,make,add,table,resizeAround,template,outfits,rules,alerts,shuffled,arrange,commit};

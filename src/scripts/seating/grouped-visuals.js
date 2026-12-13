@@ -2,16 +2,14 @@ window.GroupedSeatingVisualsV681 = (() => {
   'use strict';
 
   const STYLE_ID = 'groupedSeatingVisualsV681Styles';
-  const MODULE_VERSION = '6.8.1';
+  const MODULE_VERSION = APP_REVISION;
   const DEFAULT_POD_COLOR = '#6f8f82';
   let installed = false;
   let observer = null;
   let scheduledFrame = 0;
 
-  const array = value => Array.isArray(value) ? value : [];
-  const esc = value => typeof escapeHtml === 'function'
-    ? escapeHtml(String(value ?? ''))
-    : String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
+  const array = asArray;
+  const esc = escapeHtml;
 
   function color(value, fallback = DEFAULT_POD_COLOR) {
     const raw = String(value || '').trim();
@@ -305,16 +303,7 @@ window.GroupedSeatingVisualsV681 = (() => {
     }
   }
 
-  function assignmentMap(plan) {
-    const map = new Map();
-    Object.entries(plan?.cells || {}).forEach(([key, cell]) => {
-      if (cell?.assignedStudentId) map.set(String(cell.assignedStudentId), `Grid ${key}`);
-    });
-    array(plan?.freeformLayout?.objects).forEach(object => {
-      if (object?.type === 'seat' && object.assignedStudentId) map.set(String(object.assignedStudentId), `Freeform ${object.id}`);
-    });
-    return map;
-  }
+  const assignmentMap=planAssignmentMap;
 
   function currentPlanRecord() {
     return {
@@ -376,7 +365,7 @@ window.GroupedSeatingVisualsV681 = (() => {
     const changed = changedStudents(a, b);
     const mapA = assignmentMap(a);
     const mapB = assignmentMap(b);
-    out.innerHTML = `<div class="planning-comparison-summary"><strong>${changed.length} student placement${changed.length === 1 ? '' : 's'} changed</strong><span>${esc(a.name || 'Plan A')} compared with ${esc(b.name || 'Plan B')}. Tables, pods, and changed seats retain the same visual relationships as the live Freeform room.</span></div><div class="planning-preview-pair v681-planning-preview-pair">${planPreviewMarkup(a, changed, 'Plan A')}${planPreviewMarkup(b, changed, 'Plan B')}</div>${changed.map(id => `<div class="planning-comparison-row"><strong>${esc(studentName(id) || id)}</strong><span>${esc(mapA.get(id) || 'Unassigned')} → ${esc(mapB.get(id) || 'Unassigned')}</span></div>`).join('') || '<div class="successbox">The assignments are identical.</div>'}`;
+    out.innerHTML = `<div class="planning-comparison-summary"><strong>${changed.length} student placement${changed.length === 1 ? '' : 's'} changed</strong><span>${esc(a.name || 'Plan A')} compared with ${esc(b.name || 'Plan B')}. Tables, pods, and changed seats retain the same visual relationships as the live room.</span></div><div class="planning-preview-pair v681-planning-preview-pair">${planPreviewMarkup(a, changed, 'Plan A')}${planPreviewMarkup(b, changed, 'Plan B')}</div>${changed.map(id => `<div class="planning-comparison-row"><strong>${esc(studentName(id) || id)}</strong><span>${esc(mapA.get(id) || 'Unassigned')} → ${esc(mapB.get(id) || 'Unassigned')}</span></div>`).join('') || '<div class="successbox">The assignments are identical.</div>'}`;
     return true;
   }
 

@@ -12,7 +12,7 @@ const WorkflowRecoveryV62 = (() => {
   let settingsObserver = null;
   const failureRecords = [];
 
-  const node = id => document.getElementById(id);
+  const node = el;
   const text = value => String(value || '').trim();
   const same = (a, b) => stableJsonStringify(a) === stableJsonStringify(b);
 
@@ -207,14 +207,14 @@ const WorkflowRecoveryV62 = (() => {
     const seats = ModernizationSuite.buildGeneratorSeats();
     const seatByKey = new Map(seats.map(seat => [String(seat.key), seat]));
     const studentById = new Map(students.map(student => [String(student.id), student]));
-    const label = student => student ? studentDisplay(student) : 'Unknown student';
+    const label = studentDisplay;
     const requiredFront = students.filter(student => student.requirements?.front === 'require');
     const requiredAda = students.filter(student => student.requirements?.ada);
     const lockedSeats = seats.filter(seat => seat.manual && seat.assignedStudentId);
     const lockedStudentIds = new Set(lockedSeats.map(seat => String(seat.assignedStudentId)));
 
     if (!students.length) addConflict(findings, 'info', 'No active students', 'The generator has no active students to place.', 'Add or restore a roster before generating seating options.', 'students');
-    if (!seats.length) addConflict(findings, 'error', 'No usable seats', 'The current room does not contain a usable Grid or Freeform seat.', 'Add seats in Room Design before generating.', 'room');
+    if (!seats.length) addConflict(findings, 'error', 'No usable seats', 'The current room does not contain a usable classroom seat.', 'Add seats in Room Design before generating.', 'room');
     if (students.length > seats.length) addConflict(findings, 'error', 'Not enough seats', `${students.length} active students need seats, but the room has only ${seats.length} usable seats. At least ${students.length - seats.length} student${students.length - seats.length === 1 ? '' : 's'} cannot be assigned.`, 'Add seats, mark absent students in Today Mode, or reduce the active roster.', 'room');
 
     const frontSeats = seats.filter(seat => Number(seat.frontRatio || 0) <= 0.42);

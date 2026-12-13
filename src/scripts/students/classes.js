@@ -7,8 +7,8 @@ function createClassRecord(name = 'Class 1') {
     rows: 5,
     cols: 6,
     cells: {},
-    layoutMode: 'grid',
-    freeformLayout: null,
+    layoutMode: 'freeform',
+    freeformLayout: {pendingLayout:true},
     customObjects: [],
     zones: [],
     snapshots: [],
@@ -148,6 +148,7 @@ function applyClassToState(classId, { restoreGeometrySession = true } = {}) {
   if (restoreGeometrySession) restoreFreeformGeometrySessionForCurrentClass();
   resetFreeformGeometryCache();
   ensureGrid();
+  upgradeLegacyRoom();
   if (uiState?.selectedCellKeys) {
     uiState.selectedCellKeys.clear();
     uiState.isSelectingCells = false;

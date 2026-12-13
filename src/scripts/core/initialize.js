@@ -1,4 +1,5 @@
 async function initializeApp() {
+  state.freeformLayout = normalizeFreeformLayout(state.freeformLayout);
   WorkflowExpansion.install();
   ModernizationSuite.install();
   ProductExperience.install();

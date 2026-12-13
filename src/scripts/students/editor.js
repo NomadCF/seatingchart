@@ -48,7 +48,7 @@ function updateStudentRecord(oldId, data) {
   return true;
 }
 
-function openStudentEditModal(studentId) {
+function openStudentEditModal(studentId, {needsOnly = false} = {}) {
   if (eyeModeBlocksStudentEditing()) return blockEyeModeAction('student');
   const student = getStudent(studentId);
   if (!student) return;
@@ -63,8 +63,14 @@ function openStudentEditModal(studentId) {
   if (el('editStudentNotesPublic')) el('editStudentNotesPublic').value = studentNoteValue(student, 'public');
   refreshEditStudentNotesSummary();
   ModernizationSuite.populateStudentRequirements(student);
-  el('studentEditTitle').textContent = `Edit ${studentDisplay(student)}`;
-  el('studentEditModal').classList.add('show');
+  const modal = el('studentEditModal');
+  modal.classList.toggle('needs-only', needsOnly);
+  modal.dataset.classId = state.activeClassId;
+  el('studentEditTitle').textContent = (needsOnly ? 'Seating needs · ' : 'Edit ') + studentDisplay(student);
+  el('saveStudentEditBtn').textContent = needsOnly ? 'Save needs' : 'Save student';
+  modal.classList.add('show');
+  modal.querySelector('.modal-body').scrollTop = 0;
+  if (needsOnly) el('editRequirementFront').focus({preventScroll:true});
 }
 
 function closeStudentEditModal() {

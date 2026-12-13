@@ -1,41 +1,56 @@
 const HELP_GUIDE_SECTIONS = [
   {
-    "id": "quick-start",
-    "category": "Start",
-    "title": "Quick Start Workflow",
-    "keywords": "start first time workflow checklist sample quick start guided lessons practice explain",
-    "intro": "Use the eight-step Quick Start for orientation, then open a focused lesson or the reference guide when you need deeper help.",
+    "id": "classroom-guides",
+    "title": "Guide me and keyboard shortcuts",
+    "category": "Help",
+    "keywords": "help tutorials progress practice resume keyboard mobile phone",
+    "intro": "Choose Guide me at the top of a page to see its controls. Open Help & guides for all lessons, reference topics and saved progress.",
     "items": [
       {
-        "title": "1. Choose or create a class",
-        "text": "Use the Class dropdown, New, Rename, Duplicate, and trash controls to manage separate sections. Duplicate a class when several sections use the same room layout."
+        "title": "Follow along",
+        "text": "Next and Back move between highlighted controls. Arrow keys also work. Escape exits and saves your place. Choose Resume lesson to continue. Finish marks a lesson complete on this browser."
       },
       {
-        "title": "2. Complete Class Setup",
-        "text": "Use the Class Setup subsections to add or import students, define shared rules, review individual requirements, and create any named zones you expect to use."
+        "title": "Use a practice class",
+        "text": "Practice class opens a separate class with fictional students. You can try the highlighted controls. Exit or finish to return to your own class. Practice classes remain available in the class selector."
       },
       {
-        "title": "3. Build the room",
-        "text": "Move to Room Design, choose Standard Grid or Freeform Room, then create seats and room objects such as walls, doors, walkways, boards, teacher desks, tables, windows, and custom objects."
+        "title": "Phones and tablets",
+        "text": "Use Menu to switch pages. Scroll to the roster or furniture below the room. Tap a piece and then the floor to place it. Choose Expand room for a larger canvas and Restore panels to return."
       },
       {
-        "title": "4. Review setup and seat students",
-        "text": "Use Review Setup to catch roster or rule issues, then move to Seat Students for manual placement or generated seating options. Seat placement is not performed from the roster editor."
-      },
-      {
-        "title": "5. Generate, review, print, and save",
-        "text": "Generate or randomize the chart, run Analyze, choose print privacy options, then use Save Now and download a backup copy after major changes. For shared editing, use Share Drive Save and choose each person's Viewer or Editor role."
+        "title": "Keyboard and mouse",
+        "text": "Use Tab and Enter to reach controls. In Room designer, hold Shift or use Select multiple items. Arrow keys move selected items, Ctrl or Command + D duplicates, Delete removes and Escape clears the selection."
       }
-    ],
-    "tips": [
-      "Use sample data before training staff or testing a new layout.",
-      "Set encryption before saving or downloading real student notes."
-    ],
-    "examples": [
-      "Build Room 104 once, save it as a room template, duplicate the class for Period 2, import the new roster, and generate a new chart."
-    ],
-    "warnings": [
-      "Browser-managed data stays in the current browser. Use Save Now with a chosen file, Download All Classes, or Download Complete Backup Package when the data needs to be safe, portable, or stored elsewhere."
+    ]
+  },
+  {
+    "id": "classroom-flow",
+    "title": "Room tools and older saved rooms",
+    "category": "Room designer",
+    "keywords": "Freeform layout grid room views legacy old files unlock height ADA art template furniture",
+    "intro": "Your chart, designer, activity layouts and print preview use the same room. Older grids open as movable desks. Snap to grid is a positioning aid.",
+    "items": [
+      {
+        "title": "Edit the current room",
+        "text": "Choose Edit room from the chart. Select a piece to label, resize, rotate, duplicate or remove it. A locked or occupied item may need to be unlocked or unseated first. Done returns to the chart."
+      },
+      {
+        "title": "Room tools",
+        "text": "Set the front and dimensions in Room settings. Room measurements adds physical dimensions, rulers and a floor-plan image. Check spacing with Room audit. Saved rooms holds templates. Room presets inserts a set of items."
+      },
+      {
+        "title": "Try changes before applying",
+        "text": "Arrange a draft starts from the classroom. Choose a desk pattern, adjust spacing or arrange groups into pods. Use the draft undo and redo controls, then apply or cancel."
+      },
+      {
+        "title": "Move a table as one item",
+        "text": "Set capacity from 1 to 16 and choose a round or rectangular top. Use Attach an item to move a fixture with the table. Unseat students before reducing the number of occupied places."
+      },
+      {
+        "title": "Recover an earlier plan",
+        "text": "Undo an accidental edit promptly. To return to an earlier saved arrangement, open Teaching tools and Seating plans, select the plan and review the restore scope."
+      }
     ]
   },
   {
@@ -135,7 +150,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "Password-protected read-only HTML",
-        "text": "Safe Sharing can encrypt a faithful Grid or Freeform viewer with a separate password. The recipient can view the selected audience profile but cannot edit or overwrite the planner save."
+        "text": "Safe Sharing can encrypt a classroom viewer with a separate password. The recipient can view the selected audience profile but cannot edit or overwrite the planner save."
       },
       {
         "title": "Auto-save interval",
@@ -183,7 +198,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "PDF / SVG in Print Options",
-        "text": "Print Preview, Download PDF, and Download SVG all use the same selected options. Standard Grid exports preserve the room cells and object styles; Freeform exports preserve canvas dimensions, object position, size, rotation, color, stacking, locks, and front-of-room orientation. PDF always shrinks the complete Freeform room onto one chart page, even when the canvas print mode is tiled or actual size. Enable Crop to occupied room content and fill the chart page to remove unused outer Grid cells or Freeform canvas margins and enlarge the remaining seats and room objects in both PDF and SVG output. The room stays on one chart page; selected notes, group configuration, and zone configuration are added as separate supporting pages. Use JSON when you need an editable backup."
+        "text": "Print Preview, Download PDF, and Download SVG all use the same selected options. Room exports preserve canvas dimensions, object position, size, rotation, color, stacking, locks, and front-of-room orientation. PDF always shrinks the complete room onto one chart page, even when the canvas print mode is tiled or actual size. Enable Crop to occupied room content and fill the chart page to remove unused margins and enlarge the remaining seats and room objects in both PDF and SVG output. The room stays on one chart page; selected notes, group configuration, and zone configuration are added as separate supporting pages. Use JSON when you need an editable backup."
       }
     ],
     "tips": [
@@ -228,7 +243,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "What Hidden and View only do",
-        "text": "Hidden removes workflow tabs, menu actions, settings entry points, and commands for that area. View only leaves the area available for inspection but blocks forms, buttons, Grid-cell actions, Freeform dragging, context menus, and keyboard mutations. Review/Print and non-mutating exports remain usable when their area is view only."
+        "text": "Hidden removes workflow tabs, menu actions, settings entry points, and commands for that area. View only leaves the area available for inspection but blocks forms, buttons, dragging, context menus, and keyboard mutations. Review/Print and non-mutating exports remain usable when their area is view only."
       },
       {
         "title": "Notification and message",
@@ -281,15 +296,37 @@ const HELP_GUIDE_SECTIONS = [
     "keywords": "today attendance absent guest temporary seating named plan history restore compare testing substitute",
     "intro": "Use Today mode for temporary changes and named plans for durable seating milestones. Neither workflow requires rewriting the permanent roster each day.",
     "items": [
-      { "title": "Today mode", "text": "Records absences, temporary guests, a day-only note, and temporary seating while preserving a master assignment snapshot." },
-      { "title": "Generate for present students", "text": "Excludes students marked absent and includes temporary guests when producing new seating options." },
-      { "title": "Restore master seating", "text": "Returns assignments to the snapshot captured when Today mode began without ending Today mode." },
-      { "title": "End Today mode", "text": "Removes temporary guests, clears the daily attendance layer, and restores the permanent master seating chart." },
-      { "title": "Named seating plans", "text": "Saves a dated room and assignment version with a name, reason, and notes. Restore assignments only or restore the entire room." },
-      { "title": "Compare plans", "text": "Shows how many students moved, were added, or were removed and whether the room layout changed." }
+      {
+        "title": "Today mode",
+        "text": "Records absences, temporary guests, a day-only note, and temporary seating while preserving a master assignment snapshot."
+      },
+      {
+        "title": "Generate for present students",
+        "text": "Excludes students marked absent and includes temporary guests when producing new seating options."
+      },
+      {
+        "title": "Restore master seating",
+        "text": "Returns assignments to the snapshot captured when Today mode began without ending Today mode."
+      },
+      {
+        "title": "End Today mode",
+        "text": "Removes temporary guests, clears the daily attendance layer, and restores the permanent master seating chart."
+      },
+      {
+        "title": "Named seating plans",
+        "text": "Saves a dated room and assignment version with a name, reason, and notes. Restore assignments only or restore the entire room."
+      },
+      {
+        "title": "Compare plans",
+        "text": "Shows how many students moved, were added, or were removed and whether the room layout changed."
+      }
     ],
-    "tips": ["Use Today mode for one-day changes. Use named plans for quarter changes, testing layouts, or arrangements you may need again."],
-    "examples": ["Mark two students absent, add a visiting student, generate a present-student chart, then end Today mode to return to the permanent plan."]
+    "tips": [
+      "Use Today mode for one-day changes. Use named plans for quarter changes, testing layouts, or arrangements you may need again."
+    ],
+    "examples": [
+      "Mark two students absent, add a visiting student, generate a present-student chart, then end Today mode to return to the permanent plan."
+    ]
   },
   {
     "id": "security",
@@ -316,7 +353,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "Presentation Mode PIN",
-        "text": "Protects exit from the locked Presentation workspace and can wrap the session encryption key while Presentation Mode is active. Presentation Mode always switches to Review, removes both side panels and editing controls, and blocks every Grid, Freeform, drag, keyboard, context-menu, and rotation mutation path."
+        "text": "Protects exit from the locked Presentation workspace and can wrap the session encryption key while Presentation Mode is active. Presentation Mode always switches to Review, removes both side panels and editing controls, and blocks room edits, keyboard changes and context menus."
       },
       {
         "title": "Auto-lock after inactive minutes",
@@ -405,51 +442,6 @@ const HELP_GUIDE_SECTIONS = [
     ],
     "examples": [
       "Collapse the Seating roster and Review status panels on load while leaving Class Setup fully available."
-    ]
-  },
-  {
-    "id": "guided-learning-help",
-    "category": "Help",
-    "title": "Quick Start, Guided Lessons, and Reference Help",
-    "keywords": "help guide lessons quick start practice class explain guide me progress resume tutorial onboarding freeform random seating candidates",
-    "intro": "Help is divided into a short Quick Start, focused guided lessons, saved progress, and a searchable reference guide. Users can learn without blocking ordinary work.",
-    "items": [
-      {
-        "title": "Quick Start",
-        "text": "An eight-step overview of the complete workflow from class setup through saving, printing, and sharing."
-      },
-      {
-        "title": "Explain mode",
-        "text": "Opens the correct workspace, highlights the relevant controls, and explains the task without requiring classroom-data changes."
-      },
-      {
-        "title": "Practice mode",
-        "text": "Creates a clearly labeled disposable practice class, waits for meaningful actions, and verifies each completed task."
-      },
-      {
-        "title": "Focused lessons",
-        "text": "Separate lessons teach rosters, Grid and Freeform rooms, manual and random seating, candidate generation, rules and zones, Today Mode, recovery, printing, and Google tools."
-      },
-      {
-        "title": "Guide me buttons",
-        "text": "Contextual buttons in difficult tools open the matching lesson without forcing users through unrelated material."
-      },
-      {
-        "title": "Resume and progress",
-        "text": "The browser remembers the current lesson, completed steps, and completed lessons. Progress can be reviewed or reset from Help."
-      },
-      {
-        "title": "Reference guide",
-        "text": "Search by feature, button, workflow, setting, or problem when a structured lesson is unnecessary."
-      }
-    ],
-    "tips": [
-      "Use Quick Start for orientation, Explain mode for a reminder, and Practice mode when learning a hands-on tool.",
-      "Practice classes are isolated from real classes and can be kept, restarted, or deleted when a lesson finishes."
-    ],
-    "examples": [
-      "Open Guide me beside Freeform tools to practice movement, resizing, click or drag rotation, grouping, locking, student placement, and Undo.",
-      "Open the Best-Fit Seating lesson to create rules, generate candidates, compare explanations, generate unique alternatives, and apply a plan."
     ]
   },
   {
@@ -619,109 +611,6 @@ const HELP_GUIDE_SECTIONS = [
     ]
   },
   {
-    "id": "layout",
-    "category": "Layout",
-    "title": "Room Layout Tools and Cell Types",
-    "keywords": "room layout rows columns click tool build resize all seats empty grid seat blocked teacher table door wall walkway window projector board carpet ada custom object",
-    "intro": "Room Layout defines the physical space that the seating generator uses.",
-    "items": [
-      {
-        "title": "Rows and Columns",
-        "text": "Set the grid size, then click Build/Resize Grid."
-      },
-      {
-        "title": "Click Tool",
-        "text": "Choose what type of cell to place when clicking cells."
-      },
-      {
-        "title": "All Seats",
-        "text": "Turns every cell into a seat."
-      },
-      {
-        "title": "Empty Grid",
-        "text": "Clears the grid to empty cells."
-      },
-      {
-        "title": "Right-click cell menu",
-        "text": "Quickly changes a cell type, including custom room objects."
-      },
-      {
-        "title": "Custom room objects",
-        "text": "Configured in Settings and available in the Click Tool and right-click menu."
-      }
-    ],
-    "tips": [
-      "Mark non-seat areas before generating so the app does not place students there.",
-      "Use custom objects for classroom-specific items such as sinks, counters, carts, shelves, or lab benches."
-    ],
-    "examples": [
-      "Create a 6 by 8 grid, mark doors and walkways, then convert usable spaces to seats."
-    ]
-  },
-  {
-    "id": "freeform-editing",
-    "category": "Layout",
-    "title": "Freeform Room Editing, Keyboard Controls, and Snapping",
-    "keywords": "freeform keyboard arrows shift alt option drag rotate clockwise counterclockwise free rotation snap magnetic guides align distribute marquee pan fit room fit selected presets inspector collision overlap group layer",
-    "intro": "Freeform Room is a visual editor for irregular rooms, pods, tables, pathways, and precisely positioned seats. Primary tools share the Layout Mode row; More tools opens over the canvas without taking workspace away.",
-    "items": [
-      { "title": "Move and select", "text": "Drag objects, shift-click to extend a selection, drag across blank canvas, or turn on Box Select to sweep across several seats and room objects." },
-      { "title": "Keyboard movement", "text": "Use Arrow keys to move selected objects by the grid step, Shift+Arrow for a larger step, and Alt/Option+Arrow for one-pixel movement." },
-      { "title": "Drag modifiers", "text": "Hold Shift while dragging to lock movement to one axis. Hold Alt/Option while dragging to temporarily bypass grid snapping." },
-      { "title": "Rotate objects", "text": "Use the top-left handle for counterclockwise rotation and the top-right handle for clockwise rotation. Click for a 15-degree step, drag either handle for free rotation, or hold Shift while dragging to snap the angle to 15-degree increments." },
-      { "title": "Snap and guides", "text": "Grid snap keeps coordinates consistent. Magnetic guides align edges and centers. Use Group to make selected seats and room objects move as one unit; Lock Group freezes the entire group until it is unlocked." },
-      { "title": "Fit, pan, and presets", "text": "Fit Room shows the whole canvas, Fit Selected centers the current selection, Pan moves the viewport, and Presets inserts reusable room groups." },
-      { "title": "More tools", "text": "Canvas size, zoom, movement rules, view controls, alignment, distribution, object dimensions, conversion, Room tools, and Audit room are available in the More tools overlay." }
-    ],
-    "tips": [
-      "Keep Snap to grid on for repeatable rows and columns; use Alt/Option only for an intentional fine adjustment.",
-      "Use Audit room after large edits to find overlaps, invalid assignments, or objects outside the canvas."
-    ],
-    "examples": [
-      "Insert a Four-seat pod preset, select the group, duplicate it, then align the duplicated pods into rows."
-    ]
-  },
-  {
-    "id": "selection-design",
-    "category": "Layout",
-    "title": "Multi-Cell Selection, Names Only, and Design Mode",
-    "keywords": "select cells multi select shift drag selection clear design mode size names only layout tools collapse",
-    "intro": "These tools make room editing faster and help you switch between detailed seating work and compact layout planning.",
-    "items": [
-      {
-        "title": "Select Cells",
-        "text": "Turns on multi-cell selection. Drag or shift-select cells, then apply changes to the selected group."
-      },
-      {
-        "title": "Clear Selection",
-        "text": "Clears selected cells."
-      },
-      {
-        "title": "Design Mode",
-        "text": "Shrinks the grid and shows simplified labels for faster room-design work."
-      },
-      {
-        "title": "Design size slider",
-        "text": "Changes design-mode cell size."
-      },
-      {
-        "title": "Names Only",
-        "text": "Simplifies seat display by hiding group decorations and extra visual markers."
-      },
-      {
-        "title": "Collapse Layout Tools",
-        "text": "Hides the layout toolbar to give the grid more space."
-      }
-    ],
-    "tips": [
-      "Use Select Cells to mark a whole walkway or zone at once.",
-      "Use Design Mode when building large rooms on smaller screens."
-    ],
-    "examples": [
-      "Select a block of seats, right-click one selected cell, then apply Window Side or a custom object to the group."
-    ]
-  },
-  {
     "id": "seating",
     "category": "Seating",
     "title": "Seating, Locking, Anchors, and Generation",
@@ -843,7 +732,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "Read-only classroom package",
-        "text": "Creates a faithful Grid or Freeform HTML view for a selected audience without the editable application. Enable password protection to encrypt the selected classroom data before sending the file."
+        "text": "Creates a classroom HTML view for a selected audience without the editable application. Enable password protection to encrypt the selected classroom data before sending the file."
       },
       {
         "title": "Editable Drive sharing",
@@ -859,55 +748,6 @@ const HELP_GUIDE_SECTIONS = [
     ],
     "examples": [
       "Substitute copy: Substitute print + first/last name + substitute notes + public notes."
-    ]
-  },
-  {
-    "id": "mobile",
-    "category": "Mobile",
-    "title": "Mobile and Touch Workflow",
-    "keywords": "mobile phone tablet navigation class setup room design seat students seating review save share carry workflow tap seat touch",
-    "intro": "On narrow screens, use the same five-stage workflow as desktop. Each stage exposes the panel needed for that task so controls are not stacked over the chart.",
-    "items": [
-      {
-        "title": "Five-stage navigation",
-        "text": "Move through Class Setup, Room Design, Seat Students, Review, and Save & Share. The visible panel changes with the selected stage."
-      },
-      {
-        "title": "Touch placement",
-        "text": "Open Seat Students, select a student or group, then tap a visible seat. Placement is kept beside the chart rather than on the roster-only screen."
-      },
-      {
-        "title": "Grid and Freeform are always visible",
-        "text": "In Room Design, use the persistent Grid and Freeform buttons above the canvas. The adjacent Grid options or Freeform options button opens the complete matching tool set in a full-height mobile sheet. Choose Canvas only to hide the surrounding interface and use the floating controls button to restore it."
-      },
-      {
-        "title": "More room actions",
-        "text": "Use More actions beside the room-type switch for templates, search, display options, and Freeform presets, audit, and advanced room tools."
-      },
-      {
-        "title": "Mobile action drawer",
-        "text": "Seat Students and Review provide compact action panels for placement, editing, rules, and chart actions without covering the room permanently."
-      },
-      {
-        "title": "Seat zoom and text size",
-        "text": "The room header keeps Seat zoom and Text size in two fitted rows. Seat zoom changes how large seats and room objects appear; Text size changes the labels inside them without altering saved room geometry."
-      },
-      {
-        "title": "Move around a large room",
-        "text": "Swipe the room in Seat Students and Review to reach content beyond the phone screen. In Room Design, turn on Pan room before dragging the viewport so the gesture moves the view instead of a seat or object. Turn Pan off again to edit."
-      },
-      {
-        "title": "Presentation Mode on mobile",
-        "text": "Pan room turns on automatically in mobile Presentation Mode. Zoom, Text size, and Pan remain available while editing and workflow controls stay locked."
-      }
-    ],
-    "tips": [
-      "Use the visible Grid or Freeform switch first, then open the matching options sheet. The red X returns directly to the canvas.",
-      "Use landscape orientation for detailed room layout edits when possible.",
-      "When a room is larger than the screen, use ordinary swipes in Seat Students or Review, or turn on Pan room while designing."
-    ],
-    "examples": [
-      "Open Seat Students, select an unassigned student, then tap the desired visible seat."
     ]
   },
   {
@@ -927,7 +767,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "Room and object editors",
-        "text": "Seat Editor, Room Templates, Freeform Workspace, Freeform Presets, and Freeform Audit control room geometry and objects. Preview and audit windows do not change the room; Apply, Restore, or object-edit actions do."
+        "text": "Room designer, Saved rooms, Room presets and Room audit control room geometry and objects. Preview and audit windows do not change the room; Apply, Restore, or object-edit actions do."
       },
       {
         "title": "Seating explanation and review windows",
@@ -1080,4 +920,3 @@ const HELP_GUIDE_SECTIONS = [
     ]
   }
 ];
-

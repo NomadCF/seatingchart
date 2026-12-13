@@ -552,7 +552,7 @@ const ClassSetupWorkspaceV54 = (() => {
       ].filter(Boolean);
       return `<article class="class-setup-requirement-card${count ? ' configured' : ''}">
             <div class="class-setup-requirement-main"><strong>${escapeHtml(studentDisplay(student))}</strong><span>${count ? labels.map(label => escapeHtml(label)).join(' · ') : 'No individual seating requirements configured.'}</span></div>
-            <div class="class-setup-requirement-meta"><span class="pill${count ? ' special' : ''}">${count} requirement${count === 1 ? '' : 's'}</span>${notes ? `<span class="pill">${notes} note categor${notes === 1 ? 'y' : 'ies'}</span>` : ''}<button type="button" class="secondary" data-edit-student-id="${escapeHtml(student.id)}">Edit student</button></div>
+            <div class="class-setup-requirement-meta"><span class="pill${count ? ' special' : ''}">${count} requirement${count === 1 ? '' : 's'}</span>${notes ? `<span class="pill">${notes} note categor${notes === 1 ? 'y' : 'ies'}</span>` : ''}<button type="button" class="secondary" data-needs-only data-edit-student-id="${escapeHtml(student.id)}">Edit needs</button></div>
           </article>`;
     }).join('');
   }

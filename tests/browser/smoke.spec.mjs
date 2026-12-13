@@ -25,7 +25,7 @@ test('the app and its change log show the packaged release', async ({ page }) =>
   const current = page.locator('#changeLogList .current-release');
   await expect(current).toHaveCount(1);
   await expect(current).toContainText(releaseVersion);
-  await expect(current).toContainText('Classroom edition');
+  await expect(current).toContainText('One classroom');
 });
 
 test('hosted PWA companion files are reachable', async ({ request }) => {
@@ -96,7 +96,7 @@ test('V6.8.1 grouped Freeform seating remains coherent across states and zoom', 
     };
     renderFreeformLayout();
   });
-  await expect(page.locator('#seatGrid')).toHaveAttribute('data-v681-grouped-visuals', '6.8.1');
+  await expect(page.locator('#seatGrid')).toHaveAttribute('data-v681-grouped-visuals', releaseVersion);
   await expect(page.locator('.v681-pod-halo')).toHaveCount(1);
   await expect(page.locator('.v681-pod-label')).toHaveText('Blue Pod');
   await expect(page.locator('.freeform-object.table.v681-table-surface')).toHaveCount(1);
@@ -155,7 +155,7 @@ test('V6.8.2 physical table pods keep furniture and seats interactive', async ({
     ]};
     renderAll();
   });
-  await expect(page.locator('#seatGrid')).toHaveAttribute('data-v682-physical-tables', '6.8.2');
+  await expect(page.locator('#seatGrid')).toHaveAttribute('data-v682-physical-tables', releaseVersion);
   await expect(page.locator('.freeform-object.table.v682-physical-table')).toHaveCount(1);
   await expect(page.locator('.freeform-object.seat.v682-physical-seat')).toHaveCount(4);
   await expect(page.locator('.v682-chair-cue')).toHaveCount(4);

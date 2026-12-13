@@ -19,7 +19,7 @@ const ProductExperience = (() => {
       label: 'Room Design',
       short: 'Room',
       title: 'Design the room',
-      description: 'Arrange seats and classroom features in Grid or Freeform.',
+      description: 'Arrange desks, tables and classroom features.',
       primary: { label: 'Open room tools', action: 'room-tools' },
       secondary: { label: 'Room audit', action: 'room-audit' }
     },
@@ -213,7 +213,7 @@ const ProductExperience = (() => {
     });
     const context = createElement('section', 'v4-workflow-context');
     context.id = 'v4WorkflowContext';
-    context.innerHTML = `<div class="v4-context-copy"><span id="v4ContextKicker">Step 01</span><h2 id="v4ContextTitle"></h2><p id="v4ContextDescription"></p></div><div class="v4-context-actions"><button id="openStudio" type="button">Room studio</button><button id="v4ContextSecondary" class="secondary" type="button"></button><button id="v4ContextPrimary" type="button"></button></div>`;
+    context.innerHTML = `<div class="v4-context-copy"><span id="v4ContextKicker">Step 01</span><h2 id="v4ContextTitle"></h2><p id="v4ContextDescription"></p></div><div class="v4-context-actions"><button id="openStudio" type="button">Arrange a draft</button><button id="v4ContextSecondary" class="secondary" type="button"></button><button id="v4ContextPrimary" type="button"></button></div>`;
     shell.append(nav, context);
     header.after(shell);
   }
@@ -276,30 +276,26 @@ const ProductExperience = (() => {
   function commandDefinitions() {
     const openFreeform = feature => {
       setWorkflow('room');
-      if (state.layoutMode === 'freeform') return feature.open();
-      const mode = document.getElementById('layoutModeSelect');
-      if (document.getElementById('layoutToolsPanel')?.classList.contains('collapsed')) document.getElementById('toggleLayoutToolsBtn')?.click();
-      mode?.focus();
-      setLiveStatusMessage('Select Freeform under Layout mode to use this tool.');
+      return feature.open();
     };
     const commands = [
-      ['Room studio', 'Drag furniture, arrange pods and divide the room into zones', 'room', () => RoomStudio.open(), 'room'],
+      ['Arrange a draft', 'Drag furniture, arrange pods and divide the room into zones', 'room', () => RoomStudio.open(), 'room'],
       ['Split student groups', 'Create subgroups by grade, rule or student need', 'setup', () => TeamBuilder.open(), 'setup'],
       ['Classroom Intelligence', 'Explore scenarios, repair conflicts and compare plans', 'review', () => {
         document.getElementById('openPlanningToolsBtn')?.click();
         document.querySelector('[data-intelligence-tab]')?.click();
       }, 'seating'],
       ['Planner Packs', 'Import or create reusable templates and presets', 'room', () => window.PlannerPacksV720.open(), 'room'],
-      ['Activity layouts', 'Freeform • Save different arrangements for the same room', 'room', () => openFreeform(window.ActivityLayoutsV701), 'room'],
-      ['Station rotations', 'Freeform • Teams, stations and round timers', 'room', () => openFreeform(window.StationRotationsV702), 'room'],
-      ['Testing mode', 'Freeform • Preview exam spacing', 'room', () => openFreeform(window.TestingModeV703), 'room'],
+      ['Activity layouts', 'Save different arrangements for the same room', 'room', () => openFreeform(window.ActivityLayoutsV701), 'room'],
+      ['Station rotations', 'Teams, stations and round timers', 'room', () => openFreeform(window.StationRotationsV702), 'room'],
+      ['Testing mode', 'Preview exam spacing', 'room', () => openFreeform(window.TestingModeV703), 'room'],
       ['Roster connections', 'OneRoster, Microsoft Education and SIS imports', 'setup', () => document.getElementById('openInteroperabilityV69MenuBtn')?.click(), 'setup'],
       ['Export chart or data', 'Image, CSV, blank room and support bundle', 'share', () => document.getElementById('openExportSupportBtn')?.click(), 'share'],
       ['Groups and rules', 'Keep students together or apart', 'setup', () => runAction('open-rules'), 'setup'],
       ['Room zones', 'Create named areas and seating preferences', 'setup', () => runAction('open-zones'), 'setup'],
 
       ['Go to Class Setup', 'Roster, students, rules, and zones', 'setup', () => setWorkflow('setup'), 'setup'],
-      ['Go to Room Design', 'Grid and Freeform layout tools', 'room', () => setWorkflow('room'), 'room'],
+      ['Go to Room Design', 'classroom layout tools', 'room', () => setWorkflow('room'), 'room'],
       ['Go to Seat Students', 'Manual placement and generated seating options', 'seating', () => setWorkflow('seating'), 'seating'],
       ['Go to Review', 'Rule report and assignment status', 'review', () => setWorkflow('review'), 'review'],
       ['Go to Save & Share', 'Backups, printing, and controlled exports', 'share', () => setWorkflow('share'), 'share'],
@@ -307,8 +303,8 @@ const ProductExperience = (() => {
       ['Add a student', 'Open the roster and focus the new-student form', 'setup', () => runAction('focus-add-student'), 'setup'],
       ['Import or reconcile roster', 'Load a CSV roster', 'setup', () => runAction('import-roster'), 'setup'],
       ['Open room tools', 'Groups, alignment, layers, history, and print pages', 'room', () => document.getElementById('openFreeformWorkspaceBtn')?.click(), 'room'],
-      ['Insert a Freeform preset', 'Pods, testing rows, lab stations, meeting areas, and accessible pathways', 'room', () => ClassroomWorkflowV53.openPresets(), 'room'],
-      ['Audit Freeform room', 'Find overlaps, invalid objects, and assignment problems', 'review', () => document.getElementById('openFreeformAuditBtn')?.click(), 'review'],
+      ['Insert a room preset', 'Pods, testing rows, lab stations, meeting areas, and accessible pathways', 'room', () => ClassroomWorkflowV53.openPresets(), 'room'],
+      ['Audit room', 'Find overlaps, invalid objects, and assignment problems', 'review', () => document.getElementById('openFreeformAuditBtn')?.click(), 'review'],
       ['Open Today mode', 'Attendance, temporary guests, notes, and present-student seating', 'seating', () => ClassroomWorkflowV53.openTodayMode(), 'seating'],
       ['Open named seating plans', 'Save, compare, and restore room or assignment versions', 'seating', () => ClassroomWorkflowV53.openSeatingPlans(), 'seating'],
       ['Search planner data', 'Find classes, students, rules, zones, templates, and saved plans', 'search', () => ClassroomWorkflowV53.openGlobalSearch()],
@@ -444,7 +440,6 @@ const ProductExperience = (() => {
       key = 'review';
     }
     if (activeWorkflow === 'room' && key !== 'room') {
-      if (uiState.gridResizeModeActive) cancelGridResizeMode({ announce: false });
       if (uiState.designMode) {
         uiState.designMode = false;
         hideDesignModeTooltip();
@@ -459,6 +454,8 @@ const ProductExperience = (() => {
       if (!options.silent) setLiveStatusMessage(`${WORKFLOWS[key].label} is hidden by your collaborator interface profile.`);
       key = fallback;
     }
+    if (!options.silent && (key==='room'||key==='seating') &&
+        window.Classroom?.navigate(key==='room'?'design':'chart')) return true;
     if (!['room', 'seating', 'review'].includes(key)) uiState.mobileRoomActionsOpen = false;
     if (key !== 'room') {
       uiState.mobileLayoutOptionsOpen = false;
@@ -552,23 +549,14 @@ const ProductExperience = (() => {
     let bar = document.getElementById('mobileRoomModeBar');
     if (!bar) {
       bar = createElement('section', 'mobile-room-mode-bar no-print', `
-        <div class="mobile-room-mode-copy"><div><span class="class-setup-eyebrow">Room type</span><strong id="mobileRoomModeTitle">Standard Grid</strong></div><button id="mobileCanvasFocusBtn" class="secondary mobile-canvas-focus-button" type="button" aria-pressed="false" title="Hide the mobile interface and give the classroom canvas the full screen">Canvas only</button></div>
-        <div class="mobile-room-mode-switch" role="group" aria-label="Choose room layout type">
-          <button id="mobileGridModeBtn" class="secondary" type="button" data-mobile-layout-mode="grid" aria-pressed="true">Grid</button>
-          <button id="mobileFreeformModeBtn" class="secondary" type="button" data-mobile-layout-mode="freeform" aria-pressed="false">Freeform</button>
-        </div>
+        <div class="mobile-room-mode-copy"><div><span class="class-setup-eyebrow">Classroom</span><strong id="mobileRoomModeTitle">Room design</strong></div><button id="mobileCanvasFocusBtn" class="secondary mobile-canvas-focus-button" type="button" aria-pressed="false" title="Hide the mobile interface and give the classroom canvas the full screen">Canvas only</button></div>
         <div class="mobile-room-mode-actions">
-          <button id="mobileLayoutOptionsBtn" type="button" aria-expanded="false" aria-controls="layoutToolsPanel">Grid options</button>
+          <button id="mobileLayoutOptionsBtn" type="button" aria-expanded="false" aria-controls="layoutToolsPanel">Room options</button>
           <button id="mobileMoreRoomActionsBtn" class="secondary" type="button" aria-expanded="false" aria-controls="mobileRoomActionsPanel">More actions</button>
         </div>`);
       bar.id = 'mobileRoomModeBar';
       center.insertBefore(bar, document.getElementById('layoutToolsPanel') || center.firstChild);
       bar.addEventListener('click', event => {
-        const modeButton = event.target.closest('[data-mobile-layout-mode]');
-        if (modeButton) {
-          switchLayoutMode(modeButton.dataset.mobileLayoutMode);
-          return;
-        }
         if (event.target.closest('#mobileLayoutOptionsBtn')) {
           setMobileLayoutOptionsOpen(!uiState.mobileLayoutOptionsOpen);
           return;
@@ -613,16 +601,7 @@ const ProductExperience = (() => {
     document.body.classList.toggle('mobile-layout-options-open', open);
     const backdrop = document.getElementById('mobileLayoutOptionsBackdrop');
     if (backdrop) backdrop.hidden = !open;
-    const mode = state.layoutMode === 'freeform' ? 'freeform' : 'grid';
-    const modeLabel = mode === 'freeform' ? 'Freeform Room' : 'Standard Grid';
-    const optionsLabel = mode === 'freeform' ? 'Freeform options' : 'Grid options';
-    const title = document.getElementById('mobileRoomModeTitle');
-    if (title) title.textContent = modeLabel;
-    document.querySelectorAll('[data-mobile-layout-mode]').forEach(button => {
-      const active = button.dataset.mobileLayoutMode === mode;
-      button.classList.toggle('active', active);
-      button.setAttribute('aria-pressed', active ? 'true' : 'false');
-    });
+    const optionsLabel = 'Room options';
     const optionsButton = document.getElementById('mobileLayoutOptionsBtn');
     if (optionsButton) {
       optionsButton.textContent = open ? `Close ${optionsLabel}` : optionsLabel;
@@ -645,7 +624,7 @@ const ProductExperience = (() => {
     syncMobileRoomActions();
     if (announce) {
       setLiveStatusMessage(uiState.mobileLayoutOptionsOpen
-        ? `${state.layoutMode === 'freeform' ? 'Freeform' : 'Grid'} layout options opened. Close the panel to return to the room.`
+        ? `Room options opened. Close the panel to return to the room.`
         : 'Layout options closed.');
     }
   }
@@ -929,7 +908,6 @@ const ProductExperience = (() => {
     const remembered = safeStorageGet('sessionStorage', 'seatingPlannerWorkflow') || '';
     setWorkflow(WORKFLOWS[remembered] ? remembered : 'setup', { silent: true });
     document.body.classList.toggle('v4-compact', window.innerWidth < 1120);
-    document.body.dataset.productExperience = '4.2';
   }
 
   function afterReady() {

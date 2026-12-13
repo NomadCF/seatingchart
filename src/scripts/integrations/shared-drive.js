@@ -4,7 +4,7 @@ const SharedDriveCollaborationV64 = (() => {
   let installed = false;
   let permissionRows = [];
 
-  const node = id => document.getElementById(id);
+  const node = el;
   const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   async function copyTextSafe(value) {
     const text = String(value || '');

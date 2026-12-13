@@ -296,7 +296,6 @@ const ProductionReadinessV50 = (() => {
     if (installed) return;
     installed = true;
     document.body.classList.add('product-v50');
-    document.body.dataset.productExperience = '5.0';
     installMaintenanceDom();
     buildUpdateBanner();
     updateAboutBuildInfo();

@@ -14,16 +14,32 @@ function rosterMatcher(query) {
 }
 
 const StudioModel = (() => {
-  const catalog = {
-    seat:['Desk',176,112], teacher:['Teacher desk',290,150], table:['Table',320,155],
-    station:['Station',240,160], lab:['Lab bench',340,145], carpet:['Rug',500,340],
-    shelf:['Bookcase',260,68], cabinet:['Cabinet',200,84], sink:['Sink',160,92],
-    board:['Board',420,42], door:['Door',160,160], window:['Window',265,32],
-    wall:['Partition',370,32], walkway:['Aisle',180,570], ada:['Access area',230,230],
-    projector:['Projector',94,74], blocked:['Blocked',180,120]
+  const catalog={
+    seat:['Student desk',188,130],table:['Table',460,218],round:['Round table',335,335],
+    teacher:['Teacher desk',340,172],teacherArea:['Teacher space',570,298],board:['Whiteboard',680,62],
+    wall:['Wall',420,42],door:['Door',184,184],window:['Window',335,35],
+    walkway:['Aisle',164,780],ada:['Access area',260,245],blocked:['No seating',240,190],
+    carpet:['Carpet',460,345],plant:['Plant',138,138],light:['Light',220,50],
+    shelf:['Bookcase',355,90],cabinet:['Cabinet',238,98],sink:['Sink',182,112],
+    station:['Activity station',294,202],lab:['Lab bench',440,160],projector:['Projector',113,93],
+    cushion:['Floor cushion',116,116],sofa:['Sofa',390,165]
   };
+  const paletteGroups={seating:['seat','table','round','teacher','teacherArea','board'],structure:['wall','door','window','walkway','ada','blocked'],furniture:['carpet','plant','light','shelf','sofa','cushion','cabinet','sink','station','lab','projector']};
+  function furnitureGroups(){
+    const groups=[
+      ['Classroom',paletteGroups.seating],['Walls & access',paletteGroups.structure],
+      ['Furniture & lighting',paletteGroups.furniture]
+    ];
+    if(state.customObjects?.length)groups.push(['Custom items',state.customObjects.map(item=>item.type)]);
+    return groups;
+  }
+  function furniture(kind){
+    if(Object.hasOwn(catalog,kind))return catalog[kind];
+    const custom=customObjectForType(kind);
+    return custom?[custom.label,180,112]:null;
+  }
   const patterns = {row:'Row',pairs:'Pairs',pod:'Table pod',arc:'Horseshoe',circle:'Circle',banks:'Split rows'};
-  const center = item => ({x:item.x + item.width/2,y:item.y + item.height/2});
+  const center = roomObjectCenter;
   function bounds(items) {
     const boxes = items.map(freeformObjectBounds);
     const left = Math.min(...boxes.map(b=>b.x)), top = Math.min(...boxes.map(b=>b.y));
@@ -131,11 +147,12 @@ const StudioModel = (() => {
     move(items,Math.max(minX,Math.min(0,maxX)),Math.max(minY,Math.min(0,maxY)));
     return true;
   }
-  function make(type,x,y,rotation=0) {
-    const [label,width,height] = catalog[type] || [objectLabel(type),180,112];
-    return {...normalizeFreeformObject({type,width,height,label:type==='seat'?'':label,rotation}),x:x-width/2,y:y-height/2};
+  function make(kind,x,y,rotation=0){
+    const [label,width,height]=furniture(kind) || [objectLabel(kind),180,112];
+    const o=normalizeFreeformObject({rotation,type:kind==='round'?'table':kind,width,height,shape:kind==='round'?'round':'rect',label:kind==='seat'?'':label});
+    o.x=x-width/2;o.y=y-height/2;
+    return o;
   }
-  // Build templates in local coordinates. Reflow reuses the actual seats, preserving IDs and rules.
   function pattern(kind,n,gap,existing=null) {
     if (!patterns[kind]) return [make(kind,0,0)];
     const seats = existing || Array.from({length:n},()=>make('seat',0,0));
@@ -155,7 +172,7 @@ const StudioModel = (() => {
         const radius = (Math.hypot(w,h)+gap)/(2*Math.sin(kind==='circle'?Math.PI/n:Math.PI*.68/(n-1)));
         x=radius*Math.sin(angle); y=radius*Math.cos(angle); rotation=-angle*180/Math.PI;
       } else if (kind==='pod') {
-        x=(i%half)*(w+gap); y=(i<half?-1:1)*(h/2+77.5+gap);
+        x=(i%half)*(w+gap); y=(i<half?-1:1)*(h/2+catalog.table[2]/2+gap);
         rotation=i<half?180:0;
       } else if (kind==='pairs') {
         x=(i%2)*(w+gap)+Math.floor(i/2)%cols*(2*w+gap*2+90);
@@ -183,13 +200,13 @@ const StudioModel = (() => {
       for(let j=i+1;j<obstacles.length && obstacles[j].b.x<b.x+b.width-.01;j++){
         const other=obstacles[j];
         if(other.b.y>=b.y+b.height || other.b.y+other.b.height<=b.y) continue;
-        if(item.tableRef===other.item.id||other.item.tableRef===item.id)continue;
+        if((item.tableRef||item.id)===(other.item.tableRef||other.item.id))continue;
         if(freeformRectOverlaps(item,other.item,{padding:0})){ids.add(item.id);ids.add(other.item.id);}
       }
     }
     return ids;
   }
-  return {catalog,patterns,pattern,center,bounds,turn,move,place,constrain,conflicts,units,expand,locked,pivot,projected,freePosition};
+  return {catalog,furniture,furnitureGroups,make,solid,patterns,pattern,center,bounds,turn,move,place,constrain,conflicts,units,expand,locked,pivot,projected,freePosition};
 })();
 
 function studioAccess(area) {

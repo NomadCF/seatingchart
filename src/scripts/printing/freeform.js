@@ -134,7 +134,7 @@ function buildFreeformPrintPages(options, spec, renderOptions = {}) {
       const title = printChartMetaLine(options) || 'Seating Chart';
       const tileText = rows * columns > 1 ? ` · Page ${row + 1}.${col + 1} of ${rows}.${columns}` : '';
       const cropText = roomBounds.cropped ? ` · cropped from ${Math.round(Number(canvas.width) || 1200)} × ${Math.round(Number(canvas.height) || 760)} px` : '';
-      const subtitle = `Freeform room ${Math.round(canvasWidth)} × ${Math.round(canvasHeight)} px${cropText}${tileText}`;
+      const subtitle = `room ${Math.round(canvasWidth)} × ${Math.round(canvasHeight)} px${cropText}${tileText}`;
       const page = createPrintVectorPage(spec, title, subtitle);
       const scale = fit
         ? Math.min(contentWidth / canvasWidth, contentHeight / canvasHeight)

@@ -37,66 +37,15 @@
             <span class="toolbar-subtitle">Rows, columns, click tool, and room objects</span>
           </div>
           <div class="mobile-layout-tools-header-actions">
-            <span id="mobileLayoutToolsModeSummary">Grid options</span>
+            <span id="mobileLayoutToolsModeSummary">Room options</span>
             <button id="closeMobileLayoutToolsBtn" class="danger mobile-layout-tools-close" type="button" aria-label="Close layout options" title="Close layout options">×</button>
           </div>
         </div>
         <div class="toolbar-body">
-          <div class="field grid-only-tool">
-            <label for="rowsInput">Rows</label>
-            <input id="rowsInput" type="number" min="1" max="30" value="5" />
-          </div>
-          <div class="field grid-only-tool">
-            <label for="colsInput">Columns</label>
-            <input id="colsInput" type="number" min="1" max="30" value="6" />
-          </div>
-          <div class="field layout-mode-field">
-            <label for="layoutModeSelect">Layout Mode</label>
-            <select id="layoutModeSelect" title="Switch between standard row/column grid layout and draggable freeform room layout.">
-              <option value="grid">Standard Grid</option>
-              <option value="freeform">Freeform Room</option>
-            </select>
-          </div>
-          <div class="field tool grid-only-tool">
-            <label for="layoutTool">Click Tool</label>
-            <select id="layoutTool">
-              <option value="seat">Seat</option>
-              <option value="empty">Empty</option>
-              <option value="blocked">Blocked</option>
-              <option value="teacher">Teacher Desk</option>
-              <option value="table">Table</option>
-              <option value="door">Door</option>
-              <option value="wall">Wall</option>
-              <option value="walkway">Walkway</option>
-              <option value="window">Window</option>
-              <option value="projector">Projector</option>
-              <option value="board">Board</option>
-              <option value="carpet">Carpet</option>
-              <option value="ada">ADA Space</option>
-            </select>
-          </div>
-          <div class="multi-select-controls grid-only-tool">
-            <button id="selectCellsBtn" class="secondary" type="button" aria-pressed="false">Select Cells</button>
-            <button id="clearCellSelectionBtn" class="secondary" type="button">Clear Selection</button>
-            <span id="selectedCellCount" class="pill selection-count">0 selected</span>
-            <button id="designModeBtn" class="secondary" type="button" aria-pressed="false">Design Mode</button>
-            <div id="designSizeControl" class="design-size-control" aria-label="Design mode seat size control">
-              <label for="designSizeSlider">Size</label>
-              <input id="designSizeSlider" type="range" min="20" max="72" step="2" value="28" />
-              <span id="designSizeValue" class="pill">28px</span>
-            </div>
-          </div>
-          <div class="grid-resize-actions grid-only-tool" role="group" aria-label="Grid build and resize controls">
-            <button type="button" id="buildGridBtn" class="secondary" aria-pressed="false" title="Enter grid resize mode, then apply the row and column values.">Build/Resize Grid</button>
-            <button type="button" id="cancelGridResizeBtn" class="ghost" hidden>Cancel</button>
-            <span id="gridResizeStatus" class="grid-resize-status" role="status" aria-live="polite">Current grid: 5 rows × 6 columns</span>
-          </div>
-          <button type="button" id="makeAllSeatsBtn" class="secondary grid-only-tool">All Seats</button>
-          <button type="button" id="emptyGridBtn" class="danger grid-only-tool">Empty Grid</button>
-          <div id="freeformTools" class="freeform-tools freeform-only-tool" aria-label="Freeform room layout tools">
+          <div id="freeformTools" class="freeform-tools freeform-only-tool" aria-label="Room tools">
             <div class="freeform-primary-bar">
-              <div class="freeform-status-block" title="Current Freeform selection">
-                <strong>Freeform</strong>
+              <div class="freeform-status-block" title="Current room selection">
+                <strong>Room</strong>
                 <span id="freeformSelectionStatus" class="muted">No object selected</span>
               </div>
 
@@ -140,7 +89,7 @@
                   <button id="toggleFreeformMarqueeBtn" class="secondary" type="button" aria-pressed="false" title="Drag a box across multiple seats and room objects">Box select</button>
                   <button id="toggleFreeformPanBtn" class="secondary" type="button" aria-pressed="false">Pan</button>
                   <button id="openFreeformPresetsBtn" class="secondary" type="button">Presets</button>
-                  <button id="clearFreeformRoomBtn" class="danger" type="button" title="Remove every Freeform seat and room object while keeping the roster and Standard Grid layout.">Clear room</button>
+                  <button id="clearFreeformRoomBtn" class="danger" type="button" title="Remove all seats and room objects while keeping the roster.">Clear room</button>
                 </div>
               </div>
 
@@ -204,13 +153,6 @@
                     </div>
                   </section>
 
-                  <section class="freeform-advanced-section freeform-layout-conversion" aria-label="Layout conversion">
-                    <strong>Conversion</strong>
-                    <div class="freeform-inline-group">
-                      <button id="convertGridToFreeformBtn" class="secondary" type="button">Convert grid</button>
-                      <button id="mapFreeformToGridBtn" class="secondary" type="button">Map to grid</button>
-                    </div>
-                  </section>
                 </div>
               </details>
 
@@ -223,7 +165,6 @@
             <div class="field small"><label for="generatorAttemptsInput">Attempts</label><input id="generatorAttemptsInput" type="number" min="20" max="1200" step="20" value="180" title="More attempts can improve seating options but take longer." /></div>
             <span class="muted">Generate and Randomize now compare seating options before changing the chart.</span>
           </div>
-          <div class="hint" style="max-width:720px;">Use this stage to build the room: choose Grid or Freeform, add seats and room objects, then use Box Select, Group, Lock Group, alignment, and audit tools to organize the layout. Student placement happens in <strong>Seat Students</strong>, where the chart and unassigned roster are visible together. Generate and Randomize preserve locked placements and use the actual Freeform seat positions.</div>
         </div>
       </div>
 

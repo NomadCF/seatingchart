@@ -14,13 +14,13 @@
     const titles={chart:count?'Choose a student, then a desk or table.':'Add your class, then assign seats or shuffle.',design:'Drag furniture into place. Select a piece to customize it.',students:'Manage your roster, grades and individual seating needs.',groups:'Organize students and define where they can sit.',shuffle:'Randomize seats, make groups or pick one name.',review:'Check placements against the class rules.',tools:'Find a task or browse by what you need to do.',share:'Choose what to include and who will see it.'};
     let commands='';
     if(start&&page==='chart')commands=btn('add','Add students','plus','primary');
-    else if(page==='chart')commands=btn('advanced-seating','Seat options','list')+ib('undo','undo','Undo',!uiState.undoStack.length)+ib('redo','redo','Redo',!uiState.redoStack.length)+ib('print','print','Print chart')+btn(count?'assign':'add',count?'Shuffle seats':'Add students',count?'shuffle':'plus','primary');
-    else if(page==='design')commands=btn('advanced-room','Room views','chart')+ib('undo','undo','Undo',!uiState.undoStack.length)+ib('redo','redo','Redo',!uiState.redoStack.length)+btn('templates','Layouts','logo')+btn('nav-chart','Done','check','primary');
+    else if(page==='chart')commands=btn('seatTools','Seat options','list')+ib('undo','undo','Undo',!uiState.undoStack.length)+ib('redo','redo','Redo',!uiState.redoStack.length)+ib('print','print','Print chart')+btn(count?'assign':'add',count?'Shuffle seats':'Add students',count?'shuffle':'plus','primary');
+    else if(page==='design')commands=btn('roomTools','Room tools','tools')+ib('undo','undo','Undo',!uiState.undoStack.length)+ib('redo','redo','Redo',!uiState.redoStack.length)+btn('templates','Layouts','logo')+btn('nav-chart','Done','check','primary');
     else if(page==='students')commands=btn('section-students','Roster tools','list')+btn('import','Import','share')+btn('add','Add students','plus','primary');
     else if(page==='groups')commands=btn('section-manager','Manage zones','move')+btn('section-requirements','Student needs','list')+btn('split','Split into groups','groups','primary');
     else if(page==='tools')commands=btn('global','Find planner data','search')+btn('commands','Commands','tools');
     else if(page==='review')commands=btn('intelligence','Planning tools','tools')+btn('advanced-review','Full report','review')+btn('generate','Compare plans','shuffle','primary');
-    return `<div class="cp-heading"><div><h1>${start&&page==='chart'?'Your classroom':pages[page]}</h1><p>${start&&page==='chart'?'Choose a starting layout. You can change every item.':titles[page]}</p></div><div class="cp-actions">${commands}</div></div>`;
+    return `<div class="cp-heading"><div><h1>${start&&page==='chart'?'Your classroom':pages[page]}</h1><p>${start&&page==='chart'?'Choose a starting layout. You can change every item.':titles[page]}</p></div><div class="cp-actions">${btn('guide','Guide me','book','cp-guide')}${commands}</div></div>`;
   }
   function nav(){
     const link=k=>btn('nav-'+k,pages[k],k,k===page?'current':'',(k===page?'aria-current="page" ':'')+(k==='tools'?'id="cpToolkit"':''));
@@ -41,7 +41,7 @@
       ${initial?'<button type="button" data-cp="sample"><div>'+F.plan(E.template('teams'),{prefix:'sample'})+'</div><strong>Try a sample class</strong><small>24 fictional students</small></button>':''}</div>`;
   }
   function dashboard(){
-    return `<div class="cp-panel cp-welcome"><div class="cp-between"><h2>Start with a room</h2>${btn('nav-shuffle','Just pick seats','shuffle')}</div>${layouts(!state.students.length)}<div class="cp-between"><span>Prefer a simple grid?</span>${btn('grid','Use 5 × 6 grid','logo')}</div></div>`;
+    return `<div class="cp-panel cp-welcome"><div class="cp-between"><h2>Start with a room</h2>${btn('nav-shuffle','Just pick seats','shuffle')}</div>${layouts(!state.students.length)}</div>`;
   }
   function stats(){
     const ss=seatList(),people=seatingStudents(),taken=new Set(ss.map(o=>o.assignedStudentId));
@@ -57,7 +57,7 @@
     const alerts=E.alerts(room);
     const table=page==='design'&&get(inspected);
     const count=table?.type==='table'&&selected.size===E.linked(room,table).length?E.title(table)+' · '+quantity(E.chairs(room,table).length,'chair'):selected.size+' selected';
-    const message=page==='design'?(armed?'Tap inside the room to place '+(armed==='set'?batch.length+' desks':E.catalog[armed][0]):hits.size?hits.size+' overlapping items':selected.size?count:'Select furniture or drag to move'):(chosen?'Placing '+studentDisplay(getStudent(chosen)||{}) : alerts.length?alerts.length+' seating alert'+(alerts.length===1?'':'s'):'Select a student or an occupied seat');
+    const message=page==='design'?(armed?'Tap inside the room to place '+(armed==='set'?batch.length+' desks':StudioModel.furniture(armed)?.[0]||"item"):hits.size?hits.size+' overlapping items':selected.size?count:'Select furniture or drag to move'):(chosen?'Placing '+studentDisplay(getStudent(chosen)||{}) : alerts.length?alerts.length+' seating alert'+(alerts.length===1?'':'s'):'Select a student or an occupied seat');
     return `<div class="cp-board cp-panel">
       <div class="cp-bar">${page==='design'?ib('multi','multi','Select multiple items')+ib('rotate','rotate','Rotate 15°',!selected.size)+ib('copy','copy','Duplicate',!selected.size)+ib('remove','trash','Remove',!selected.size)+ib('snap','logo','Snap to grid'):btn('nav-design','Edit room','design')+btn('names',showNames?'Names':'Numbers','eye')}
         <b></b>${ib('minus','minus','Zoom out',zoom<=1)}${btn('fit',Math.round(zoom*100)+'%',null,'cp-pct','title="Fit room"')}${ib('plus','plus','Zoom in',zoom>=4)}${ib('focus','fit',focus?'Restore panels':'Expand room')}

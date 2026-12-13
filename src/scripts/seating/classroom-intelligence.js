@@ -63,7 +63,7 @@ window.ClassroomIntelligenceV68 = (() => {
   });
 
   const scenario = () => SCENARIOS[activeScenario] || SCENARIOS.balanced;
-  const safeArray = value => Array.isArray(value) ? value : [];
+  const safeArray = asArray;
   const hardFindings = findings => safeArray(findings).filter(item => item?.severity === 'bad');
   const warningFindings = findings => safeArray(findings).filter(item => item?.severity !== 'bad');
 
@@ -72,16 +72,7 @@ window.ClassroomIntelligenceV68 = (() => {
     return safeArray(state?.students).filter(student => !student?.archived);
   }
 
-  function assignmentMap() {
-    const map = new Map();
-    Object.entries(state?.cells || {}).forEach(([key, cell]) => {
-      if (cell?.type === 'seat' && cell.assignedStudentId) map.set(String(cell.assignedStudentId), `grid:${key}`);
-    });
-    safeArray(state?.freeformLayout?.objects).forEach(object => {
-      if (object?.type === 'seat' && object.assignedStudentId) map.set(String(object.assignedStudentId), `freeform:${object.id}`);
-    });
-    return map;
-  }
+  const assignmentMap=()=>planAssignmentMap(state,true);
 
   function availableSeatCount() {
     if (state?.layoutMode === 'freeform') {

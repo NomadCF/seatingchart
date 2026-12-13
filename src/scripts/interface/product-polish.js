@@ -14,8 +14,6 @@ const ProductPolishV42 = (() => {
     if (installed) return;
     installed = true;
     document.body.classList.add('product-v42');
-    document.body.dataset.productExperience = '4.2';
-    document.body.dataset.workspaceExperience = '4.2';
     refineCopy();
   }
 

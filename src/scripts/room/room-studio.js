@@ -5,7 +5,7 @@ const RoomStudio = (() => {
   let seating,baseline,lastTap,modal,draft,origin,selection,history,future,gesture,conflicts,mode,armed,zoom;
   const $=id=>modal.querySelector('#rs'+id);
   const selected=()=>M.expand(draft,draft.objects.filter(o=>selection.has(o.id)),{tablesOnly:true,infer:true});
-  const desks=()=>draft.objects.filter(o=>o.type==='seat');
+  const desks=()=>ClassroomEngine.seats(draft);
   const locked=o=>o.locked || draft.groups.some(g=>g.id===o.groupId && g.locked);
   const say=message=>{ $('Message').textContent=message; };
   const snapshot=()=>({objects:deepClone(draft.objects),canvas:{...draft.canvas},groups:deepClone(draft.groups),zones:deepClone(draft.zones),ids:[...selection]});
@@ -14,10 +14,12 @@ const RoomStudio = (() => {
   const button=(name,label,tip='')=>`<button type="button" data-do="${name}" title="${tip||label}">${label}</button>`;
   const palette=(key,label)=>`<button type="button" data-kit="${escapeHtml(key)}" title="Drag or select ${escapeHtml(label)}">${StudioDrawing.icon(key)}<span>${escapeHtml(label)}</span></button>`;
   function markup(){
-    const tools=Object.entries(M.catalog).map(([key,[label]])=>palette(key,label)).join('');
+    const tools=M.furnitureGroups().map(([title,types])=>
+      '<h3>'+escapeHtml(title)+'</h3><div class="rs-palette">'+
+      types.map(key=>palette(key,M.furniture(key)[0])).join('')+'</div>').join('');
     const patterns=Object.entries(M.patterns).map(([key,label])=>palette(key,label)).join('');
     return `<div class="modal rs-shell">
-      <div class="rs-head"><div><strong id="rsTitle">Room studio</strong><small>Freeform draft</small></div>
+      <div class="rs-head"><div><strong id="rsTitle">Arrange a draft</strong><small>Apply to update your classroom</small></div>
         <span id="rsCount"></span><button type="button" id="rsCancel" data-dialog-close data-do="cancel">Cancel</button>
         <button type="button" class="rs-primary" data-do="apply">Apply room</button></div>
       <div class="rs-bar">${button('undo','↶ Undo')}${button('redo','↷ Redo')}${button('all','Select desks','Select all movable desks')}${button('multi','Multi-select','Tap several objects or hold Shift')}${button('box','Box select','Drag a rectangle around objects')}${button('turnLeft','↶ 15°','Rotate selection left')}${button('turnRight','↷ 15°','Rotate selection right')}${button('turn90','90°','Turn selection clockwise')}${button('copy','Duplicate')}${button('delete','Remove')}${button('clear','Deselect')}</div>
@@ -36,12 +38,12 @@ const RoomStudio = (() => {
         </section>
         <section id="rsbuild">
           <p>Drag a set onto the floor or tap it, then tap the room.</p>
-          <div class="rs-two"><label>Desks per set<input id="rsQty" type="number" min="2" max="36" value="4"></label>
+          <div class="rs-two"><label>Desks per set<input id="rsQty" type="number" min="1" max="36" value="4"></label>
           <label>Facing<select id="rsAngle"><option value="0">↑ North</option><option value="90">→ East</option><option value="180">↓ South</option><option value="270">← West</option><option value="45">↗ 45°</option><option value="-45">↖ −45°</option></select></label></div>
           <label>Spacing<select id="rsGap"><option value="16">Close</option><option value="36" selected>Standard</option><option value="90">Wide</option></select></label>
           ${button('pods','Arrange class in table pods','Use existing unlocked desks, up to 8 per pod')}
           <h3>Desk arrangements</h3><div class="rs-palette">${patterns}</div>
-          <h3>Furniture &amp; fixtures</h3><div class="rs-palette">${tools}</div>
+          ${tools}
         </section>
         <section id="rsedit">
           <h3 id="rsSelection">Selection</h3><p>Move a selection together. Double-click an object to select just that piece.</p>
@@ -75,50 +77,8 @@ const RoomStudio = (() => {
   }
 
   function open(startTab){
-    if(modal || !studioAccess('room') || uiState.gridResizeModeActive){
-      setLiveStatusMessage('Finish resizing the grid and check room editing access before opening Room studio.');return;
-    }
-    const layout=normalizeFreeformLayout(state.freeformLayout);
-    if(state.layoutMode==='grid'){
-      const grid=createFreeformObjectsFromGrid();
-      if(!layout.initialized) layout.objects=grid;
-      else {
-        const links=new Map(grid.map(o=>[o.cellKey,o]));
-        const matched=new Set();
-        for(const item of layout.objects){
-          if(item.type!=='seat') continue;
-          const cell=links.get(item.cellKey);
-          if(cell?.type==='seat'){
-            // While Grid is active its links, including explicitly cleared seats,
-            // take precedence over the saved Freeform arrangement.
-            if(matched.has(item.cellKey)){
-              item.cellKey='';
-              continue;
-            }
-            item.assignedStudentId=cell.assignedStudentId;
-            item.locked=cell.manual||(!item.manual&&item.locked);
-            item.manual=cell.manual;
-            item.zoneIds=[...cell.zoneIds];
-            item.anchorGroupIds=[...cell.anchorGroupIds];
-            matched.add(item.cellKey);
-          }
-        }
-        const existing=new Set(layout.objects.map(item=>item.cellKey));
-        const omitted=new Set(layout.omittedGridKeys);
-        for(const item of grid) if(item.type==='seat'&&!matched.has(item.cellKey)&&
-          (item.assignedStudentId||(!existing.has(item.cellKey)&&!omitted.has(item.cellKey)))){
-          if(layout.objects.some(o=>o.id===item.id)) item.id=uid('freeform-object');
-          layout.objects.push(item);
-        }
-      }
-    }
-    for(const o of layout.objects) if(o.type==='seat'&&!o.assignedStudentId){
-      const cell=freeformSeatFallbackCell(o);
-      if(cell?.assignedStudentId && !layout.objects.some(other=>other.assignedStudentId===cell.assignedStudentId)){
-        o.assignedStudentId=cell.assignedStudentId;o.manual=cell.manual;
-      }
-    }
-    draft={objects:layout.objects,canvas:layout.canvas,groups:layout.groups,physicalRoom:layout.physicalRoom,zones:deepClone(state.zones)};
+    if(modal || !studioAccess('room')) return;
+    draft=ClassroomEngine.fresh();
     baseline=new Map(desks().map(o=>[o.id,{id:o.assignedStudentId,key:o.cellKey,manual:o.manual}]));
     origin=signature();history=[];future=[];selection=new Set();mode='move';zoom=1;
     modal=document.createElement('div');
@@ -143,7 +103,7 @@ const RoomStudio = (() => {
     seating=createStudioSeating({root:modal,draft,change,draw,say,locked});
     modal.querySelector('[data-tab=seat]').disabled=$('Names').disabled;
     tab('build');render();
-    say(state.layoutMode==='grid'?'Apply to open this draft in Freeform. Cancel keeps the grid.':'Drag to move. Shift-click to select more.');
+    say('Drag to move. Shift-click to select more. Apply saves the draft to your room.');
     if(startTab==='seat')tab('seat');
     DialogManager.synchronize();
   }
@@ -229,7 +189,16 @@ const RoomStudio = (() => {
   }
   function add(kind,point){
     change(()=>{
-      const qty=Math.round(clampNumber(Number($('Qty').value)||4,2,36));
+      const qty=Math.round(clampNumber(Number($('Qty').value)||4,1,36));
+      if(M.furniture(kind)){
+        try {
+          if((kind==='table'||kind==='round')&&qty>16)return 'Use up to 16 places per table.';
+          const item=ClassroomEngine.add(draft,kind,point.x,point.y,qty,Number($('Angle').value));
+          selection=new Set(ClassroomEngine.linked(draft,item).map(o=>o.id));
+        } catch(error){return error.message;}
+        return;
+      }
+      if(qty<2)return 'Choose at least two desks for an arrangement.';
       if(kind==='pod'&&qty>16)return 'Use up to 16 desks per table. Add another pod for a larger class.';
       const items=M.pattern(kind,qty,Number($('Gap').value));
       if(items.length>1) group(items,M.patterns[kind]);
@@ -538,12 +507,13 @@ const RoomStudio = (() => {
       groups:draft.groups.filter(g=>draft.objects.some(o=>o.groupId===g.id))});
     const linked=desks().map(o=>o.cellKey).filter(Boolean);
     const keys=new Set(linked);
-    if(keys.size!==linked.length)return say('Two desks link to one grid cell. Check the grid before applying.');
+    if(keys.size!==linked.length)return say('Two desks share a seat reference. Check the desks before applying.');
     next.omittedGridKeys=[...new Set([...next.omittedGridKeys,...Array.from(baseline.values(),s=>s.key)])].filter(key=>key&&!keys.has(key));
-    const firstDesign=state.layoutMode==='grid' || !state.freeformLayout?.initialized;
+    const firstDesign=state.freeformLayout.pendingLayout || !state.freeformLayout.initialized;
+    next.pendingLayout=false;
     if(firstDesign)next.canvas.roomArt=true;
     const destination=seating.active()?'seating':'room';
-    pushUndoSnapshot('Before room studio');
+    pushUndoSnapshot('Before applying room draft');
     state.layoutMode='freeform';state.freeformLayout=next;state.zones=draft.zones;
     for(const o of next.objects){
       const cell=state.cells[o.cellKey];

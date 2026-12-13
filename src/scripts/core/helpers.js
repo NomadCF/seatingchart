@@ -12,4 +12,45 @@ const GROUP_COLORS = ['#2f6fed', '#e11d48', '#16a34a', '#f59e0b', '#7c3aed', '#0
 const THEME_OPTIONS = ['default'];
 const defaultGroupColor = (index = 0) => GROUP_COLORS[Math.abs(index) % GROUP_COLORS.length];
 const safeColor = (value, fallback = '#2f6fed') => /^#[0-9a-fA-F]{6}$/.test(String(value || '')) ? String(value) : fallback;
-const clampNumber = (value, min, max) => { const numeric = Number(value); return Math.max(min, Math.min(max, Number.isFinite(numeric) ? numeric : min)); };
+const finiteNumber = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
+const clampNumber = (value, min, max, fallback = min) => Math.max(min, Math.min(max, finiteNumber(value, fallback)));
+const asArray = value => Array.isArray(value) ? value : [];
+const isoTimestamp = () => new Date().toISOString();
+const showPlannerDialog = id => el(id)?.classList.add('show');
+const hidePlannerDialog = id => el(id)?.classList.remove('show');
+const currentRoomLayout = () => state.freeformLayout && typeof state.freeformLayout === 'object' ? state.freeformLayout : null;
+const roomObjectCenter = object => ({
+  x:finiteNumber(object?.x) + finiteNumber(object?.width,1) / 2,
+  y:finiteNumber(object?.y) + finiteNumber(object?.height,1) / 2
+});
+
+function onNextFrame(callback) {
+  let frame = 0;
+  return () => {
+    if (!frame) frame = requestAnimationFrame(() => { frame = 0; callback(); });
+  };
+}
+
+// A room may also carry a cell mirror for older saves. Resolve each student once.
+function planAssignmentMap(plan, useKeys=false) {
+  const result=new Map();
+  for(const [key,cell] of Object.entries(plan?.cells || {})){
+    if(cell?.assignedStudentId && (!useKeys || cell.type==='seat'))
+      result.set(String(cell.assignedStudentId),useKeys?'grid:'+key:'Desk '+key);
+  }
+  if(plan?.layoutMode!=='grid'){
+    for(const item of asArray(plan?.freeformLayout?.objects)){
+      if(item.type==='seat' && item.assignedStudentId)
+        result.set(String(item.assignedStudentId),useKeys?'freeform:'+item.id:'Seat '+item.id);
+    }
+  }
+  return result;
+}
+
+function onClassChange(refresh, beforeChange) {
+  document.addEventListener('change',event=>{
+    if(!event.target?.matches?.('#cpClass,#classSelect,[data-class-id]'))return;
+    beforeChange?.();
+    setTimeout(refresh,0);
+  },true);
+}

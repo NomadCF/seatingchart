@@ -1,7 +1,7 @@
 window.TestingModeV703 = (() => {
   'use strict';
 
-  const VERSION = '7.0.3';
+  const VERSION = APP_REVISION;
   const STORE_VERSION = 1;
   const STYLE_ID = 'testingModeV703Styles';
   const MODAL_ID = 'testingModeV703Modal';
@@ -32,25 +32,16 @@ window.TestingModeV703 = (() => {
     const objects = room.objects.map(o=>proposed.get(o.id)||o);
     return `<figure class="daily-map"><figcaption>Proposed seating</figcaption>${ClassroomFloor.plan({...room,objects},{prefix:'dailyTest',people:activeStudents()})}</figure>`;
   }
-  let observer = null;
-  let observedCanvas = null;
   let refreshFrame = 0;
 
-  const list = value => Array.isArray(value) ? value : [];
-  const number = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
-  const clamp = (value, min, max, fallback = min) => Math.max(min, Math.min(max, number(value, fallback)));
-  const clone = value => {
-    if (typeof deepClone === 'function') return deepClone(value);
-    return JSON.parse(JSON.stringify(value ?? null));
-  };
-  const esc = value => typeof escapeHtml === 'function'
-    ? escapeHtml(String(value ?? ''))
-    : String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
-  const nowIso = () => new Date().toISOString();
+  const list = asArray;
+  const number = finiteNumber;
+  const clamp = clampNumber;
+  const clone = deepClone;
+  const esc = escapeHtml;
+  const nowIso = isoTimestamp;
 
-  function activeLayout() {
-    return state?.freeformLayout && typeof state.freeformLayout === 'object' ? state.freeformLayout : null;
-  }
+  const activeLayout = currentRoomLayout;
 
   function activeStudents() {
     try {
@@ -65,12 +56,7 @@ window.TestingModeV703 = (() => {
     return list(state?.students).find(student => String(student?.id || '') === String(id || '')) || null;
   }
 
-  function studentLabel(student) {
-    try { if (typeof studentDisplay === 'function') return studentDisplay(student); } catch (_) { /* fallback below */ }
-    const first = String(student?.nickName || student?.firstName || '').trim();
-    const last = String(student?.lastName || '').trim();
-    return [first, last].filter(Boolean).join(' ') || String(student?.id || 'Student');
-  }
+  const studentLabel = studentDisplay;
 
   function normalizeConfig(value = {}, layout = activeLayout()) {
     const room = window.ClassroomDigitalTwinV700?.physicalRoom?.(layout) || { enabled:false, unit:'ft' };
@@ -544,7 +530,7 @@ window.TestingModeV703 = (() => {
     preview = analyze(configInput);
     previewSource = preview ? sourceKey() : "";
     if (!preview) {
-      announce('Testing Mode is available for Freeform rooms.');
+      announce('Testing Mode is available for classrooms.');
       return null;
     }
     const store = ensureStore();
@@ -739,21 +725,13 @@ window.TestingModeV703 = (() => {
     return modal;
   }
 
-  function openById(id) {
-    const node = document.getElementById(id);
-    if (!node) return;
-    node.classList.add('show');
-  }
+  const openById = showPlannerDialog;
 
-  function closeById(id) {
-    const node = document.getElementById(id);
-    if (!node) return;
-    node.classList.remove('show');
-  }
+  const closeById = hidePlannerDialog;
 
   function openModal() {
     if (state?.layoutMode !== 'freeform') {
-      announce('Testing Mode is available for Freeform rooms.');
+      announce('Testing Mode is available for classrooms.');
       return;
     }
     ensureModal();
@@ -763,7 +741,7 @@ window.TestingModeV703 = (() => {
     document.getElementById(MODAL_ID).querySelector('.modal-body').scrollTop = 0;
   }
 
-  function closeModal() { closeById(MODAL_ID); }
+  const closeModal = hidePlannerDialog.bind(null,MODAL_ID);
 
   function renderModal(keepInputs = false) {
     if (preview && previewSource !== sourceKey()) invalidatePreview();
@@ -853,44 +831,16 @@ window.TestingModeV703 = (() => {
     });
   }
 
-  function observeCanvas() {
-    const canvas = document.getElementById('seatGrid');
-    if (!canvas) { setTimeout(observeCanvas, 250); return; }
-    if (observer && observedCanvas === canvas) return;
-    observer?.disconnect();
-    observedCanvas = canvas;
-    observer = new MutationObserver(mutations => { if (roomContentsChanged(mutations)) refreshUi(); });
-    observer.observe(canvas, { childList:true, subtree:false });
-  }
-
   function installEvents() {
-    document.addEventListener('change', event => {
-      const target = event.target instanceof Element ? event.target : null;
-      if (target?.matches?.('#classSelect,#layoutModeSelect,[data-class-id]')) {
-        preview = null;
-        clearPreviewOverlays();
-        setTimeout(refreshUi, 0);
-      }
-    }, true);
+    onClassChange(refreshUi,()=>{
+      preview=null;
+      clearPreviewOverlays();
+    });
   }
 
-  function install() {
-    installStyles();
-    ensureModal();
-    installToolbar();
-    observeCanvas();
-    installEvents();
-  }
-
-  function afterReady() {
-    ensureStore();
-    installToolbar();
-    observeCanvas();
-    refreshUi();
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install, { once:true });
-  else install();
+  const {install,afterReady}=createRoomTool({
+    installStyles, ensureModal, installToolbar, installEvents, ensureStore, refreshUi
+  });
 
   return Object.freeze({
     version:VERSION,

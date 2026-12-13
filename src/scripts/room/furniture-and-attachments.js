@@ -21,7 +21,7 @@
   function placeObject(type,point){
     guard();
     const o=E.add(room,type,point.x,point.y);
-    select(o);saveEdit('Place '+E.catalog[type][0]);
+    select(o);saveEdit('Place '+StudioModel.furniture(type)[0]);
   }
   function updateObject(){
     const o=get(inspected),items=current();locked(items);

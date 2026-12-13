@@ -12,15 +12,11 @@ function setSideTab(tabName) {
 }
 
 function renderAll() {
+  upgradeLegacyRoom();
   if (state.layoutMode === 'freeform') restoreFreeformGeometryFromCache({ seedIfEmpty: true });
   const freeformRenderSnapshot = state.layoutMode === 'freeform' ? captureFreeformObjectStateSnapshot() : null;
   cleanupInvalidAssignmentsAndAnchors();
   if (freeformRenderSnapshot) restoreFreeformObjectStateSnapshot(freeformRenderSnapshot, { includeAssignments: true });
-  const rowsInput = el('rowsInput');
-  const colsInput = el('colsInput');
-  if (!uiState.gridResizeModeActive && document.activeElement !== rowsInput) rowsInput.value = state.rows;
-  if (!uiState.gridResizeModeActive && document.activeElement !== colsInput) colsInput.value = state.cols;
-  syncGridResizeControls();
   syncFreeformControlsFromState();
   renderClassManager();
   renderGroupMemberPicker();

@@ -463,7 +463,6 @@ const WorkspaceLayoutV41 = (() => {
     installEvents();
     installObserver();
     applyLayoutState();
-    document.body.dataset.workspaceExperience = '4.1';
   }
 
   function afterReady() {

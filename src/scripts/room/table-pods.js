@@ -1,12 +1,11 @@
 window.PhysicalTablePodsV682 = (() => {
   'use strict';
 
-  const VERSION = '6.8.2';
+  const VERSION = APP_REVISION;
   const STYLE_ID = 'physicalTablePodsV682Styles';
   let observer = null;
-  let frame = 0;
 
-  const list = value => Array.isArray(value) ? value : [];
+  const list = asArray;
   const bounds = object => ({
     left: Number(object?.x) || 0,
     top: Number(object?.y) || 0,
@@ -114,10 +113,7 @@ window.PhysicalTablePodsV682 = (() => {
     return true;
   }
 
-  function schedule() {
-    if (frame) return;
-    frame = requestAnimationFrame(() => { frame = 0; enhance(); });
-  }
+  const schedule = onNextFrame(enhance);
 
   function installStyles() {
     if (document.getElementById(STYLE_ID)) return;

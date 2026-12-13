@@ -83,8 +83,8 @@ function resetInMemoryAppToFactory() {
   state.rows = 5;
   state.cols = 6;
   state.cells = {};
-  state.layoutMode = 'grid';
-  state.freeformLayout = null;
+  state.layoutMode = 'freeform';
+  state.freeformLayout = {pendingLayout:true};
   state.customObjects = [];
   state.zones = [];
   state.chartMeta = {};

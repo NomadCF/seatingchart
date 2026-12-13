@@ -68,7 +68,7 @@ test('V7.0.0 renders scaled grid, rulers, object dimensions and physical distanc
   expect(metrics.canvas.height).toBe(1600);
   expect(metrics.distance).toBeGreaterThan(10);
   expect(metrics.desk.width).toBeGreaterThan(4);
-  await expect(page.locator('#seatGrid')).toHaveAttribute('data-v700-digital-twin', '7.0.0');
+  await expect(page.locator('#seatGrid')).toHaveAttribute('data-v700-digital-twin', releaseVersion);
   await expect(page.locator('#seatGrid > .v700-room-grid')).toHaveCount(1);
   await expect(page.locator('#seatGrid > .v700-rulers')).toHaveCount(1);
   await expect(page.locator('.freeform-object[data-object-id="desk-a"] .v700-object-measure')).toHaveCount(1);

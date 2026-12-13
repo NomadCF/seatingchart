@@ -41,11 +41,9 @@ const ProductRepairV43 = (() => {
     if (installed) return;
     installed = true;
     document.body.classList.add('product-v43');
-    document.body.dataset.productExperience = '4.3';
-    document.body.dataset.workspaceExperience = '4.3';
     ensureOnboardingShell();
   }
-  function afterReady() {}
+  const afterReady = updateThemeChoices;
   return Object.freeze({ install, afterReady, openGettingStarted, closeGettingStarted, updateThemeChoices });
 })();
 

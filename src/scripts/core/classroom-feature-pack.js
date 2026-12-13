@@ -26,7 +26,9 @@ window.ClassroomFeaturePackV66 = (() => {
 
   function afterReady() {
     modules().forEach(module => module.afterReady?.());
-    document.body.dataset.featurePack = APP_REVISION;
+    Object.assign(document.body.dataset, {
+      featurePack:APP_REVISION, productExperience:APP_REVISION, workspaceExperience:APP_REVISION
+    });
   }
 
   return Object.freeze({ install, afterReady });

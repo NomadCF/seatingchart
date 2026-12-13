@@ -115,13 +115,13 @@ const PlannerWorkspace = (() => {
       </div>
       <div class="studio-links"><h3 class="studio-subtitle">Customize your plan</h3>
         <button type="button" class="secondary" id="studioTeams">Split into groups</button>
-        <button type="button" id="studioDesign">Room studio ${icon('arrow')}</button>
+        <button type="button" id="studioDesign">Room designer ${icon('arrow')}</button>
       </div>
       <div class="studio-tools">${actions.map(([symbol,name,detail,target]) =>
         `<button type="button" data-studio-section="${target}"><i>${icon(symbol)}</i><span><b>${name}</b><small>${detail}</small></span>${icon('chevron')}</button>`).join('')}
       </div>`;
     panel.querySelector('#studioTeams').onclick = TeamBuilder.open;
-    panel.querySelector('#studioDesign').onclick = RoomStudio.open;
+    panel.querySelector('#studioDesign').onclick = () => ProductExperience.setWorkflow('room');
     panel.querySelector('#studioRoom').onclick = () => navigate('room');
     panel.querySelector('#studioNext').onclick = () => {
       const target = recommendation(snapshot())[3];
@@ -145,7 +145,7 @@ const PlannerWorkspace = (() => {
     const fields = {
       studioTitle: title, studioHint: hint, studioNext: action,
       studioStep: 'Plan progress · ' + data.percent + '%',
-      studioRoomType: data.freeform ? 'Freeform seating' : state.rows + ' × ' + state.cols + ' grid',
+      studioRoomType: 'Current classroom',
       studioCapacity: data.seatCount + (data.seatCount === 1 ? ' seat  ·  ' : ' seats  ·  ') + data.placedCount + ' seated',
       v4SetupStudents: data.studentCount, v4SetupSeats: data.seatCount, v4SetupRules: data.rules, v4SetupZones: data.zoneCount
     };

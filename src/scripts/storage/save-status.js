@@ -3,6 +3,9 @@ function updateSaveSetupDismissed(value) {
 }
 
 function openSaveSetupModal() {
+  const reminder = el('saveReminderToggle');
+  reminder.checked = saveReminderEnabled();
+  reminder.onchange = () => setSaveReminder(reminder.checked);
   updatePageSettingsForm();
   updateGoogleDriveStatus();
   renderSaveHealthPanel();

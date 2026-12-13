@@ -280,7 +280,6 @@ const InterfaceSystemV51 = (() => {
     if (installed) return;
     installed = true;
     document.body.classList.add('interface-v51');
-    document.body.dataset.productExperience = '5.1';
     addMenuScrim();
     enhanceMoreMenu();
     enhanceClassMenu();

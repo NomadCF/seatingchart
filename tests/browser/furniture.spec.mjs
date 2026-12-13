@@ -114,7 +114,10 @@ test('designer attaches, turns and detaches an item without disturbing the stude
   await action(p,'confirmLink');
   await expect(p.locator('.cp-attached')).toHaveCount(1);
   const before=await snapshot(p);
-  await p.fill('#cpDegrees','90');await action(p,'update');
+  await p.fill('#cpDegrees','90');
+  await p.evaluate(()=>{renderAll();return new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())));});
+  await expect(p.locator('#cpDegrees')).toHaveValue('90');
+  await action(p,'update');
   rigid(before,await snapshot(p),90);
   await p.locator('.cp-attached button').click();
   const detached=await snapshot(p);
@@ -137,8 +140,8 @@ test('search and task shortcuts keep the same live class and navigation',async({
   await nav(p,'tools');
   await action(p,'filterTools-2');
   await expect(p.locator('#cpToolList .cp-directory')).toHaveCount(1);
-  await action(p,'advanced-room');
-  await expect(p.locator('#cpDetailTitle')).toHaveText('Room views');
+  await p.click('#cpToolList [data-cp=nav-design]');
+  await expect(p.locator('#classroom .cp-heading h1')).toHaveText('Room designer');
   await nav(p,'students');
   await action(p,'section-students');
   await p.locator('#cpReturn').click();
@@ -169,7 +172,7 @@ test('drag a table by an accessory, then rotate the set in Room Studio',async({p
   await p.locator('#roomStudio [data-do=apply]').click();
   await expect(p.locator('#roomStudio')).toHaveCount(0);
   rigid(moved,await snapshot(p),90);
-  await expect(p.locator('#cpDetailTitle')).toHaveText('Room views');
+  await expect(p.locator('.cp-main h1')).toHaveText('Room designer');
 });
 
 test('activity presets keep an attached plant in place relative to its table',async({page:p})=>{

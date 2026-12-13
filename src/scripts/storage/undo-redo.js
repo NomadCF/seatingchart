@@ -85,7 +85,7 @@ function installHistoryCapture() {
   if (document.body.dataset.historyCaptureInstalled === 'true') return;
   document.body.dataset.historyCaptureInstalled = 'true';
   const clickSelector = [
-    '#clearStudentsBtn','#addGroupBtn','#clearGroupsBtn','#buildGridBtn','#makeAllSeatsBtn','#emptyGridBtn',
+    '#clearStudentsBtn','#addGroupBtn','#clearGroupsBtn',
     '#generateBtn','#randomizeAllBtn','#clearAssignmentsBtn','#clearAnchorsBtn','#saveClassNameBtn','#duplicateClassBtn','#deleteClassBtn',
     '#seatEditAssignStudentBtn','#seatEditClearStudentBtn','#seatEditLockBtn','#seatEditAddGroupBtn','#seatEditClearGroupsBtn','#seatEditApplyTypeBtn',
     '#saveStudentEditBtn','#settingsSampleBtn','#saveZoneFromSelectionBtn','#applyZoneToSelectionBtn','#clearZonesFromSelectionBtn',

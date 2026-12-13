@@ -66,6 +66,8 @@ const ClassroomFloor=(()=>{
       case 'wall':return rect(0,0,w,h,4,'#536779','#334957',2)+rect(0,0,w,h*.73,4,'#c0cccf','#728796',3);
       case 'shelf':return wood(w,h,8)+repeat(Math.floor((w-22)/18),i=>rect(12+i*18,10+(i%4)*3,16,h-20-(i%4)*3,2,['#406682','#9ac0be','#e6a873','#a86653','#e5d9ad','#759d9d'][i%6],'#805736',1));
       case 'cabinet':return wood(w,h,9)+path('M'+cx+' 0v'+h,'#946440')+[-1,1].map(i=>rect(cx+20*i-4,h*.38,8,h*.28,3,'#696967')).join('');
+      case 'lab':return scaled(440,160,rect(0,0,440,160,12,'#395569','#1e3947',4)+rect(22,24,120,108,18,'#b9cdd4','#778d9c',4)+dot(82,78,10,'#537581')+at(292,48,-6,book));
+      case 'station':return scaled(294,202,rect(0,0,294,202,16,'#337876','#175555',4)+at(33,38,-7,book)+repeat(3,i=>dot(213,48+i*52,18,['#efb983','#96d9cf','#d4e8fc'][i])));
       case 'sink':return rect(0,0,w,h,7,'#d8dde0','#81919c',3)+rect(13,14,w-26,h-25,22,url('white'),'#81919c',3)+dot(cx,cy,9,'#8295a8')+rect(cx-6,0,12,34,3,'#9bafbf','#597181');
       case 'ada':case 'walkway':return `<g stroke-dasharray="14 12">${rect(0,0,w,h,13,type==='ada'?'#679fce50':'#ffffff59','#5a91b2',3)}</g>`;
       case 'blocked':return rect(0,0,w,h,10,'#e5c4ae','#aa684b',3)+path('M9 9L'+(w-9)+' '+(h-9)+'M'+(w-9)+' 9L9 '+(h-9),'#a4775d',5);
@@ -138,5 +140,5 @@ const ClassroomFloor=(()=>{
     const html=`<svg class="cf-floor" aria-label="Classroom floor plan" viewBox="-36 -36 ${w+72} ${h+72}" xmlns="http://www.w3.org/2000/svg">${defs}${room}${places}${marker}</svg>`;
     return opt.prefix?html.replaceAll('id="cf','id="'+opt.prefix+'cf').replaceAll('url(#cf','url(#'+opt.prefix+'cf'):html;
   }
-  return {plan,miniature,defs,symbol};
+  return {plan,miniature,defs,symbol,rect};
 })();

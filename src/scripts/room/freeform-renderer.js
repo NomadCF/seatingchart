@@ -196,7 +196,7 @@ function renderFreeformLayout() {
       setLiveStatusMessage('Drop students directly onto an existing freeform seat. Blank canvas drops do not create seats; use Add Object > Seat when you need another seat.');
     }
   };
-  el('printStats').textContent = `${printChartMetaLine() || activeClassName()} · Freeform layout · ${state.students.length} students · ${seatCount} seats · ${assignedIds.size} assigned`;
+  el('printStats').textContent = `${printChartMetaLine() || activeClassName()} · Classroom · ${state.students.length} students · ${seatCount} seats · ${assignedIds.size} assigned`;
   syncSeatDisplayControls();
   updateFreeformSelectionVisuals();
   document.querySelectorAll('.freeform-object[data-object-id]').forEach(node => node.classList.toggle('keyboard-freeform-selected', uiState.freeformSelectedObjectIds?.has(node.dataset.objectId)));

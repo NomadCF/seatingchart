@@ -31,7 +31,7 @@
       const notes=[r.ada?'Accessible':'',r.surface==='high'?'High top':r.surface==='standard'?'Standard':'',r.front!=='none'?'Front':'',r.aisle?'Aisle':'',r.nearTeacher?'Near teacher':'',r.side!=='none'?r.side:'',r.awayDoor?'Away from door':'',r.awayWindow?'Away from window':'',r.preferredZoneIds.length||r.excludedZoneIds.length?'Zones':'',r.minDistanceStudentIds.length?'Spacing':''].filter(Boolean);
       return `<tr><td><div class="cp-person"><i>${esc((s.firstName[0]||'')+(s.lastName[0]||'')||'•')}</i><div><strong>${esc(studentDisplay(s))}</strong>${/^student-[a-f0-9-]{32,}$/i.test(s.id)?'':'<small>'+esc(s.id)+'</small>'}</div></div></td><td>${esc(s.grade||'—')}</td>
         <td>${a?esc((E.tableOf(room,a)?.label||a.label||'Desk')+' · #'+(seats.indexOf(a)+1)):(s.archived?'Archived':'Unseated')}</td>
-        <td class="${notes.length?'':'cp-noNeeds'}">${esc(notes.join(' · ')||'—')}</td><td>${btn('edit-'+i,'Edit','design')}</td></tr>`;
+        <td class="${notes.length?'':'cp-noNeeds'}">${esc(notes.join(' · ')||'—')}</td><td><div class="cp-actions">${btn('needs-'+i,'Needs')}${btn('edit-'+i,'Edit')}</div></td></tr>`;
     }).join('')||'<tr><td colspan="5">No students to display.</td></tr>';
   }
   function students(){

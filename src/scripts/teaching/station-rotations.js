@@ -1,7 +1,7 @@
 window.StationRotationsV702 = (() => {
   'use strict';
 
-  const VERSION = '7.0.2';
+  const VERSION = APP_REVISION;
   const STORE_VERSION = 1;
   const STYLE_ID = 'stationRotationsV702Styles';
   const MODAL_ID = 'stationRotationsV702Modal';
@@ -12,31 +12,22 @@ window.StationRotationsV702 = (() => {
   const DEFAULT_DURATION = 12;
   const DEFAULT_TRANSITION = 2;
 
-  let observer = null;
-  let observedCanvas = null;
   let refreshFrame = 0;
   let timerHandle = 0;
   let lastTickKey = '';
 
-  const list = value => Array.isArray(value) ? value : [];
-  const number = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
-  const clamp = (value, min, max, fallback = min) => Math.max(min, Math.min(max, number(value, fallback)));
-  const nowIso = () => new Date().toISOString();
-  const clone = value => {
-    if (typeof deepClone === 'function') return deepClone(value);
-    return JSON.parse(JSON.stringify(value ?? null));
-  };
-  const esc = value => typeof escapeHtml === 'function'
-    ? escapeHtml(String(value ?? ''))
-    : String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
+  const list = asArray;
+  const number = finiteNumber;
+  const clamp = clampNumber;
+  const nowIso = isoTimestamp;
+  const clone = deepClone;
+  const esc = escapeHtml;
   const makeId = prefix => {
     try { if (typeof uid === 'function') return uid(prefix); } catch (_) { /* fallback below */ }
     return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
   };
 
-  function activeLayout() {
-    return state?.freeformLayout && typeof state.freeformLayout === 'object' ? state.freeformLayout : null;
-  }
+  const activeLayout = currentRoomLayout;
 
   function activeStudents() {
     try {
@@ -45,12 +36,7 @@ window.StationRotationsV702 = (() => {
     return list(state?.students).filter(student => !student?.archived);
   }
 
-  function studentLabel(student) {
-    try { if (typeof studentDisplay === 'function') return studentDisplay(student); } catch (_) { /* fallback below */ }
-    const first = String(student?.nickName || student?.firstName || '').trim();
-    const last = String(student?.lastName || '').trim();
-    return [first, last].filter(Boolean).join(' ') || String(student?.id || 'Student');
-  }
+  const studentLabel = studentDisplay;
 
   function activityLayoutId() {
     try {
@@ -61,14 +47,7 @@ window.StationRotationsV702 = (() => {
     }
   }
 
-  function activityLayoutName(id) {
-    try {
-      const store = window.ActivityLayoutsV701?.ensureStore?.({ reconcileActive:false });
-      return String(store?.layouts?.find(entry => String(entry.id) === String(id || ''))?.name || '');
-    } catch (_) {
-      return '';
-    }
-  }
+  const activityLayoutName = savedActivityName;
 
   function stationCandidates(layout = activeLayout()) {
     return list(layout?.objects)
@@ -708,21 +687,13 @@ window.StationRotationsV702 = (() => {
     return modal;
   }
 
-  function openById(id) {
-    const node = document.getElementById(id);
-    if (!node) return;
-    node.classList.add('show');
-  }
+  const openById = showPlannerDialog;
 
-  function closeById(id) {
-    const node = document.getElementById(id);
-    if (!node) return;
-    node.classList.remove('show');
-  }
+  const closeById = hidePlannerDialog;
 
   function openModal() {
     if (state?.layoutMode !== 'freeform') {
-      announce('Station rotations are available for Freeform rooms.');
+      announce('Station rotations are available for classrooms.');
       return;
     }
     const modal = ensureModal();
@@ -739,7 +710,7 @@ window.StationRotationsV702 = (() => {
     document.getElementById(MODAL_ID).querySelector('.modal-body').scrollTop = 0;
   }
 
-  function closeModal() { closeById(MODAL_ID); }
+  const closeModal = hidePlannerDialog.bind(null,MODAL_ID);
 
   function renderModal() {
     const modal = ensureModal();
@@ -813,21 +784,8 @@ window.StationRotationsV702 = (() => {
     });
   }
 
-  function observeCanvas() {
-    const canvas = document.getElementById('seatGrid');
-    if (!canvas) { setTimeout(observeCanvas, 250); return; }
-    if (observer && observedCanvas === canvas) return;
-    observer?.disconnect();
-    observedCanvas = canvas;
-    observer = new MutationObserver(mutations => { if (roomContentsChanged(mutations)) refreshUi(); });
-    observer.observe(canvas, { childList:true, subtree:false });
-  }
-
   function installEvents() {
-    document.addEventListener('change', event => {
-      const target = event.target instanceof Element ? event.target : null;
-      if (target?.matches?.('#classSelect,#layoutModeSelect,[data-class-id]')) setTimeout(refreshUi, 0);
-    }, true);
+    onClassChange(refreshUi);
     window.addEventListener('resize', renderCanvasOverlays, { passive:true });
     window.addEventListener('beforeunload', () => {
       const store = ensureStore();
@@ -836,23 +794,9 @@ window.StationRotationsV702 = (() => {
     if (!timerHandle) timerHandle = window.setInterval(tick, 1000);
   }
 
-  function install() {
-    installStyles();
-    ensureModal();
-    installToolbar();
-    observeCanvas();
-    installEvents();
-  }
-
-  function afterReady() {
-    ensureStore();
-    installToolbar();
-    observeCanvas();
-    refreshUi();
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install, { once:true });
-  else install();
+  const {install,afterReady}=createRoomTool({
+    installStyles, ensureModal, installToolbar, installEvents, ensureStore, refreshUi
+  });
 
   return Object.freeze({
     version:VERSION,

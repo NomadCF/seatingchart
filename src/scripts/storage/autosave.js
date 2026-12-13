@@ -68,7 +68,19 @@ function markDurableSavePromptShown(count, now = Date.now()) {
   });
 }
 
+const SAVE_REMINDER_KEY = 'classroom-seating-planner-hide-save-reminder';
+function saveReminderEnabled() {
+  return safeStorageGet('localStorage', SAVE_REMINDER_KEY) !== 'true';
+}
+
+function setSaveReminder(enabled) {
+  if (enabled) safeStorageRemove('localStorage', SAVE_REMINDER_KEY);
+  else safeStorageSet('localStorage', SAVE_REMINDER_KEY, 'true');
+  if (el('saveReminderToggle')) el('saveReminderToggle').checked = saveReminderEnabled();
+}
+
 function maybePromptDurableSaveAfterLocalChanges() {
+  if (!saveReminderEnabled() || document.querySelector('.modal-backdrop.show, #guidedLessonOverlay[aria-hidden="false"]')) return;
   if (uiState.linkedSaveHandle || (pageSettings().preferredStorage === 'googleDrive' && googleDriveStorageConnected()) || appIsEmbeddedFrame()) return;
   if (uiState.durableSavePromptActive) return;
   const confirmModal = el('confirmModal');
@@ -87,6 +99,7 @@ function maybePromptDurableSaveAfterLocalChanges() {
     if (proceed) await chooseLinkedSaveFile();
   }, {
     title: 'Create a Safer Save File?',
+    onDontRemind: () => setSaveReminder(false),
     confirmText: 'Choose Save File',
     cancelText: 'Keep Browser Save',
     onCancel: () => { uiState.durableSavePromptActive = false; }

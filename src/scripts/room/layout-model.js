@@ -104,6 +104,7 @@ function normalizeFreeformLayout(layout) {
   const hasObjectCollection = Array.isArray(source.objects);
   const objects = hasObjectCollection ? source.objects.map(normalizeFreeformObject) : [];
   return {
+    pendingLayout: source.pendingLayout === true,
     initialized: source.initialized === true || objects.length > 0,
     omittedGridKeys: Array.isArray(source.omittedGridKeys) ? source.omittedGridKeys.slice(0,900).map(String) : [],
     physicalRoom: normalizePhysicalRoomRecord(source.physicalRoom),

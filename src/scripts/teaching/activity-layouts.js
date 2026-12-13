@@ -1,7 +1,7 @@
 window.ActivityLayoutsV701 = (() => {
   'use strict';
 
-  const VERSION = '7.0.1';
+  const VERSION = APP_REVISION;
   const STORE_VERSION = 1;
   const STYLE_ID = 'activityLayoutsV701Styles';
   const MODAL_ID = 'activityLayoutsV701Modal';
@@ -21,29 +21,20 @@ window.ActivityLayoutsV701 = (() => {
     Object.freeze({ id:'testing', name:'Testing', short:'Testing', description:'Increase separation and stagger rows for a testing-oriented arrangement.' })
   ]);
 
-  let canvasObserver = null;
   let refreshFrame = 0;
-  let lastLayoutRef = null;
 
-  const list = value => Array.isArray(value) ? value : [];
-  const number = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
-  const clamp = (value, min, max, fallback = min) => Math.max(min, Math.min(max, number(value, fallback)));
-  const clone = value => {
-    if (typeof deepClone === 'function') return deepClone(value);
-    return JSON.parse(JSON.stringify(value ?? null));
-  };
-  const esc = value => typeof escapeHtml === 'function'
-    ? escapeHtml(String(value ?? ''))
-    : String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
+  const list = asArray;
+  const number = finiteNumber;
+  const clamp = clampNumber;
+  const clone = deepClone;
+  const esc = escapeHtml;
   const makeId = prefix => {
     try { if (typeof uid === 'function') return uid(prefix); } catch (_) { /* use fallback */ }
     return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
   };
-  const nowIso = () => new Date().toISOString();
+  const nowIso = isoTimestamp;
 
-  function activeLayout() {
-    return state?.freeformLayout && typeof state.freeformLayout === 'object' ? state.freeformLayout : null;
-  }
+  const activeLayout = currentRoomLayout;
 
   function presetById(id) {
     return PRESETS.find(item => item.id === String(id || '')) || PRESETS[0];
@@ -116,7 +107,7 @@ window.ActivityLayoutsV701 = (() => {
     const rawLayouts = Array.isArray(source.layouts) ? source.layouts.slice(0, 60) : [];
     const layouts = rawLayouts.map((item, index) => normalizeEntry(item, index, index === 0 ? fallback : null));
     if (!layouts.length) {
-      layouts.push(normalizeEntry({ name:'Current Classroom', preset:'custom', description:'Original Freeform room arrangement.' }, 0, fallback));
+      layouts.push(normalizeEntry({ name:'Current Classroom', preset:'custom', description:'Original room arrangement.' }, 0, fallback));
     }
     const seen = new Set();
     layouts.forEach((entry, index) => {
@@ -531,9 +522,7 @@ window.ActivityLayoutsV701 = (() => {
     return true;
   }
 
-  function objectCenter(object) {
-    return { x:number(object?.x) + number(object?.width, 1) / 2, y:number(object?.y) + number(object?.height, 1) / 2 };
-  }
+  const objectCenter = roomObjectCenter;
 
   function geometryChanged(a, b) {
     if (!a || !b) return true;
@@ -713,21 +702,13 @@ window.ActivityLayoutsV701 = (() => {
     return modal;
   }
 
-  function openById(id) {
-    const node = document.getElementById(id);
-    if (!node) return;
-    node.classList.add('show');
-  }
+  const openById = showPlannerDialog;
 
-  function closeById(id) {
-    const node = document.getElementById(id);
-    if (!node) return;
-    node.classList.remove('show');
-  }
+  const closeById = hidePlannerDialog;
 
   function openModal() {
     if (state?.layoutMode !== 'freeform') {
-      announce('Activity layouts are available for Freeform rooms.');
+      announce('Activity layouts are available for classrooms.');
       return;
     }
     saveActive({ persist:false });
@@ -739,7 +720,7 @@ window.ActivityLayoutsV701 = (() => {
     document.getElementById(MODAL_ID).querySelector('.modal-body').scrollTop = 0;
   }
 
-  function closeModal() { closeById(MODAL_ID); }
+  const closeModal = hidePlannerDialog.bind(null,MODAL_ID);
   function closeCompareModal() { closeById(COMPARE_MODAL_ID); }
 
   function openComparison(leftId, rightId) {
@@ -877,42 +858,15 @@ window.ActivityLayoutsV701 = (() => {
     });
   }
 
-  function observeCanvas() {
-    const canvas = document.getElementById('seatGrid');
-    if (!canvas) { setTimeout(observeCanvas, 250); return; }
-    if (canvasObserver && lastLayoutRef === canvas) return;
-    canvasObserver?.disconnect();
-    lastLayoutRef = canvas;
-    canvasObserver = new MutationObserver(mutations => { if (roomContentsChanged(mutations)) refreshUi(); });
-    canvasObserver.observe(canvas, { childList:true, subtree:false });
-  }
-
   function installEvents() {
-    document.addEventListener('change', event => {
-      const target = event.target instanceof Element ? event.target : null;
-      if (target?.matches?.('#classSelect,#layoutModeSelect,[data-class-id]')) setTimeout(refreshUi, 0);
-    }, true);
+    onClassChange(refreshUi);
     window.addEventListener('beforeunload', () => saveActive({ persist:false }));
     window.addEventListener('resize', refreshUi, { passive:true });
   }
 
-  function install() {
-    installStyles();
-    ensureModals();
-    installToolbar();
-    observeCanvas();
-    installEvents();
-  }
-
-  function afterReady() {
-    ensureStore({ reconcileActive:true });
-    installToolbar();
-    observeCanvas();
-    refreshUi();
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', install, { once:true });
-  else install();
+  const {install,afterReady}=createRoomTool({
+    installStyles, ensureModal:ensureModals, installToolbar, installEvents, ensureStore, refreshUi
+  });
 
   return Object.freeze({
     version:VERSION,

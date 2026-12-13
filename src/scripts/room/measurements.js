@@ -11,7 +11,7 @@ function roomContentsChanged(mutations) {
 window.ClassroomDigitalTwinV700 = (() => {
   'use strict';
 
-  const VERSION = '7.0.0';
+  const VERSION = APP_REVISION;
   const STYLE_ID = 'classroomDigitalTwinV700Styles';
   const MODAL_ID = 'digitalTwinV700Modal';
   const MAX_BACKGROUND_BYTES = 4 * 1024 * 1024;
@@ -52,19 +52,14 @@ window.ClassroomDigitalTwinV700 = (() => {
   ]);
 
   let observer = null;
-  let frame = 0;
   let measureState = { active:false, firstId:'', secondId:'' };
 
-  const list = value => Array.isArray(value) ? value : [];
-  const number = (value, fallback = 0) => Number.isFinite(Number(value)) ? Number(value) : fallback;
-  const clamp = (value, min, max, fallback = min) => Math.max(min, Math.min(max, number(value, fallback)));
-  const esc = value => typeof escapeHtml === 'function'
-    ? escapeHtml(String(value ?? ''))
-    : String(value ?? '').replace(/[&<>"']/g, char => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[char]);
+  const list = asArray;
+  const number = finiteNumber;
+  const clamp = clampNumber;
+  const esc = escapeHtml;
 
-  function activeLayout() {
-    return state?.freeformLayout && typeof state.freeformLayout === 'object' ? state.freeformLayout : null;
-  }
+  const activeLayout = currentRoomLayout;
 
   function physicalRoom(layout = activeLayout()) {
     const source = layout?.physicalRoom && typeof layout.physicalRoom === 'object' ? layout.physicalRoom : {};
@@ -329,9 +324,7 @@ window.ClassroomDigitalTwinV700 = (() => {
     });
   }
 
-  function objectCenter(object) {
-    return { x:number(object?.x) + number(object?.width, 1) / 2, y:number(object?.y) + number(object?.height, 1) / 2 };
-  }
+  const objectCenter = roomObjectCenter;
 
   function addMeasurementLine(canvas, metrics) {
     if (!measureState.firstId || !measureState.secondId) return;
@@ -382,10 +375,7 @@ window.ClassroomDigitalTwinV700 = (() => {
     return true;
   }
 
-  function scheduleEnhance() {
-    if (frame) return;
-    frame = requestAnimationFrame(() => { frame = 0; enhance(); });
-  }
+  const scheduleEnhance = onNextFrame(enhance);
 
   function startMeasureMode() {
     const room = ensureRoom();
@@ -435,7 +425,7 @@ window.ClassroomDigitalTwinV700 = (() => {
 
   function quickAdd(type) {
     if (state?.layoutMode !== 'freeform') {
-      setStatus('Switch Room Design to Freeform before adding physical room objects.');
+      setStatus('Open Room designer to add objects.');
       return;
     }
     try {
@@ -506,22 +496,12 @@ window.ClassroomDigitalTwinV700 = (() => {
   }
 
   function openModal() {
-    if (state?.layoutMode !== 'freeform') {
-      try {
-        if (el('layoutModeSelect')) el('layoutModeSelect').value = 'freeform';
-        switchLayoutMode?.('freeform');
-      } catch (_) { /* user can still inspect settings */ }
-    }
     const modal = ensureModal();
     renderModal();
     modal.classList.add('show');
   }
 
-  function closeModal() {
-    const modal = document.getElementById(MODAL_ID);
-    if (!modal) return;
-    modal.classList.remove('show');
-  }
+  const closeModal = hidePlannerDialog.bind(null,MODAL_ID);
 
   function renderModal() {
     const modal = ensureModal();

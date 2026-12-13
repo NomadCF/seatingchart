@@ -47,7 +47,7 @@ function renderRoomTemplateList() {
   }
   list.innerHTML = items.map(item => `
         <div class="settings-list-row">
-          <div class="settings-list-main"><strong>${escapeHtml(item.name)}</strong><div class="muted">${item.layoutMode === 'freeform' ? 'Freeform room' : `${item.rows} rows x ${item.cols} columns`}</div></div>
+          <div class="settings-list-main"><strong>${escapeHtml(item.name)}</strong><div class="muted">${item.layoutMode === 'freeform' ? 'room' : `${item.rows} rows x ${item.cols} columns`}</div></div>
           <div class="button-row"><button class="tiny secondary" data-apply-room-template="${escapeHtml(item.id)}" type="button">Apply</button><button class="tiny danger icon-button" data-delete-room-template="${escapeHtml(item.id)}" type="button" aria-label="Delete room template" title="Delete this room template">🗑</button></div>
         </div>
       `).join('');

@@ -80,7 +80,7 @@ function evaluateCurrentRuleViolations(options = {}) {
   const seats = options.seats ?? currentRuleSeatDescriptors();
   const seatByKey = new Map(seats.map(seat => [String(seat.key), seat]));
   const seatsByStudent = new Map(seats.filter(seat => seat.assignedStudentId).map(seat => [String(seat.assignedStudentId), seat]));
-  const label = student => student ? studentDisplay(student) : 'Unknown student';
+  const label = studentDisplay;
   const seatLabel = seat => seat?.label || (seat ? `Seat ${seat.row},${seat.col}` : 'Unassigned');
   const add = (id, severity, message, studentIds = [], category = 'rule') => {
     const key = String(id || message);

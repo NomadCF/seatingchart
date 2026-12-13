@@ -103,7 +103,7 @@ test('V7.2 Planner Packs module and public format are present', async ({ page })
     schemaVersion:window.PlannerPacksV720?.schemaVersion,
     builtins:window.PlannerPacksV720?.builtinPacks?.().length
   }));
-  expect(result).toEqual({ version:'7.2.0', format:'classroom-seating-planner-pack-v1', schemaVersion:1, builtins:1 });
+  expect(result).toEqual({ version:releaseVersion, format:'classroom-seating-planner-pack-v1', schemaVersion:1, builtins:1 });
 });
 
 test('V7.2 pack builder strips roster links, assignments, notes, and images by default', async ({ page }) => {

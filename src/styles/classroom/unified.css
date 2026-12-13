@@ -1,0 +1,41 @@
+/* Shared controls for the classroom and its dialogs. */
+#confirmReminderRow[hidden] {display:none!important}
+#confirmReminderRow:not([hidden]) { display:flex; align-items:center; gap:9px; margin:16px 0; cursor:pointer; }
+#confirmReminderRow input { width:auto; }
+#studentEditModal.needs-only .modal-body > :not(.student-requirements-card,.button-row) { display:none; }
+#studentEditModal.needs-only .modal { max-width:720px; }
+#studentEditModal.needs-only .student-requirements-card { margin:0; }
+#studentEditModal.needs-only .button-row { position:sticky; bottom:0; padding:10px 0; background:var(--panel,white); z-index:1; }
+#classroom .cp-student-row { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px; align-items:stretch; }
+#classroom #cpList button.cp-needs { display:flex; align-items:center; justify-content:center; color:var(--cp-accent,#155e75); font-size:12px; padding-inline:7px; }
+@media(max-width:600px) {
+  #studentEditModal.needs-only :is(.requirements-grid,.row) { display:grid; grid-template-columns:1fr; }
+}
+
+#classroom .cp-heading .cp-guide { color:#153c60; }
+#cpPopover:has(.cp-menu-tools) .cp-dialog { max-width:min(830px,94vw); width:100%; }
+#cpPopover .cp-menu-tools .cp-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(218px,100%),1fr)); gap:10px; margin-top:12px; }
+#cpPopover .cp-menu-tools .cp-tile { display:flex; align-items:flex-start; text-align:left; padding:14px; height:100%; gap:10px; }
+#cpPopover .cp-menu-tools .cp-tile strong { display:block; margin-bottom:4px; }
+#cpPopover .cp-menu-tools .cp-tile small { white-space:normal; line-height:1.45; display:block; font-weight:450; }
+#cpPopover .cp-menu-tools .cp-icon { width:20px; flex-shrink:0; }
+body.cp-detail .v4-workflow-shell {display:none!important}
+#cpDetailGuide { flex-shrink:0; }
+@media(max-width:600px) {
+  #classroom .cp-heading .cp-actions { gap:5px; }
+  #classroom .cp-heading .cp-guide { padding:8px; }
+  #classroom .cp-heading .cp-guide svg { display:none; }
+}
+
+#guidedLessonSpotlight { pointer-events:none; transition:none; box-sizing:border-box; }
+#guidedLessonPopover { box-sizing:border-box; font:inherit; width:min(400px,calc(100vw - 20px)); }
+#guidedLessonPopover .guided-learning-actions { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0 0; padding:0; }
+#guidedLessonPopover .guided-learning-actions > div { display:flex; gap:5px; flex:0 0 auto; }
+#guidedLessonPopover .guided-learning-actions button { font-size:13px; width:auto; min-height:36px; padding:7px 10px; }
+#guidedLessonPopover [hidden] {display:none!important}
+#guidedLessonPopover .guided-learning-shortcuts {margin:0; font-size:12px;}
+@media(max-width:650px){
+  #guidedLessonPopover .guided-learning-shortcuts{display:none}
+  #guidedLessonPopover .guided-learning-actions button { padding-inline:7px; }
+  #guidedLessonPopover .guided-learning-actions-right { margin-left:auto; }
+}

@@ -92,15 +92,6 @@ function updateCellSelectionVisuals() {
       cellEl.classList.toggle('multi-selected', uiState.selectedCellKeys.has(cellEl.dataset.cellKey));
     });
   }
-  const count = uiState.selectedCellKeys.size;
-  const countEl = el('selectedCellCount');
-  if (countEl) countEl.textContent = `${count} selected`;
-  const modeBtn = el('selectCellsBtn');
-  if (modeBtn) {
-    modeBtn.classList.toggle('active', uiState.selectionMode);
-    modeBtn.setAttribute('aria-pressed', uiState.selectionMode ? 'true' : 'false');
-    modeBtn.textContent = uiState.selectionMode ? 'Selecting' : 'Select Cells';
-  }
   document.body.classList.toggle('cell-selection-mode', uiState.selectionMode || uiState.isSelectingCells);
 }
 

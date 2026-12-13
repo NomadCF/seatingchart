@@ -405,8 +405,6 @@ const UserWorkflowV44 = (() => {
     if (installed) return;
     installed = true;
     document.body.classList.add('product-v44');
-    document.body.dataset.productExperience = '4.4';
-    document.body.dataset.workspaceExperience = '4.4';
     upgradeGettingStartedModal();
     reorganizeSecurityPage();
     moveMaintenanceTools();

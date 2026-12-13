@@ -1,18 +1,5 @@
 function renderCustomObjectMenus() {
   state.customObjects = Array.isArray(state.customObjects) ? state.customObjects.map(normalizeCustomObject).filter(Boolean) : [];
-  const layoutTool = el('layoutTool');
-  if (layoutTool) {
-    const selectedValue = layoutTool.value;
-    Array.from(layoutTool.querySelectorAll('option[data-custom-object-option]')).forEach(option => option.remove());
-    state.customObjects.forEach(item => {
-      const option = document.createElement('option');
-      option.value = item.type;
-      option.textContent = item.label;
-      option.dataset.customObjectOption = 'true';
-      layoutTool.appendChild(option);
-    });
-    if (Array.from(layoutTool.options).some(option => option.value === selectedValue)) layoutTool.value = selectedValue;
-  }
   const container = el('customContextMenuItems');
   if (container) {
     if (!state.customObjects.length) {
