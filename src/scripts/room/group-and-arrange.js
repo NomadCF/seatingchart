@@ -108,40 +108,21 @@
   }
 
   function applyFreeformArrange(action) {
-    const layout=state.freeformLayout;
-    const chosen=uiState.freeformSelectedObjectIds||new Set();
+    const layout=ClassroomEngine.fresh(),chosen=uiState.freeformSelectedObjectIds||new Set();
     const sets=StudioModel.units(layout,{infer:true}).flatMap(items=>items.some(o=>o.type==='table')?[items]:items.map(o=>[o]))
-      .filter(items=>items.some(o=>chosen.has(o.id))&&!StudioModel.locked(layout,items));
-    if(sets.length<2){setLiveStatusMessage('Select two or more unlocked desks, tables or furnishings to arrange them.');return;}
+      .filter(items=>items.some(o=>chosen.has(o.id)));
+    if(sets.length<2)return setLiveStatusMessage('Select two or more unlocked desks, tables or furnishings to arrange them.');
     const objects=sets.flat();
-    pushUndoSnapshot(`Before freeform ${action}`);
-    const selection=selectedFreeformBounds(objects);
-    const boxes=sets.map(items=>({items,...StudioModel.bounds(items)}));
-    const horizontal=action==='distribute-horizontal',start=horizontal?'left':'top',size=horizontal?'width':'height';
-    boxes.sort((a,b)=>a[start]-b[start]);
-    const gap=(selection[size]-boxes.reduce((sum,b)=>sum+b[size],0))/(boxes.length-1);
-    let cursor=boxes[0][start];
-    for(const b of boxes){
-      let dx=0,dy=0;
-      if(action==='align-left')dx=selection.x-b.left;
-      if(action==='align-right')dx=selection.right-b.right;
-      if(action==='align-top')dy=selection.y-b.top;
-      if(action==='align-bottom')dy=selection.bottom-b.bottom;
-      if(action==='center-horizontal')dx=selection.x+selection.width/2-b.x;
-      if(action==='center-vertical')dy=selection.y+selection.height/2-b.y;
-      if(action==='distribute-horizontal')dx=cursor-b.left;
-      if(action==='distribute-vertical')dy=cursor-b.top;
-      cursor+=b[size]+gap;
-      StudioModel.move(b.items,dx,dy);
-      if(action==='match-width'||action==='match-height'){
-        const anchor=items=>items.find(o=>o.type==='table')||items[0];
-        const o=anchor(b.items),source=anchor(sets[0]);
-        ClassroomEngine.resizeAround(o,action==='match-width'?source.width:o.width,action==='match-height'?source.height:o.height);
-      }
-      if(!StudioModel.constrain(b.items,layout.canvas)){undoLastChange();return;}
-    }
-    const targetIds=new Set(objects.map(obj=>obj.id));const external=(state.freeformLayout.objects||[]).filter(obj=>!targetIds.has(obj.id));
-    const collision=objects.find(obj=>findFreeformOverlap(obj,null,external,{phase:'drop',excludeIds:targetIds}));
-    if(collision){undoLastChange();setLiveStatusMessage('The arrangement was undone because it would overlap a protected room object.');return;}
-    rememberFreeformGeometry(objects);commitFreeformLayoutChange(`freeform-${action}`,{render:true});
+    if(objects.some(o=>ClassroomEngine.fixed(layout,o)))return setLiveStatusMessage('Unlock the selected items before moving them.');
+    const conflicts=StudioModel.conflicts(layout.objects);
+    if(!StudioModel.arrangeRoomUnits(layout,sets,action))return setLiveStatusMessage('The selection would extend outside the room.');
+    const targetIds=new Set(objects.map(obj=>obj.id)),external=layout.objects.filter(obj=>!targetIds.has(obj.id));
+    const collision=objects.some(obj=>findFreeformOverlap(obj,null,external,{phase:'drop',excludeIds:targetIds}));
+    if(collision||[...StudioModel.conflicts(layout.objects)].some(id=>!conflicts.has(id)))
+      return setLiveStatusMessage('This arrangement would overlap a room object. Leave more space first.');
+    try{
+      ClassroomState.validateRoom(layout,true);
+      if(!confirm(ClassroomState.impact(layout)+'\nApply this arrangement? Undo restores the previous layout.'))return;
+      ClassroomEngine.commit(layout,'Arrange furniture',true);
+    }catch(error){setLiveStatusMessage(error.message);}
   }

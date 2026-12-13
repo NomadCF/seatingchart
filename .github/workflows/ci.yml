@@ -35,3 +35,32 @@ jobs:
           name: classroom-seating-planner-portable
           path: dist/Classroom-Seating-Planner.html
           retention-days: 7
+
+  browser-compatibility:
+    needs: build-check
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: firefox
+            browser: firefox
+          - project: webkit-tablet
+            browser: webkit
+          - project: edge
+            browser: msedge
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm install --no-package-lock
+      - run: npx playwright install --with-deps ${{ matrix.browser }}
+      - run: npx playwright test -c playwright.compat.mjs --project=${{ matrix.project }} --workers=1
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: compatibility-${{ matrix.project }}
+          path: playwright-report/
+          retention-days: 7

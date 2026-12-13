@@ -222,10 +222,7 @@ window.ActivityLayoutsV701 = (() => {
     });
   }
 
-  function applyEntry(entry, { announceChange = true, persist = true } = {}) {
-    const layout = activeLayout();
-    const store = ensureStore({ reconcileActive:false });
-    if (!layout || !store || !entry) return false;
+  function proposedEntry(layout,entry){
     const liveObjects = list(layout.objects);
     // A shared fixture can be attached in one arrangement and loose in another.
     // A saved placement takes precedence. Never materialize a second object with
@@ -237,10 +234,23 @@ window.ActivityLayoutsV701 = (() => {
     const seatState = seatStateMaps(liveObjects);
     const arrangementObjects = carrySeatState(entry.objects, seatState);
     const proposed=[...sharedObjects,...arrangementObjects].map((object,index)=>normalizeObject(object,index));
-    try{ClassroomState.validateRoom({...layout,objects:proposed});}
-    catch(error){announce(error.message);return false;}
-    layout.objects=proposed;
-    layout.groups = list(entry.groups).map((group, index) => normalizeGroup(clone(group), index));
+    const locked=new Map(liveObjects.filter(o=>ClassroomEngine.fixed(layout,o)).map(o=>[o.id,o]));
+    for(const item of proposed)if(locked.has(item.id))Object.assign(item,clone(locked.get(item.id)));
+    const groups=list(entry.groups).map((group,index)=>normalizeGroup(clone(group),index));
+    return {...layout,objects:proposed,groups};
+  }
+
+  function applyEntry(entry, { announceChange = true, persist = true, createEntry=false, replaceEntry=false, onError=announce } = {}) {
+    const layout=activeLayout(),store=ensureStore({reconcileActive:false});
+    if(!layout||!store||!entry)return false;
+    const trial=proposedEntry(layout,entry);
+    try{ClassroomState.validateRoom(trial);}
+    catch(error){onError(error.message);return false;}
+    if(persist)pushUndoSnapshot('Apply activity layout');
+    if(createEntry)store.layouts.push(entry);
+    if(replaceEntry)Object.assign(store.layouts.find(o=>o.id===entry.id),entry);
+    layout.objects=trial.objects;
+    layout.groups=trial.groups;
     layout.nextZ = Math.max(1, ...layout.objects.map(object => number(object.zIndex, 1))) + 1;
     store.activeId = entry.id;
     entry.updatedAt = nowIso();
@@ -433,11 +443,7 @@ window.ActivityLayoutsV701 = (() => {
       objects:applyPresetToObjects(base.objects, preset.id),
       groups:base.groups
     }, store.layouts.length);
-    store.layouts.push(entry);
-    layout.activityLayouts = store;
-    if(!applyEntry(entry,{announceChange:false,persist:true})){
-      store.layouts.pop();layout.activityLayouts=store;return null;
-    }
+    if(!applyEntry(entry,{announceChange:false,persist:true,createEntry:true}))return null;
     announce(`${entry.name} created from the ${preset.name} starter. Use Room designer to adjust it.`);
     return entry;
   }
@@ -460,11 +466,7 @@ window.ActivityLayoutsV701 = (() => {
       createdAt:nowIso(),
       updatedAt:nowIso()
     }, store.layouts.length);
-    store.layouts.push(entry);
-    layout.activityLayouts = store;
-    if(!applyEntry(entry,{announceChange:false,persist:true})){
-      store.layouts.pop();layout.activityLayouts=store;return null;
-    }
+    if(!applyEntry(entry,{announceChange:false,persist:true,createEntry:true}))return null;
     announce(`${source.name} duplicated as ${entry.name}.`);
     return entry;
   }
@@ -475,6 +477,8 @@ window.ActivityLayoutsV701 = (() => {
     const entry = store.layouts.find(item => item.id === String(id || ''));
     const next = String(name || '').trim().slice(0, 80);
     if (!entry || !next) return false;
+    try{ClassroomState.assertCurrent(ClassroomState.stamp(),'room');}catch(error){announce(error.message);return false;}
+    pushUndoSnapshot('Rename activity layout');
     entry.name = next;
     entry.updatedAt = nowIso();
     activeLayout().activityLayouts = store;
@@ -495,6 +499,10 @@ window.ActivityLayoutsV701 = (() => {
     if (index < 0) return false;
     saveActive({ persist:false });
     const wasActive=store.activeId===store.layouts[index].id;
+    try{
+      ClassroomState.assertCurrent(ClassroomState.stamp(),'room');
+      if(wasActive)ClassroomState.validateRoom(proposedEntry(layout,store.layouts[index+1]||store.layouts[index-1]));
+    }catch(error){announce(error.message);return false;}
     pushUndoSnapshot('Remove activity layout');
     if(wasActive){
       const fallback=store.layouts[index+1]||store.layouts[index-1];
@@ -516,16 +524,14 @@ window.ActivityLayoutsV701 = (() => {
     const entry = store.layouts.find(item => item.id === String(id || store.activeId));
     if (!entry) return false;
     const preset = presetById(presetId);
-    const oldEntry=clone(entry);
-    entry.preset = preset.id;
-    entry.description = preset.description;
-    entry.objects = applyPresetToObjects(entry.objects, preset.id);
-    entry.updatedAt = nowIso();
-    layout.activityLayouts = store;
+    const proposal={...entry,preset:preset.id,description:preset.description,objects:applyPresetToObjects(clone(entry.objects),preset.id),updatedAt:nowIso()};
     if(entry.id===store.activeId){
-      if(!applyEntry(entry,{announceChange:false,persist:true})){Object.assign(entry,oldEntry);layout.activityLayouts=store;return false;}
+      if(!applyEntry(proposal,{announceChange:false,persist:true,replaceEntry:true}))return false;
+    }else{
+      try{ClassroomState.assertCurrent(ClassroomState.stamp(),'room');}catch(error){announce(error.message);return false;}
+      pushUndoSnapshot('Change activity preset');
+      Object.assign(entry,proposal);schedulePersist('activity-layout-preset');
     }
-    else schedulePersist('activity-layout-preset');
     refreshUi();
     announce(`${entry.name} rearranged using the ${preset.name} starter.`);
     return true;
@@ -743,8 +749,9 @@ window.ActivityLayoutsV701 = (() => {
 
   function entryCard(entry, store) {
     const active = entry.id === store.activeId;
+    const impact=active?'':ClassroomState.impact(proposedEntry(activeLayout(),entry));
     const preset = entry.preset === 'custom' ? null : presetById(entry.preset);
-    return `<article class="v701-layout-card${active ? ' active' : ''}" data-v701-layout-id="${esc(entry.id)}"><div class="v701-card-main"><div><strong>${esc(entry.name)}</strong><span>${esc(preset?.name || 'Custom arrangement')}</span></div>${active ? '<span class="pill special">Active</span>' : ''}</div><p>${esc(entry.description || preset?.description || 'Custom room arrangement.')}</p><div class="v701-card-stats"><span class="pill">${entry.objects.filter(object => object.type === 'seat').length} seats</span><span class="pill">${entry.objects.filter(object => object.type === 'table').length} tables</span><span class="pill">${entry.groups.length} groups</span></div><div class="v701-card-actions"><button class="tiny secondary" type="button" data-v701-activate="${esc(entry.id)}"${active ? ' disabled' : ''}>${active ? 'Current' : 'Switch'}</button><button class="tiny secondary" type="button" data-v701-duplicate="${esc(entry.id)}">Duplicate</button><select data-v701-preset-select="${esc(entry.id)}" aria-label="Starter for ${esc(entry.name)}"><option value="custom">Starter…</option>${PRESETS.map(item => `<option value="${esc(item.id)}">${esc(item.name)}</option>`).join('')}</select><button class="tiny ghost" type="button" disabled data-v701-apply-preset="${esc(entry.id)}">Apply starter</button></div></article>`;
+    return `<article class="v701-layout-card${active ? ' active' : ''}" data-v701-layout-id="${esc(entry.id)}"><div class="v701-card-main"><div><strong>${esc(entry.name)}</strong><span>${esc(preset?.name || 'Custom arrangement')}</span></div>${active ? '<span class="pill special">Active</span>' : ''}</div><p>${esc(entry.description || preset?.description || 'Custom room arrangement.')}</p>${impact?'<p>'+esc(impact)+'</p>':''}<div class="v701-card-stats"><span class="pill">${entry.objects.filter(object => object.type === 'seat').length} seats</span><span class="pill">${entry.objects.filter(object => object.type === 'table').length} tables</span><span class="pill">${entry.groups.length} groups</span></div><div class="v701-card-actions"><button class="tiny secondary" type="button" data-v701-activate="${esc(entry.id)}"${active ? ' disabled' : ''}>${active ? 'Current' : 'Switch'}</button><button class="tiny secondary" type="button" data-v701-duplicate="${esc(entry.id)}">Duplicate</button><select data-v701-preset-select="${esc(entry.id)}" aria-label="Starter for ${esc(entry.name)}"><option value="custom">Starter…</option>${PRESETS.map(item => `<option value="${esc(item.id)}">${esc(item.name)}</option>`).join('')}</select><button class="tiny ghost" type="button" disabled data-v701-apply-preset="${esc(entry.id)}">Apply starter</button></div></article>`;
   }
 
   function renderModal() {
@@ -755,7 +762,7 @@ window.ActivityLayoutsV701 = (() => {
     const currentSection = modal.querySelector('#activityLayoutsV701CurrentSection');
     const room = activeLayout();
     const map = ClassroomFloor.plan(room,{prefix:'dailyActivity',names:false});
-    if (currentSection) currentSection.innerHTML = `<div class="daily-map">${map}</div><div class="v701-section-head"><div><h3>Current arrangement</h3><p>Edits in Room designer are saved with this layout.</p></div><span class="pill special">${esc(current?.name || '')}</span></div><div class="v701-current-actions"><label>Rename current<input id="activityLayoutsV701RenameInput" maxlength="80" value="${esc(current?.name || '')}" /></label><button id="activityLayoutsV701RenameBtn" class="secondary" type="button">Rename</button><button id="activityLayoutsV701DuplicateCurrentBtn" class="secondary" type="button">Duplicate</button><button id="activityLayoutsV701SaveCurrentBtn" class="ghost" type="button">Save positions</button><button type="button" id="activityLayoutsV701EditBtn">Room designer</button><button id="activityLayoutsV701DeleteCurrentBtn" class="danger" type="button"${store.layouts.length <= 1 ? ' disabled' : ''}>Delete</button></div>`;
+    if (currentSection) currentSection.innerHTML = `<div class="daily-map">${map}</div><div class="v701-section-head"><div><h3>Current arrangement</h3><p>Starters rearrange unlocked furniture and preserve matching assignments. Changes also affect linked periods. Use Undo to return.</p></div><span class="pill special">${esc(current?.name || '')}</span></div><div class="v701-current-actions"><label>Rename current<input id="activityLayoutsV701RenameInput" maxlength="80" value="${esc(current?.name || '')}" /></label><button id="activityLayoutsV701RenameBtn" class="secondary" type="button">Rename</button><button id="activityLayoutsV701DuplicateCurrentBtn" class="secondary" type="button">Duplicate</button><button id="activityLayoutsV701SaveCurrentBtn" class="ghost" type="button">Save positions</button><button type="button" id="activityLayoutsV701EditBtn">Room designer</button><button id="activityLayoutsV701DeleteCurrentBtn" class="danger" type="button"${store.layouts.length <= 1 ? ' disabled' : ''}>Delete</button></div>`;
     const listNode = modal.querySelector('#activityLayoutsV701List');
     if (listNode) listNode.innerHTML = store.layouts.map(entry => entryCard(entry, store)).join('');
     const options = store.layouts.map(entry => `<option value="${esc(entry.id)}">${esc(entry.name)}</option>`).join('');

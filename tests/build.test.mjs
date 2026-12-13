@@ -147,10 +147,10 @@ test('planner globals and static control IDs are unique across the source module
 test('permanent classroom requirements and release regression coverage',()=>{
   const read=file=>fs.readFileSync(file,'utf8');
   const rules=read('AGENTS.md');
-  for(const phrase of ['authoritative classroom','affected features','recovery for destructive','permitted export fields','integration tests'])assert.ok(rules.includes(phrase),phrase);
+  for(const phrase of ['authoritative classroom','affected features','recovery for destructive','permitted export fields','integration tests','current student requirements and locks','shared validation and permission','Disclose consequences','backward compatibility','permanent automated regression test'])assert.ok(rules.includes(phrase),phrase);
   const gate=read('.github/workflows/release.yml');
   assert.ok(gate.includes('npm run test:browser')&&gate.indexOf('npm run test:browser')<gate.indexOf('Assemble release directory'));
-  assert.equal(read('.github/pull_request_template.md').split('- [ ]').length,6);
+  assert.equal(read('.github/pull_request_template.md').split('- [ ]').length,11);
   const tests=read('tests/browser/release-twelve.spec.mjs');
   for(const entry of ['ClassroomState.change','ClassroomWorkflowV53.openTodayMode','Recycle.recover','DesignLibrary.pack','LessonPlans.apply'])assert.ok(tests.includes(entry),entry);
 });
@@ -164,4 +164,17 @@ test('portable policy accepts only the exact embedded application script',async(
   assert.ok(policy.includes(digest(script)));
   assert.ok(!policy.includes(digest(script+' ')));
   assert.ok(!policy.includes('unsafe-inline'));
+});
+
+test('release keeps defect regressions, offline migration and cross-browser coverage',()=>{
+  const read=file=>fs.readFileSync('tests/browser/'+file,'utf8');
+  const checks=read('change-review.spec.mjs');
+  for(const text of ["'locked','needs'",'stale lesson','duplicate offers','12.0.2','12.1.0'])assert.ok(checks.includes(text),text);
+  assert.ok(read('drive-thirteen.spec.mjs').includes('excludes identifiers'));
+  const migration=read('release-thirteen.spec.mjs');
+  assert.ok(migration.includes("execFileSync('git',['show'")&&migration.includes('oldPage.evaluate'));
+  for(const file of ['release','full-browser-regression'])assert.ok(fs.readFileSync('.github/workflows/'+file+'.yml','utf8').includes('fetch-depth: 0'));
+  const matrix=fs.readFileSync('.github/workflows/ci.yml','utf8');
+  for(const engine of ['firefox','webkit-tablet','edge'])assert.ok(matrix.includes('project: '+engine));
+  assert.ok(matrix.includes('playwright.compat.mjs'));
 });

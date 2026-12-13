@@ -55,8 +55,15 @@ function pushUndoSnapshotCore(reason = 'change') {
   updateUndoRedoButtons();
 }
 
+// A whole-planner snapshot can change several periods at once. Revoked access
+// must take effect before either stack is changed, including keyboard shortcuts.
+function canReplayPlannerHistory(){
+  if(!uiState.pageLocked&&!uiState.visibilityMode&&CrossTabCoordinator.canWrite({announce:false})&&
+      ['setup','room','seating','classes'].every(area=>SharedDriveCollaborationV64.currentUserCanEdit(area)))return true;
+  setLiveStatusMessage('Whole-planner undo requires editing access to classes, students, seating and rooms.');return false;
+}
 function undoLastChangeCore() {
-  if (!uiState.undoStack.length) return;
+  if (!uiState.undoStack.length || !canReplayPlannerHistory()) return;
   const current = createHistorySnapshot();
   const previous = uiState.undoStack.pop();
   uiState.redoStack.push(current);
@@ -66,7 +73,7 @@ function undoLastChangeCore() {
 }
 
 function redoLastChangeCore() {
-  if (!uiState.redoStack.length) return;
+  if (!uiState.redoStack.length || !canReplayPlannerHistory()) return;
   const current = createHistorySnapshot();
   const next = uiState.redoStack.pop();
   uiState.undoStack.push(current);

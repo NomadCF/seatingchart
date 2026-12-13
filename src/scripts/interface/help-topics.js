@@ -4,6 +4,13 @@ const HELP_GUIDE_SECTIONS = [
     keywords:'furniture custom artwork layers library resize print roll call emergency recovery verify alternatives repairs',
     intro:'Select Room designer → Item designer. Choose a base item, set dimensions and add colored shapes. Use the numeric controls or drag layers.',
     items:[
+      {title:'Find a tool',text:'Today opens Teaching tools. Students opens the roster and Directory. Classroom opens Room designer. Seating opens the chart. Share opens print and Drive tools. Settings opens preferences. Use Ctrl+K to search.'},
+      {title:'Compare seating proposals',text:'In Review choose Preview repairs & alternatives. Compare moves, waiting students, repeated partners and visibility. Simulate an unavailable seat and inspect the preview before applying.'},
+      {title:'Transfers and duplicates',text:'Open Students → Directory. Review linked periods and school IDs. A transfer archives the original enrollment and puts the student on the new waiting list. Check seat locks first.'},
+      {title:'Privacy & retention',text:'Under Data & recovery, choose an interval and select old local copies before confirming deletion. Pending uploads and the active file stay out of bulk cleanup. Use Recover individual items to restore an inactive plan.'},
+      {title:'Drive copy and selections',text:'Review ID options separately from notes. Only turn on selection sharing if editors should see positions on the current saved revision. In Work together choose an editor to follow.'},
+      {title:'Projected routes',text:'Set physical measurements and open Furniture clearances. Check paths, sightlines and door swings. Confirm distances in the room.'},
+      {title:'Custom furniture',text:'Adjust chair positions and attachment points, group artwork and set a convex footprint. Preview every linked item before updating it.'},
       {title:'Create or edit',text:'Save & place adds a design to this class. Tap the floor. Select a placed item and choose Customize item to change just that copy. Pick a saved design and update it to change future placements.'},
       {title:'Preview repairs & alternatives',text:'Open Review, select a student or group, and compare the suggested changes. Apply preview commits the changes. Close to leave seats unchanged.'},
       {title:'Data & recovery',text:'Open My classrooms → Data & recovery to verify encrypted Drive copies offline. Download before deleting. Pending uploads may be your only copy.'},

@@ -31,6 +31,116 @@ const SeatReview=(()=>{
       return {number:i+1,flags,distance};
     });
   }
+  // Past placements retain seat IDs, so interpret them against the current room.
+  function rotations(room,roster,includeCurrent=false){
+    const E=ClassroomEngine,seats=E.seats(room),info=E.rules(room);
+    const byId=new Map(freeformObjectsSorted(seats).map((s,i)=>[s.id,info[i]]));
+    const past=new Map(roster.map(s=>[s.id,{seats:new Map(),partners:new Map(),back:0,count:0}]));
+    const inc=(map,key)=>map.set(key,(map.get(key)||0)+1);
+    const records=[...(activeClassRecord().rotationHistory||[])];
+    if(includeCurrent)records.push({places:seats.map(o=>({id:o.id,student:o.assignedStudentId}))});
+    for(const r of records.slice(-12)){
+      const grouped=new Map();
+      for(const p of r.places){
+        const d=byId.get(p?.id),history=past.get(p?.student);
+        if(!d||!history)continue;
+        history.count++;if(d.frontRatio>.65)history.back++;
+        inc(history.seats,p.id);
+        if(!d.tableRef)continue;
+        const peers=grouped.get(d.tableRef)||[];
+        for(const id of peers)if(id!==p.student){
+          inc(history.partners,id);inc(past.get(id).partners,p.student);
+        }
+        peers.push(p.student);grouped.set(d.tableRef,peers);
+      }
+    }
+    return {past,byId};
+  }
+
+  // Find a set of students who collectively have fewer eligible seats than members.
+  // This is a proof of a shortage for individual needs, independent of pair rules.
+  function shortage(room,roster,byId,unavailable){
+    const E=ClassroomEngine,places=E.seats(room),present=new Set(roster.map(s=>s.id));
+    const held=s=>s.id===unavailable||E.fixed(room,s)||s.assignedStudentId&&!present.has(s.assignedStudentId);
+    const fixed=new Set(places.filter(s=>E.fixed(room,s)).map(s=>s.assignedStudentId));
+    const open=places.filter(s=>!held(s)),options=new Map();
+    for(const s of roster)if(!fixed.has(s.id)){
+      const needs=effectiveStudentRequirements(s),groups=state.groups.filter(g=>g.studentIds.includes(s.id));
+      options.set(s.id,open.filter(o=>E.eligible(s,byId.get(o.id),needs,groups)));
+    }
+    const at=new Map();
+    function place(id,students,seats){
+      if(students.has(id))return false;
+      students.add(id);
+      for(const o of options.get(id))if(!at.has(o)){at.set(o,id);return true;}
+      for(const o of options.get(id))if(!seats.has(o)){
+        seats.add(o);
+        if(place(at.get(o),students,seats)){at.set(o,id);return true;}
+      }
+      return false;
+    }
+    for(const id of options.keys()){
+      const students=new Set(),seats=new Set();
+      if(!place(id,students,seats))return {students:[...students],places:seats.size};
+    }
+    return null;
+  }
+
+  function compare(original,unavailable=''){
+    const E=ClassroomEngine,roster=seatingStudents(),ids=new Set(roster.map(s=>s.id));
+    const {past,byId}=rotations(original,roster),before=E.seats(original),prior=new Map();
+    for(const s of before)if(ids.has(s.assignedStudentId))prior.set(s.assignedStudentId,s.id);
+    if(unavailable&&!before.some(s=>s.id===unavailable&&!E.fixed(original,s)&&(!s.assignedStudentId||ids.has(s.assignedStudentId))))
+      throw Error('Select a place that can be moved.');
+    const projected=rotations(original,roster,true).past;
+    const blocked=new Set(inspect(original).filter(r=>r.flags.includes('Check sightline')).map(r=>before[r.number-1].id));
+    function evaluate(room,title){
+      const alerts=E.alerts(room),hard=alerts.filter(a=>a.severity==='bad'),warnings=alerts.length-hard.length;
+      const affected=new Set(hard.flatMap(a=>a.studentIds)),now=new Map(),tables=new Map();
+      for(const s of E.seats(room)){
+        const id=s.assignedStudentId;if(!ids.has(id))continue;
+        now.set(id,s.id);
+        if(s.tableRef){
+          if(!tables.has(s.tableRef))tables.set(s.tableRef,[]);
+          tables.get(s.tableRef).push(id);
+        }
+      }
+      const moves=[...prior].filter(([id,seat])=>now.get(id)!==seat).length;
+      const displaced=[...prior.keys()].some(id=>!now.has(id));
+      let repeat=0,pairs=0,back=0,sight=0,met=0;
+      for(const [id,seat] of now){
+        const d=byId.get(seat),previous=past.get(id);
+        if(!affected.has(id))met++;
+        if(previous.seats.has(seat))repeat++;
+        if(d.frontRatio>.65&&previous.back>=2&&previous.back*2>=previous.count)back++;
+        if(blocked.has(seat))sight++;
+        for(const peer of tables.get(d.tableRef)||[])if(id<peer&&previous.partners.has(peer))pairs++;
+      }
+      const score=Math.max(0,Math.round((100*met-10*warnings-5*(repeat+pairs+back+sight))/Math.max(1,roster.length)));
+      return {title,room,score,moves,displaced,waiting:roster.length-now.size,conflicts:hard.length,warnings,repeat,pairs,back,sight};
+    }
+    function candidate(mode,title){
+      const room=deepClone(original),target=new Set();
+      for(const s of E.seats(room)){
+        if(E.fixed(room,s)||s.assignedStudentId&&!ids.has(s.assignedStudentId))continue;
+        s.assignedStudentId=null;
+        if(s.id!==unavailable)target.add(s.id);
+      }
+      E.arrange(room,{ids,target,prior:mode==='stable'?prior:null,mode,past:projected,blocked});
+      return evaluate(room,title);
+    }
+    const options=[['stable','Fewest moves'],['rotate','Fair rotation'],['view','Clearer sightlines']].map(([mode,title])=>{
+      const rank=p=>[Number(p.displaced),p.conflicts,p.waiting,mode==='stable'?p.moves:mode==='view'?p.sight:p.repeat+p.pairs+p.back,-p.score,p.moves];
+      const trials=roster.length<=60&&before.length<=90?3:1;
+      return Array.from({length:trials},()=>candidate(mode,title)).sort((a,b)=>{
+        const x=rank(a),y=rank(b);
+        for(let i=0;i<x.length;i++)if(x[i]!==y[i])return x[i]-y[i];
+        return 0;
+      })[0];
+    });
+    return {current:evaluate(original,'Current seats'),options,shortage:shortage(original,roster,byId,unavailable)};
+  }
+
   function open(studentId=''){
     const E=ClassroomEngine,original=E.fresh(),before=E.seats(original),roster=seatingStudents();
     const stamp=signature(original),alerts=E.alerts(original),fixed=s=>E.fixed(original,s);
@@ -43,9 +153,10 @@ const SeatReview=(()=>{
     const eligible=(id,i)=>E.eligible(getStudent(id),descriptors.get(before[i].id));
     const info=E.rules(original);
     const descriptors=new Map(freeformObjectsSorted(before.slice()).map((s,i)=>[s.id,info[i]]));
-    let proposed=null,choices=[];
+    let proposed=null,choices=[],comparison=null,recordRound=false;
     const counts=roster.map(s=>[s,info.filter(d=>E.eligible(s,d)).length]);
     const noSeats=counts.filter(([,count])=>!count).map(([s])=>esc(studentDisplay(s)));
+    const historyByStudent=rotations(original,roster).past;
     const historyIds=new Map((activeClassRecord().rotationHistory?.at(-1)?.places||[]).map(p=>[p.id,p.student]));
     const repeats=before.filter(o=>o.assignedStudentId&&historyIds.get(o.id)===o.assignedStudentId).length;
     const needs=roster.map(effectiveStudentRequirements);
@@ -62,6 +173,15 @@ const SeatReview=(()=>{
       <p>${roster.length-waiting.length}/${roster.length} seated · ${alerts.filter(a=>a.severity==='bad').length} conflicts · ${alerts.filter(a=>a.severity!=='bad').length} warnings · ${repeats} repeated seats</p>
       ${noSeats.length?'<p role="alert">No suitable desk in this room for '+noSeats.join(', ')+'. Review height, front, access and reserved places.</p>':''}
       ${before.length<roster.length?'<p>Short by '+(roster.length-before.length)+' places.</p>':''}
+      <details id="seatCompare"><summary>Compare seating proposals</summary>
+      <p>Try different arrangements on copies. Locks and attendance stay in effect. You can also see what happens if a place becomes unavailable.</p>
+      <label>What if a seat is unavailable?<select id="seatUnavailable"><option value="">Use all seats</option>
+      ${before.map((s,i)=>fixed(s)||s.assignedStudentId&&!ids.has(s.assignedStudentId)?'':'<option value="'+i+'">'+number(i)+(s.assignedStudentId?' · '+name(s.assignedStudentId):'')+'</option>').join('')}</select></label>
+      <button data-hub="compareSeats">Compare proposals</button>
+      <div id="seatProposals" aria-live="polite"></div>
+      <p>Each seated student without a required conflict earns 100 points. Deduct 10 per warning and 5 per repeated seat, repeated table pair, frequent back placement or possible sightline issue. Divide by students present. The score is an estimate. Ties and identical plans are possible.</p>
+      <p>Up to 12 earlier rotations are interpreted using today’s furniture. Frequent back placement means at least twice and at least half of recorded placements in the rear 35% of the room.</p>
+      </details>
       <div class="hubBar"><button data-hub="fix">Fix only conflicts & waiting</button>
       <select id="seatGroup" aria-label="Group to reshuffle"><option value="">Choose a group</option>${state.groups.map((g,i)=>'<option value="'+i+'">'+esc(g.name)+'</option>').join('')}</select>
       <button class="secondary" data-hub="subset">Preview group shuffle</button></div>
@@ -78,6 +198,22 @@ const SeatReview=(()=>{
       e.target.querySelector('div').textContent=rows.map(r=>['#'+r.number,...r.flags,r.distance].filter(Boolean).join(' · ')).join(' | ')||'No flagged places. Enable room measurements for distances.';
     };
     const output=el('seatDiff'),apply=node.querySelector('[data-hub=apply]');
+    el('seatUnavailable').onchange=()=>{
+      comparison=null;proposed=null;apply.hidden=true;
+      el('seatProposals').textContent='';output.textContent='';
+    };
+    function proposals(){
+      if(!roster.length)throw Error('Add students or check attendance first.');
+      const omit=before[el('seatUnavailable').value];
+      proposed=null;apply.hidden=true;output.textContent='';
+      comparison=compare(original,omit?.id);
+      const problem=comparison.shortage;
+      const report=problem?'<p role="alert">'+problem.students.map(name).join(', ')+' · Eligible places for this group · '+problem.places+' for '+problem.students.length+'. Review locks, required needs, reserved places and the excluded seat.</p>':'';
+      el('seatProposals').innerHTML=report+'<div class="hubCards">'+[comparison.current,...comparison.options].map((p,index)=>
+        '<article><h3>'+p.title+' · '+p.score+'/100</h3><p>'+p.moves+' moved · '+p.waiting+' waiting · '+p.conflicts+' conflicts · '+p.warnings+' warnings</p>'+
+        '<p>'+p.repeat+' repeated seats · '+p.pairs+' repeated table pairs · '+p.back+' frequent back placements · '+p.sight+' sightline checks</p>'+
+        (index?'<button class="secondary" data-hub="tryPlan" data-i="'+(index-1)+'">Preview '+p.title.toLowerCase()+'</button>':'')+'</article>').join('')+'</div>';
+    }
     function alternatives(){
       proposed=null;apply.hidden=true;output.textContent='';choices=[];
       const student=roster[el('seatPerson').value],region=el('seatAlternatives');
@@ -86,6 +222,11 @@ const SeatReview=(()=>{
       const reasons=alerts.filter(a=>a.studentIds.includes(id)).map(a=>a.message);
       const facts=d?[d.frontRatio<=.42?'Front':d.frontRatio>.65?'Back':'Middle',d.edge?'Aisle or edge':'Interior',d.surface+' height',d.nearAda?'Accessible area':''].filter(Boolean):[];
       region.innerHTML='<strong>'+number(from)+' · '+esc(facts.join(' · '))+'</strong><p>'+esc(reasons.join(' ')||(current?'No current rule warnings for this student.':'Choose a suitable open seat.'))+'</p>';
+      const h=historyByStudent.get(id);
+      if(h?.count){
+        const peers=[...h.partners].sort((a,b)=>b[1]-a[1]).map(([peer,count])=>name(peer)+' · '+count);
+        region.innerHTML+='<details><summary>Recent seat and partner history</summary><p>'+h.count+' recorded placements · '+h.seats.size+' different places · '+h.back+' in the back</p><p>Table partners in this room</p>'+(peers.length?peers.map(p=>'<p>'+p+'</p>').join(''):'<p>No shared tables recorded with students present.</p>')+'</details>';
+      }
       if(d){
         const r=effectiveStudentRequirements(student);
         const notes=[r.front==='require'&&'Required front · '+(d.frontRatio<=.42?'met':'review'),
@@ -113,21 +254,36 @@ const SeatReview=(()=>{
       region.innerHTML+=choices.length?'<h3>Open alternatives</h3>'+choices.slice(0,3).map(({i,problems,repeats},j)=>
         '<article class="seatChoice"><button class="secondary" data-hub="candidate" data-i="'+j+'">Preview seat '+number(i)+'</button><small>'+esc(problems.map(p=>p.message).join(' ')||'No rule warnings')+' · '+repeats+' prior rotations here</small></article>').join(''):'<p>No eligible open alternative. Review locks, capacity and required seating needs.</p>';
     }
-    function preview(room){
+    function preview(room,proposal=false){
+      recordRound=proposal&&!activeClassRecord().temporarySeats&&!todaySessionActive();
       const after=E.seats(room),result=E.alerts(room);
       const moved=roster.map(s=>[s.id,assigned.get(s.id),after.findIndex(o=>o.assignedStudentId===s.id)]).filter(([,a,b])=>(a??-1)!==b);
-      const unsafe=moved.some(([,a,b])=>b<0||fixed(after[b])||a!==undefined&&fixed(before[a]))||
+      const unsafe=proposal&&result.some(f=>f.severity==='bad')||moved.some(([,a,b])=>b<0||fixed(after[b])||a!==undefined&&fixed(before[a]))||
         newRuleFindings(alerts,result).some(f=>f.severity==='bad');
       const pending=roster.filter(s=>!after.some(o=>o.assignedStudentId===s.id));
       output.innerHTML='<h3>Preview · '+moved.length+(moved.length===1?' change':' changes')+'</h3>'+moved.map(([id,a,b])=>'<div>'+name(id)+' · '+number(a)+' → '+(b<0?'Waiting':number(b))+'</div>').join('')+
         '<p>Waiting · '+pending.length+' · Checks · '+alerts.length+' → '+result.length+'</p>'+result.map(f=>'<p>'+esc(f.message)+'</p>').join('')+
-        (unsafe?'<p>This preview would create a conflict or displace a student. Review the room first.</p>':'');
+        (proposal&&el('seatUnavailable').value!==''?'<p>The excluded seat stays empty for this arrangement only.</p>':'')+
+        (recordRound?'<p>The previous assignments will enter this class’s rotation history.</p>':'')+
+        (unsafe?'<p>Resolve required conflicts and displaced students before applying.</p>':'<p>Only this class changes. Use Undo to return.</p>');
       proposed=!unsafe&&moved.length?room:null;apply.hidden=!proposed;
     }
     function action(a,b){
+      if(a==='compareSeats')return proposals();
+      if(a==='tryPlan'){
+        preview(comparison.options[b.dataset.i].room,true);
+        output.tabIndex=-1;output.focus();return;
+      }
       if(a==='apply'){
         if(!proposed||!SharedDriveCollaborationV64.currentUserCanEdit('seating')||!CrossTabCoordinator.canWrite({announce:false})||uiState.pageLocked||uiState.visibilityMode||signature(E.fresh())!==stamp)throw Error('The chart or your access changed. Reopen the preview.');
-        E.commit(proposed,'Apply seating preview');ClassroomHome.close();return;
+        const cls=activeClassRecord();
+        E.commit(proposed,'Apply seating preview');
+        if(recordRound){
+          const places=before.map(s=>({id:s.id,student:s.assignedStudentId||null,manual:!!s.manual}));
+          cls.rotationHistory=[...(cls.rotationHistory||[]),{id:uid('round'),date:classroomDay(),places}].slice(-12);
+          scheduleLinkedAutoSave('seating-proposal');
+        }
+        ClassroomHome.close();return;
       }
       const room=deepClone(original),seats=E.seats(room);
       if(a==='candidate'){
@@ -149,5 +305,5 @@ const SeatReview=(()=>{
     }
     el('seatPerson').onchange=alternatives;alternatives();
   }
-  return {open,inspect};
+  return {open,inspect,compare};
 })();

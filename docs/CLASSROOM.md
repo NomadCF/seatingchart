@@ -1,16 +1,35 @@
-# Classroom Seating Planner · 12.0.0
+# Classroom Seating Planner · 13.0.0
+
+## Review a change
+
+The six main destinations are **Today**, **Students**, **Classroom**, **Seating**, **Share** and **Settings**. Today opens the Teaching tools directory. Classroom opens Room designer, Seating opens Seating chart and Share opens Print & share. On smaller screens use Menu. In the primary navigation, use arrow keys, Home or End, then Enter. Escape closes the menu.
+
+- **Students → Directory** lets you review duplicate records and upcoming or expired needs. For a bulk change, select students in the active period, review affected placements and enter a reason. A profile keeps up to 20 dated accommodation changes. A transfer places the student on the destination waiting list. Source notes and history stay in the original archive. Check for locked seats and active attendance before transferring or merging.
+- **Review → Preview repairs & alternatives → Compare seating proposals** compares the current chart with Fewest moves, Fair rotation and Clearer sightlines. Try making one place unavailable before applying. Read the waiting count and conflicts even when the score is high. The score estimates suitability and does not guarantee the fewest possible moves. Past table partners are inferred using the current furniture.
+- **Temporary seating** keeps the return arrangement until restoration succeeds. If a new lock or need prevents the return, review the affected seats and try again. When duplicating during a temporary plan, choose regular seats, temporary seats with their end date, or a room without assignments.
+- **Lesson setups** show the effect before you apply. Check the jobs option to replace newer jobs. Reopen the preview if another change makes it stale. Undo restores the earlier arrangement.
+- **Furniture clearances** uses physical room measurements. Choose a route width, review the estimated path and check door swings. The model samples a grid and approximates furniture footprints. Sightlines are horizontal estimates at eye height. Verify actual clearances and visibility in the room.
+- **Item designer** lets you position table chairs, add attachment points, scale artwork separately, combine shapes, create cutouts and set a convex collision outline. Check linked copies in the update preview. Recent revisions come from undo history on this device. Keep a separate design export for long-term reuse.
+
+## Share and recover safely
+
+In **Share → Work together**, check the class copy preview. School IDs and imported account identifiers have separate opt-ins. Internal student keys are regenerated. Review artwork, labels, instructions and notes for identifying information. Share selection positions only when you want editors to see your current focus. A dashed outline requires the same saved revision. Following a selection does not stream a screen. For an ownership handoff, check which classes share the file and complete the transfer in Drive. A class copy is appropriate if the recipient should receive only one class.
+
+In **My classrooms → Data & recovery**, choose a recovery version, enter its password and select **Recover individual items** in the original class. Restore one missing item or preview saved assignments. Recovery creates an inactive plan using matching current seats. Compare it in Seating plans before applying. Room mismatches, changed requirements and locks can prevent recovery.
+
+In **Privacy & retention**, choose a review interval on this browser. Select expired local copies and confirm permanent deletion. The bulk review excludes the current file and pending uploads. It leaves Drive originals, local snapshots and downloaded files alone.
 
 ## Reuse a lesson
 
 1. Arrange furniture and assign seats and daily jobs. End temporary seating and attendance before saving a regular arrangement.
 2. Open **Teaching tools → Lesson setups**. Name the setup, enter instructions and equipment, then choose **Capture setup**. Each class holds up to 12 setups.
-3. When you return, read the saved instructions and apply the setup. It restores positions, rotation, eligible assignments and the jobs list. Current attendance, groups and student needs still apply.
+3. When you return, read the saved instructions and apply the setup. It restores positions, rotation, eligible assignments and, if selected, the jobs list. Current attendance, groups and student needs still apply.
 4. If the roster or furniture changed, review the room and capture a replacement. For a linked room, move shared furniture in the designer first. The planner checks reservations in other periods.
 
 ## Check the classroom before sharing
 
 - In **Student directory**, check linked profiles before updating a preferred name or permanent need. Unlink a profile for independent edits. Set dates for temporary needs. Review seat explanations and shortages after changing requirements.
-- Enter real room dimensions in **Room measurements**. Use **Furniture clearances** to compare estimated gaps against your chosen minimum. The estimates use bounding boxes. Measure actual walking paths in the classroom.
+- Enter real room dimensions in **Room measurements**. Use **Furniture clearances** to compare estimated gaps against your chosen minimum. The estimates use measured footprints where available. Measure actual walking paths in the classroom.
 - In **Item designer**, hide or lock individual layers while editing a curve or its pivot. To share artwork, use **Design library**, select designs and set a separate password. Check labels and images for personal details. Preview an import before accepting it. Duplicate names are skipped.
 - In **My classrooms**, distinguish shared files from local copies. A downloaded copy will not receive edits. If Drive cannot confirm a revision, keep an encrypted local backup, reopen the shared file and compare changes before retrying. Agree with co-teachers on who will edit during recovery.
 - In **Data & recovery → Deleted items**, preview the original class before restoring an individual record. Review links, notes and seating rules separately. Before starting a new school year, keep an encrypted backup and check the archived class.

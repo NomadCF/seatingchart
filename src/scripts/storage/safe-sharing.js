@@ -41,6 +41,7 @@
         if(include.privateNotes)row.notesPrivate=s.notesPrivate;
         if(include.requirements){
           row.requirements=deepClone(normalizeStudent(s).requirements);
+          row.requirements.preferredStudentIds=row.requirements.preferredStudentIds.map(k=>ids.get(k)).filter(Boolean);
           row.requirements.minDistanceStudentIds=row.requirements.minDistanceStudentIds.map(k=>ids.get(k)).filter(Boolean);
           row.requirements.excludedZoneIds=[];row.requirements.preferredZoneIds=[];
         }

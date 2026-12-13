@@ -6,46 +6,80 @@ const ClassPrivacy=(()=>{
     if(!Number.isFinite(+when)||+when<=Date.now()||when>limit)throw Error('Choose a future expiration within one year.');
     return {expirationTime:when.toISOString()};
   }
-  async function restrict(cls,mode,secret,teamPassword,details=false){
+  // Start from a new class. Neither future class fields nor saved history are shared implicitly.
+  async function restrict(cls,mode,secret,teamPassword,details=false,options={}){
+    if(!['omit','seal','include'].includes(mode))throw Error('Review private note settings.');
     if(cls.protectedNotes&&mode!=='omit')throw Error('This class has separately protected notes. Choose Leave out to create a copy without them, or share the existing protected file.');
-    cls.lessons=[];cls.rosterArchive=[];
-    const guests=new Set(cls.todaySession?.guestStudentIds||[]);
-    if(!details)cls.students=cls.students.filter(s=>!s.todayGuest&&!guests.has(s.id));
-    const notes=cls.students.filter(s=>s.notesPrivate).map(s=>({id:s.id,text:s.notesPrivate}));
-    cls.freeformLayout.roomHistory=[];
-    cls.protectedNotes='';
+    const source=normalizeClassRecord(cls),session=source.todaySession;
+    const guests=new Set(session.guestStudentIds);
+    const people=source.students.filter(s=>!s.archived&&(details||!s.todayGuest&&!guests.has(s.id)));
+    const keys=new Map(people.map(s=>[s.id,uid('student')]));
+    if(keys.size!==people.length)throw Error('Resolve duplicate student records before sharing.');
+    const remap=ids=>ids.map(id=>keys.get(id)).filter(Boolean);
+    // Roster adapters can store extra fields and duplicate the school number.
+    // Only known account keys belong in an explicitly requested identifier export.
+    const omittedNumbers=new Set(options.school===true?[]:people.map(s=>s.schoolId).filter(Boolean));
+    const external=value=>omittedNumbers.has(value)?'':value;
+    function identifiers(s){
+      if(options.source!==true)return {};
+      const fields=['externalId','sourcedId','identifier','username','email'];
+      const allowed=fields.filter(k=>external(s.sourceIdentifiers[k]));
+      return {sourceSystem:external(s.sourceSystem),sourceUserId:external(s.sourceUserId),sourceCourseId:external(s.sourceCourseId),
+        sourceIdentifiers:Object.fromEntries(allowed.map(k=>[k,s.sourceIdentifiers[k]]))};
+    }
+    const clean=createClassRecord(source.name);
+    clean.students=people.map(s=>normalizeStudent({
+      id:keys.get(s.id),schoolId:options.school===true&&s.schoolId?s.schoolId:keys.get(s.id),firstName:s.firstName,lastName:s.lastName,
+      nickName:s.nickName,grade:s.grade,todayGuest:s.todayGuest,temporaryAccess:s.temporaryAccess,
+      accessFrom:s.accessFrom,accessUntil:s.accessUntil,
+      requirements:{...s.requirements,minDistanceStudentIds:remap(s.requirements.minDistanceStudentIds),preferredStudentIds:remap(s.requirements.preferredStudentIds||[])},
+      ...(details?{pronunciation:s.pronunciation,notesPublic:s.notesPublic,notesSubstitute:s.notesSubstitute}:{}),
+      ...(mode==='include'?{notesPrivate:s.notesPrivate}:{}),
+      ...identifiers(s)
+    }));
     if(mode==='seal'){
       if(Array.from(secret).length<MIN_PASSWORD_LENGTH||[teamPassword,currentSessionEncryptionKey()].includes(secret))
         throw Error('Use a separate private notes password with at least '+MIN_PASSWORD_LENGTH+' characters.');
-      cls.protectedNotes=await encryptTextWithSecret(JSON.stringify(notes),secret,'private-notes');
+      const notes=people.filter(s=>s.notesPrivate).map(s=>({id:keys.get(s.id),text:s.notesPrivate}));
+      clean.protectedNotes=await encryptTextWithSecret(JSON.stringify(notes),secret,'private-notes');
     }
-    if(mode!=='include'){
-      // Strip duplicate legacy fields and any embedded student records, too.
-      const clear=obj=>{
-        if(!obj||typeof obj!=='object')return;
-        for(const [k,v] of Object.entries(obj)){
-          if(['notesPrivate','privateNotes','private notes','Private Notes'].includes(k))obj[k]='';
-          else if(k==='noteCategories'&&v)v.private='';
-          else clear(v);
-        }
-      };
-      clear(cls);
-    }
-    cls.importProfiles=[];cls.rosterImportHistory=[];cls.rosterSourceGroups=[];
-    if(!details){
-      cls.todaySession=normalizeTodaySession({});
-      cls.seatingPlans=[];
-      cls.freeformLayout.testingMode=cls.freeformLayout.stationRotations=cls.freeformLayout.activityLayouts=null;
-      for(const o of cls.freeformLayout.objects)o.comment='';
-      cls.students=cls.students.map(s=>normalizeStudent({...s,personKey:'',pronunciation:'',notesPublic:'',notesSubstitute:'',noteCategories:{},sourceIdentifiers:{},sourceCourseId:'',sourceUserId:''}));
-      const enrolled=new Set(cls.students.map(s=>s.id));
-      for(const o of [...Object.values(cls.cells),...cls.freeformLayout.objects]) {
-        if(!enrolled.has(o.assignedStudentId))o.assignedStudentId=null;
-        if('comment' in o)o.comment='';
+    clean.groups=source.groups.map(g=>({...g,studentIds:remap(g.studentIds),sourceSystem:'',sourceGroupId:'',sourceCourseId:''}));
+    clean.zones=source.zones.map(z=>({...z,studentIds:remap(z.studentIds),comment:''}));
+    const designs=new Set();
+    function room(record){
+      const {rows,cols,layoutMode,cells,freeformLayout:layout}=record;
+      Object.assign(layout,{roomHistory:[],testingMode:null,stationRotations:null,activityLayouts:null});
+      layout.physicalRoom.background.name='';
+      for(const seat of [...Object.values(cells),...layout.objects]){
+        designs.add(seat.type);designs.add(seat.designId);
+        seat.assignedStudentId=keys.get(seat.assignedStudentId)||null;
+        seat.comment='';
       }
-      for(const g of cls.groups)g.studentIds=g.studentIds.filter(id=>enrolled.has(id));
+      return {rows,cols,layoutMode,cells,freeformLayout:layout};
     }
-    return cls;
+    Object.assign(clean,room(source));
+    if(details){
+      clean.seatingPlans=source.seatingPlans.map(p=>({...p,...room(p)}));
+      session.guestStudentIds=remap(session.guestStudentIds);
+      session.absentStudentIds=remap(session.absentStudentIds);
+      const master=session.masterAssignments;
+      if(master){
+        const place=o=>({assignedStudentId:keys.get(o?.assignedStudentId)||null,manual:!!o?.manual});
+        const seats=new Set(clean.freeformLayout.objects.map(o=>o.id));
+        session.masterAssignments=Object.fromEntries(Object.keys(clean.cells).map(k=>[k,place(master[k])]));
+        session.masterAssignments.__freeform=(Array.isArray(master.__freeform)?master.__freeform:[])
+          .filter(o=>seats.has(o?.id)).map(o=>({...place(o),id:o.id,locked:!!o.locked}));
+      }
+      clean.todaySession=session;
+    }
+    clean.customObjects=source.customObjects.filter(o=>designs.has(o.type));
+    for(const key of Object.keys(cls))delete cls[key];
+    return Object.assign(cls,clean);
+  }
+  function mayCopy(details=false){
+    const access=SharedDriveCollaborationV64;
+    return !uiState.pageLocked&&!uiState.visibilityMode&&uiState.googleDriveCapabilities?.canCopy!==false&&
+      access.currentUserCanEdit('share')&&['setup','room','seating',...(details?['attendance']:[])].every(k=>access.currentInterfaceMode(k)!=='none');
   }
   function view(){
     const cls=activeClassRecord();
@@ -74,5 +108,5 @@ const ClassPrivacy=(()=>{
       setTimeout(()=>{if(node.open)ClassroomHome.close();},60000);
     });
   }
-  return {expiry,restrict,view};
+  return {expiry,restrict,view,mayCopy};
 })();

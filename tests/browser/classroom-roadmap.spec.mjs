@@ -11,7 +11,11 @@ test('classroom home filters, favorites, archive and restore',async({page})=>{
   await cards.locator('[data-hub=star]').click();
   await page.locator('#hubFilter').selectOption('Favorites');
   await cards.locator('[data-hub=archive]').click();
+  await expect(cards.locator('[data-hub=archive]')).toContainText('Archive with roster');
+  await cards.locator('[data-hub=archive]').click();
   await page.locator('#hubFilter').selectOption('Archived');
+  await cards.locator('[data-hub=archive]').click();
+  await expect(cards.locator('[data-hub=archive]')).toContainText('Restore to active');
   await cards.locator('[data-hub=archive]').click();
   await page.locator('#hubFilter').selectOption('My classrooms');
   await cards.locator('[data-hub=open]').click();

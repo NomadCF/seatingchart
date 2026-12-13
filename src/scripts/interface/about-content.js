@@ -67,8 +67,13 @@ const RELEASE_HISTORY = [
   {
     version: APP_REVISION,
     date: APP_LAST_UPDATED,
-    title: 'One classroom',
+    title: 'One classroom · Review changes',
     current: true,
+    changes: ['Compare seating proposals and review the effects of linked changes, temporary plans and new student needs.', 'Use Today for daily tools and Students for profile history, transfers and duplicate review.', 'Plan measured routes, edit custom furniture and recover individual saved arrangements.']
+  },
+  {
+    version:'12.0.0',
+    title:'One classroom',
     changes: ['Start fresh attendance each day, schedule needs and review seating shortages.', 'Check clearances, save lesson setups and share encrypted furniture designs.', 'Recover individual records. Analytics now requires opt-in.']
   },
   {

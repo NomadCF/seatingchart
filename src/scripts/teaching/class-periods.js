@@ -70,7 +70,15 @@ const ClassPeriods=(()=>{
     const ids=new Set(engine().seats(layout).map(o=>o.id));
     for(const other of peers(activeClassRecord())) {
       ClassroomTeam.assertFree(other);ClassroomTeam.checkItems(layout,other,true);
+      const original=other.freeformLayout;
+      const proposed={...cleanRoom(layout),zones:other.zones};
+      overlay(proposed,original,new Map(original.objects.map(o=>[o.id,o])));
+      const delta=ClassroomState.compare(original,proposed);
+      if(delta.locks||delta.unlocked)throw Error('A locked item would change in '+other.name+'. Unlock it there first.');
       if(engine().seats(other.freeformLayout).some(s=>s.assignedStudentId&&!ids.has(s.id)))throw Error('A desk is occupied in '+other.name+'. Clear it there or unlink that period first.');
+      const {students,groups,zones,ruleOverrides}=other;
+      if(ClassroomState.newConflict({...original,zones},proposed,{students,groups,zones,ruleOverrides}))
+        throw Error('A student requirement would be violated in '+other.name+'. Review that linked period first.');
     }
   }
   function publish(){
@@ -115,21 +123,40 @@ const ClassPeriods=(()=>{
     if(!end||end<classroomDay())throw Error('Choose today or a future date.');
     const cls=activeClassRecord();
     if(cls.temporarySeats)throw Error('End the existing temporary plan first.');
+    ClassroomState.assertCurrent(ClassroomState.stamp(),'seating');
+    if(todaySessionActive())throw Error('End attendance before capturing regular seats.');
+    pushUndoSnapshot('Start temporary seating');
     cls.temporarySeats={end,places:capture()};
     scheduleLinkedAutoSave();
+  }
+  function regularRoom(){
+    const cls=activeClassRecord();
+    if(!cls?.temporarySeats)throw Error('The temporary plan has ended.');
+    const E=engine(),room=E.fresh(),byId=new Map(E.seats(room).map(o=>[o.id,o]));
+    const records=cls.temporarySeats.places;
+    if(records.length!==byId.size||new Set(records.map(p=>p.id)).size!==records.length||records.some(p=>!byId.has(p.id)||p.student&&!state.students.some(s=>s.id===p.student)))throw Error('Roster or room changed. Review the temporary plan before restoring.');
+    const present=new Set(ClassroomState.roster().map(s=>s.id));
+    for(const p of records){
+      const seat=byId.get(p.id);
+      if(p.student&&!present.has(p.student))throw Error('End attendance before restoring regular seating.');
+      if(E.fixed(room,seat)&&((seat.assignedStudentId||null)!==(p.student||null)||seat.manual&&!p.manual))
+        throw Error('A locked seat would change. Review locks before restoring.');
+      Object.assign(seat,{assignedStudentId:p.student,manual:p.manual});
+    }
+    const issue=E.alerts(room).find(a=>a.severity==='bad');
+    if(issue)throw Error('Current needs prevent restoring seats. '+issue.message);
+    ClassroomState.validateRoom(room,false);
+    return room;
   }
   function restore(){
     const cls=activeClassRecord();
     if(!cls?.temporarySeats)return;
-    const E=engine(),room=E.fresh(),byId=new Map(E.seats(room).map(o=>[o.id,o]));
-    const records=cls.temporarySeats.places;
-    if(records.length!==byId.size||records.some(p=>!byId.has(p.id)||p.student&&!state.students.some(s=>s.id===p.student)))throw Error('Roster or room changed. Review the temporary plan before restoring.');
-    for(const p of records)Object.assign(byId.get(p.id),{assignedStudentId:p.student,manual:p.manual});
+    const room=regularRoom(),E=engine();
     E.commit(room,'Restore regular seating');
     cls.temporarySeats=null;
     scheduleLinkedAutoSave();
   }
-  function rotate(date=classroomDay()){
+  function rotationDraft(date){
     const E=engine(),cls=activeClassRecord(),room=E.fresh(),original=capture();
     const history=[...(cls.rotationHistory||[]),{id:uid('round'),date,places:original}].slice(-12);
     const repeat=new Map();
@@ -138,7 +165,12 @@ const ClassPeriods=(()=>{
     }
     const waiting=E.arrange(room,null,repeat);
     if(waiting||E.alerts(room).length)throw Error('Rotation needs review. Check requirements and seat count in Review.');
-    E.commit(room,'Rotate seats');
+    ClassroomState.validateRoom(room,false);
+    return {room,history};
+  }
+  function rotate(date=classroomDay(),draft=rotationDraft(date)){
+    const {room,history}=draft,cls=activeClassRecord();
+    engine().commit(room,'Rotate seats');
     cls.rotationHistory=history;
     scheduleLinkedAutoSave();
   }
@@ -167,7 +199,7 @@ const ClassPeriods=(()=>{
     if(!matches.length)throw Error('No matching student IDs and names.');
     const keyMap=new Map(matches.map(([s,old])=>[old.id,s.id]));
     pushUndoSnapshot('Copy seating needs');
-    for(const [s,old] of matches)s.requirements={...deepClone(old.requirements),preferredZoneIds:[],excludedZoneIds:[],minDistanceStudentIds:old.requirements.minDistanceStudentIds.map(id=>keyMap.get(id)).filter(Boolean)};
+    for(const [s,old] of matches)s.requirements={...deepClone(old.requirements),preferredZoneIds:[],excludedZoneIds:[],preferredStudentIds:[],minDistanceStudentIds:old.requirements.minDistanceStudentIds.map(id=>keyMap.get(id)).filter(Boolean)};
     renderAll();return matches.length;
   }
   function open(){
@@ -177,7 +209,12 @@ const ClassPeriods=(()=>{
     const ids=state.students.map(s=>s.id);
     const issues=[E.alerts(room).length+' seating conflicts',ids.length-new Set(ids).size+' duplicate IDs',ids.filter(id=>!seats.some(s=>s.assignedStudentId===id)).length+' waiting',E.hits(room).size+' overlapping objects'];
     const recent=cls.rotationHistory||[];
-    const held=cls.temporarySeats;
+    const held=cls.temporarySeats,version=ClassroomState.stamp();
+    let restorePreview='';
+    if(held){
+      try{restorePreview=ClassroomState.impact(regularRoom());}
+      catch(error){restorePreview=error.message;}
+    }
     const node=ClassroomHome.panel('Periods & schedules',`<h3>${esc(cls.name)}</h3><div class="hubBar"><button data-hub="archive">Withdrawn students</button><button data-hub="bells">Rooms & bell times</button></div><p>${issues.join(' · ')}</p>
       <div class="hubCards">
       <article><h3>Room & school year</h3><p>${linked.length?'Furniture linked to '+esc(linked.map(c=>c.name).join(', ')):'No linked periods.'}</p>
@@ -189,7 +226,7 @@ const ClassPeriods=(()=>{
       <label><input id="blankYear" type="checkbox"> Start with an empty room and no saved designs</label></details>
       <button data-hub="period">Create linked period</button><button class="secondary" data-hub="year">Start new year</button>
       ${cls.roomLink?'<button class="secondary" data-hub="unlink">Unlink this period</button>':''}</article>
-      <article><h3>Temporary seating</h3>${held?'<p>Through '+esc(held.end)+'</p><button data-hub="restore">Restore regular seats</button><button class="secondary" data-hub="keep">Keep current seats instead</button>':'<p>Save regular seats first, then rearrange. They return after the selected date.</p><label>Through<input type="date" id="periodEnd" min="'+classroomDay()+'"></label><button data-hub="hold">Start temporary seating</button>'}
+      <article><h3>Temporary seating</h3>${held?'<p>Through '+esc(held.end)+'</p><p>'+esc(restorePreview)+'</p><button data-hub="restore">Restore regular seats</button><button class="secondary" data-hub="keep">Keep current seats instead</button>':'<p>Save regular seats first, then rearrange. They return after the selected date.</p><label>Through<input type="date" id="periodEnd" min="'+classroomDay()+'"></label><button data-hub="hold">Start temporary seating</button>'}
       <h3>Carry over needs</h3>${opts?'<select aria-label="Source class" id="periodSource">'+opts+'</select><p>Replace needs for matching IDs and names. Room zones are cleared. Notes stay separate.</p><button class="secondary" data-hub="needs">Copy matching needs</button>':'<p>Add another class to copy needs.</p>'}</article>
       <article><h3>Seat rotation</h3><p>Runs when this class is open and idle. End attendance first. Shared classes require Work together.</p><label>First rotation<input id="rotateDate" type="date" value="${esc(cls.nextRotation||'')}"></label>
       <label>Repeat every <input id="rotateDays" type="number" min="1" max="365" value="${cls.rotationDays||APP_CONFIG.district.rotationDays}"> days</label>
@@ -216,9 +253,17 @@ const ClassPeriods=(()=>{
       if(!SharedDriveCollaborationV64.currentUserCanEdit(permission))throw Error('Editor access required for this action.');
       if(a==='unlink')cls.roomLink='';
       if(a==='hold')temporary(el('periodEnd').value);
-      if(a==='restore')restore();
-      if(a==='keep')cls.temporarySeats=null;
-      if(a==='rotate'){if(held||todaySessionActive())throw Error('End temporary seating and attendance first.');rotate();}
+      if(a==='restore'){ClassroomState.assertCurrent(version,'seating');restore();}
+      if(a==='keep')ClassroomState.change(version,'seating','Keep temporary seats',()=>cls.temporarySeats=null);
+      if(a==='rotate'){
+        if(held||todaySessionActive())throw Error('End temporary seating and attendance first.');
+        ClassroomState.assertCurrent(version,'seating');
+        const date=classroomDay(),draft=rotationDraft(date);
+        return ClassroomHome.panel('Review rotation','<p>'+esc(ClassroomState.impact(draft.room))+'</p><p>Locks and seating requirements are preserved. The current seats enter rotation history. Use Undo to return.</p><div class="hubBar"><button data-hub="applyRotation">Apply rotation</button><button class="secondary" data-hub="back">Back</button></div>',action=>{
+          if(action==='back')return open();
+          ClassroomState.assertCurrent(version,'seating');rotate(date,draft);open();
+        });
+      }
       if(a==='off'){cls.nextRotation='';cls.rotationDays=0;}
       if(a==='schedule'){
         const days=Number(el('rotateDays').value),date=el('rotateDate').value;
@@ -231,5 +276,5 @@ const ClassPeriods=(()=>{
   }
   window.addEventListener('focus',()=>setTimeout(check,1000));
   setInterval(check,60000);
-  return {open,create,restoreRoom,validate,publish,check,temporary,restore,rotate,carry,cleanRoom};
+  return {open,create,regularRoom,restoreRoom,validate,publish,check,temporary,restore,rotate,carry,cleanRoom};
 })();

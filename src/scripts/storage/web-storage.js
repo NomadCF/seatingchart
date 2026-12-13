@@ -25,7 +25,7 @@ const PLANNER_STORAGE_KEY_PREFIXES = Object.freeze([
 
 function isPlannerStorageKey(key) {
   const value = String(key || '');
-  return value==='planner-home-v1'||PLANNER_STORAGE_KEY_PREFIXES.some(prefix => value.startsWith(prefix));
+  return ['planner-home-v1','planner-review-days','classroom-display-11'].includes(value)||PLANNER_STORAGE_KEY_PREFIXES.some(prefix => value.startsWith(prefix));
 }
 
 function clearPlannerWebStorage(storageName) {

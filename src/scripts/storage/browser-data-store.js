@@ -305,6 +305,28 @@ const BrowserDataStore = (() => {
     });
   }
 
+  // Inspect and delete reviewed versions in the same transaction. A newer write
+  // or pending upload aborts the batch, including deletions earlier in the cursor.
+  async function expireReviewed(rows,cutoff,allowed){
+    const db=await openDatabase();
+    if(!db||!rows.length||!Number.isFinite(cutoff))throw Error('Review recovery storage again.');
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(APP_DATABASE_STORE,'readwrite'),store=tx.objectStore(APP_DATABASE_STORE);
+      tx.oncomplete=resolve;
+      tx.onabort=()=>reject(Error('Recovery files changed. Nothing removed. Review again.'));
+      for(const row of rows){
+        const key='classroom-recovery:'+row.id,request=store.get(key);
+        request.onsuccess=()=>{
+          const value=request.result?.value;
+          if(!value||!allowed(row.id)||value.pending||value.at!==row.at||!(value.at<cutoff)){
+            tx.abort();return;
+          }
+          store.delete(key);
+        };
+      }
+    });
+  }
+
   async function removePrimarySave() {
     await deleteRecord(APP_PRIMARY_SAVE_KEY);
     await deleteRecord(APP_PRIMARY_SAVE_BACKUP_KEY);
@@ -393,7 +415,7 @@ const BrowserDataStore = (() => {
     getPrimarySaveDetailed,
     setSnapshotIndex,
     getSnapshotIndex,
-    recoveryRecords,deleteRecord,
+    recoveryRecords,expireReviewed,deleteRecord,
     removePrimarySave,
     removeSnapshotIndex,
     clearDatabase,

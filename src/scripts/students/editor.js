@@ -28,6 +28,7 @@ function updateStudentRecord(oldId, data) {
   // Clearing a note must also clear its legacy category fallback.
   if(['notesPrivate','notesSubstitute','notesPublic'].some(k=>Object.hasOwn(data,k)))merged.noteCategories={};
   const next=normalizeStudent(merged);
+  StudentDirectory.recordChange(student,next,'Student editor');
   delete student.notes;
   delete student.note;
   Object.assign(student,next);

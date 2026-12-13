@@ -60,7 +60,7 @@
       step('groups','zones','Define seating zones','Create a named area and assign seats to it. Use zones to reserve places for groups or set individual preferences and exclusions.'),
       step('groups','split','Split into groups','Choose a class or subgroup, set the group size or number, and check the proposed teams before using them.'),needs,review
     ]],
-    ['teaching-tools','Teaching tools','Find daily tools','Use search, categories and the six daily tasks.',[
+    ['teaching-tools','Teaching tools','Find daily tools','Use search, categories and daily tasks.',[
       tools('#cpToolSearch','Search for an action','Type a task, such as attendance, grade or testing. Select a category to narrow results. Clear the search and choose Everything to see the full list.'),
       tools('today','Take attendance','Mark absences or add a guest for today. Review who is present before changing seats. End the session to return to the regular class.'),plans,
       tools('generate','Generate seating','Compare several seating candidates against your rules and apply the best fit. Save a plan before replacing assignments.'),

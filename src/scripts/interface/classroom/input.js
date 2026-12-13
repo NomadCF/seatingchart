@@ -97,6 +97,21 @@
   }
   function key(e){
     if(document.querySelector('dialog[open]'))return;
+    if(live&&visible()&&!document.querySelector('.modal-backdrop.show')){
+      if(drawer&&e.key==='Escape'){e.preventDefault();e.stopImmediatePropagation();action('menu');return;}
+      const area=e.target.closest('#cpAreas');
+      if(area&&['ArrowUp','ArrowDown','Home','End'].includes(e.key)){
+        const options=Array.from(area.querySelectorAll('button')),i=options.indexOf(e.target.closest('button'));
+        const next={Home:0,End:options.length-1,ArrowDown:i+1,ArrowUp:i-1}[e.key];
+        e.preventDefault();e.stopImmediatePropagation();options[(next+options.length)%options.length].focus();return;
+      }
+      if(drawer&&e.key==='Tab'){
+        const buttons=Array.from(root.querySelectorAll('.cp-rail button,.cp-rail select')).filter(n=>!n.disabled&&n.getClientRects().length);
+        if(buttons.length&&e.target===(e.shiftKey?buttons[0]:buttons.at(-1))){
+          e.preventDefault();(e.shiftKey?buttons.at(-1):buttons[0]).focus();return;
+        }
+      }
+    }
     if(detail){
       if(e.key==='Escape'&&drawer){action('menu');$('DetailMenu').focus();}
       return;

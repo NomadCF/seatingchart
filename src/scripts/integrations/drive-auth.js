@@ -127,7 +127,9 @@ async function googleDriveFetch(url, options = {}, interactive = true) {
   if (!response.ok) {
     let detail = '';
     try { detail = (await response.json())?.error?.message || ''; } catch {   }
-    throw new Error(detail || `Google Drive request failed (${response.status}).`);
+    const error=new Error(detail || `Google Drive request failed (${response.status}).`);
+    error.driveStatus=response.status;
+    throw error;
   }
   return response;
 }

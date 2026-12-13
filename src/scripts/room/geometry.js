@@ -18,6 +18,23 @@ function freeformObjectPolygon(obj, candidate = null, padding = 0) {
   }));
 }
 
+// Convex faces used for exact overlap checks, route planning and sightlines.
+// Keep rectangular handles for selection and drag bounds, including mirrored doors.
+function freeformFootprint(o) {
+  const corners=freeformObjectPolygon(o),[a,b,,d]=corners;
+  const at=(x,y)=>({x:a.x+(b.x-a.x)*x+(d.x-a.x)*y,y:a.y+(b.y-a.y)*x+(d.y-a.y)*y});
+  if(o.type==='door'){
+    const right=o.doorHinge==='right';
+    return [at(right?1:0,0),...Array.from({length:13},(_,i)=>{
+      const angle=i*Math.PI/24;
+      return at(right?1-Math.cos(angle):Math.cos(angle),Math.sin(angle));
+    })];
+  }
+  if(o.footprint?.length>=3)return o.footprint.map(([x,y])=>at(x/100,y/100));
+  if(o.shape==='round')return Array.from({length:32},(_,i)=>at(.5+.5*Math.cos(i*Math.PI/16),.5+.5*Math.sin(i*Math.PI/16)));
+  return corners;
+}
+
 function freeformPolygonAxes(points) {
   return (points || []).map((point, index) => {
     const next = points[(index + 1) % points.length];
@@ -45,6 +62,7 @@ function freeformPolygonsOverlap(aPoints, bPoints) {
 
 function freeformRectOverlaps(a, b, { padding = 8 } = {}) {
   if (!a || !b) return false;
+  if(!padding)return freeformPolygonsOverlap(freeformFootprint(a),freeformFootprint(b));
   return freeformPolygonsOverlap(freeformObjectPolygon(a, null, padding / 2), freeformObjectPolygon(b, null, padding / 2));
 }
 

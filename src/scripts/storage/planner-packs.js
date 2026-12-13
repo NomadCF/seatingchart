@@ -124,6 +124,7 @@ window.PlannerPacksV720 = (() => {
         awayWindow: Boolean(requirements.awayWindow),
         preferredZoneIds: [],
         excludedZoneIds: [],
+        preferredStudentIds: [],
         minDistanceStudentIds: []
       },
       description: String(source.description || '').trim().slice(0, 500)

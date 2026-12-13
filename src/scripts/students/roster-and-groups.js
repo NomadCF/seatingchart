@@ -100,6 +100,7 @@ function unlinkEnrollment(studentId){
   state.zones.forEach(zone => zone.studentIds = (zone.studentIds || []).map(String).filter(id => id !== String(studentId)));
   for(const student of state.students){
     const req=student.requirements;
+    if(req?.preferredStudentIds)req.preferredStudentIds=req.preferredStudentIds.filter(id=>id!==studentId);
     if(req?.minDistanceStudentIds)req.minDistanceStudentIds=req.minDistanceStudentIds.filter(id=>id!==studentId);
   }
   for(const k of ['absentStudentIds','guestStudentIds'])if(state.todaySession?.[k])state.todaySession[k]=state.todaySession[k].filter(id=>id!==studentId);

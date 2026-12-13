@@ -234,6 +234,7 @@ window.ClassroomIntelligenceV68 = (() => {
 
   function buildRepairPreview() {
     if (typeof snapshotAssignments !== 'function' || typeof restoreAssignments !== 'function') return null;
+    const version=ClassroomState.stamp();
     const originalSnapshot = snapshotAssignments();
     const baselineMap = assignmentMap();
     const fairnessIds = activeScenario === 'rotation' ? fairnessPriorityIds() : new Set();
@@ -294,7 +295,7 @@ window.ClassroomIntelligenceV68 = (() => {
         to: finalMap.get(id) || 'unseated'
       }));
       const preview = {
-        scenarioId: activeScenario,
+        version,scenarioId: activeScenario,
         originalSnapshot,
         proposedSnapshot: snapshotAssignments(),
         baselineMap,
@@ -314,11 +315,18 @@ window.ClassroomIntelligenceV68 = (() => {
 
   function applyRepairPreview() {
     if (!repairPreview?.proposedSnapshot || typeof restoreAssignments !== 'function') return false;
-    if (typeof pushUndoSnapshot === 'function') pushUndoSnapshot(`Before V6.8 ${scenario().name} repair`);
-    restoreAssignments(repairPreview.proposedSnapshot);
-    if (typeof persistActiveClass === 'function') persistActiveClass();
-    if (typeof scheduleLinkedAutoSave === 'function') scheduleLinkedAutoSave('classroom-intelligence-repair');
-    if (typeof renderAll === 'function') renderAll();
+    try{
+      ClassroomState.assertCurrent(repairPreview.version,'seating');
+      const E=ClassroomEngine,room=E.fresh();
+      const proposed=new Map(repairPreview.proposedSnapshot.__freeform.map(p=>[p.id,p.assignedStudentId]));
+      // Preserve today's actual locks. The search marks trial assignments as fixed.
+      for(const seat of E.seats(room))if(proposed.has(seat.id))seat.assignedStudentId=proposed.get(seat.id);
+      if(ClassroomState.compare(state.freeformLayout,room).waiting)throw Error('Repair would leave a student without a seat.');
+      E.commit(room,scenario().name+' repair');
+      scheduleLinkedAutoSave('classroom-intelligence-repair');
+    }catch(error){
+      repairPreview=null;render();setLiveStatusMessage(error.message);return false;
+    }
     const count = repairPreview.moved.length;
     if (typeof setLiveStatusMessage === 'function') setLiveStatusMessage(`Applied ${scenario().name} repair. ${count} student${count === 1 ? '' : 's'} moved.`);
     repairPreview = null;
@@ -350,7 +358,7 @@ window.ClassroomIntelligenceV68 = (() => {
       : '<tr><td colspan="3">No seat changes improve the current plan under this scenario.</td></tr>';
     return `
       <section class="section intelligence-preview">
-        <div class="intelligence-section-heading"><div><h3>Proposed smallest-change repair</h3><p class="muted">Nothing has been applied yet. Review the impact first.</p></div><span class="intelligence-preview-badge">${repairPreview.moved.length} moved</span></div>
+        <div class="intelligence-section-heading"><div><h3>Proposed smallest-change repair</h3><p class="muted">Review changes to this class first. Use Undo to restore these assignments.</p></div><span class="intelligence-preview-badge">${repairPreview.moved.length} moved</span></div>
         <div class="intelligence-metrics">
           <div><strong>${beforeHard} → ${afterHard}</strong><span>required conflicts</span></div>
           <div><strong>${beforeWarn} → ${afterWarn}</strong><span>preference warnings</span></div>

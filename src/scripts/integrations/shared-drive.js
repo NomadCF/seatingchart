@@ -295,20 +295,42 @@ const SharedDriveCollaborationV64 = (() => {
   }
 
   async function driveMetadata(fileId) {
-    const response = await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?supportsAllDrives=true&fields=id,name,ownedByMe,modifiedTime,webViewLink,version,md5Checksum,headRevisionId,capabilities(canEdit,canShare,canCopy),permissions(id,type,role,emailAddress,displayName,domain,deleted,pendingOwner,expirationTime)`, { method: 'GET' });
+    const response = await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?supportsAllDrives=true&fields=id,name,driveId,ownedByMe,modifiedTime,webViewLink,version,md5Checksum,headRevisionId,capabilities(canEdit,canShare,canCopy),permissions(id,type,role,emailAddress,displayName,domain,deleted,pendingOwner,expirationTime)`, { method: 'GET' });
     return response.json();
   }
 
+  function resetOwnership(){
+    node('ownershipPanel').hidden=true;
+    node('ownershipPanel').open=false;
+    node('ownershipDrive').removeAttribute('href');
+  }
+  function mayHandOff(meta,fileId){
+    return !!fileId&&fileId===googleDriveConfig().fileId&&meta.id===fileId&&
+      !uiState.pageLocked&&!uiState.visibilityMode&&meta.ownedByMe===true&&!meta.driveId&&
+      meta.capabilities?.canShare===true&&meta.capabilities?.canEdit===true&&
+      currentUserCanEdit('invitations')&&currentUserCanEdit('share')&&!!trustedGoogleDriveWebLink(meta.webViewLink);
+  }
   async function listPermissions() {
+    resetOwnership();
     const fileId = googleDriveConfig().fileId;
     if (!fileId) throw new Error('Save or load a Google Drive file before managing sharing.');
     const meta = await driveMetadata(fileId);
+    if(fileId!==googleDriveConfig().fileId||uiState.pageLocked||uiState.visibilityMode)throw Error('Reopen sharing for this file.');
     applyDriveCapabilities(meta.capabilities || null);
-    const link=trustedGoogleDriveWebLink(meta.webViewLink);
-    node('ownershipDrive').hidden=!link||!meta.ownedByMe;
-    if(link)node('ownershipDrive').href=link;
     permissionRows = Array.isArray(meta.permissions) ? meta.permissions : [];
     await refreshCurrentUserAccess(true);
+    if(fileId!==googleDriveConfig().fileId)throw Error('Reopen sharing for this file.');
+    if(mayHandOff(meta,fileId)){
+      const link=node('ownershipDrive');
+      link.href=trustedGoogleDriveWebLink(meta.webViewLink);
+      link.onclick=event=>{
+        if(!event.isTrusted||!mayHandOff(meta,fileId)||uiState.googleDriveCapabilities?.canShare!==true){
+          event.preventDefault();resetOwnership();
+        }
+      };
+      node('ownershipName').textContent=meta.name;
+      node('ownershipPanel').hidden=false;
+    }
     renderPermissions(meta);
     renderAddPermissionControls();
     return meta;
@@ -679,6 +701,66 @@ const SharedDriveCollaborationV64 = (() => {
     return { metadataOnly: collaborationDocumentsEqual(reference, remote), remote, reference };
   }
 
+  // Individually valid edits can disagree in combination (e.g. one move per editor).
+  // Validate all affected periods before any merge is imported or saved.
+  function checkCombinedSeating(candidate,{local,remote}){
+    const E=ClassroomEngine;
+    for(const raw of candidate.classes){
+      const cls=normalizeClassRecord(raw);
+      const people=new Map(cls.students.map(s=>[s.id,s]));
+      const room=cls.freeformLayout;
+      const previous=[local,remote].map(d=>d.classes.find(c=>c.id===cls.id)).filter(Boolean);
+      const seats=E.seats(room),occupied=seats.filter(s=>s.assignedStudentId);
+      const ids=new Set(occupied.map(s=>s.assignedStudentId));
+      if(people.size!==cls.students.length||occupied.length!==ids.size||occupied.some(s=>!people.has(s.assignedStudentId)))
+        throw Error('Conflicting seats or enrollment in '+cls.name+'. Review student placement before merging.');
+      for(const before of previous){
+        if(!before.freeformLayout?.objects)continue;
+        if(ClassroomState.compare(before.freeformLayout,room).locks)
+          throw Error('The merge would move a locked item in '+cls.name+'. Review both seating charts.');
+        ClassroomTeam.checkItems(room,before);
+      }
+      if(!ids.size)continue;
+      const invalid=record=>{
+        const {students,groups,zones,ruleOverrides}=record;
+        const seats=E.rules({...record.freeformLayout,zones});
+        const issues=evaluateCurrentRuleViolations({students,groups,zones,ruleOverrides,seats,includeUnseated:false});
+        return new Set(issues.filter(issue=>issue.severity==='bad').map(issue=>issue.id));
+      };
+      const failures=invalid(cls);
+      if(failures.size){
+        const existing=previous.map(c=>invalid(normalizeClassRecord(c)));
+        if([...failures].some(issue=>!existing.length||existing.some(before=>!before.has(issue))))
+          throw Error('The merge would violate a current seat requirement in '+cls.name+'. Review seating and student needs.');
+      }
+    }
+  }
+
+  function fieldReview(conflict,index,context){
+    const esc=escapeHtml;
+    const path=conflict.path;
+    const cls=context.local.classes.find(c=>path.startsWith('$.classes[id='+c.id+']'));
+    const pupil=cls?.students.find(s=>path.includes('.students[id='+s.id+']'));
+    const seat=cls?.freeformLayout?.objects?.find(o=>path.includes('.objects[id='+o.id+']'));
+    const field=path.split('.').pop();
+    const key=field.includes('[')||field.includes(']')?'Record':field.replace(/([A-Z])/g,' $1').trim();
+    const label=[cls?.name,pupil&&studentDisplay(pupil),seat&&(seat.label||seat.type),key].filter(Boolean).join(' · ');
+    const sensitive=/notes|password|protected|sourceIdentifiers|accommodationHistory/i.test(path);
+    const value=v=>{
+      if(v===undefined)return 'Deleted';
+      if(v===null||v==='')return 'Empty';
+      if(sensitive)return 'Private value hidden';
+      if(typeof v==='object')return Array.isArray(v)?v.length+' entries':'Record present';
+      if(field==='assignedStudentId'){
+        const s=cls?.students.find(p=>p.id===v);
+        return s?studentDisplay(s):'Other student';
+      }
+      return String(v).slice(0,160);
+    };
+    return '<div class="drive-merge-conflict"><label>'+esc(label)+'<select data-merge-choice="'+index+'"><option value="local">Use my change</option><option value="remote">Use remote change</option></select></label>'+
+      '<p style="overflow-wrap:anywhere">Original · '+esc(value(conflict.base))+'<br>Mine · '+esc(value(conflict.local))+'<br>Drive · '+esc(value(conflict.remote))+'</p></div>';
+  }
+
   async function mergeRemoteDriveChanges(saveOptions = {}) {
     const fileId = googleDriveConfig().fileId;
     if (!fileId) throw new Error('No linked Google Drive file is available to merge.');
@@ -695,7 +777,8 @@ const SharedDriveCollaborationV64 = (() => {
     const mergeContext = { base, local, remote };
     if (!conflicts.length) return applyMergedDocument(merged, saveOptions, mergeContext);
     uiState.sharedDriveMergePending = { merged, conflicts, saveOptions, mergeContext };
-    node('driveMergeConflictList').innerHTML = conflicts.map((conflict, index) => `<div class="drive-merge-conflict"><strong>${escapeHtml(conflict.path)}</strong><select data-merge-choice="${index}"><option value="local">Use my change</option><option value="remote">Use remote change</option></select><details><summary>Compare values</summary><pre>Mine: ${escapeHtml(JSON.stringify(conflict.local, null, 2))}\n\nRemote: ${escapeHtml(JSON.stringify(conflict.remote, null, 2))}</pre></details></div>`).join('');
+    node('driveMergeConflictList').innerHTML='<p>'+conflicts.length+' overlapping edits. Check each selection before saving.</p>'+
+      conflicts.map((conflict,index)=>fieldReview(conflict,index,mergeContext)).join('');
     node('driveMergeModal').classList.add('show');
     DialogManager.synchronize();
     return false;
@@ -703,14 +786,16 @@ const SharedDriveCollaborationV64 = (() => {
 
   async function applyMergedDocument(documentToApply, saveOptions = {}, mergeContext = {}) {
     const unchanged = () => googleDriveConfig().fileId === saveOptions.mergeFileId && collaborationDocumentsEqual(mergeContext.local, JSON.parse(exportState('all', {commitIdentity:false})));
-    if (!unchanged()) throw new Error('Local changes detected. Review again.');
+    if (!unchanged()||uiState.pageLocked||uiState.visibilityMode||!CrossTabCoordinator.canWrite({announce:false})) throw new Error('Local changes detected. Review again.');
+    assertCanWriteCurrentDriveFile();
+    checkCombinedSeating(documentToApply,mergeContext);
     const rollback = createHistorySnapshot();
     try {
       const finalized = finalizeMergedDriveDocument(documentToApply, mergeContext);
       const manifested = await addBackupManifest(JSON.stringify(finalized, null, 2), 'all');
       const { parsed } = await parseSupportedPayloadText(manifested, 'merged Drive save');
       const latest = await driveFileInfo(saveOptions.mergeFileId);
-      if (!unchanged() || latest.md5Checksum !== saveOptions.expectedChecksum) throw new Error('Changes detected during review. Review again.');
+      if (!unchanged() || !latest.capabilities?.canEdit || uiState.pageLocked || uiState.visibilityMode || latest.md5Checksum !== saveOptions.expectedChecksum) throw new Error('Changes detected during review. Review again.');
       clearFreeformGeometrySession();
       importStateCore(JSON.stringify(parsed));
       const saved = await writeGoogleDriveSaveFile({ ...saveOptions, forceOverwrite: true, announce: true });
@@ -870,7 +955,7 @@ const SharedDriveCollaborationV64 = (() => {
     if (installed) return;
     installed = true;
     appendMarkup();
-    node('addSharedDrivePermissionBtn').parentElement.insertAdjacentHTML('beforebegin','<label>Optional access expiration (local time)<input type="datetime-local" id="inviteExpiry"></label><p>Access profiles limit controls. Anyone with the password can read the full file. Use a filtered copy for limited sharing.</p><a id="ownershipDrive" target="_blank" rel="noopener noreferrer" hidden>Manage ownership in Google Drive</a>');
+    node('addSharedDrivePermissionBtn').parentElement.insertAdjacentHTML('beforebegin','<label>Optional access expiration (local time)<input type="datetime-local" id="inviteExpiry"></label><p>Access profiles limit controls. Anyone with the password can read the full file. Use a filtered copy for limited sharing.</p><details id="ownershipPanel" hidden><summary>Transfer classroom ownership</summary><p>Changing ownership of <strong id="ownershipName"></strong> transfers every class and saved record in this file. To copy just this class, use Work together in Drive → Create a separate file for this class.</p><ol><li>Make an encrypted backup. Review the recipient and their access before proceeding.</li><li>Open the file in Google Drive. In Share, choose the eligible editor and select Transfer ownership if available. Complete the confirmation in Drive.</li><li>Use Refresh to check permissions after the change. Share the file password separately with the approved recipient.</li></ol><a id="ownershipDrive" target="_blank" rel="noopener noreferrer">Open the file in Google Drive</a></details>');
     installEntryPoint();
     installEvents();
     applyDriveCapabilities(uiState.googleDriveCapabilities);
@@ -890,6 +975,7 @@ const SharedDriveCollaborationV64 = (() => {
     inspectRemoteDriveChange,
     mergeRemoteDriveChanges,
     mergeThreeWay,
+    checkCombinedSeating,
     finalizeMergedDriveDocument,
     collaborationDocumentsEqual,
     viewerClassData,

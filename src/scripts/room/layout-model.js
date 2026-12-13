@@ -41,11 +41,12 @@ function normalizeFreeformObject(object, index = 0) {
   const isSeat = type === 'seat';
   return {
     ...(/^custom-[a-z0-9-]{1,35}$/.test(source.designId)?{designId:source.designId}:{}),
-    ...(source.heightCm||source.chairPlan?.length?ItemDesigner.furnitureData(source):{}),
+    ...(source.heightCm||source.chairPlan?.length||source.footprint?.length||source.attachmentPoints?.length?ItemDesigner.furnitureData(source):{}),
     ...(source.art?{art:ItemDesigner.art(source.art)}:{}),
     id: source.id || uid('freeform-object'),
     cellKey: source.cellKey ? String(source.cellKey) : '',
     tableRef: type!=='table' && source.tableRef ? String(source.tableRef) : '',
+    ...(type==='door'&&source.doorHinge==='right'?{doorHinge:'right'}:{}),
     accessible: source.accessible === true,
     surface: source.surface === 'high' ? 'high' : 'standard',
     shape: source.shape === 'round' ? 'round' : 'rect',

@@ -141,10 +141,10 @@ const ClassroomWorkflowV53 = (() => {
     if(!old?.date||old.date===classroomDay())return false;
     if(!SharedDriveCollaborationV64.currentUserCanEdit('attendance')||uiState.pageLocked||uiState.visibilityMode)throw Error('Return to teacher mode to start attendance.');
     pushUndoSnapshot('End previous attendance');
-    if(old.masterAssignments)restoreUsualSeats(old.masterAssignments);
+    const warning=old.masterAssignments?restoreUsualSeats(old.masterAssignments):'';
     removeGuests(new Set([...old.guestStudentIds,...state.students.filter(s=>s.todayGuest).map(s=>s.id)]));
     state.todaySession=normalizeTodaySession(null);
-    renderAll();scheduleLinkedAutoSave('today-reset');return true;
+    renderAll();scheduleLinkedAutoSave('today-reset');return warning||true;
   }
   function mayRecord(){
     return !uiState.pageLocked&&!uiState.visibilityMode&&CrossTabCoordinator.canWrite({announce:false})&&SharedDriveCollaborationV64.currentUserCanEdit('attendance');
@@ -153,7 +153,7 @@ const ClassroomWorkflowV53 = (() => {
     if(SharedDriveCollaborationV64.currentInterfaceMode('attendance')==='none')return setLiveStatusMessage('Attendance unavailable for this role.');
     const fresh=mayRecord()&&startFreshDay();
     el('todaySearch').value = el('todayGuestNameInput').value = '';
-    renderTodayModal(fresh?'New day. Previous marks cleared. Review attendance before saving.':'');
+    renderTodayModal(typeof fresh==='string'?fresh:fresh?'New day. Previous marks cleared. Review attendance before saving.':'');
     el('todayAttendanceList').scrollTop = 0;
     const modal = el('todayModeModal');
     modal.classList.add('show');
@@ -185,22 +185,13 @@ const ClassroomWorkflowV53 = (() => {
       today.absentStudentIds.forEach(clearAssignmentsForStudent);
       // A student who arrives late gets their usual seat if it is still open.
       const returned = [...previouslyAbsent].filter(id => !today.absentStudentIds.includes(id) && getStudent(id));
-      const refill = (entries, savedSeat) => {
-        const taken = new Set(entries.map(([,seat]) => seat.assignedStudentId));
-        for (const [key, seat] of entries) {
-          const old = savedSeat(key);
-          if (!seat.assignedStudentId && returned.includes(old?.assignedStudentId) && !taken.has(old.assignedStudentId)) {
-            seat.assignedStudentId = old.assignedStudentId;
-            seat.manual = Boolean(old.manual);
-            taken.add(old.assignedStudentId);
-          }
-        }
-      };
-      refill(Object.entries(state.cells).filter(([,cell])=>cell.type==='seat'), key => today.masterAssignments[key]);
-      const oldSeats = new Map((today.masterAssignments.__freeform || []).map(s => [s.id,s]));
-      refill((state.freeformLayout?.objects || []).filter(o=>o.type==='seat').map(o=>[o.id,o]), key => oldSeats.get(key));
+      if(returned.length){
+        const warning=restoreUsualSeats(today.masterAssignments,{refill:new Set(returned),returning:false});
+        if(warning)message='Attendance saved. '+warning;
+      }
     } else if (today.active && today.masterAssignments) {
-      restoreUsualSeats(today.masterAssignments);
+      const warning=restoreUsualSeats(today.masterAssignments);
+      if(warning)message='Attendance paused. '+warning;
       today.masterAssignments = null;
       today.startedAt = '';
     }
@@ -248,36 +239,69 @@ const ClassroomWorkflowV53 = (() => {
     saveTodayMode('Guest removed. Attendance saved.');
   }
 
-  function restoreUsualSeats(snapshot) {
-    restoreAssignments(snapshot);
-    if (state.layoutMode !== 'freeform') return;
-    // A teacher can start in a grid, then open a room task during the day.
-    // Grid snapshots predate the newly created furniture IDs.
-    if (!snapshot.__freeform?.length) syncGridAssignmentsToFreeformByPosition();
-    else syncFreeformAssignmentsToGridByPosition();
+  function usualSeatDraft(snapshot,{refill=null,returning=true}={}){
+    const E=ClassroomEngine,room=deepClone(state.freeformLayout);
+    const source=new Map((snapshot.__freeform||[]).map(o=>[o.id,o]));
+    const available=new Set(ClassroomState.roster(returning?'enrolled':'present').map(s=>s.id));
+    const seats=E.seats(room);
+    const occupied=new Set(seats.map(o=>o.assignedStudentId));
+    for(const seat of seats){
+      const saved=source.size?source.get(seat.id):snapshot[seat.cellKey];
+      if(!saved)continue;
+      const student=saved.assignedStudentId;
+      if(refill&&(seat.assignedStudentId||!refill.has(student)||occupied.has(student)))continue;
+      seat.assignedStudentId=available.has(student)?student:null;
+      seat.manual=!!(seat.assignedStudentId&&saved.manual);
+    }
+    ClassroomState.validateRoom(room,false,{returning});
+    return room;
+  }
+
+  function restoreUsualSeats(snapshot,options){
+    try{
+      const room=usualSeatDraft(snapshot,options);
+      const assignments=new Map(ClassroomEngine.seats(room).map(o=>[o.id,o]));
+      for(const seat of ClassroomEngine.seats(state.freeformLayout)){
+        const {assignedStudentId,manual}=assignments.get(seat.id);
+        Object.assign(seat,{assignedStudentId,manual});
+      }
+      syncFreeformAssignmentsToGridByPosition();
+      return '';
+    }catch(error){
+      return 'Review seating. Usual seats could not be restored. '+error.message;
+    }
   }
 
   function restoreTodayMaster() {
     if(!mayRecord())return setLiveStatusMessage('Attendance editing unavailable.');
     const snapshot = state.todaySession.masterAssignments;
     if (!snapshot) return;
-    restoreUsualSeats(snapshot);
+    try{usualSeatDraft(snapshot,{returning:false});}catch(error){return attendanceSummary(error.message);}
+    pushUndoSnapshot('Restore usual seats');
+    const warning=restoreUsualSeats(snapshot,{returning:false});
+    if(warning)return attendanceSummary(warning);
     saveTodayMode('Usual seats restored for students who are here. Attendance saved.');
   }
 
   function endTodayMode() {
     if(!mayRecord())return setLiveStatusMessage('Attendance editing unavailable.');
-    showInAppConfirm('Restore the usual seats and clear temporary guests, absences and notes for this class?', () => {
+    const version=ClassroomState.stamp(),master=state.todaySession.masterAssignments;
+    let impact='';
+    try{if(master)impact=ClassroomState.impact(usualSeatDraft(master))+' · ';}
+    catch(error){impact='Usual seats cannot be restored. '+error.message+' Current placements stay. ';}
+    showInAppConfirm(impact+'End attendance and clear temporary guests, absences and notes for this class?', () => {
+      try{ClassroomState.assertCurrent(version,'attendance');}catch(error){return attendanceSummary(error.message);}
       pushUndoSnapshot('End attendance');
       const today = activeToday();
-      if (today.masterAssignments) restoreUsualSeats(today.masterAssignments);
+      const message=due=>due?'Day ended. '+due:'Day ended. Usual seating restored.';
+      const feedback=message(today.masterAssignments?restoreUsualSeats(today.masterAssignments):'');
       removeGuests(new Set(today.guestStudentIds));
       state.todaySession = normalizeTodaySession(null);
       el('todaySearch').value = el('todayGuestNameInput').value = '';
       renderAll();
-      renderTodayModal('Day ended. Usual seating restored.');
+      renderTodayModal(feedback);
       scheduleLinkedAutoSave('today-end');
-      setLiveStatusMessage('Day ended. Usual seating restored.');
+      setLiveStatusMessage(feedback);
     }, { title:'End attendance for the day?', confirmText:'End day', cancelText:'Keep attendance' });
   }
 
@@ -471,14 +495,20 @@ const ClassroomWorkflowV53 = (() => {
     finishPlanRestore(`Restored the room and seats from “${plan.name}”.`);
   }
 
+  let displayedPlanVersion='';
   function renderSeatingPlans() {
+    displayedPlanVersion=ClassroomState.stamp();
+    const present=new Set(seatingStudents().map(s=>s.id));
     const plans = state.seatingPlans;
     el('seatingPlansList').innerHTML = plans.map(plan=>{
       const id = escapeHtml(plan.id);
       const seats = planSeats(plan);
+      const trial=plan.layoutMode==='freeform'?{...plan.freeformLayout,objects:plan.freeformLayout.objects.map(o=>o.assignedStudentId&&!present.has(o.assignedStudentId)?{...o,assignedStudentId:null}:o)}:null;
+      const impact=trial?ClassroomState.impact(trial):'Restore this older room to review legacy seat mappings.';
       return `<div class="seating-plan-row"><div class="seating-plan-main">
           <strong>${escapeHtml(plan.name)} <span class="pill">${escapeHtml(plan.status)}</span></strong>
           <span>${seats.filter(s=>s.seat.assignedStudentId).length} seated · ${seats.length} places · ${escapeHtml(new Date(plan.createdAt).toLocaleString())}</span>
+          <span>Full restore · ${escapeHtml(impact)}. Seats only keeps current furniture. Use Undo to return.</span>
           ${plan.reason ? `<span>${escapeHtml(plan.reason)}</span>` : ''}${plan.notes ? `<p>${escapeHtml(plan.notes)}</p>` : ''}
         </div><div class="seating-plan-actions">
           <button class="tiny secondary" type="button" data-plan-assignments="${id}">Restore seats only</button>
@@ -547,6 +577,8 @@ const ClassroomWorkflowV53 = (() => {
       const button = event.target.closest('button');
       if (!button) return;
       const {planAssignments,planFull,planDelete,planArchive} = button.dataset;
+      try{ClassroomState.assertCurrent(displayedPlanVersion,'seating');}
+      catch(error){renderSeatingPlans();return planFeedback(error.message);}
       if (planAssignments) return restorePlanAssignments(planAssignments);
       if (planFull) return restoreFullPlan(planFull);
       const plan = planById(planDelete || planArchive);
@@ -559,6 +591,8 @@ const ClassroomWorkflowV53 = (() => {
       };
       if (planDelete) {
         showInAppConfirm(`Delete “${plan.name}” from saved plans? The current chart will stay as it is.`, ()=>{
+          if(!planById(planDelete)||displayedPlanVersion!==ClassroomState.stamp())return planFeedback('Reopen saved plans to review changes.');
+          pushUndoSnapshot('Delete saved plan');
           state.seatingPlans = state.seatingPlans.filter(item => item.id!==planDelete);
           update('Plan deleted.');
         }, {title:'Delete saved plan?',confirmText:'Delete plan'});
@@ -613,6 +647,9 @@ const ClassroomWorkflowV53 = (() => {
       setLiveStatusMessage('These items need more room. Enlarge the room or reduce the selection.');
       return;
     }
+    const moved=new Map(next.map(o=>[o.id,o]));
+    const trial={...state.freeformLayout,objects:state.freeformLayout.objects.map(o=>moved.get(o.id)||o)};
+    try{ClassroomState.validateRoom(trial,true);}catch(error){setLiveStatusMessage(error.message);return;}
     pushUndoSnapshot(reason);
     items.forEach((o,i)=>Object.assign(o,next[i]));
     rememberFreeformGeometry(items);

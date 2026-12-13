@@ -48,6 +48,7 @@ const Recycle=(()=>{
       <div class="hubCards">${rows.map(([,label],i)=>'<button data-hub="restoreOne" data-i="'+i+'">'+esc(label)+'</button>').join('')||'No missing records available.'}</div>
       <button data-hub="back">Back to recovery</button>`,(a,b)=>{
         if(a==='back')return RecoveryCenter.open();
+        check(current,'recovery');
         if(current!==activeClassRecord())throw Error('Reopen recovery.');
         const [kind,label,item]=rows[b.dataset.i];
         ClassroomState.change(version,kind==='room'?'room':'setup','Recover '+kind,()=>{
@@ -57,10 +58,10 @@ const Recycle=(()=>{
           }else if(kind==='group'){
             state.groups.push(normalizeGroupRecord({...item,id:uid('group'),anchorSeats:[],zoneId:'',studentIds:item.studentIds.filter(id=>getStudent(id))}));
           }else enrollRecord({id:uid('student'),schoolId:item.schoolId,firstName:item.firstName,lastName:item.lastName,nickName:item.nickName,grade:item.grade,
-            requirements:{...item.requirements,preferredZoneIds:[],excludedZoneIds:[],minDistanceStudentIds:[]}});
+            requirements:{...item.requirements,preferredZoneIds:[],excludedZoneIds:[],preferredStudentIds:[],minDistanceStudentIds:[]}});
         });
         ClassroomHome.close();setLiveStatusMessage('Recovered '+label+'. Review before use.');
       });
   }
-  return {before,recover};
+  return {before,recover,select};
 })();

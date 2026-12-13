@@ -73,10 +73,15 @@ function driveFileAccess(file) {
 
 async function driveFileInfo(id) {
   const fields = 'id,name,trashed,modifiedTime,size,mimeType,appProperties,webViewLink,version,md5Checksum,headRevisionId,ownedByMe,owners(displayName,emailAddress),driveId,shared,capabilities(canEdit,canShare,canCopy),lastModifyingUser(displayName)';
-  const response = await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?supportsAllDrives=true&fields=${fields}`, { cache: 'no-store' }, false);
+  let response;
+  try{response=await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(id)}?supportsAllDrives=true&fields=${fields}`, {cache:'no-store'},false);}
+  catch(error){
+    if([403,404].includes(error.driveStatus))error.driveAccessLost=true;
+    throw error;
+  }
   const meta = await response.json();
   meta.etag = response.headers.get('ETag') || '';
-  if (meta.trashed || meta.id !== id) throw new Error('This classroom is unavailable.');
+  if(meta.trashed||meta.id!==id)throw Object.assign(new Error('This classroom is unavailable.'),{driveAccessLost:true});
   return meta;
 }
 

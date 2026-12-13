@@ -70,23 +70,22 @@ async function createDriveClassCopy() {
   if (button.disabled) return;
   button.disabled = true;
   try {
-    if (!SharedDriveCollaborationV64.currentUserCanEdit('share') || uiState.googleDriveCapabilities?.canCopy === false)
+    const sourceId=googleDriveConfig().fileId;
+    const sourceClass=state.activeClassId;
+    const details=el('copyExtra').checked;
+    const selection=()=>JSON.stringify(['copyNotes','copyExtra','copySchoolId','copySourceId'].map(id=>el(id).type==='checkbox'?el(id).checked:el(id).value));
+    const requested=selection();
+    if (!ClassPrivacy.mayCopy(details))
       throw new Error('This classroom does not allow copying.');
     if (Array.from(password).length < MIN_PASSWORD_LENGTH || password.length > 256 || password !== confirmation)
       throw new Error('Enter the same new password twice, at least ' + MIN_PASSWORD_LENGTH + ' characters long.');
     if (password === currentSessionEncryptionKey()) throw new Error('Choose a separate password for the classroom copy.');
     const copy = JSON.parse(exportState('current', {commitIdentity:false}));
-    copy.roomTemplates = [];
-    copy.appSnapshots = [];
-    copy.classes[0].snapshots = [];
-    Object.assign(copy.classes[0],{retiredKeys:[],daily:null,itemHolds:[],bell:null,roomLink:'',rotationHistory:[],temporarySeats:null,nextRotation:'',rotationDays:0});
-    copy.classes[0].teamLog=[];
-    copy.classes[0].teamReservation=null;
-    copy.classes[0].rosterArchive = [];
     const mode=el('copyNotes').value;
     const secret=el('copyNotesPassword').value;
     if(mode==='seal' && secret!==el('copyNotesConfirm').value)throw Error('Private notes passwords do not match.');
-    await ClassPrivacy.restrict(copy.classes[0],mode,secret,password,el('copyExtra').checked);
+    await ClassPrivacy.restrict(copy.classes[0],mode,secret,password,details,{school:el('copySchoolId').checked,source:el('copySourceId').checked});
+    copy.activeClassId=copy.classes[0].id;
     copy.pageSettings = {};
     copy.preferences = {};
     copy.collaborationAccess = normalizeCollaborationAccess(null);
@@ -96,7 +95,16 @@ async function createDriveClassCopy() {
     await ensureGoogleDriveToken(true);
     const text = await addBackupManifest(JSON.stringify(copy), 'current');
     const payload = await encryptTextWithSecret(text, password, 'current');
-    if (uiState.pageLocked) throw new Error('Unlock the planner and try again.');
+    if(sourceId&&sourceId===uiState.sharedDriveBaseFileId){
+      const latest=await driveFileInfo(sourceId);
+      if(latest.capabilities?.canCopy!==true||latest.capabilities?.canEdit!==true||
+         (googleDriveConfig().remoteMd5&&latest.md5Checksum!==googleDriveConfig().remoteMd5))
+        throw Error('The Drive file or its permissions changed. Reopen and review before copying.');
+    }
+    if(sourceClass!==state.activeClassId||sourceId!==googleDriveConfig().fileId||!ClassPrivacy.mayCopy(details)||
+       !el('drivePollingModal').classList.contains('show')||requested!==selection()||password!==el('driveClassPassword').value||
+       password!==el('driveClassConfirm').value||secret!==el('copyNotesPassword').value)
+      throw Error('The classroom, access or sharing choices changed. Review and retry.');
     // Use My Drive root to avoid inheriting a folder's existing sharing permissions.
     const saved = await uploadGoogleDriveCurrentSave(payload, '', '', name);
     el('driveClassPassword').value = el('driveClassConfirm').value = '';

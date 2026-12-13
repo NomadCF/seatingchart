@@ -9,10 +9,14 @@ test('901 school number changes preserve attendance, temporary seating and prote
   activeClassRecord().protectedNotes=await encryptTextWithSecret(JSON.stringify([{id:'1',text:'Alice only'}]),'private-sample-key','private-notes');
   P.temporary(classroomDay());state.todaySession=normalizeTodaySession({active:true,absentStudentIds:['1']});
   updateStudentRecord('1',{...getStudent('1'),id:'3'});updateStudentRecord('2',{...getStudent('2'),id:'1'});
-  let restored=true;try{P.restore();}catch{restored=false;}
-  ClassPrivacy.view();return [seatingStudents().map(s=>s.firstName),restored,state.students.map(s=>s.schoolId)];
+  const present=seatingStudents().map(s=>s.firstName);
+  let blocked=false;try{P.restore();}catch(e){blocked=/attendance/.test(e.message)&&!!activeClassRecord().temporarySeats;}
+  state.todaySession=normalizeTodaySession(null);
+  P.restore();
+  const restored=!activeClassRecord().temporarySeats&&E.seats(E.fresh())[0].assignedStudentId==='1';
+  ClassPrivacy.view();return [present,blocked,restored,state.students.map(s=>s.schoolId)];
  });
- expect(report).toEqual([['Bob'],true,['3','1']]);
+ expect(report).toEqual([['Bob'],true,true,['3','1']]);
  await page.fill('#notesKey','private-sample-key');await page.click('[data-hub=view]');
  await expect(page.locator('#notesBody label').filter({hasText:'Alice'}).locator('textarea')).toHaveValue('Alice only');
 });

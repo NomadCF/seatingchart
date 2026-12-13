@@ -107,6 +107,10 @@ test('V7.0.3 applies testing geometry as a separate Activity Layout and can retu
   await ready(page);
   await seedTestingRoom(page);
   const result = await page.evaluate(() => {
+    // Start from a compliant arrangement so returning remains permissible.
+    const original=state.freeformLayout.objects;
+    original.find(o=>o.id==='seat-a').accessible=true;
+    original.find(o=>o.id==='seat-c').y=440;
     const layouts = window.ActivityLayoutsV701;
     const testing = window.TestingModeV703;
     const sourceId = layouts.ensureStore({ reconcileActive:true }).activeId;
@@ -151,4 +155,22 @@ test('V7.0.3 preview overlays and management UI remain non-interactive and mobil
   await expect(page.locator('#testingModeV703ApplyBtn')).toBeEnabled();
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
   expect(overflow).toBeLessThanOrEqual(2);
+});
+
+test('12.1.0 testing mode refuses a return to an earlier conflicting classroom',async({page})=>{
+  await ready(page);
+  await seedTestingRoom(page);
+  const result=await page.evaluate(()=>{
+    const testing=TestingModeV703;
+    const violations=()=>ClassroomEngine.alerts(state.freeformLayout).filter(f=>f.severity==='bad').map(f=>f.id);
+    const original=violations();
+    testing.generatePreview({spacing:5.5,name:'Safer test seating'});
+    const entry=testing.applyPreview();
+    const current=violations();
+    const returned=testing.returnToSource();
+    const active=ActivityLayoutsV701.ensureStore({reconcileActive:false}).activeId;
+    return [original.some(id=>!current.includes(id)),!!entry,returned,entry?.id===active];
+  });
+  expect(result).toEqual([true,true,false,true]);
+  await expect(page.locator('#testingModeV703Status')).toContainText('Current requirements prevent this change');
 });

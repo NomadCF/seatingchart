@@ -54,6 +54,7 @@
     ]],
     ['Class & students',[
       ['daily','Daily classroom','Partners, jobs, desk labels and substitute sheets.','list','display spotlight'],
+      ['directory','Student directory','Review profiles, links, needs and transfers.','students','person enrollments transfer'],
       ['periods','Periods & schedules','Link rooms, start a school year or rotate seats.','room','rollover temporary history calendar fairness'],
       ['advanced-setup','Class setup','See progress and next steps.','list','overview'],
       ['import','Import roster','Map columns and reconcile changes.','share','csv upload student file'],
@@ -90,6 +91,8 @@
       ['save','Save & backup','Save to this device, a file or Drive.','save','restore encrypted load'],
       ['snapshot','Take a snapshot','Create a restore point for this class.','copy','history recovery'],
       ['packs','Planner packs','Reuse activities and classroom resources.','book','templates'],
+      ['workspace','Workspace options','Change appearance and pin shortcuts.','settings','compact contrast'],
+      ['recovery','Data & recovery','Compare backups and manage local copies.','save','retention restore privacy'],
       ['settings','Settings','Manage defaults, security and storage.','settings','preferences password'],
       ['guides','Guides & shortcuts','Explore step-by-step help.','help','tutorial']
     ]]

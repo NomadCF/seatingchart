@@ -58,7 +58,9 @@ const ClassroomFloor=(()=>{
       case 'plant':return at(cx,cy,0,`<g transform="scale(${Math.min(w,h)/118})">${plant}</g>`);
       case 'light':return rect(0,0,w,h,16,'#ede3b4','#ac9c78',4)+rect(8,6,w-16,h-12,12,'#fffef0','#fff',6);
       case 'window':if(h>w)return at(w,0,90,symbol({...o,width:h,height:w}));return rect(0,0,w,h,3,url('glass'),'#7691a1',5)+repeat(4,i=>rect(w*i/3-4,0,8,h,1,'#fbffff','#8ca1b2'))+rect(-8,h-5,w+16,13,2,'#fff','#a1aeb9');
-      case 'door':return path('M0 0V'+h+'A'+w+' '+h+' 0 0 0 '+w+' 0Z','#a1a7a7',3,'#fcfbf3a6')+rect(0,0,18,h,3,'#bb8859','#896643')+dot(19,h*.83,8,'#805831');
+      case 'door':
+        if(o.doorHinge==='right')return '<g transform="translate('+w+' 0) scale(-1 1)">'+symbol({...o,doorHinge:'left'})+'</g>';
+        return path('M0 0V'+h+'A'+w+' '+h+' 0 0 0 '+w+' 0Z','#a1a7a7',3,'#fcfbf3a6')+rect(0,0,18,h,3,'#bb8859','#896643')+dot(19,h*.83,8,'#805831');
       case 'board':return rect(0,0,w,h,8,'#eef7fa','#6b8395',6)+rect(8,6,w-16,h-13,4,'#fff','#b6c9d2',2)+rect(w*.67,h-12,62,8,3,'#4885c8')+rect(w*.78,h-12,48,8,3,'#55a591');
       case 'carpet':return rect(0,0,w,h,36,url('weave'),'#588d94',5)+rect(12,12,w-24,h-24,29,'none','#e8f2df',6)+rect(22,22,w-44,h-44,21,'none','#66969a',5);
       case 'cushion':return dot(cx,cy+5,cx,'#b88044')+dot(cx,cy,cx,'#edc379','#b69053',3)+dot(cx,cy,cx-10,'none','#fce6b1',3)+dot(cx,cy,7,'#ae7949');

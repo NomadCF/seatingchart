@@ -194,8 +194,11 @@ window.PlanningToolsV66 = (() => {
       if (saveSchedule) savePlanSchedule(saveSchedule.dataset.savePlanSchedule);
       const removeOverride = event.target.closest('[data-remove-rule-override]');
       if (removeOverride) {
+        try{ClassroomState.assertCurrent(ClassroomState.stamp(),'seating');}
+        catch(error){setLiveStatusMessage(error.message);return;}
+        pushUndoSnapshot('Restore preference warning');
         state.ruleOverrides = (state.ruleOverrides || []).filter(item => String(item.id) !== String(removeOverride.dataset.removeRuleOverride));
-        persistActiveClass();
+        persistActiveClass();scheduleLinkedAutoSave('restore-rule-warning');
         renderGuidance();
       }
       const applyPreset = event.target.closest('[data-apply-requirement-preset]');
@@ -250,7 +253,7 @@ window.PlanningToolsV66 = (() => {
     const studentOptions = (state.students || []).map(student => `<option value="${escapeHtml(student.id)}">${escapeHtml(studentDisplay(student))}</option>`).join('');
     const findingsMarkup = findings.length ? findings.map(item => {
       const studentId = item.studentIds?.[0] || '';
-      return `<article class="planning-finding ${item.severity === 'bad' ? 'bad' : 'warn'}"><div><strong>${escapeHtml(item.message)}</strong><span>${escapeHtml(item.category || 'rule')} · ${escapeHtml(item.severity)}</span></div><div class="button-row">${studentId ? `<button class="tiny secondary" type="button" data-guidance-student="${escapeHtml(studentId)}">Show valid seats</button><button class="tiny secondary" type="button" data-best-seat-student="${escapeHtml(studentId)}">Move to best seat</button>` : ''}<button class="tiny ghost" type="button" data-ignore-finding="${escapeHtml(item.id)}">Ignore this finding</button></div></article>`;
+      return `<article class="planning-finding ${item.severity === 'bad' ? 'bad' : 'warn'}"><div><strong>${escapeHtml(item.message)}</strong><span>${escapeHtml(item.category || 'rule')} · ${escapeHtml(item.severity)}</span></div><div class="button-row">${studentId ? `<button class="tiny secondary" type="button" data-guidance-student="${escapeHtml(studentId)}">Show valid seats</button><button class="tiny secondary" type="button" data-best-seat-student="${escapeHtml(studentId)}">Move to best seat</button>` : ''}${item.severity==='bad'?'':`<button class="tiny ghost" type="button" data-ignore-finding="${escapeHtml(item.id)}">Dismiss preference warning</button>`}</div></article>`;
     }).join('') : '<div class="successbox">No active seating-rule or student-need conflicts were found.</div>';
     const overrides = (state.ruleOverrides || []).length ? `<section class="section"><h3>Recorded overrides</h3>${state.ruleOverrides.map(item => `<div class="planning-override"><span>${escapeHtml(item.id)}</span><button class="tiny secondary" type="button" data-remove-rule-override="${escapeHtml(item.id)}">Restore warning</button></div>`).join('')}</section>` : '';
     body.innerHTML = `

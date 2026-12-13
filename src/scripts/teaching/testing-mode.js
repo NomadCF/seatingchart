@@ -15,9 +15,9 @@ window.TestingModeV703 = (() => {
   // A preview is only valid for the room, roster and attendance that produced it.
   function sourceKey() {
     const room = activeLayout();
-    const seats = list(room?.objects).map(o=>[o.id,o.type,o.x,o.y,o.width,o.height,o.rotation,o.locked,o.tableRef,o.assignedStudentId,o.surface,o.accessible]);
+    const seats = list(room?.objects).map(o=>[o.id,o.type,o.x,o.y,o.width,o.height,o.rotation,o.locked,o.manual,o.tableRef,o.assignedStudentId,o.surface,o.accessible]);
     return JSON.stringify([state.activeClassId,room?.activityLayouts?.activeId,room?.canvas?.width,room?.canvas?.height,
-      room?.canvas?.frontSide,metrics(room),seats,activeStudents().map(s=>[s.id,s.requirements])]);
+      room?.canvas?.frontSide,metrics(room),seats,room?.groups,state.groups,state.zones,classroomDay(),activeStudents().map(s=>[s.id,effectiveStudentRequirements(s)])]);
   }
 
   function invalidatePreview() {
@@ -30,7 +30,7 @@ window.TestingModeV703 = (() => {
     const room = activeLayout();
     const proposed = new Map(result.proposedSeats.map(o=>[o.id,o]));
     const objects = room.objects.map(o=>proposed.get(o.id)||o);
-    return `<figure class="daily-map"><figcaption>Proposed seating</figcaption>${ClassroomFloor.plan({...room,objects},{prefix:'dailyTest',people:activeStudents()})}</figure>`;
+    return `<figure class="daily-map"><figcaption>Proposed seating · ${esc(ClassroomState.impact({...room,objects}))}</figcaption>${ClassroomFloor.plan({...room,objects},{prefix:'dailyTest',people:activeStudents()})}</figure>`;
   }
   let refreshFrame = 0;
 
@@ -63,7 +63,7 @@ window.TestingModeV703 = (() => {
     const defaultSpacing = room.enabled ? (room.unit === 'm' ? 1.5 : 5) : 1.8;
     return {
       spacing: clamp(value.spacing, room.enabled ? (room.unit === 'm' ? 0.5 : 2) : 0.8, room.enabled ? (room.unit === 'm' ? 6 : 20) : 5, defaultSpacing),
-      preserveLocked: value.preserveLocked !== false,
+      preserveLocked:true,
       respectNeeds: value.respectNeeds !== false,
       keepExtraSeatsNearEdges: value.keepExtraSeatsNearEdges !== false,
       name: String(value.name || 'Testing').trim().slice(0, 80) || 'Testing'
@@ -416,7 +416,7 @@ window.TestingModeV703 = (() => {
     const primary = primarySeats(layout).map(clone);
     const primaryIds = new Set(primary.map(seat => String(seat.id)));
     const attached=new Set(StudioModel.units(layout).filter(items=>items.some(o=>o.type==='table')).flat().map(o=>o.id));
-    const stays=seat=>attached.has(seat.id)||(config.preserveLocked&&seat.locked);
+    const stays=seat=>attached.has(seat.id)||ClassroomEngine.fixed(layout,seat);
     const locked = primary.filter(stays);
     const movable = primary.filter(seat => !stays(seat)).sort((a,b) => seatImportance(b) - seatImportance(a));
     const placedPrimary = locked.map(clone);
@@ -625,7 +625,7 @@ window.TestingModeV703 = (() => {
       announce('No source Activity Layout is recorded for the last generated testing layout.');
       return false;
     }
-    const switched = Boolean(window.ActivityLayoutsV701?.activate?.(id));
+    const switched = Boolean(window.ActivityLayoutsV701?.activate?.(id,{onError:announce}));
     if (switched) {
       invalidatePreview();
       announce('Original room restored.');
@@ -657,7 +657,7 @@ window.TestingModeV703 = (() => {
   function configMarkup(store) {
     const config = preview?.config || store?.lastConfig || normalizeConfig();
     const room = metrics();
-    return `<div class="v703-config-grid"><label>Testing layout name<input id="testingModeV703Name" maxlength="80" value="${esc(config.name || 'Testing')}" /></label><label>Minimum spacing (${esc(room.unit)})<input required id="testingModeV703Spacing" type="number" min="${room.scaled ? (room.unit === 'm' ? '0.5' : '2') : '0.8'}" max="${room.scaled ? (room.unit === 'm' ? '6' : '20') : '5'}" step="${room.scaled ? (room.unit === 'm' ? '0.1' : '0.5') : '0.1'}" value="${esc(config.spacing)}" /></label><label class="checkline"><input id="testingModeV703PreserveLocked" type="checkbox"${config.preserveLocked ? ' checked' : ''} /> Preserve locked seat positions</label><label class="checkline"><input id="testingModeV703RespectNeeds" type="checkbox"${config.respectNeeds ? ' checked' : ''} /> Respect accessibility/front/aisle needs</label><label class="checkline"><input id="testingModeV703ExtraEdges" type="checkbox"${config.keepExtraSeatsNearEdges ? ' checked' : ''} /> Keep unused/absent seats near room edges</label></div>`;
+    return `<div class="v703-config-grid"><label>Testing layout name<input id="testingModeV703Name" maxlength="80" value="${esc(config.name || 'Testing')}" /></label><label>Minimum spacing (${esc(room.unit)})<input required id="testingModeV703Spacing" type="number" min="${room.scaled ? (room.unit === 'm' ? '0.5' : '2') : '0.8'}" max="${room.scaled ? (room.unit === 'm' ? '6' : '20') : '5'}" step="${room.scaled ? (room.unit === 'm' ? '0.1' : '0.5') : '0.1'}" value="${esc(config.spacing)}" /></label><label class="checkline"><input id="testingModeV703PreserveLocked" type="checkbox" disabled${config.preserveLocked ? ' checked' : ''} /> Preserve locked seat positions</label><label class="checkline"><input id="testingModeV703RespectNeeds" type="checkbox"${config.respectNeeds ? ' checked' : ''} /> Prioritize front and aisle preferences. Required needs always apply.</label><label class="checkline"><input id="testingModeV703ExtraEdges" type="checkbox"${config.keepExtraSeatsNearEdges ? ' checked' : ''} /> Keep unused/absent seats near room edges</label></div>`;
   }
 
   function modalMarkup() {

@@ -44,13 +44,15 @@
       awayWindow: Boolean(el('editRequirementAwayWindow')?.checked),
       preferredZoneIds: selectedOptionValues(el('editRequirementPreferredZones')),
       excludedZoneIds: selectedOptionValues(el('editRequirementExcludedZones')),
+      preferredStudentIds:(getStudent(studentId)?.requirements?.preferredStudentIds||[])
+        .filter(id=>!selectedOptionValues(el('editRequirementDistanceStudents')).includes(id)),
       minDistanceStudentIds: selectedOptionValues(el('editRequirementDistanceStudents')).filter(id => id !== String(studentId))
     };
   }
 
   function requirementCount(student) {
     const r = normalizeStudent(student || {}).requirements;
-    return [r.front !== 'none', r.side !== 'none', r.nearTeacher, r.aisle, r.ada, r.surface!=='any', r.awayDoor, r.awayWindow, r.preferredZoneIds.length, r.excludedZoneIds.length, r.minDistanceStudentIds.length].reduce((sum, value) => sum + (value ? 1 : 0), 0);
+    return [r.front !== 'none', r.side !== 'none', r.nearTeacher, r.aisle, r.ada, r.surface!=='any', r.awayDoor, r.awayWindow, r.preferredZoneIds.length, r.excludedZoneIds.length, r.minDistanceStudentIds.length, r.preferredStudentIds.length].reduce((sum, value) => sum + (value ? 1 : 0), 0);
   }
 
   function studentRequirementPills(student) {

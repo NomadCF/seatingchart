@@ -1,8 +1,14 @@
 # Editing the seating planner
 
+## Release evidence
+
+The [change review tests](../tests/browser/change-review.spec.mjs) and [Drive tests](../tests/browser/drive-thirteen.spec.mjs) cover the five defects found after 12.0. Run the [release scenarios](../tests/browser/release-thirteen.spec.mjs) against both layouts. They check keyboard focus, visual stability after changing pages, randomized swaps and undo, recovery transaction races, a ten-copy merge simulation and offline migration of a synthetic encrypted 12.0.0 classroom. Run from a Git checkout with full history. The migration test opens the pinned public 12.0.0 portable release offline to create a fictional encrypted save in memory. No classroom file is checked in.
+
+Use `npx playwright install --with-deps firefox webkit msedge` and `npx playwright test -c playwright.compat.mjs` for the additional compatibility checks. These run on pushes and pull requests to main. Tablet emulation does not certify a physical iPad. Record tests with real accounts and hardware separately, including a full-day session, dropped connectivity, session expiry and screen reader navigation.
+
 ## Every change
 
-Follow the [five permanent requirements](../AGENTS.md) and include evidence in the [pull request](../.github/pull_request_template.md). Use synthetic data. Exercise both an allowed edit and a refused edit, then check the resulting classroom after undo or reload. See [cross-feature cases](../tests/browser/release-twelve.spec.mjs).
+Follow the [ten permanent requirements](../AGENTS.md) and include evidence in the [pull request](../.github/pull_request_template.md). Use synthetic data. Exercise both an allowed edit and a refused edit, then check the resulting classroom after undo or reload. See [cross-feature cases](../tests/browser/release-twelve.spec.mjs).
 
 For a district build, review [deployment defaults](../src/scripts/core/district.js) before assembling. These values ship in a public file. Never include passwords, keys or personal data. Exercise print, attendance and recovery with limited roles. Rebuild both outputs, run `npm test` and `npm run test:browser`, then verify the portable file offline. With two test Google accounts, confirm that a stale writer cannot replace a newer shared revision and that loss of edit access stops saving.
 
@@ -72,7 +78,7 @@ The suite covers desktop and emulated mobile Chromium. The [offline check](../te
 
 ## District deployments
 
-For a district-hosted build, edit `APP_CONFIG.district` in [config.js](../src/scripts/core/config.js), rebuild both HTML files, and deploy the same revision to all editors. Keep the configuration free of passwords, student data and private credentials. These are build settings. They do not change Drive permissions.
+For a district-hosted build, edit `DISTRICT_DEFAULTS` in [district.js](../src/scripts/core/district.js), rebuild both HTML files, and deploy the same revision to all editors. Keep the configuration free of passwords, student data and private credentials. These are build settings. They do not change Drive permissions.
 
 | Field | Default | Purpose |
 | --- | --- | --- |

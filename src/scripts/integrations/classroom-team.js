@@ -23,7 +23,7 @@ const ClassroomTeam=(()=>{
     for(const lock of locks){
       const before=old.objects.find(o=>o.id===lock.id),after=index.get(lock.id);
       if(!before)continue;
-      const keys=['x','y','width','height','rotation','type','tableRef','label','capacity','art','shape','heightCm','chairPlan','accessible','surface','designId','groupId'];
+      const keys=['x','y','width','height','rotation','type','tableRef','label','capacity','art','shape','heightCm','chairPlan','attachmentPoints','footprint','accessible','surface','designId','groupId'];
       if(!geometryOnly)keys.push('assignedStudentId','locked','manual');
       if(!after||keys.some(k=>stableJsonStringify(before[k]??null)!==stableJsonStringify(after[k]??null)))
         throw Error('Item reserved by '+lock.author+'. Reopen Team activity after release.');
@@ -38,22 +38,55 @@ const ClassroomTeam=(()=>{
       if(!before)continue;
       for(const field of fields)if(before[field]!==item[field])patches.push({id:item.id,field,from:before[field]??null,to:item[field]??null});
     }
-    const reversible=old.size===layout.objects.length&&layout.objects.every(o=>old.has(o.id))&&patches.length<=120&&patches.every(p=>p.field==='assignedStudentId');
+    const positioned=patches.length>0&&patches.every(p=>['x','y','rotation'].includes(p.field));
+    if(positioned){
+      // Reject a later change to any part of the same item, including its attachments.
+      const objects=new Map(layout.objects.map(o=>[o.id,o]));
+      for(const patch of patches)patch.signature=hashString(stableJsonStringify(objects.get(patch.id)));
+    }
+    const reversible=old.size===layout.objects.length&&layout.objects.every(o=>old.has(o.id))&&patches.length<=120&&
+      (patches.every(p=>p.field==='assignedStudentId')||positioned&&layout.objects.every(o=>{
+        const original=old.get(o.id);
+        return stableJsonStringify({...original,x:o.x,y:o.y,rotation:o.rotation})===stableJsonStringify(o);
+      }));
     add({text:reason,changes:reversible?patches:[]});
   }
   function revert(entry){
-    if(!SharedDriveCollaborationV64.currentUserCanEdit('seating'))throw Error('Seating permission required.');
+    const geometry=entry?.changes?.some(p=>p.field!=='assignedStudentId');
+    if(!SharedDriveCollaborationV64.currentUserCanEdit(geometry?'room':'seating'))throw Error('Editing permission required.');
     const room=ClassroomEngine.fresh();
     if(!entry?.changes?.length)throw Error('No seating move selected.');
+    const before=new Map(room.objects.map(o=>[o.id,hashString(stableJsonStringify(o))]));
     for(const p of entry.changes){
       const o=room.objects.find(item=>item.id===p.id);
+      if(geometry){
+        if(!o||!['x','y','rotation'].includes(p.field)||before.get(o.id)!==p.signature||o[p.field]!==p.to||
+           !Number.isFinite(p.from)||ClassroomEngine.fixed(room,o))throw Error('The furniture changed. Review the room before undoing.');
+        o[p.field]=p.from;
+        continue;
+      }
       if(!o || p.field!=='assignedStudentId' || ClassroomEngine.fixed(room,o) || (o.assignedStudentId??null)!==p.to || (p.from&&!state.students.some(s=>s.id===p.from)))throw Error('This seat has changed. Review the chart before undoing.');
       o.assignedStudentId=p.from;
     }
-    ClassroomEngine.commit(room,'Reverse '+entry.text);
+    if(geometry){
+      const previous=ClassroomEngine.hits(state.freeformLayout);
+      if([...ClassroomEngine.hits(room)].some(id=>!previous.has(id)))throw Error('Undo would overlap furniture. Review the room first.');
+      for(const item of room.objects.filter(o=>entry.changes.some(p=>p.id===o.id))){
+        const b=freeformObjectBounds(item);
+        if(b.x<0||b.y<0||b.x+b.width>room.canvas.width||b.y+b.height>room.canvas.height)throw Error('Undo would place furniture outside the room.');
+      }
+    }
+    ClassroomEngine.commit(room,'Reverse '+entry.text,geometry);
   }
   function comparison(entry){
     if(!entry.changes?.length)return '';
+    if(entry.changes.some(p=>p.field!=='assignedStudentId')){
+      const changes=entry.changes.map(p=>{
+        const o=state.freeformLayout.objects.find(o=>o.id===p.id);
+        return '<li>'+esc(o?ClassroomEngine.title(o):'Removed item')+' · '+esc(String(p.field))+' · '+Number(p.from)+' → '+Number(p.to)+'</li>';
+      });
+      return '<details><summary>Compare furniture positions</summary><ul>'+changes.join('')+'</ul></details>';
+    }
     const seats=ClassroomEngine.seats(state.freeformLayout);
     const name=id=>id?esc(getStudent(id)?studentDisplay(getStudent(id)):'Former student'):'Empty';
     return '<details><summary>Compare '+entry.changes.length+' places</summary><table><thead><tr><th>Seat</th><th>Before</th><th>After</th></tr></thead><tbody>'+
@@ -100,7 +133,15 @@ const ClassroomTeam=(()=>{
         cls.itemHolds=held(cls).filter(h=>h.id!==id);
         if(!lock)cls.itemHolds.push({id,by:token(),author:actor(),until:Date.now()+600000});
         add({text:(lock?'Released ':'Reserved ')+label});
-      }else if(a==='undo')revert(items[b.dataset.index]);
+      }else if(a==='undo'){
+        const entry=items[b.dataset.index];
+        if(!b.dataset.reviewed){
+          b.closest('article').querySelector('details').open=true;
+          b.textContent='Confirm undo'+(cls.roomLink&&entry.changes.some(p=>p.field!=='assignedStudentId')?' across linked periods':'');
+          b.dataset.reviewed='yes';return;
+        }
+        revert(entry);
+      }
       else if(a==='accept'||a==='decline'){
         const entry=items[b.dataset.index];
         if(!log().includes(entry)||entry.resolved)throw Error('Reopen team activity.');
@@ -133,12 +174,21 @@ const ClassroomTeam=(()=>{
   function highlight(base,remote){
     const a=base.classes.find(c=>c.id===state.activeClassId),b=remote.classes.find(c=>c.id===state.activeClassId);
     if(!a||!b)return;
+    const people=new Map(a.students.map(s=>[s.id,s]));
+    const updated=new Set(b.students.filter(s=>stableJsonStringify(people.get(s.id)||null)!==stableJsonStringify(s)).map(s=>s.id));
     const prior=new Map(a.freeformLayout.objects.map(o=>[o.id,o]));
     const changed=new Set(b.freeformLayout.objects.filter(o=>fields.some(f=>prior.get(o.id)?.[f]!==o[f])).map(o=>o.id));
     requestAnimationFrame(()=>requestAnimationFrame(()=>{
-      if(uiState.visibilityMode)return;
+      if(uiState.visibilityMode||uiState.pageLocked||state.activeClassId!==b.id)return;
+      document.querySelectorAll('#cpList [data-pupil]').forEach(item=>{
+        if(!updated.has(state.students[+item.dataset.pupil]?.id))return;
+        const tag=document.createElement('small');
+        tag.textContent='Updated';item.append(tag);
+        setTimeout(()=>tag.remove(),10000);
+      });
       document.querySelectorAll('#cpPaper [data-item]').forEach(g=>{
-        if(changed.has(state.freeformLayout.objects[g.dataset.item]?.id))g.classList.add('teamChanged');
+        const item=state.freeformLayout.objects[g.dataset.item];
+        if(changed.has(item?.id)||updated.has(item?.assignedStudentId))g.classList.add('teamChanged');
       });
     }));
   }

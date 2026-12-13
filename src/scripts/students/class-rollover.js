@@ -58,6 +58,15 @@
     });
     next.roomLink='';next.nextRotation='';next.rotationDays=0;next.rotationHistory=[];next.temporarySeats=null;
     next.lessons=[];next.teamLog=[];next.itemHolds=[];next.bell=null;next.daily=null;next.teamReservation=null;next.protectedNotes='';
+    for(const student of next.students){
+      student.accommodationHistory=[];
+      if(!copyRules){
+        student.requirements.preferredStudentIds=[];
+        student.requirements.minDistanceStudentIds=[];
+        student.requirements.preferredZoneIds=[];
+        student.requirements.excludedZoneIds=[];
+      }
+    }
     if(!copyRoster){
       next.seatingPlans=[];next.snapshots=[];next.rosterSourceGroups=[];next.rosterImportHistory=[];
       next.todaySession=normalizeTodaySession({});next.freeformLayout=ClassPeriods.cleanRoom(next.freeformLayout);

@@ -14,9 +14,13 @@
     if(a==='menu'){
       drawer=!drawer;root.classList.toggle('cp-open',drawer);
       $('DetailMenu').setAttribute('aria-expanded',String(drawer));
-      if(drawer&&detail)root.querySelector('nav .current')?.focus();
+      const toggle=root.querySelector('.cp-mast button[data-cp=menu]');
+      toggle?.setAttribute('aria-expanded',String(drawer));
+      if(drawer)(root.querySelector('nav .current')||$('Toolkit'))?.focus();
+      else (detail?$('DetailMenu'):toggle)?.focus();
       return;
     }
+    root.querySelector('.cp-mast button[data-cp=menu]')?.setAttribute('aria-expanded','false');
     drawer=false;root.classList.remove('cp-open');$('DetailMenu').setAttribute('aria-expanded','false');
     if($('Popover')?.querySelector('.cp-menu-tools'))dismiss();
     if(a.startsWith('nav-'))return navigate(a.slice(4));
@@ -95,6 +99,9 @@
       case 'packs':return window.PlannerPacksV720.open();
       case 'daily':return DailyClass.open();
       case 'periods':return ClassPeriods.open();
+      case 'directory':return StudentDirectory.open();
+      case 'recovery':return RecoveryCenter.open();
+      case 'workspace':return WorkspaceOptions.open();
       case 'home':return ClassroomHome.open();
       case 'classes':return modal('Manage classes','<p>'+esc(state.classes.find(c=>c.id===state.activeClassId)?.name||'')+'</p><div class="cp-duo">'+btn('newClass','New class','plus','primary')+btn('renameClass','Rename','design')+btn('copyClass','Duplicate','copy')+btn('deleteClass','Delete','trash','cp-danger')+'</div>');
       case 'sample':return loadLayout('teams',true);

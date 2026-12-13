@@ -230,6 +230,11 @@ function switchClass(classId) {
   persistActiveClass();
   applyClassToState(classId,{restoreGeometrySession:false});
   setTimeout(ClassPeriods.check,1000);
+  // Do not let the first background activity refresh invalidate a profile
+  // opened immediately after the teacher switches periods.
+  window.ActivityLayoutsV701?.ensureStore({reconcileActive:false});
+  window.StationRotationsV702?.ensureStore();
+  window.TestingModeV703?.ensureStore();
   ClassroomHome.visit(classId);
   renderAll();
 }
@@ -295,12 +300,43 @@ function saveClassNameFromModal() {
   renderAll();
 }
 
-function duplicateActiveClass() {
+function duplicateActiveClass(mode) {
   persistActiveClass();
   const cls = activeClassRecord();
   if (!cls) return;
-  pushUndoSnapshot('Duplicate classroom');
+  const version=ClassroomState.stamp();
+  ClassroomState.assertCurrent(version,'classes');
+  if(cls.temporarySeats&&!['regular','temporary','empty'].includes(mode)){
+    return ClassroomHome.panel('Duplicate classroom',`
+      <p>Choose seating for an independent copy. The original stays unchanged. The copy keeps enrolled students and their notes, without attendance or guest students.</p>
+      <div class="hubBar"><button data-hub="regular">Regular seating</button>
+      <button data-hub="temporary">Temporary seating through ${escapeHtml(cls.temporarySeats.end)}</button>
+      <button data-hub="empty">Room without assignments</button></div>`,action=>{
+        ClassroomState.assertCurrent(version,'classes');
+        duplicateActiveClass(action);
+        ClassroomHome.close();
+      });
+  }
   const copy=ClassroomState.independent(cls,cls.name+' Copy');
+  if(cls.temporarySeats){
+    if(mode==='temporary'){
+      if(cls.temporarySeats.end<classroomDay())throw Error('Temporary seating expired. Choose regular or unassigned seats.');
+      copy.temporarySeats=deepClone(cls.temporarySeats);
+      const enrolled=new Set(copy.students.map(s=>s.id));
+      for(const p of copy.temporarySeats.places)if(!enrolled.has(p.student)){p.student=null;p.manual=false;}
+    }else{
+      const saved=mode==='regular'?new Map(ClassroomEngine.seats(ClassPeriods.regularRoom()).map(s=>[s.id,s])):new Map();
+      for(const cell of Object.values(copy.cells)){cell.assignedStudentId=null;cell.manual=false;}
+      const enrolled=new Set(copy.students.map(s=>s.id));
+      for(const seat of ClassroomEngine.seats(copy.freeformLayout)){
+        const old=saved.get(seat.id),student=old?.assignedStudentId;
+        const assignment={assignedStudentId:enrolled.has(student)?student:null,manual:!!old?.manual};
+        Object.assign(seat,assignment);
+        if(copy.cells[seat.cellKey])Object.assign(copy.cells[seat.cellKey],assignment);
+      }
+    }
+  }
+  pushUndoSnapshot('Duplicate classroom');
   copy.createdAt = new Date().toISOString();
   copy.updatedAt = new Date().toISOString();
   state.classes.push(copy);

@@ -1,3 +1,51 @@
+## 13.0.0 - 2026-12-13
+
+Bring change review, student records, room design, collaboration and recovery together. Require all ten development checks and keep regression cases for the five reported defects.
+
+## 12.9.0 - 2026-12-13
+
+Add keyboard, visual stability, permission changes, randomized seating, encrypted migration and alternate browser checks.
+
+## 12.8.0 - 2026-12-13
+
+Review retention, preserve unsynced changes and recover individual saved arrangements.
+
+## 12.7.0 - 2026-12-13
+
+Organize navigation into six areas with keyboard controls, shortcuts and save status.
+
+## 12.6.0 - 2026-12-13
+
+Edit chair positions, footprint and attachment points, reuse components and preview design updates.
+
+## 12.5.0 - 2026-12-13
+
+Check measured routes, room obstructions, sightlines and alignment in drafts.
+
+## 12.4.0 - 2026-12-13
+
+Review collaborative edits, field conflicts and Drive account changes.
+
+## 12.3.0 - 2026-12-13
+
+Compare seating proposals, closures, partner history, disruption and capacity.
+
+## 12.2.0 - 2026-12-13
+
+Review bulk accommodation changes, transfers, duplicate profiles and preferred partners.
+
+## 12.1.0 - 2026-12-13
+
+Preview the impact of saved plans, lesson setups, rotations and changes in linked periods.
+
+## 12.0.2 - 2026-12-13
+
+Validate seat changes, attendance, linked rooms, permissions and locks before committing.
+
+## 12.0.1 - 2026-12-13
+
+Check locks and student needs before restoring seats, offer duplication choices, check stale lesson jobs and control identifiers in Drive copies.
+
 ## 12.0.0 - 2026-12-13
 
 Integrate daily activities, classroom policies, recovery and release checks. Check linked reservations before layout changes, support a fresh school year with undo, and enforce script hashes in the planner and standalone viewer.

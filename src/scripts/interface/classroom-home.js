@@ -56,10 +56,11 @@ const ClassroomHome = (() => {
     node.querySelector('[data-hub=close]').focus({preventScroll:true});
     return node;
   }
+  const recoveryAllowed=()=>!uiState.visibilityMode&&!uiState.pageLocked&&SharedDriveCollaborationV64.currentUserCanEdit('recovery');
   function open(){
     persistActiveClass();
     const filters=['All','Favorites','My classrooms','Shared with me','Shared by me','Available offline','Recently opened','Archived','Needs attention'];
-    const node=panel('My classrooms',`<div class="hubBar"><input type="search" id="hubFind" placeholder="Find a class or owner" aria-label="Find a class or owner"><select id="hubFilter" aria-label="Classroom list">${filters.map(s=>'<option>'+s+'</option>').join('')}</select><button data-hub="connect">Refresh Drive</button><button class="secondary" data-hub="browse">Open Drive file</button><button class="secondary" data-hub="periods">Periods &amp; schedules</button><button class="secondary" data-hub="recovery">Data &amp; recovery</button><button class="secondary" data-hub="options">Workspace options</button><button class="secondary" data-hub="day">Today</button><button class="secondary" data-hub="directory">Student directory</button><button data-hub="new">New class</button></div>
+    const node=panel('My classrooms',`<div class="hubBar"><input type="search" id="hubFind" placeholder="Find a class or owner" aria-label="Find a class or owner"><select id="hubFilter" aria-label="Classroom list">${filters.map(s=>'<option>'+s+'</option>').join('')}</select><button data-hub="connect">Refresh Drive</button><button class="secondary" data-hub="browse">Open Drive file</button><button class="secondary" data-hub="periods">Periods &amp; schedules</button>${recoveryAllowed()?'<button class="secondary" data-hub="recovery">Data &amp; recovery</button>':''}<button class="secondary" data-hub="options">Workspace options</button><button class="secondary" data-hub="day">Today</button><button class="secondary" data-hub="directory">Student directory</button><button data-hub="new">New class</button></div>
       <div id="hubCards"></div>`,async(action,button)=>{
         const item=shown[Number(button.dataset.index)];
         if(action==='connect')return refresh();
@@ -75,16 +76,22 @@ const ClassroomHome = (() => {
         if(action==='star'){change(item.key,{star:!item.star});return render();}
         if(action==='offline')return RecoveryCenter.open();
         if(action==='recover'){
+          if(!recoveryAllowed())throw Error('Recovery access required.');
           const copy=await DriveRecovery.read(item.id);
-          if(copy)downloadText('classroom-recovery.json',copy.payload);
+          if(copy&&dialog===node&&recoveryAllowed())downloadText('classroom-recovery.json',copy.payload);
           return;
         }
         if(action==='archive'){
+          if(!button.dataset.review){
+            button.dataset.review='yes';
+            button.textContent=item.cls.archived?'Restore to active classes?':'Archive with roster and seats? Undo available.';
+            return;
+          }
           if(!item.cls.archived && !state.classes.some(c=>!c.archived&&c!==item.cls))throw Error('Keep at least one active class.');
           pushUndoSnapshot('Change class archive');
           item.cls.archived=!item.cls.archived;
           if(item.cls.archived&&item.id===state.activeClassId)switchClass(state.classes.find(c=>!c.archived).id);
-          renderAll();render();return;
+          renderAll();scheduleLinkedAutoSave("Change class archive");render();return;
         }
         if(item.cls){
           close();switchClass(item.id);visit(item.id);Classroom.navigate('chart');return;
@@ -127,15 +134,15 @@ const ClassroomHome = (() => {
       const result=await listGoogleDriveSaveFiles();
       if(dialog!==node)return;
       files=result;
-      await Promise.all(files.map(async f=>{const copy=await DriveRecovery.read(f.id);if(copy)copies.set(f.id,{pending:copy.pending});}));
+      await Promise.all(files.map(async f=>{const copy=await DriveRecovery.read(f.id);if(copy&&recoveryAllowed())copies.set(f.id,{pending:copy.pending});}));
       if(dialog!==node)return;
       el('hubStatus').textContent=files.length+' authorized Drive files. Unlock a file to preview its rooms.';
       render();
     }
     el('hubFind').oninput=el('hubFilter').onchange=render;
     render();
-    void BrowserDataStore.recoveryRecords().then(rows=>{
-      if(dialog!==node)return;
+    if(recoveryAllowed())void BrowserDataStore.recoveryRecords().then(rows=>{
+      if(dialog!==node||!recoveryAllowed())return;
       for(const row of rows)copies.set(row.id,{pending:row.pending});
       render();
     }).catch(()=>{if(dialog===node)el('hubStatus').textContent='Offline recovery is unavailable.';});

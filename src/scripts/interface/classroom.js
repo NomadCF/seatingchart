@@ -30,7 +30,7 @@ window.Classroom=(()=>{
   const find=(id,placeholder)=>`<label class="cp-search">${icon('search')}<input type="search" id="cp${id}" aria-label="${placeholder}" placeholder="${placeholder}" autocomplete="off"></label>`;
   const brand=`<div class="cp-brand"><i>${icon('logo')}</i><div>Seating Planner<small>CLASSROOM · ${APP_REVISION.replace(/\.0$/,'')}</small></div></div>`;
   const names=['Avery Chen','Miles Park','Nora Reed','Eli Brooks','Zoe Lopez','Caleb Gray','Layla Patel','Ian Cole','Isla Davis','Omar Ali','Ella Kim','Kai Lewis','Mia Bell','Jack Ross','Aria Cruz','Liam Scott','Priya Shah','Noah Day','Sam Hill','Maya Lee','Anna King','Max Wells','Ava Perry','Ben Wright'];
-  const pages={chart:'Seating chart',design:'Room designer',students:'Students',groups:'Groups & rules',shuffle:'Quick shuffle',review:'Review',tools:'Teaching tools',share:'Print & share'};
+  const pages={chart:'Seating chart',design:'Room designer',students:'Students',groups:'Groups & rules',shuffle:'Quick shuffle',review:'Review',tools:'Today',share:'Print & share'};
   let batch=null,root,page='chart',live=false,installed=false,room,chosen='',zoom=1,showNames=true,groupFilter='',query='',onlyWaiting=false,inspected='',selected=new Set(),armed='',multi=false,drag=null,frame=0,toastTimer,activeId='',start=false,drawer=false,focus=false;
   const tasks={
     setup:['students','Class setup'],room:['design','Room designer'],seating:['chart','Seat students'],
@@ -150,7 +150,7 @@ window.Classroom=(()=>{
     taskObserver.observe(document.body,{attributes:true,attributeFilter:['data-workflow']});
     if(el('classSetupTitle'))taskObserver.observe(el('classSetupTitle'),{childList:true});
     if(el('inlineSaveStatus'))new MutationObserver(()=>{
-      if($('Status'))$('Status').textContent=el('inlineSaveStatus').textContent;
+      for(const key of ['Status','MobileStatus'])if($(key))$(key).textContent=el('inlineSaveStatus').textContent;
     }).observe(el('inlineSaveStatus'),{childList:true,subtree:true,characterData:true});
     document.addEventListener('click',click);
     document.addEventListener('keydown',key,true);

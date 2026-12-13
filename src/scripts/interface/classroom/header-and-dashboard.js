@@ -11,29 +11,33 @@
   function dismiss(){$('Popover')?.remove();DialogManager.synchronize();}
   function header(){
     const count=seatingStudents().length;
-    const titles={chart:count?'Choose a student, then a desk or table.':'Add your class, then assign seats or shuffle.',design:'Drag furniture into place. Select a piece to customize it.',students:'Manage your roster, grades and individual seating needs.',groups:'Organize students and define where they can sit.',shuffle:'Randomize seats, make groups or pick one name.',review:'Check placements against the class rules.',tools:'Find a task or browse by what you need to do.',share:'Choose what to include and who will see it.'};
+    const titles={chart:count?'Choose a student, then a desk or table.':'Add your class, then assign seats or shuffle.',design:'Drag furniture into place. Select a piece to customize it.',students:'Manage your roster, grades and individual seating needs.',groups:'Organize students and define where they can sit.',shuffle:'Randomize seats, make groups or pick one name.',review:'Check placements against the class rules.',tools:'Teaching tools for attendance, lessons and planning.',share:'Choose what to include and who will see it.'};
     let commands='';
     if(start&&page==='chart')commands=btn('add','Add students','plus','primary');
     else if(page==='chart')commands=btn('seatTools','Seat options','list')+ib('undo','undo','Undo',!uiState.undoStack.length)+ib('redo','redo','Redo',!uiState.redoStack.length)+ib('print','print','Print chart')+btn(count?'assign':'add',count?'Shuffle seats':'Add students',count?'shuffle':'plus','primary');
     else if(page==='design')commands=btn('roomTools','Room tools','tools')+ib('undo','undo','Undo',!uiState.undoStack.length)+ib('redo','redo','Redo',!uiState.redoStack.length)+btn('templates','Layouts','logo')+btn('nav-chart','Done','check','primary');
-    else if(page==='students')commands=btn('section-students','Roster tools','list')+btn('import','Import','share')+btn('add','Add students','plus','primary');
+    else if(page==='students')commands=btn('directory','Directory','search')+btn('section-students','Roster tools','list')+btn('import','Import','share')+btn('add','Add students','plus','primary');
     else if(page==='groups')commands=btn('section-manager','Manage zones','move')+btn('section-requirements','Student needs','list')+btn('split','Split into groups','groups','primary');
-    else if(page==='tools')commands=btn('global','Find planner data','search')+btn('commands','Commands','tools');
+    else if(page==='tools')commands=btn('daily','Daily classroom','list')+btn('global','Find planner data','search')+btn('commands','Commands','tools');
     else if(page==='review')commands=btn('intelligence','Planning tools','tools')+btn('advanced-review','Full report','review')+btn('generate','Compare plans','shuffle','primary');
     return `<div class="cp-heading"><div><h1>${start&&page==='chart'?'Your classroom':pages[page]}</h1><p>${start&&page==='chart'?'Choose a starting layout. You can change every item.':titles[page]}</p></div><div class="cp-actions">${btn('guide','Guide me','book','cp-guide')}${commands}</div></div>`;
   }
   function nav(){
-    const link=k=>btn('nav-'+k,pages[k],k,k===page?'current':'',(k===page?'aria-current="page" ':'')+(k==='tools'?'id="cpToolkit"':''));
-    return `<div class="cp-mast">${ib('menu','menu','Menu')}${brand}${ib('save','save','Save & backup')}</div>
+    const areas={tools:'Today',students:'Students',design:'Classroom',chart:'Seating',share:'Share'};
+    const link=k=>btn('nav-'+k,areas[k]||pages[k],k,k===page?'current':'',(k===page?'aria-current="page" ':'')+(k==='tools'?'id="cpToolkit"':''));
+    return `<div class="cp-mast">${btn('menu','','menu','cp-square','aria-label="Menu" aria-expanded="'+drawer+'" aria-controls="cpAreas"')}<div class="cp-mobile-title">${brand}<small id="cpMobileStatus">${esc(el('inlineSaveStatus')?.textContent||'')}</small></div>${ib('save','save','Save & backup')}</div>
       <div id="cpBackdrop" data-cp="menu"></div>
       <aside class="cp-rail">${brand}
         ${btn('home','My classrooms','logo','cp-home')}
         ${detail?'<div class="cp-dock-slot"></div>':`<div class="cp-class"><label for="cpClass">Current class</label><select id="cpClass">${state.classes.filter(c=>!c.archived||c.id===state.activeClassId).map(c=>option(c.id,c.name,state.activeClassId)).join('')}</select>${ib('classes','settings','Manage classes')}</div>`}
         ${googleDriveConfig().fileId && pageSettings().preferredStorage==='googleDrive' ? `<button id="driveTeamStatus" class="secondary" type="button"><strong>${esc(uiState.driveFileGroup || 'Google Drive')}</strong><span id="driveTeamActivity">${esc(uiState.driveTeamStatus || googleDriveConfig().fileName || 'Work together')}</span><span id="driveSyncLabel" role="status">${esc(uiState.driveSyncLabel || '')}</span></button>` : ''}
-        <nav>${page==='tools'?'':btn('commands','Find tools · Ctrl+K','search')}${link('chart')}${link('design')}${link('students')}${WorkspaceOptions.simple()?'':link('groups')+link('shuffle')+link('review')}${link('tools')}${link('share')}
+        <nav aria-label="Classroom areas" id="cpAreas">${Object.keys(areas).map(link).join('')}${btn('settings','Settings','settings')}</nav>
+        <nav aria-label="Shortcuts" class="cp-shortcuts">
+          ${page==='tools'?'':btn('commands','Find tools · Ctrl+K','search')}
+          ${WorkspaceOptions.simple()?'':link('groups')+link('shuffle')+link('review')}
         </nav>
-        <div class="cp-end">${btn('settings','Settings','settings')}${btn('help','Help & guides','help')}
-        <div class="cp-rule"></div>${btn('save','Save & backup','save')}<small id="cpStatus">${esc(el('inlineSaveStatus')?.textContent||'')}</small>${btn('lock','Lock planner','lock')}</div>
+        <div class="cp-end">${btn('help','Help & guides','help')}
+        <div class="cp-rule"></div>${btn('save','Save & backup','save')}<small role="status" id="cpStatus">${esc(el('inlineSaveStatus')?.textContent||'')}</small>${btn('lock','Lock planner','lock')}</div>
       </aside>`;
   }
   function layouts(initial){

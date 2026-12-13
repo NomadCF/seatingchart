@@ -28,7 +28,7 @@ const ClassroomState=(()=>{
   function stamp(room=state.freeformLayout){
     const cls=activeClassRecord();
     return hashString(stableJsonStringify([classroomDay(),state.activeClassId,cls?.roomRevision,cls?.itemHolds,
-      cls?.teamReservation,cls?.lessons,state.customObjects,state.students,state.todaySession,state.groups,state.zones,room]));
+      cls?.teamReservation,cls?.rotationHistory,cls?.lessons,cls?.daily,cls?.temporarySeats,state.seatingPlans,state.ruleOverrides,state.customObjects,state.students,state.todaySession,state.groups,state.zones,room]));
   }
   function assertCurrent(version,permission){
     if(uiState.pageLocked||uiState.visibilityMode||!CrossTabCoordinator.canWrite({announce:false})||
@@ -53,14 +53,65 @@ const ClassroomState=(()=>{
       uiState.generatedFor='expired';
     document.dispatchEvent(new CustomEvent('classroom-updated',{detail:{classId:state.activeClassId}}));
   }
-  // Shared preflight for the older activity, testing and named plan editors.
-  function validateRoom(layout,geometry=true){
+  // Compare before mutating either the physical room or a period's assignments.
+  function compare(before,after){
+    const E=ClassroomEngine,index=new Map(after.objects.map(o=>[o.id,o]));
+    const previous=new Map(E.seats(before).filter(o=>o.assignedStudentId).map(o=>[o.assignedStudentId,o.id]));
+    const next=new Map(E.seats(after).filter(o=>o.assignedStudentId).map(o=>[o.assignedStudentId,o.id]));
+    const moved=[...previous].filter(([id,seat])=>next.has(id)&&next.get(id)!==seat).length;
+    const waiting=[...previous.keys()].filter(id=>!next.has(id)).length;
+    const placed=[...next.keys()].filter(id=>!previous.has(id)).length;
+    let locks=0,unlocked=0,geometry=0;
+    for(const o of before.objects){
+      const dest=index.get(o.id);index.delete(o.id);
+      const shifted=!dest||['x','y','width','height','rotation','tableRef','type','doorHinge'].some(key=>o[key]!==dest[key])||
+        stableJsonStringify(o.footprint||[])!==stableJsonStringify(dest.footprint||[]);
+      if(shifted)geometry++;
+      if(E.fixed(before,o)){
+        if(!dest||shifted||(o.assignedStudentId||null)!==(dest.assignedStudentId||null))locks++;
+        else if(!E.fixed(after,dest))unlocked++;
+      }
+    }
+    return {moved,waiting,placed,geometry:geometry+index.size,locks,unlocked};
+  }
+  function impact(layout){
+    const d=compare(state.freeformLayout,layout),active=activeClassRecord();
+    const visible=[d.moved+' moved',d.placed+' newly seated',d.waiting+' seats vacated'];
+    if(d.geometry){
+      visible.push(d.geometry+' furniture changes');
+      const linked=active?.roomLink&&state.classes.filter(c=>!c.archived&&c.id!==active.id&&c.roomLink===active.roomLink).length;
+      if(linked)visible.push(linked+' linked periods affected');
+    }
+    if(d.locks||d.unlocked)visible.push((d.locks+d.unlocked)+' locks affected');
+    return visible.join(' · ');
+  }
+  function newConflict(before,after,context){
+    const evaluate=room=>evaluateCurrentRuleViolations({...context,seats:ClassroomEngine.rules(room),includeUnseated:false});
+    const prior=new Set(evaluate(before).filter(f=>f.severity==='bad').map(f=>f.id));
+    return evaluate(after).find(f=>f.severity==='bad'&&!prior.has(f.id));
+  }
+  function validateRoom(layout,geometry=true,{additions=[],allowUnlock=false,returning=false}={}){
+    const E=ClassroomEngine,live=state.freeformLayout,can=key=>SharedDriveCollaborationV64.currentUserCanEdit(key);
     if(uiState.visibilityMode||uiState.pageLocked||!CrossTabCoordinator.canWrite({announce:false})||
-        !SharedDriveCollaborationV64.currentUserCanEdit(geometry?'room':'seating'))throw Error('Editing access required.');
+        !can(geometry?'room':'seating')||additions.length&&!can('setup'))throw Error('Editing access required.');
     if(geometry){ClassroomTeam.assertFree();ClassPeriods.validate(layout);}
     else ClassroomTeam.checkItems(layout);
-    const ids=ClassroomEngine.seats(layout).map(o=>o.assignedStudentId).filter(Boolean);
+    const delta=compare(live,layout);
+    if(delta.geometry&&!geometry)throw Error('Open Room designer to change furniture.');
+    if((delta.moved||delta.waiting||delta.placed)&&!can('seating'))throw Error('Seating permission required.');
+    if(delta.locks||delta.unlocked&&!allowUnlock)throw Error('A locked item would change. Unlock it first.');
+    const seats=E.seats(layout),ids=seats.map(o=>o.assignedStudentId).filter(Boolean);
     if(new Set(ids).size!==ids.length)throw Error('Duplicate seating. Check the proposed arrangement.');
+    const available=returning?roster('enrolled'):roster();
+    const rosterIds=new Set([...available,...additions].map(s=>s.id));
+    const current=new Map(E.seats(live).map(o=>[o.id,o.assignedStudentId]));
+    if(seats.some(o=>o.assignedStudentId&&!rosterIds.has(o.assignedStudentId)&&current.get(o.id)!==o.assignedStudentId))
+      throw Error('Check attendance and enrollment before assigning this student.');
+    if(ids.length){
+      const issue=newConflict(live,layout,{students:[...available,...additions]});
+      if(issue)throw Error('Current requirements prevent this change. '+issue.message);
+    }
+    return delta;
   }
-  return {roster,independent,stamp,assertCurrent,change,refresh,validateRoom};
+  return {roster,independent,stamp,assertCurrent,change,refresh,compare,impact,newConflict,validateRoom};
 })();

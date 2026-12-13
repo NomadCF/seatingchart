@@ -20,12 +20,14 @@
     }
   }
   function undoLastChange() {
+    if(!canReplayPlannerHistory())return;
     const label = (uiState.undoHistoryLabels || []).pop();
     undoLastChangeCore();
     if (label) { uiState.redoHistoryLabels = uiState.redoHistoryLabels || []; uiState.redoHistoryLabels.push({ ...label, reason: `Redo: ${label.reason || 'Change'}`, at: new Date().toISOString() }); }
     renderUndoHistory();
   }
   function redoLastChange() {
+    if(!canReplayPlannerHistory())return;
     const label = (uiState.redoHistoryLabels || []).pop();
     redoLastChangeCore();
     if (label) { uiState.undoHistoryLabels = uiState.undoHistoryLabels || []; uiState.undoHistoryLabels.push({ ...label, reason: label.reason || 'Redone change', at: new Date().toISOString() }); }

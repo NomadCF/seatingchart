@@ -172,6 +172,11 @@ const ClassroomEngine=(()=>{
     const at=new Map(),assigned=new Map(),open=[];
     const req=new Map(roster.map(s=>[s.id,effectiveStudentRequirements(s)]));
     const groups=new Map(roster.map(s=>[s.id,state.groups.filter(g=>g.studentIds.includes(s.id))]));
+    const preferred=new Map(roster.map(s=>[s.id,new Set()]));
+    for(const [id,r] of req)for(const other of r.preferredStudentIds||[]){
+      if(!preferred.has(other)||separate.get(id)?.has(other))continue;
+      preferred.get(id).add(other);preferred.get(other).add(id);
+    }
     all.forEach((s,i)=>{
       if(fixed(l,s)||(s.assignedStudentId&&!pool.has(s.assignedStudentId))||(filter&&(s.assignedStudentId||!filter.target.has(s.id)))){
         if(s.assignedStudentId)assigned.set(s.assignedStudentId,i);
@@ -183,7 +188,20 @@ const ClassroomEngine=(()=>{
     function cost(id,i){
       const r=req.get(id),d=info[i];
       let v=repeat?3*(repeat.get(JSON.stringify([id,all[i].id]))||0):0;
-      if(filter?.prior?.has(id)&&filter.prior.get(id)!==all[i].id)v+=35;
+      if(filter?.prior?.has(id)&&filter.prior.get(id)!==all[i].id)v+=filter.mode==='stable'?180:35;
+      if(filter?.mode==='view'&&filter.blocked.has(all[i].id))v+=50;
+      if(filter?.mode==='rotate'){
+        const h=filter.past.get(id);
+        v+=Math.min(12,h.seats.get(all[i].id)||0)*8;
+        if(d.frontRatio>.65&&h.back>=2&&h.back*2>=h.count)v+=18;
+        if(d.tableRef)for(const [other,count] of h.partners){
+          if(d.tableRef===info[assigned.get(other)]?.tableRef&&!preferred.get(id).has(other))v+=Math.min(count,3)*7;
+        }
+      }
+      for(const other of preferred.get(id)){
+        const peer=info[assigned.get(other)];
+        if(peer&&!(d.tableRef&&d.tableRef===peer.tableRef)&&ruleSeatDistance(d,peer)>2.5)v+=12;
+      }
       if(r.aisle&&!d.edge)v+=8;
       if(r.front==='prefer'&&d.frontRatio>.45)v+=8;
       if(r.side==='left'&&d.sideRatio>.5||r.side==='right'&&d.sideRatio<.5)v+=6;
@@ -191,9 +209,10 @@ const ClassroomEngine=(()=>{
       if(r.awayDoor&&d.doorDistance<3)v+=9;
       if(r.awayWindow&&d.windowDistance<3)v+=9;
       if(r.preferredZoneIds.length&&!d.zoneIds.some(z=>r.preferredZoneIds.includes(z)))v+=14;
+      let violation=false;
       for(const [other,limit] of separate.get(id)||[]){
         const j=assigned.get(other);
-        if(j!==undefined&&(ruleSeatDistance(d,info[j])<limit||all[i].tableRef&&all[i].tableRef===all[j].tableRef))v+=10000;
+        if(j!==undefined&&(ruleSeatDistance(d,info[j])<limit||all[i].tableRef&&all[i].tableRef===all[j].tableRef))violation=true;
       }
       for(const g of groups.get(id)){
         if(g.zoneId&&!d.zoneIds.includes(g.zoneId))v+=45;
@@ -208,7 +227,7 @@ const ClassroomEngine=(()=>{
           if(g.type==='together'||g.type==='special')v+=shared?0:dist>4?16:4;
         }
       }
-      return v;
+      return (violation?10000:0)+Math.min(v,4900);
     }
     const waiting=shuffled(roster.map(s=>s.id).filter(id=>!assigned.has(id)&&(!filter||filter.ids.has(id))));
     const matches=new Map(waiting.map(id=>[id,shuffled(open.filter(i=>eligible(id,i)))]));
@@ -256,8 +275,7 @@ const ClassroomEngine=(()=>{
     const ss=seats(l),ids=ss.map(o=>o.assignedStudentId).filter(Boolean);
     if(ss.length>900)throw Error('The room supports up to 900 places.');
     if(new Set(ids).size!==ids.length)throw Error('A student appears twice. Check the seating chart.');
-    if(!geometry)ClassroomTeam.checkItems(l);
-    if(geometry){ClassroomTeam.assertFree();ClassPeriods.validate(l);}
+    ClassroomState.validateRoom(l,geometry,{additions,allowUnlock:reason==='Unlock'});
     pushUndoSnapshot(reason);
     ClassroomTeam.record(l,reason);
     additions.forEach(addStudent);

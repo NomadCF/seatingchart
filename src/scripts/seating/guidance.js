@@ -191,7 +191,7 @@ window.SeatGuidanceV66 = (() => {
       setLiveStatusMessage(`No available seat satisfies the configured requirements for ${studentName(studentId)}.`);
       return false;
     }
-    if (state.layoutMode === 'freeform') assignStudentToFreeformObject(studentId, best.key, true, true);
+    if (state.layoutMode === 'freeform') {if(!assignStudentToFreeformObject(studentId,best.key,true,true))return false;}
     else assignStudentToCell(studentId, best.key, true, true);
     clear({ announce: false });
     setLiveStatusMessage(`${studentName(studentId)} was placed in the best currently available seat.`);
@@ -200,9 +200,12 @@ window.SeatGuidanceV66 = (() => {
 
   function ignoreFinding(findingId, reason = 'Teacher override') {
     const id = String(findingId || '');
-    if (!id) return false;
+    if(!id||!evaluateCurrentRuleViolations().some(f=>f.id===id&&f.severity!=='bad'))return false;
+    try{ClassroomState.assertCurrent(ClassroomState.stamp(),'seating');}
+    catch(error){setLiveStatusMessage(error.message);return false;}
     state.ruleOverrides = Array.isArray(state.ruleOverrides) ? state.ruleOverrides : [];
     if (!state.ruleOverrides.some(item => String(item.id) === id)) {
+      pushUndoSnapshot('Dismiss preference warning');
       state.ruleOverrides.push(normalizeRuleOverride({ id, reason, createdAt: new Date().toISOString() }));
       persistActiveClass();
       scheduleLinkedAutoSave('rule-override');

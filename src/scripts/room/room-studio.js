@@ -2,6 +2,7 @@
 // saved activity layouts stay with the live class until a single explicit commit.
 const RoomStudio = (() => {
   const M=StudioModel;
+  let wallStart=null;
   let seating,baseline,lastTap,modal,draft,origin,selection,history,future,gesture,conflicts,mode,armed,zoom;
   const $=id=>modal.querySelector('#rs'+id);
   const selected=()=>M.expand(draft,draft.objects.filter(o=>selection.has(o.id)),{tablesOnly:true,infer:true});
@@ -10,7 +11,7 @@ const RoomStudio = (() => {
   const say=message=>{ $('Message').textContent=message; };
   const snapshot=()=>({objects:deepClone(draft.objects),canvas:{...draft.canvas},groups:deepClone(draft.groups),zones:deepClone(draft.zones),ids:[...selection]});
   const signature=()=>JSON.stringify([state.activeClassId,state.students.map(s=>[s.id,s.archived,s.requirements]),state.groups,state.todaySession,state.layoutMode,state.rows,state.cols,state.cells,state.zones,
-    state.freeformLayout?.objects,state.freeformLayout?.groups,state.freeformLayout?.canvas]);
+    state.freeformLayout?.objects,state.freeformLayout?.groups,state.freeformLayout?.canvas,state.freeformLayout?.physicalRoom,ClassroomState.stamp()]);
   const button=(name,label,tip='')=>`<button type="button" data-do="${name}" title="${tip||label}">${label}</button>`;
   const palette=(key,label)=>`<button type="button" data-kit="${escapeHtml(key)}" title="Drag or select ${escapeHtml(label)}">${StudioDrawing.icon(key)}<span>${escapeHtml(label)}</span></button>`;
   function markup(){
@@ -43,6 +44,9 @@ const RoomStudio = (() => {
           <label>Spacing<select id="rsGap"><option value="16">Close</option><option value="36" selected>Standard</option><option value="90">Wide</option></select></label>
           ${button('pods','Arrange class in table pods','Use existing unlocked desks, up to 8 per pod')}
           <h3>Desk arrangements</h3><div class="rs-palette">${patterns}</div>
+          <h3>Walls and openings</h3>
+          ${button('walls','Draw wall segments')}
+          <small>Tap two points for a wall, then add corners. Finish and start again to leave a door opening. Rotate a door to face into the room.</small>
           ${tools}
         </section>
         <section id="rsedit">
@@ -51,7 +55,17 @@ const RoomStudio = (() => {
           <div id="rsSingle"><label>Object label<input id="rsLabel" maxlength="80"></label>
             <div class="rs-two"><label>Width<input type="number" id="rsWidth" max="2000"></label><label>Depth<input type="number" id="rsHeight" max="2000"></label></div>
             <label>Rotation in degrees<input type="number" id="rsRotation" min="-360" max="360"></label>
+            <label id="rsDoor" hidden>Door hinge<select id="rsHinge"><option value="left">Left</option><option value="right">Right</option></select></label>
             <small id="rsMeasure"></small>${button('resize','Update object')}</div>
+          <label>Align selected furniture<select id="rsAlign">
+            <option value="align-left">Left edges</option><option value="align-right">Right edges</option>
+            <option value="align-top">Top edges</option><option value="align-bottom">Bottom edges</option>
+            <option value="center-horizontal">Center in column</option><option value="center-vertical">Center in row</option>
+            <option value="distribute-horizontal">Equal horizontal gaps</option><option value="distribute-vertical">Equal vertical gaps</option>
+          </select></label>
+          ${button('align','Align selection')}
+          <label class="rs-check"><input type="checkbox" id="rsGuides"> Snap edges and centers while dragging</label>
+          ${button('pathways','Routes and views')}
           <h3>Rearrange existing desks</h3><p>Keep students in their desks. Select at least two unlocked desks, then choose a layout.</p>
           <label>Arrangement<select id="rsArrange"><option value="banks">Rows with center aisle</option><option value="pairs">Partners</option><option value="arc">Horseshoe</option><option value="circle">Discussion circle</option><option value="row">One row</option></select></label>
           ${button('reflow','Arrange selected desks')}
@@ -72,7 +86,7 @@ const RoomStudio = (() => {
       <div class="rs-stage">
         <div class="rs-view"><label class="rs-check" style="margin-right:auto"><input type="checkbox" id="rsNames"> Names</label><span id="rsScale"></span>${button('out','−','Zoom out')}${button('fit','Fit')}${button('in','+','Zoom in')}</div>
         <div id="rsScroll"><svg id="rsFloor" tabindex="0" aria-label="Editable classroom floor. Use arrow keys to move selected furniture." xmlns="http://www.w3.org/2000/svg"></svg></div>
-        <div class="rs-foot"><span id="rsMessage" role="status"></span><b id="rsConflicts"></b></div>
+        <div class="rs-foot"><div><span id="rsMessage" role="status"></span><div id="rsImpact" hidden></div></div><b id="rsConflicts"></b></div>
       </div></div></div>`;
   }
 
@@ -113,6 +127,7 @@ const RoomStudio = (() => {
     DialogManager.synchronize();
   }
   function tab(name){
+    finishWalls();
     if(name==='seat' && (!studioAccess('seating')||!studioAccess('setup')))return;
     const wasSeating=seating.active();
     seating.reset();
@@ -151,7 +166,10 @@ const RoomStudio = (() => {
     if(chosen.length===1){
       const o=chosen[0],room=draft.physicalRoom;
       $('Label').value=o.label;$('Width').value=o.width;$('Height').value=o.height;$('Rotation').value=Math.round(o.rotation);
-      $('Measure').textContent=room.enabled?(o.width*room.width/draft.canvas.width).toFixed(2)+' × '+(o.height*room.height/draft.canvas.height).toFixed(2)+' '+room.unit:'Dimensions in canvas units';
+      $('Door').hidden=o.type!=='door';$('Hinge').value=o.doorHinge||'left';
+      const [a,b,,d]=freeformObjectPolygon(o);
+      const length=p=>Math.hypot((a.x-p.x)*room.width/draft.canvas.width,(a.y-p.y)*room.height/draft.canvas.height).toFixed(2);
+      $('Measure').textContent=room.enabled?length(b)+' × '+length(d)+' '+room.unit:'Dimensions in canvas units';
     }
     $('ZoneList').innerHTML=draft.zones.map((zone,i)=>`<div><button type="button" data-zone="${i}" data-do="pickZone"><i style="background:${safeColor(zone.color,'#3080cc')}"></i>${escapeHtml(zone.name)} · ${seats.filter(s=>s.zoneIds.includes(zone.id)).length}</button>
       <div class="rs-two"><button type="button" data-zone="${i}" data-do="joinZone">Add desks</button><button type="button" data-zone="${i}" data-do="leaveZone">Remove desks</button></div></div>`).join('') || '<small>No zones yet</small>';
@@ -159,12 +177,15 @@ const RoomStudio = (() => {
       const a=b.dataset.do;
       if(['multi','box'].includes(a)) b.setAttribute('aria-pressed',String(mode===a));
       if(['delete','copy','turnLeft','turnRight','turn90','lock','unlock','clear','ungroup'].includes(a)) b.disabled=!chosen.length;
-      if(a==='group')b.disabled=chosen.length<2;
+      if(a==='group'||a==='align')b.disabled=chosen.length<2;
       if(a==='undo')b.disabled=!history.length;
       if(a==='redo')b.disabled=!future.length;
       if(['zone','joinZone','leaveZone'].includes(a))b.disabled=!count||!studioAccess('setup');
     }
     seating.render();draw();
+    $('Impact').hidden=!history.length;
+    $('Impact').textContent=history.length?ClassroomState.impact(draft)+' · Undo available':'';
+
   }
   function restore(s){
     seating.reset();
@@ -263,6 +284,22 @@ const RoomStudio = (() => {
       items.forEach(o=>{o.locked=a==='lock';if(o.type==='seat'&&o.assignedStudentId)o.manual=o.locked;});
       return;
     }
+    if(a==='align'){
+      const ids=new Set(items.map(o=>o.id));
+      const sets=M.units(draft,{infer:true}).filter(group=>group.some(o=>ids.has(o.id)));
+      if(sets.length<2)return 'Choose separate groups or furnishings to align.';
+      if(sets.flat().some(o=>locked(o)||o.manual))return 'Unlock each selected group first.';
+      const action=$('Align').value;
+      if(action.startsWith('distribute')){
+        if(sets.length<3)return 'Spacing requires at least three groups or furnishings.';
+        const key=action.endsWith('horizontal')?'width':'height';
+        if(M.bounds(sets.flat())[key]<sets.reduce((s,g)=>s+M.bounds(g)[key],0))return 'Move the end items farther apart to leave room for the others.';
+      }
+      if(!M.arrangeRoomUnits(draft,sets,action))return 'Selection would extend outside the room.';
+      const after=M.conflicts(draft.objects);
+      if([...after].some(id=>!conflicts.has(id)))return 'That alignment would overlap furniture. Move objects apart first.';
+      return;
+    }
     if(items.some(locked)&&a!=='copy')return 'Unlock the selection before changing it.';
     if(a==='delete'){
       if(items.some(o=>o.assignedStudentId || o.anchorGroupIds.length))return 'Unassign students and clear reservations before removing those desks.';
@@ -293,6 +330,7 @@ const RoomStudio = (() => {
       const width=Number($('Width').value),height=Number($('Height').value),rotation=Number($('Rotation').value);
       if(width<(o.type==='seat'?160:28)||height<(o.type==='seat'?100:24)||Math.max(width,height)>2000||Math.abs(rotation)>360)
         return 'Check the dimensions. Desks need at least 160 × 100 units. Maximum size is 2000 per side.';
+      if(o.type==='door')o.doorHinge=$('Hinge').value;
       Object.assign(o,{width,height,rotation,label:$('Label').value.trim()});
     } else if(a==='reflow'){
       if(items.length<2||items.some(o=>o.type!=='seat'))return 'Select at least two desks without other furniture.';
@@ -329,8 +367,38 @@ const RoomStudio = (() => {
   function markKit(){
     for(const b of modal.querySelectorAll('[data-kit]'))b.setAttribute('aria-pressed',String(armed===b.dataset.kit));
   }
+  function finishWalls(){
+    if(mode==='walls')mode='move';
+    wallStart=null;
+    $('Floor').querySelector('[data-corner]')?.remove();
+    const b=modal.querySelector('[data-do=walls]');
+    b.setAttribute('aria-pressed','false');b.textContent='Draw wall segments';
+  }
+  function corner(p){
+    const {canvas}=draft;
+    if(canvas.snap){
+      p.x=Math.round(p.x/canvas.gridSize)*canvas.gridSize;
+      p.y=Math.round(p.y/canvas.gridSize)*canvas.gridSize;
+    }
+    const drawPoint=()=>{$('Floor').insertAdjacentHTML('beforeend',`<circle data-corner="" cx="${p.x}" cy="${p.y}" r="12" fill="#1266ba" stroke="white" stroke-width="4"/>`);wallStart=p;};
+    if(!wallStart){drawPoint();say('Tap the next corner of this wall.');return;}
+    const dx=p.x-wallStart.x,dy=p.y-wallStart.y,len=Math.hypot(dx,dy);
+    if(len<28)return say('Choose a longer wall segment.');
+    const pieces=[],n=Math.ceil(len/2000),axis=len/n;
+    for(let i=0;i<n;i++){
+      const t=(i+.5)/n,x=wallStart.x+dx*t,y=wallStart.y+dy*t;
+      const o=M.make('wall',x,y,Math.atan2(dy,dx)*180/Math.PI);
+      Object.assign(o,{width:axis,height:24,x:x-axis/2,y:y-12});
+      const box=M.bounds([o]);
+      if(o.x<0||o.y<0||o.x>10000||o.y>10000||box.left<0||box.top<0||box.right>canvas.width||box.bottom>canvas.height)
+        return say('Leave space inside the room edge. Use shorter segments near an edge.');
+      pieces.push(o);
+    }
+    change(()=>insert(pieces));drawPoint();say('Tap another corner or finish walls. Review overlapping items before applying.');
+  }
   function click(e){
     const b=e.target.closest('button');if(!b)return;
+    if(mode==='walls'&&b.dataset.do!=='walls')finishWalls();
     if(b.dataset.kit){if(e.detail)return;armed=b.dataset.kit;markKit();say('Tap the floor to place this item.');return;}
     armed=null;
     if(b.dataset.tab)return tab(b.dataset.tab);
@@ -338,6 +406,15 @@ const RoomStudio = (() => {
     const a=b.dataset.do;
     if(a==='cancel'){if(!history.length || confirm('Discard the room draft?'))close();return;}
     if(a==='pods')return change(arrangePods);
+    if(a==='walls'){
+      if(mode==='walls'){finishWalls();say('Wall drawing finished.');return;}
+      b.textContent='Finish walls';b.setAttribute('aria-pressed','true');
+      mode='walls';say('Tap the first corner inside the room.');return;
+    }
+    if(a==='pathways'){
+      if(!draft.physicalRoom.enabled)return say('Enable Room measurements before opening this draft.');
+      return RoomClearance.open(draft);
+    }
     if(a==='apply')return apply();
     if(a==='undo'||a==='redo'){
       const from=a==='undo'?history:future;
@@ -382,8 +459,10 @@ const RoomStudio = (() => {
     if(!kit&&!floor)return;
     const g={pointer:e.pointerId,at:point(e),x:e.clientX,y:e.clientY,kit:kit?.dataset.kit};
     if(kit){
+      if(mode==='walls')finishWalls();
       gesture=g;kit.setPointerCapture(e.pointerId);return;
     }
+    if(mode==='walls'){if(inside(e))corner(g.at);return;}
     if(armed){
       if(inside(e)){add(armed,g.at);armed=null;markKit();}
       else say('Tap inside the room walls to place your selection.');
@@ -439,6 +518,34 @@ const RoomStudio = (() => {
     });
     const items=selected();
     M.move(items,snap(p.x-g.at.x),snap(p.y-g.at.y));
+    if($('Guides').checked){
+      const b=M.bounds(items),canvas=draft.canvas;
+      const x=[b.left,b.x,b.right],y=[b.top,b.y,b.bottom];
+      const threshold=7*canvas.width/Math.max(1,$('Floor').getBoundingClientRect().width);
+      const best={};
+      const match=(axis,source,target)=>{
+        for(const a of source)for(const value of target){
+          const delta=value-a;
+          if(Math.abs(delta)<Math.abs(best[axis]?.delta??threshold))best[axis]={delta,value};
+        }
+      };
+      for(const other of draft.objects){
+        if(selection.has(other.id))continue;
+        const q=M.bounds([other]);
+        match('x',x,[q.left,q.x,q.right]);match('y',y,[q.top,q.y,q.bottom]);
+      }
+      M.move(items,best.x?.delta||0,best.y?.delta||0);
+      $('Floor').querySelectorAll('[data-guide-line]').forEach(n=>n.remove());
+      for(const [axis,{value}] of Object.entries(best)){
+        const path=axis==='x'?'M'+value+' 0V'+canvas.height:'M0 '+value+'H'+canvas.width;
+        $('Floor').insertAdjacentHTML('beforeend','<path data-guide-line="" d="'+path+'" stroke="#1362c9" stroke-width="4" pointer-events="none"/>');
+      }
+      const unit=draft.physicalRoom;
+      if(unit.enabled){
+        const pos=M.bounds(items);
+        say('Left '+(pos.left*unit.width/canvas.width).toFixed(2)+' · Top '+(pos.top*unit.height/canvas.height).toFixed(2)+' '+unit.unit);
+      }
+    }
     g.valid=M.constrain(items,draft.canvas);
     const dx=items[0].x-g.previous.objects[draft.objects.indexOf(items[0])].x;
     const dy=items[0].y-g.previous.objects[draft.objects.indexOf(items[0])].y;
@@ -513,7 +620,7 @@ const RoomStudio = (() => {
     next.pendingLayout=false;
     if(firstDesign)next.canvas.roomArt=true;
     const destination=seating.active()?'seating':'room';
-    try{ClassroomTeam.assertFree();ClassPeriods.validate(next);}catch(error){return say(error.message);}
+    try{ClassroomState.validateRoom(next,true,{allowUnlock:true});}catch(error){return say(error.message);}
     pushUndoSnapshot('Before applying room draft');
     ClassroomTeam.record(next,'Apply room draft');
     state.layoutMode='freeform';state.freeformLayout=next;state.zones=draft.zones;

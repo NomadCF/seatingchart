@@ -23,9 +23,14 @@ function normalizeStudent(raw) {
     awayWindow: Boolean(requirementsSource.awayWindow),
     preferredZoneIds: Array.isArray(requirementsSource.preferredZoneIds) ? Array.from(new Set(requirementsSource.preferredZoneIds.map(String))) : [],
     excludedZoneIds: Array.isArray(requirementsSource.excludedZoneIds) ? Array.from(new Set(requirementsSource.excludedZoneIds.map(String))) : [],
+    preferredStudentIds: Array.isArray(requirementsSource.preferredStudentIds)
+      ? [...new Set(requirementsSource.preferredStudentIds.map(String))].filter(value=>value&&value!==id) : [],
     minDistanceStudentIds: Array.isArray(requirementsSource.minDistanceStudentIds) ? Array.from(new Set(requirementsSource.minDistanceStudentIds.map(String))).filter(value => value !== id) : []
   };
   return { id, personKey:String(raw.personKey||'').slice(0,90),pronunciation:String(raw.pronunciation||'').slice(0,90),
+    accommodationHistory:(Array.isArray(raw.accommodationHistory)?raw.accommodationHistory:[])
+      .filter(entry=>entry&&typeof entry.date==='string'&&typeof entry.change==='string').slice(-20)
+      .map(entry=>({date:entry.date.slice(0,10),change:entry.change.slice(0,450),reason:String(entry.reason||'').slice(0,120)})),
     temporaryAccess:['front','ada','aisle'].includes(raw.temporaryAccess)?raw.temporaryAccess:'',
     accessFrom:/^\d{4}-\d\d-\d\d$/.test(raw.accessFrom)?raw.accessFrom:'',
     accessUntil:/^\d{4}-\d\d-\d\d$/.test(raw.accessUntil)?raw.accessUntil:'',schoolId:String(raw.schoolId??id).trim(), firstName, lastName, nickName, grade, notesPrivate, notesSubstitute, notesPublic, noteCategories: { private: notesPrivate, substitute: notesSubstitute, public: notesPublic }, requirements, archived: Boolean(raw.archived), todayGuest: Boolean(raw.todayGuest), sourceSystem: String(raw.sourceSystem || '').slice(0, 80), sourceCourseId: String(raw.sourceCourseId || '').slice(0, 160), sourceUserId: String(raw.sourceUserId || '').slice(0, 160), sourceIdentifiers: raw.sourceIdentifiers && typeof raw.sourceIdentifiers === 'object' ? Object.fromEntries(Object.entries(raw.sourceIdentifiers).slice(0, 20).map(([key,value]) => [String(key).slice(0,80), String(value).slice(0,240)])) : {} };

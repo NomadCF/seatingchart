@@ -1,0 +1,15 @@
+import base from './playwright.config.mjs';
+import {devices} from '@playwright/test';
+
+// A small compatibility pass uses the same release, fixtures and assertions.
+export default {
+  ...base,
+  retries:0,
+  timeout:90000,
+  grep:/12\.0\.1 temporary seating|12\.7 six primary|12\.8 |12\.9 deterministic|13\.0 ten independently/,
+  projects:[
+    {name:'firefox',use:{...devices['Desktop Firefox']}},
+    {name:'webkit-tablet',use:{...devices['iPad (gen 7)'],browserName:'webkit'}},
+    {name:'edge',use:{...devices['Desktop Edge'],channel:'msedge'}}
+  ]
+};

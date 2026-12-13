@@ -39,8 +39,10 @@ test('11.2.0 Add dated needs, linked profile controls and personal history',asyn
 test('11.3.0 Explain seat choices and capacity shortfalls and reduce unnecessary moves',async({page})=>{
  await page.evaluate(()=>{
  const E=ClassroomEngine,l=E.template('empty');E.add(l,'seat',400,400).assignedStudentId='a';
- for(const id of ['a','b'])addStudent({id,firstName:id,requirements:{ada:true}});
- E.commit(l,'seat',true);SeatReview.open('a');
+ for(const id of ['a','b'])addStudent({id,firstName:id});
+ E.commit(l,'seat',true);
+ for(const student of state.students)student.requirements.ada=true;
+ SeatReview.open('a');
  });
  await expect(page.locator('#classroomHub')).toContainText('2 need accessible seating');
  await page.getByText('Why this seat?').click();await expect(page.locator('#seatAlternatives')).toContainText('Accessible area');

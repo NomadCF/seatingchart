@@ -122,6 +122,8 @@ window.DrivePollingV66 = (() => {
     liveId = '';
     lastBeat = 0;
     lastEdit = '';
+    peers=[];following=lastFocus='';selection=null;clearMarks();
+    if(el('driveShareFocus'))el('driveShareFocus').checked=false;
     ensureBanner().hidden = true;
     report('');
     window.Classroom?.refresh();
@@ -141,17 +143,92 @@ window.DrivePollingV66 = (() => {
     window.Classroom?.refresh();
   }
 
+  // A focus token is a position in a known, shared revision. Never publish a name,
+  // account ID, student key or furniture label in a selection.
+  let selection=null,peers=[],following='',lastFocus='';
+  function clearMarks(){
+    document.querySelectorAll('[data-drive-focus]').forEach(n=>{
+      n.removeAttribute('data-drive-focus');n.style.removeProperty('outline');n.style.removeProperty('outline-offset');
+    });
+  }
+  function pickFocus(event){
+    if(!isLive()||uiState.visibilityMode||uiState.pageLocked)return;
+    const item=event.target.closest?.('#cpPaper [data-item]'),student=event.target.closest?.('[data-pupil]');
+    if(item||student){
+      const id=item?state.freeformLayout.objects[+item.dataset.item]?.id:state.students[+student.dataset.pupil]?.id;
+      selection={id,kind:item?'i':'s',classId:state.activeClassId,until:Date.now()+60000};
+      following='';
+    }else if(event.target.closest?.('#cpPaper,.cp-rail'))selection=null;
+  }
+  function focusToken(meta){
+    if(!el('driveShareFocus')?.checked||!isLive(meta.id)||meta.md5Checksum!==googleDriveConfig().remoteMd5)return '';
+    const base=uiState.sharedDriveBaseDocument;
+    const c=base?.classes?.findIndex(x=>x.id===state.activeClassId);
+    if(!(c>=0))return '';
+    const student=el('studentEditModal')?.classList.contains('show')&&el('editStudentOriginalId')?.value;
+    const target=student?{kind:'s',id:student}:selection?.until>Date.now()&&selection.classId===state.activeClassId?selection:null;
+    if(!target)return '';
+    const source=target.kind==='s'?base.classes[c].students:base.classes[c].freeformLayout.objects;
+    const i=source.findIndex(item=>item.id===target.id);
+    return i<0?'':[hashString(meta.md5Checksum),c,target.kind,i].join('.');
+  }
+  function resolveFocus(value){
+    if(!value||!isLive()||uiState.visibilityMode||uiState.pageLocked)return null;
+    const [sum,c,kind,index]=String(value).split('.');
+    if(sum!==hashString(googleDriveConfig().remoteMd5)||!/^\d+$/.test(c)||!/^\d+$/.test(index)||!['i','s'].includes(kind))return null;
+    const old=uiState.sharedDriveBaseDocument?.classes?.[+c];
+    if(!old||old.id!==state.activeClassId)return null;
+    const pupil=kind==='s',area=pupil?'setup':'room';
+    if(SharedDriveCollaborationV64.currentInterfaceMode(area)==='none')return null;
+    const id=(pupil?old.students:old.freeformLayout.objects)[+index]?.id;
+    if(!id)return null;
+    const i=(pupil?state.students:state.freeformLayout.objects).findIndex(o=>o.id===id);
+    if(i<0)return null;
+    const seat=pupil?state.freeformLayout.objects.findIndex(o=>o.type==='seat'&&o.assignedStudentId===id):i;
+    const label=pupil?'student '+(i+1):'room item '+(i+1);
+    return {label,seat,pupil:pupil?i:-1};
+  }
+  function showFocus(center=false){
+    clearMarks();
+    if(!isLive()||uiState.pageLocked||uiState.visibilityMode||document.hidden)return;
+    const select=el('driveFollowEditor');
+    const options=[new Option('No one','')];
+    for(const {name,key,token,until} of peers){
+      if(until<Date.now())continue;
+      const focus=resolveFocus(token);
+      if(!focus)continue;
+      options.push(new Option(name+' · '+focus.label,key));
+      const nodes=[document.querySelector('#cpPaper [data-item="'+focus.seat+'"]'),document.querySelector('#cpList [data-pupil="'+focus.pupil+'"]')].filter(Boolean);
+      for(const node of nodes){
+        node.dataset.driveFocus=name;
+        node.style.outline='3px dashed '+ClassroomTeam.color(name);
+        node.style.outlineOffset='2px';
+      }
+      if(center&&following===key&&!editing()&&!document.querySelector('.modal-backdrop.show'))nodes[0]?.scrollIntoView({block:'nearest',inline:'nearest'});
+    }
+    if(select&&document.activeElement!==select){
+      select.replaceChildren(...options);
+      select.value=options.some(o=>o.value===following)?following:'';
+      select.disabled=options.length===1;
+    }
+  }
+
   async function showEditors(meta) {
     const now = Date.now();
     const changes = {};
     const others = [];
+    peers=[];
     for (const [key, value] of Object.entries(meta.appProperties || {})) {
       if (!/^cp8_\d+$/.test(key)) continue;
-      const [time, tool, name] = String(value).split('|');
+      const [time, tool, name, token] = String(value).split('|');
       if (Number(time) < now - 90000 || Number(time) > now + 90000 || !Number.isFinite(Number(time))) {
         changes[key] = null;
-      } else if (key !== presenceKey) others.push([name, tool].filter(Boolean).join(' · '));
+      } else if (key !== presenceKey) {
+        peers.push({key,name:name||'Editor',token,until:Number(time)+90000});
+        others.push([name,tool,resolveFocus(token)?.label].filter(Boolean).join(' · '));
+      }
     }
+    showFocus(true);
     const summary = [others.length ? others.join(', ') : 'No other active editors', lastEdit].filter(Boolean).join(' · ');
     report(summary);
     const activity=el('driveTeamActivity');
@@ -165,18 +242,21 @@ window.DrivePollingV66 = (() => {
       }
       activity.append(lastEdit);
     }
-    if (document.hidden || !meta.capabilities?.canEdit || !SharedDriveCollaborationV64.currentUserCanEdit('save') || now - lastBeat < 40000) return;
+    const token=focusToken(meta);
+    if (document.hidden || !meta.capabilities?.canEdit || !SharedDriveCollaborationV64.currentUserCanEdit('save') ||
+        (now-lastBeat<40000&&lastFocus===token)||Object.entries(meta.appProperties||{}).some(([k,v])=>k.startsWith('writer_')&&Number(v)>now))return;
     const name = Array.from(uiState.googleDriveUser?.displayName || 'Editor').slice(0, 14).join('').replace(/\|/g, ' ');
     const tool = document.querySelector('.cp-rail [aria-current="page"]')?.dataset.cp?.replace('nav-', '') || document.body.dataset.workflow || 'planner';
-    const seat=ClassroomEngine.seats(state.freeformLayout).findIndex(s=>s.assignedStudentId&&s.assignedStudentId===el('editStudentOriginalId')?.value);
-    const focus=el('studentEditModal')?.classList.contains('show')?(seat<0?'student':'seat '+(seat+1)):el('classroomHub')?'discussion':tool;
-    changes[presenceKey] = [now, focus.slice(0, 14), name].join('|');
+    const focus=el('studentEditModal')?.classList.contains('show')?'student':el('classroomHub')?'discussion':tool;
+    let display=name;
+    while(utf8ByteLength(display)>32)display=Array.from(display).slice(0,-1).join('');
+    changes[presenceKey]=[now,focus.slice(0,14),display,token].join('|');
     try {
       await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(meta.id)}?supportsAllDrives=true&fields=id`, {
         method: 'PATCH', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ appProperties: changes })
       }, false);
-      if (isLive(meta.id)) lastBeat = now;
+      if(isLive(meta.id)){lastBeat=now;lastFocus=token;}
     } catch {
       if (isLive(meta.id)) report(summary + ' · Could not share your presence');
     }
@@ -191,7 +271,7 @@ window.DrivePollingV66 = (() => {
       const known=new Set((old.teamLog||[]).map(e=>e.id));
       const discussions=(cls.teamLog||[]).filter(e=>e.target&&!known.has(e.id));
       if(discussions.length)sections.add(discussions.some(e=>e.text.startsWith('Suggestion'))?'new suggestion in Team activity':'new team comment');
-      for (const [key, label] of Object.entries({ daily:'jobs and participation',itemHolds:'item reservations',bell:'schedule',roomRevision:'room revision',students:'student details', groups:'groups', cells:'seats', freeformLayout:'room layout', todaySession:'attendance', name:'class name', seatingPlans:'plans' })) {
+      for (const [key, label] of Object.entries({ daily:'jobs and participation',itemHolds:'item reservations',bell:'schedule',roomRevision:'room revision',students:'student details', groups:'groups', cells:'seats', freeformLayout:'room layout', todaySession:'attendance', name:'class name', seatingPlans:'plans',lessons:'lesson setups',temporarySeats:'temporary seating',zones:'zones',protectedNotes:'protected notes',customObjects:'designs' })) {
         if (stableJsonStringify(old[key] ?? null) !== stableJsonStringify(cls[key] ?? null)) sections.add(label);
       }
     }
@@ -223,7 +303,7 @@ window.DrivePollingV66 = (() => {
     try {
       const meta = await driveFileInfo(id);
       if (!current()) return false;
-      if (!uiState.googleDriveUser || meta.capabilities?.canEdit !== uiState.googleDriveCapabilities?.canEdit) {
+      if (!uiState.googleDriveUser || ['canEdit','canShare','canCopy'].some(k=>meta.capabilities?.[k]!==uiState.googleDriveCapabilities?.[k])) {
         SharedDriveCollaborationV64.applyDriveCapabilities(meta.capabilities);
         await SharedDriveCollaborationV64.refreshCurrentUserAccess(false);
       }
@@ -299,6 +379,11 @@ window.DrivePollingV66 = (() => {
       return true;
     } catch (error) {
       if (current()) {
+        if(error.driveAccessLost){
+          SharedDriveCollaborationV64.applyDriveCapabilities({canEdit:false,canShare:false,canCopy:false});
+          clearMarks();
+          DriveRecovery.status('Drive access unavailable · Check access before editing');
+        }
         status.textContent = 'Drive check failed: ' + error.message;
         if (live) report(status.textContent);
         if (options.announce !== false) setLiveStatusMessage(status.textContent);
@@ -315,6 +400,20 @@ window.DrivePollingV66 = (() => {
     }, liveId ? interval : settings.minutes * 60000);
   }
 
+  function previewClassCopy(){
+    const privateText={omit:'Private notes excluded',seal:'Private notes locked separately',include:'Private notes visible to editors'};
+    const extras=el('copyExtra').checked;
+    el('copyPreview').textContent=[
+      'Preview for everyone who unlocks the new file',
+      state.students.filter(s=>!s.archived&&(extras||!s.todayGuest&&!state.todaySession.guestStudentIds.includes(s.id))).length+' students with names, grades and needs',
+      'Groups, current seats, room, artwork and labels',
+      extras?'Today’s attendance, guests, pronunciation, public and substitute notes, saved seating plans and plan notes':'No attendance, guests, public notes, substitute notes or saved plans',
+      privateText[el('copyNotes').value],
+      el('copySchoolId').checked?'School IDs included':'School IDs excluded',
+      el('copySourceId').checked?'Import identifiers included. Usernames and emails may contain school numbers.':'Import identifiers excluded',
+      'New internal keys replace omitted IDs. No linked profiles, unused designs or history. Review names, labels and artwork for personal details before sharing.'
+    ].join(' · ');
+  }
   function ensureModal() {
     let modal = el('drivePollingModal');
     if (modal) return modal;
@@ -325,11 +424,19 @@ window.DrivePollingV66 = (() => {
     modal.setAttribute('aria-modal', 'true');
     modal.setAttribute('aria-labelledby', 'drivePollingTitle');
     modal.innerHTML = `
-      <div class="modal drive-polling-modal"><div class="panel-header"><div><span class="v44-modal-eyebrow">Collaboration without a server</span><h2 id="drivePollingTitle">Work together in Drive</h2></div><button id="closeDrivePollingBtn" class="secondary mobile-compact-close" type="button" aria-label="Close">Close</button></div><div class="modal-body"><p id="driveTeamFile" class="hint"></p><div class="warningbox"><label class="checkline"><input type="checkbox" id="driveLiveEnabled"> Follow this classroom every 15 seconds</label>Editors share their display name and current tool in Drive metadata. Saved changes appear when you finish editing. Conflicting edits require review. Enable Drive autosave or save manually.<p id="driveTeamDetails" role="status"></p></div><section class="section"><label class="checkline"><input id="drivePollingEnabled" type="checkbox"> Use slower alerts only when collaboration is off</label><div class="field"><label for="drivePollingMinutes">Check interval</label><select id="drivePollingMinutes"><option value="2">Every 2 minutes</option><option value="5">Every 5 minutes</option><option value="10">Every 10 minutes</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option></select></div><div class="button-row"><button id="saveDrivePollingBtn" type="button">Save collaboration checks</button><button id="checkDriveNowBtn" class="secondary" type="button">Check now</button><button id="openSharedDriveFromPollingBtn" class="secondary" type="button">Open sharing manager</button></div><p id="drivePollingStatus" class="hint">Checks are disabled.</p></section><details class="section" id="driveClassCopy"><summary>Create a separate file for this class</summary>
+      <div class="modal drive-polling-modal"><div class="panel-header"><div><span class="v44-modal-eyebrow">Collaboration without a server</span><h2 id="drivePollingTitle">Work together in Drive</h2></div><button id="closeDrivePollingBtn" class="secondary mobile-compact-close" type="button" aria-label="Close">Close</button></div><div class="modal-body"><p id="driveTeamFile" class="hint"></p><div class="warningbox"><label class="checkline"><input type="checkbox" id="driveLiveEnabled"> Follow this classroom every 15 seconds</label>Editors share their display name and current tool in Drive metadata. Saved changes appear when you finish editing. Conflicting edits require review. Enable Drive autosave or save manually.<p id="driveTeamDetails" role="status"></p>
+      <div id="driveFocusTools" hidden>
+        <label class="checkline"><input type="checkbox" id="driveShareFocus"> Share selected roster and furniture positions with this file’s editors</label>
+        <p>Selections update on the next check and expire after inactivity. Only positions in the same saved revision are matched. A dashed border marks a collaborator’s selection.</p>
+        <label>Keep a selection in view on this chart<select id="driveFollowEditor"><option value="">No one</option></select></label>
+      </div></div><section class="section"><label class="checkline"><input id="drivePollingEnabled" type="checkbox"> Use slower alerts only when collaboration is off</label><div class="field"><label for="drivePollingMinutes">Check interval</label><select id="drivePollingMinutes"><option value="2">Every 2 minutes</option><option value="5">Every 5 minutes</option><option value="10">Every 10 minutes</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option></select></div><div class="button-row"><button id="saveDrivePollingBtn" type="button">Save collaboration checks</button><button id="checkDriveNowBtn" class="secondary" type="button">Check now</button><button id="openSharedDriveFromPollingBtn" class="secondary" type="button">Open sharing manager</button></div><p id="drivePollingStatus" class="hint">Checks are disabled.</p></section><details class="section" id="driveClassCopy"><summary>Create a separate file for this class</summary>
           <p>Copy <strong id="driveCopyName"></strong> to My Drive with a new password. This includes the current roster, seat assignments, student needs, groups and room. Other classes, snapshots, archived students and room templates stay behind. You choose who to invite later.</p>
           <label>Private student notes (Leave out also excludes separately protected notes) <select id="copyNotes"><option value="omit">Leave out</option><option value="seal">Protect with a separate password</option><option value="include">Include for everyone with file access</option></select></label>
           <div id="copySecret" hidden><p>Edit these notes separately in Team activity → Protected notes. Any new notes entered later in the regular editor will be shared.</p><label>Notes password<input type="password" id="copyNotesPassword" autocomplete="new-password"></label><label>Confirm notes password<input type="password" id="copyNotesConfirm" autocomplete="new-password"></label></div>
           <label class="checkline"><input type="checkbox" id="copyExtra"> Include attendance, public and substitute notes, and saved seating plans</label>
+          <label class="checkline"><input type="checkbox" id="copySchoolId"> Include school student IDs</label>
+          <label class="checkline"><input type="checkbox" id="copySourceId"> Include imported usernames, email addresses, course and roster identifiers</label>
+          <p class="hint" id="copyPreview" role="status"></p>
           <label>New classroom password<input type="password" autocomplete="new-password" id="driveClassPassword" maxlength="256"></label>
           <label>Confirm password<input type="password" autocomplete="new-password" id="driveClassConfirm" maxlength="256"></label>
           <button type="button" id="createDriveClassCopy">Create encrypted copy</button>
@@ -337,7 +444,14 @@ window.DrivePollingV66 = (() => {
         </details>
         <section class="section"><h3>Shared-file editing notice</h3><p class="muted">The next save records this device’s current workflow and timestamp in the shared planner metadata. Other editors see the information after loading or checking the file.</p><button id="recordDrivePresenceBtn" class="secondary" type="button">Record my editing notice</button></section><section class="section"><h3>Recent collaboration activity</h3><div id="driveCollaborationLedger" class="planning-history-list" aria-live="polite"><p class="muted">No collaboration activity has been recorded yet.</p></div></section></div></div>`;
     document.body.appendChild(modal);
+    el('driveShareFocus').onchange=()=>{lastBeat=0;void checkNow({announce:false});};
+    el('driveFollowEditor').onchange=()=>{
+      following=el('driveFollowEditor').value;
+      if(following){close();if(!document.querySelector('#cpPaper')&&SharedDriveCollaborationV64.currentInterfaceMode('seating')!=='none')Classroom.navigate('chart');}
+      requestAnimationFrame(()=>showFocus(true));
+    };
     el('copyNotes').onchange=()=>{el('copySecret').hidden=el('copyNotes').value!=='seal';};
+    el('driveClassCopy').addEventListener('change',previewClassCopy);
     el('createDriveClassCopy').addEventListener('click', createDriveClassCopy);
     el('closeDrivePollingBtn')?.addEventListener('click', close);
     el('saveDrivePollingBtn')?.addEventListener('click', () => {
@@ -351,6 +465,7 @@ window.DrivePollingV66 = (() => {
       }
       if (live) join({id, keepGroup:true}, true);
       else leave();
+      el('driveFocusTools').hidden=!isLive();showFocus();
       saveSettings();
       schedule();
       el('drivePollingStatus').textContent = live ? "Following saved edits every 15 seconds." : settings.enabled ? `Remote changes will be checked every ${settings.minutes} minutes while this page is open.` : 'Checks are disabled.';
@@ -375,15 +490,18 @@ window.DrivePollingV66 = (() => {
     ensureModal().classList.add('show');
     el('driveCopyName').textContent = activeClassName();
     el('driveTeamFile').textContent = [uiState.driveFileGroup,googleDriveConfig().fileName].filter(Boolean).join(' · ') || 'Open a Drive classroom to follow changes.';
-    el('driveClassCopy').hidden = !SharedDriveCollaborationV64.currentUserCanEdit('share') || uiState.googleDriveCapabilities?.canCopy === false;
+    el('driveClassCopy').hidden=!ClassPrivacy.mayCopy();
+    el('copyExtra').disabled=!ClassPrivacy.mayCopy(true);
     el('copyNotes').value='omit';
     el('copySecret').hidden=true;
-    el('copyExtra').checked=false;
+    el('copyExtra').checked=el('copySchoolId').checked=el('copySourceId').checked=false;
+    previewClassCopy();
     el('copyNotesPassword').value=el('copyNotesConfirm').value='';
     el('driveClassCopy').open = false;
     el('driveClassCopyResult').textContent = '';
     el('driveClassPassword').value = el('driveClassConfirm').value = '';
     el('driveLiveEnabled').checked = isLive();
+    el('driveFocusTools').hidden=!isLive();showFocus();
     if (el('drivePollingEnabled')) el('drivePollingEnabled').checked = settings.enabled;
     if (el('drivePollingMinutes')) el('drivePollingMinutes').value = String(settings.minutes);
     const last = safeStorageGet('sessionStorage', 'classroom-seating-planner-drive-last-check-v1');
@@ -430,6 +548,9 @@ window.DrivePollingV66 = (() => {
   }
 
   function afterReady() {
+    document.addEventListener('click',pickFocus,true);
+    document.addEventListener('classroom-updated',()=>{if(isLive())requestAnimationFrame(()=>showFocus());});
+    setInterval(()=>{if(peers.some(p=>p.until<Date.now())){peers=peers.filter(p=>p.until>Date.now());showFocus();}},15000);
     document.addEventListener('pointerdown', () => { pointerDown = true; }, true);
     for (const event of ['pointerup','pointercancel','blur']) window.addEventListener(event, () => { pointerDown = false; }, true);
     document.addEventListener('click', event => {

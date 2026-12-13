@@ -213,7 +213,38 @@ const StudioModel = (() => {
     }
     return ids;
   }
-  return {catalog,furniture,furnitureGroups,make,solid,patterns,pattern,center,bounds,turn,move,place,constrain,conflicts,units,expand,locked,pivot,projected,freePosition};
+  // Both live and draft arrangements use the same unit boundaries and spacing.
+  function arrangeRoomUnits(layout,sets,action) {
+    const objects=sets.flat();
+    const selection=bounds(objects);
+    const boxes=sets.map(items=>({items,...bounds(items)}));
+    const horizontal=action==='distribute-horizontal',start=horizontal?'left':'top',size=horizontal?'width':'height';
+    boxes.sort((a,b)=>a[start]-b[start]);
+    const gap=(selection[size]-boxes.reduce((sum,b)=>sum+b[size],0))/(boxes.length-1);
+    let cursor=boxes[0][start];
+    for(const b of boxes){
+      let dx=0,dy=0;
+      if(action==='align-left')dx=selection.left-b.left;
+      if(action==='align-right')dx=selection.right-b.right;
+      if(action==='align-top')dy=selection.top-b.top;
+      if(action==='align-bottom')dy=selection.bottom-b.bottom;
+      if(action==='center-horizontal')dx=selection.left+selection.width/2-b.x;
+      if(action==='center-vertical')dy=selection.top+selection.height/2-b.y;
+      if(action==='distribute-horizontal')dx=cursor-b.left;
+      if(action==='distribute-vertical')dy=cursor-b.top;
+      cursor+=b[size]+gap;
+      move(b.items,dx,dy);
+      if(action==='match-width'||action==='match-height'){
+        const anchor=items=>items.find(o=>o.type==='table')||items[0];
+        const o=anchor(b.items),source=anchor(sets[0]);
+        ClassroomEngine.resizeAround(o,action==='match-width'?source.width:o.width,action==='match-height'?source.height:o.height);
+      }
+      if(!constrain(b.items,layout.canvas))return false;
+    }
+    return true;
+  }
+
+  return {arrangeRoomUnits,catalog,furniture,furnitureGroups,make,solid,patterns,pattern,center,bounds,turn,move,place,constrain,conflicts,units,expand,locked,pivot,projected,freePosition};
 })();
 
 function studioAccess(area) {

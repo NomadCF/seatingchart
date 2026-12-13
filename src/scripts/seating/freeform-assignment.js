@@ -34,46 +34,45 @@ function assignStudentToFreeformObject(studentId, objectId, render = true, warnO
     notifyPlacementCompletion(completion, false, 'invalid-target');
     return false;
   }
-  if (target.locked) {
+  const E=ClassroomEngine,room=E.fresh(),seats=E.seats(room);
+  const previous=seats.find(s=>s.assignedStudentId===student.id);
+  const next=seats.find(s=>s.id===objectId);
+  const reject=error=>{
+    notifyPlacementCompletion(completion,false,'invalid-target');
+    setLiveStatusMessage(error.message);
+    return false;
+  };
+  if(!next||E.fixed(room,next)||previous&&E.fixed(room,previous)){
     blockLockedSeatEditAction();
-    notifyPlacementCompletion(completion, false, 'locked');
+    notifyPlacementCompletion(completion,false,'locked');
     return false;
   }
-  if (warnOnRules) {
-    const affectedIds = affectedFreeformStudentIdsForAssignment(student.id, target);
-    const snapshot = snapshotAssignments();
-    const beforeMessages = freeformCollisionMessagesForStudents(affectedIds);
-    applyFreeformStudentAssignmentDirect(student, target);
-    const afterMessages = freeformCollisionMessagesForStudents(affectedIds);
-    restoreAssignments(snapshot);
-    const warning = buildCollisionWarning(beforeMessages, afterMessages, `Assigning ${studentDisplay(student)} to this freeform seat`);
-    if (warning) {
-      showInAppConfirm(`${warning}
-
-Choose Override Placement to keep this assignment anyway, or Move Back to leave the student where they started.`, () => assignStudentToFreeformObject(student.id, objectId, render, false, completion), {
-        title: 'Freeform Seating Rule Warning',
-        confirmText: 'Override Placement',
-        cancelText: 'Move Back',
-        onCancel: () => {
-          restoreAssignments(snapshot);
-          rememberFreeformGeometry(state.freeformLayout?.objects || []);
-          renderFreeformLayout();
-          setLiveStatusMessage('Freeform placement was moved back because of the seating-rule warning.');
-          notifyPlacementCompletion(completion, false, 'cancelled');
-        }
+  if(next.assignedStudentId&&next.assignedStudentId!==student.id)
+    return reject(Error('This seat is occupied. Use the seating chart to preview a swap.'));
+  if(previous)previous.assignedStudentId=null;
+  Object.assign(next,{assignedStudentId:student.id,manual:true,locked:true});
+  const version=ClassroomState.stamp();
+  const save=()=>{
+    try{
+      ClassroomState.assertCurrent(version,'seating');
+      E.commit(room,'Place student');
+      scheduleLinkedAutoSave('freeform-assign-student');
+    }catch(error){return reject(error);}
+    setLiveStatusMessage(studentDisplay(student)+' assigned to the selected seat.');
+    notifyPlacementCompletion(completion,true,'placed');
+    return true;
+  };
+  if(warnOnRules){
+    try{ClassroomState.validateRoom(room,false);}catch(error){return reject(error);}
+    const warnings=newRuleFindings(E.alerts(state.freeformLayout),E.alerts(room)).filter(f=>f.severity!=='bad');
+    if(warnings.length){
+      showInAppConfirm(warnings.map(f=>f.message).join(' ')+' Place and lock this student here? Use Undo to restore the previous seat.',save,{
+        title:'Review seating preferences',confirmText:'Place student',cancelText:'Cancel',
+        onCancel:()=>notifyPlacementCompletion(completion,false,'cancelled')
       });
-      renderFreeformLayout();
-      notifyPlacementCompletion(completion, false, 'pending-confirmation');
+      notifyPlacementCompletion(completion,false,'pending-confirmation');
       return false;
     }
   }
-  applyFreeformStudentAssignmentDirect(student, target);
-  rememberFreeformGeometry(state.freeformLayout.objects || []);
-  commitFreeformLayoutChange('freeform-assign-student', { render, syncToGrid: false });
-  const conflicts = freeformCollisionMessagesForStudents([student.id]);
-  if (conflicts.length) setLiveStatusMessage(conflicts[0].replace(/^(bad|warn):/, ''));
-  else setLiveStatusMessage(`${studentDisplay(student)} assigned to the selected freeform seat.`);
-  notifyPlacementCompletion(completion, true, 'placed');
-  return true;
+  return save();
 }
-

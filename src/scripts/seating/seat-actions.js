@@ -37,6 +37,8 @@
     if(was)was.assignedStudentId=other||null;
     o.assignedStudentId=chosen;
     const warnings=E.alerts(room).filter(a=>!before.has(a.id)&&a.studentIds.some(id=>id===chosen||id===other));
+    const blocked=warnings.find(w=>w.severity==='bad');
+    if(blocked){room=E.fresh();render();throw Error(blocked.message);}
     if(warnings.length&&!window.confirm(warnings.map(w=>w.message).join('\n')+'\nPlace anyway?')){
       room=E.fresh();return render();
     }

@@ -82,6 +82,7 @@ test('V7.0.1 creates starter arrangements and keeps fixed physical features shar
       testingName:testing.name,
       testingPreset:testing.preset,
       testingSeatX:testingSeat.x,
+      unlockedSeatX:state.freeformLayout.activityLayouts.layouts.find(l=>l.id===testing.id).objects.find(o=>o.id==='seat-b').x,
       doorX:doorAfter.x,
       room:window.ClassroomDigitalTwinV700.physicalRoom()
     };
@@ -89,7 +90,8 @@ test('V7.0.1 creates starter arrangements and keeps fixed physical features shar
   expect(result.count).toBe(2);
   expect(result.testingName).toBe('Quiet Test');
   expect(result.testingPreset).toBe('testing');
-  expect(result.testingSeatX).not.toBe(480);
+  expect(result.testingSeatX).toBe(480);
+  expect(result.unlockedSeatX).not.toBe(690);
   expect(result.doorX).toBe(88);
   expect(result.room).toEqual(expect.objectContaining({ enabled:true, unit:'ft', width:30, height:20 }));
 });

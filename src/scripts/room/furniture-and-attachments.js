@@ -22,14 +22,29 @@
     guard();
     const item=edit?get(inspected):null;
     if(item)locked(current());
-    ItemDesigner.open({item,guard,updateArtwork:(source,design)=>{
+    ItemDesigner.open({item,guard,updateArtwork:(source,design,resize=false,preview=false)=>{
       const copy=E.fresh(),matches=copy.objects.filter(o=>o.designId===source);
+      const prior=resize&&E.hits(copy);
       if(!matches.length)throw Error('No linked items in this room.');
       for(const o of matches){
         locked(E.linked(copy,o));
         if((o.type==='table'&&o.shape==='round'?'round':o.type)!==design.kind)throw Error('Keep the same behavior when updating linked items.');
         o.art=deepClone(design.art);
+        if(resize){
+          E.resizeAround(o,design.width,design.height);
+          Object.assign(o,ItemDesigner.furnitureData(design));
+          if(o.type==='table'){
+            if(E.chairs(copy,o).length!==design.capacity)throw Error('Seat count differs. Update just the artwork or edit this table separately.');
+            E.table(copy,o,design.capacity);
+          }
+          const box=StudioModel.bounds(E.linked(copy,o));
+          if(box.left<0||box.top<0||box.right>copy.canvas.width||box.bottom>copy.canvas.height)
+            throw Error('Move linked furniture away from the edge before resizing.');
+        }
       }
+      if(resize&&[...E.hits(copy)].some(id=>!prior.has(id)))throw Error('Resizing would cause an overlap. Move the furniture first.');
+      const impact=ClassroomState.validateRoom(copy,true);
+      if(preview)return impact;
       E.commit(copy,'Update linked artwork',true);room=E.fresh();
     },refresh:type=>{
       select(null);armed=type;render();if(type)notify('Tap the floor to place your item.');
@@ -74,6 +89,16 @@
   function attachItems(table,items){
     locked([...E.linked(room,table),...items]);
     if(!items.length||items.some(a=>a.type==='seat'||a.type==='table'||a.tableRef&&a.tableRef!==table.id))throw Error('Choose furniture that is not already attached to another table.');
+    if($('LinkPoint')?.value&&items.length===1){
+      const item=items[0],target=ItemDesigner.attachmentLocation(table,Number($('LinkPoint').value));
+      const moved={...item,x:target.x-item.width/2,y:target.y-item.height/2};
+      const box=StudioModel.bounds([moved]);
+      if(box.left<0||box.top<0||box.right>room.canvas.width||box.bottom>room.canvas.height)
+        throw Error('This point would move the item outside the room.');
+      if(room.objects.some(o=>o!==table&&o!==item&&StudioModel.solid(o)&&freeformRectOverlaps(moved,o,{padding:0})))
+        throw Error('This attachment would overlap other furniture.');
+      Object.assign(item,moved);
+    }
     if(!table.groupId){
       table.groupId=uid('table');
       room.groups.push({id:table.groupId,name:E.title(table),locked:false,color:'#3071a9'});
@@ -90,8 +115,17 @@
     if(!candidates.length)return notify('Place another item in the room first, then attach it to this table.');
     modal('Attach to '+esc(E.title(t)),`<p>Choose an item already in the room. The closest items are listed first.</p>
       <label>Item<select id="cpLink">${candidates.map(a=>option(room.objects.indexOf(a),E.title(a)+' · '+Math.round(E.center(a).x)+', '+Math.round(E.center(a).y))).join('')}</select></label>
+      ${t.attachmentPoints?.length?'<label>Position<select id="cpLinkPoint"><option value="">Keep current position</option>'+t.attachmentPoints.map((p,i)=>option(i,'Point '+(i+1)+' · '+p[0]+'%, '+p[1]+'%')).join('')+'</select></label><p>Choosing a point moves the center of the item there. Undo restores the previous placement.</p>':''}
       <div id="cpLinkMap"></div>${btn('confirmLink','Attach item','check','primary')}`);
-    $('Link').onchange=()=>$('LinkMap').innerHTML=F.plan(room,{prefix:'attach',selected:new Set([t.id,room.objects[Number($('Link').value)].id]),names:false});
+    $('Link').onchange=()=>{
+      const draft=deepClone(room),item=draft.objects[Number($('Link').value)];
+      if($('LinkPoint')?.value){
+        const target=ItemDesigner.attachmentLocation(t,Number($('LinkPoint').value));
+        item.x=target.x-item.width/2;item.y=target.y-item.height/2;
+      }
+      $('LinkMap').innerHTML=F.plan(draft,{prefix:'attach',selected:new Set([t.id,item.id]),names:false});
+    };
+    if($('LinkPoint'))$('LinkPoint').onchange=$('Link').onchange;
     $('Link').onchange();
   }
   function duplicate(){
