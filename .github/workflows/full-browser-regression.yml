@@ -2,11 +2,13 @@ name: Full browser regression
 
 on:
   workflow_dispatch:
+  pull_request:
+    branches: [main]
   schedule:
     - cron: '17 9 * * *'
 
 concurrency:
-  group: full-browser-regression
+  group: full-browser-regression-${{ github.ref }}
   cancel-in-progress: true
 
 permissions:

@@ -192,5 +192,5 @@ window.Classroom=(()=>{
     if(visible())enter();
   }
   return {install,conceal,refresh,enter,openWorkspace,showTask,dailyAction,navigate,
-    tools:()=>directories,currentPage:()=>page, available:()=>live&&visible()&&allowed()};
+    command:id=>run(()=>action(id)),tools:()=>directories,currentPage:()=>page, available:()=>live&&visible()&&allowed()};
 })();

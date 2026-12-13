@@ -2,7 +2,7 @@ function printableGroupRows(options) {
   if (!options.sections?.groups) return [];
   const config = options.groupConfig || defaultPrintOptions().groupConfig;
   const zoneMap = new Map((state.zones || []).map(zone => [String(zone.id), zone]));
-  const studentMap = new Map((state.students || []).map(student => [String(student.id), student]));
+  const studentMap = new Map((seatingStudents() || []).map(student => [String(student.id), student]));
   return [...(state.groups || [])].sort((a, b) => Number(b.priority || 0) - Number(a.priority || 0)).map(group => {
     const details = [];
     if (config.rule) details.push(`Rule: ${GROUP_TYPE_LABELS[group.type] || group.type || 'Rule'}`);
@@ -17,7 +17,7 @@ function printableGroupRows(options) {
 function printableZoneRows(options) {
   if (!options.sections?.zones) return [];
   const config = options.zoneConfig || defaultPrintOptions().zoneConfig;
-  const studentMap = new Map((state.students || []).map(student => [String(student.id), student]));
+  const studentMap = new Map((seatingStudents() || []).map(student => [String(student.id), student]));
   const groupMap = new Map((state.groups || []).map(group => [String(group.id), group]));
   return [...(state.zones || [])].sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''))).map(zone => {
     const seatKeys = Object.entries(state.cells || {}).filter(([, cell]) => (cell.zoneIds || []).map(String).includes(String(zone.id))).map(([key]) => cellLocationLabel(key));

@@ -5,7 +5,7 @@ const RollCall=(()=>{
     const day=classroomDay(),session=state.todaySession||{};
     const today=session.active&&session.date===day;
     const absent=new Set(today?session.absentStudentIds:[]),guests=new Set(session.guestStudentIds||[]);
-    const list=state.students.filter(s=>!s.archived&&(today||!guests.has(s.id)&&!s.todayGuest))
+    const list=ClassroomState.roster('roll')
       .sort((a,b)=>String(a.lastName).localeCompare(String(b.lastName))||studentDisplay(a).localeCompare(studentDisplay(b)));
     return '<h2>'+esc(activeClassName())+' · Roll call</h2><p>'+esc(APP_CONFIG.district.name)+' '+day+' · '+list.length+
       ' listed · '+(today?absent.size+' marked absent':'Attendance unavailable for today. Verify every entry.')+'</p>'+
@@ -15,7 +15,7 @@ const RollCall=(()=>{
   }
   function open(){
     const check=()=>{
-      if(!APP_CONFIG.district.rosterPrint||uiState.visibilityMode||uiState.pageLocked||SharedDriveCollaborationV64.currentInterfaceMode('share')==='none')
+      if(!APP_CONFIG.district.rosterPrint||SharedDriveCollaborationV64.currentInterfaceMode('printing')==='none'||uiState.visibilityMode||uiState.pageLocked||SharedDriveCollaborationV64.currentInterfaceMode('share')==='none')
         throw Error('Roster printing unavailable.');
     };
     check();
@@ -25,7 +25,7 @@ const RollCall=(()=>{
     });
   }
   function printSheet(html){
-      if(!APP_CONFIG.district.rosterPrint||uiState.visibilityMode||uiState.pageLocked||SharedDriveCollaborationV64.currentInterfaceMode('share')==='none')throw Error('Roster printing unavailable.');
+      if(!APP_CONFIG.district.rosterPrint||SharedDriveCollaborationV64.currentInterfaceMode('printing')==='none'||uiState.visibilityMode||uiState.pageLocked||SharedDriveCollaborationV64.currentInterfaceMode('share')==='none')throw Error('Roster printing unavailable.');
       const wrap=document.createElement('div');wrap.id='rollCallPrint';wrap.innerHTML=html;
       document.body.append(wrap);
       const clear=()=>wrap.remove();

@@ -30,17 +30,27 @@ const StudentDirectory=(()=>{
     const {c,s}=row,active=activeClassRecord(),local=active===c;
     const linked=list.filter(x=>x.s===s||s.personKey&&s.personKey===x.s.personKey);
     const matches=list.filter(x=>x.s!==s&&x.s.schoolId===s.schoolId&&!linked.includes(x));
+    const version=ClassroomState.stamp();
+    const daily=c.daily?.history||[],rounds=c.rotationHistory||[];
+    const groups=(local?state.groups:c.groups).filter(g=>g.studentIds.includes(s.id)).map(g=>g.name);
     const access=effectiveStudentRequirements(s);
     const flags=['front','side','surface','aisle','ada','nearTeacher','awayDoor','awayWindow'].filter(k=>access[k]&&!['none','any'].includes(access[k])).map(k=>k+(typeof access[k]==='string'?' · '+access[k]:''));
     ClassroomHome.panel('Enrollment & needs',`<h3>${esc(studentFullName(s))} · ${esc(s.schoolId)}</h3>
       <p>Enrolled in ${linked.map(x=>esc(x.c.name)).join(', ')}</p>
       <p>${matches.length?'Review same-number records in '+matches.map(x=>esc(x.c.name)).join(', '):''}</p>
       <p>Needs in ${esc(c.name)} · ${flags.map(esc).join(', ')||'No general requirements'}</p>
+      <details><summary>Groups, seats and recent participation</summary>
+      <p>Groups · ${esc(groups.join(', ')||'None')}</p>
+      <p>Recorded absences · ${daily.filter(h=>h.absent?.includes?.(s.id)).length} · Called on · ${daily.filter(h=>h.type==='pick'&&h.id===s.id).length}</p>
+      ${rounds.slice(-6).reverse().map(r=>{const p=r.places.find(p=>p.student===s.id),n=ClassroomEngine.seats(local?state.freeformLayout:c.freeformLayout).findIndex(o=>o.id===p?.id);return '<p>'+esc(r.date)+' · '+(n<0?'No matching seat':'Seat '+(n+1))+'</p>'}).join('')}</details>
+      <label>Preferred name<input id="dirNickname" maxlength="80" value="${esc(s.nickName)}"></label>
       <label>Pronunciation<input id="dirSay" maxlength="90" value="${esc(s.pronunciation)}"></label>
       <label>Temporary need in this period<select id="dirAccess"><option value="">None</option><option value="front">Required front seat</option><option value="ada">Accessible desk</option><option value="aisle">Aisle preference</option></select></label>
+      <label>From (blank for today)<input type="date" id="dirFrom" value="${esc(s.accessFrom)}"></label>
       <label>Through<input type="date" id="dirUntil" value="${esc(s.accessUntil)}"></label>
       <label><input type="checkbox" id="dirSync"> Copy pronunciation and preferred name to linked periods</label>
-      <div class="hubBar"><button data-hub="saveProfile">Save profile</button><button class="secondary" data-hub="directory">Directory</button></div>
+      ${linked.length>1?'<label><input type="checkbox" id="dirNeeds"> Replace general permanent needs in linked periods. Keep local zones, separation rules and notes.</label><label><input type="checkbox" id="dirUnlink"> Unlink this enrollment instead of copying changes</label>':''}
+      <div class="hubBar"><button data-hub="saveProfile" >Save profile</button><button class="secondary" data-hub="directory">Directory</button></div>
       ${local||linked.some(x=>x.c===active)?'':`<h3>Enroll in ${esc(active.name)}</h3>
       <p>Review school number and name first. Existing records with the same name and number can be linked. Notes, temporary needs, room zones and separation links stay in the source period.</p>
       <label><input type="checkbox" id="dirCarry"> Copy general permanent needs to a new enrollment</label>
@@ -51,9 +61,19 @@ const StudentDirectory=(()=>{
       if(a==='saveProfile'){
         const until=el('dirUntil').value,k=el('dirAccess').value;
         if(k&&until<classroomDay())throw Error('Choose today or a future end date.');
-        pushUndoSnapshot('Student profile');
-        s.temporaryAccess=k;s.accessUntil=k?until:'';s.pronunciation=el('dirSay').value.trim();
-        if(el('dirSync').checked)for(const x of linked){x.s.pronunciation=s.pronunciation;x.s.nickName=s.nickName;}
+        const from=el('dirFrom').value;
+        if(k&&from>until)throw Error('End date must follow the start date.');
+        ClassroomState.change(version,'setup','Student profile',()=>{
+          s.temporaryAccess=k;s.accessFrom=k?from:'';s.accessUntil=k?until:'';
+          s.pronunciation=el('dirSay').value.trim();s.nickName=el('dirNickname').value.trim();
+          if(el('dirUnlink')?.checked){s.personKey='';return;}
+          for(const x of linked){
+            if(el('dirSync').checked){x.s.pronunciation=s.pronunciation;x.s.nickName=s.nickName;}
+            if(el('dirNeeds')?.checked)for(const key of ['front','side','surface','aisle','ada','nearTeacher','awayDoor','awayWindow'])
+              x.s.requirements[key]=s.requirements[key];
+          }
+        });
+        return open();
       }else{
         const existing=state.students.filter(x=>x.schoolId===s.schoolId);
         let dest=existing[0];

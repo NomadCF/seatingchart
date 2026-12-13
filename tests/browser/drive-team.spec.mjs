@@ -104,12 +104,13 @@ test('two editors follow each other, merge independent edits and respect a downg
     let version=1, writes=0, viewer=false;
     const props={};
     for (const [page,name] of [[a,'Robin'],[b,'Taylor']]) {
-      await page.exposeFunction('driveRequest',({url,method,body})=>{
+      await page.exposeFunction('driveRequest',({url,method,body,match})=>{
         if(url.includes('/about?'))return {user:{permissionId:name,displayName:name}};
         if(url.includes('alt=media'))return JSON.parse(data);
         if(method==='PATCH'){
           if(viewer && name==='Taylor')throw Error('Read-only file was modified');
           if(url.includes('/upload/')){
+            if(match!=='"v'+version+'"')throw Error('412 revision no longer current');
             data=body.split('\r\n')[7];
             writes++;
           }else Object.assign(props,JSON.parse(body).appProperties);
@@ -121,7 +122,10 @@ test('two editors follow each other, merge independent edits and respect a downg
       await page.evaluate(async()=>{
         uiState.googleDriveAccessToken='fake';
         uiState.googleDriveTokenExpiresAt=Date.now()+3600000;
-        window.googleDriveFetch=async(url,{method,body}={})=>Response.json(await window.driveRequest({url,method,body}));
+        window.googleDriveFetch=async(url,{method,body,headers}={})=>{
+          const meta=await window.driveRequest({url,method,body,match:headers?.['If-Match']});
+          return Response.json(meta,{headers:meta.version?{ETag:'"v'+meta.version+'"'}:{}});
+        };
         await loadGoogleDriveFileById({id:'file'},{direct:true,live:true});
         uiState.pageSettings.autoSaveMinutes=0;
         Classroom.navigate('chart');

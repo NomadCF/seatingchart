@@ -236,7 +236,10 @@ window.ActivityLayoutsV701 = (() => {
       .map((o,i)=>normalizeObject(o.tableRef?{...clone(o),tableRef:'',groupId:''}:clone(o),i));
     const seatState = seatStateMaps(liveObjects);
     const arrangementObjects = carrySeatState(entry.objects, seatState);
-    layout.objects = [...sharedObjects, ...arrangementObjects].map((object, index) => normalizeObject(object, index));
+    const proposed=[...sharedObjects,...arrangementObjects].map((object,index)=>normalizeObject(object,index));
+    try{ClassroomState.validateRoom({...layout,objects:proposed});}
+    catch(error){announce(error.message);return false;}
+    layout.objects=proposed;
     layout.groups = list(entry.groups).map((group, index) => normalizeGroup(clone(group), index));
     layout.nextZ = Math.max(1, ...layout.objects.map(object => number(object.zIndex, 1))) + 1;
     store.activeId = entry.id;
@@ -248,6 +251,7 @@ window.ActivityLayoutsV701 = (() => {
       if (uiState?.freeformAuditObjectIds?.clear) uiState.freeformAuditObjectIds.clear();
     } catch (_) { /* selection cleanup is optional */ }
     try { persistFreeformGeometrySession?.('activity-layout-switch'); } catch (_) { /* cache seed */ }
+    ClassPeriods.publish();
     if (persist) schedulePersist('activity-layout-switch');
     try { renderAll?.(); } catch (_) { /* caller can render */ }
     try { window.ClassroomDigitalTwinV700?.enhance?.(); } catch (_) { /* physical overlays are optional */ }
@@ -431,7 +435,9 @@ window.ActivityLayoutsV701 = (() => {
     }, store.layouts.length);
     store.layouts.push(entry);
     layout.activityLayouts = store;
-    applyEntry(entry, { announceChange:false, persist:true });
+    if(!applyEntry(entry,{announceChange:false,persist:true})){
+      store.layouts.pop();layout.activityLayouts=store;return null;
+    }
     announce(`${entry.name} created from the ${preset.name} starter. Use Room designer to adjust it.`);
     return entry;
   }
@@ -456,7 +462,9 @@ window.ActivityLayoutsV701 = (() => {
     }, store.layouts.length);
     store.layouts.push(entry);
     layout.activityLayouts = store;
-    applyEntry(entry, { announceChange:false, persist:true });
+    if(!applyEntry(entry,{announceChange:false,persist:true})){
+      store.layouts.pop();layout.activityLayouts=store;return null;
+    }
     announce(`${source.name} duplicated as ${entry.name}.`);
     return entry;
   }
@@ -486,18 +494,16 @@ window.ActivityLayoutsV701 = (() => {
     const index = store.layouts.findIndex(entry => entry.id === String(id || ''));
     if (index < 0) return false;
     saveActive({ persist:false });
-    const [removed] = store.layouts.splice(index, 1);
-    const wasActive = store.activeId === removed.id;
-    if (wasActive) {
-      const fallback = store.layouts[Math.min(index, store.layouts.length - 1)] || store.layouts[0];
-      store.activeId = fallback.id;
-      layout.activityLayouts = store;
-      applyEntry(fallback, { announceChange:false, persist:true });
-    } else {
-      layout.activityLayouts = store;
-      schedulePersist('activity-layout-delete');
-      refreshUi();
+    const wasActive=store.activeId===store.layouts[index].id;
+    pushUndoSnapshot('Remove activity layout');
+    if(wasActive){
+      const fallback=store.layouts[index+1]||store.layouts[index-1];
+      if(!applyEntry(fallback,{announceChange:false,persist:false}))return false;
     }
+    const [removed]=store.layouts.splice(index,1);
+    activeLayout().activityLayouts=store;
+    schedulePersist('activity-layout-delete');
+    refreshUi();
     announce(`${removed.name} removed.${wasActive ? ' Switched to the nearest remaining arrangement.' : ''}`);
     return true;
   }
@@ -510,12 +516,15 @@ window.ActivityLayoutsV701 = (() => {
     const entry = store.layouts.find(item => item.id === String(id || store.activeId));
     if (!entry) return false;
     const preset = presetById(presetId);
+    const oldEntry=clone(entry);
     entry.preset = preset.id;
     entry.description = preset.description;
     entry.objects = applyPresetToObjects(entry.objects, preset.id);
     entry.updatedAt = nowIso();
     layout.activityLayouts = store;
-    if (entry.id === store.activeId) applyEntry(entry, { announceChange:false, persist:true });
+    if(entry.id===store.activeId){
+      if(!applyEntry(entry,{announceChange:false,persist:true})){Object.assign(entry,oldEntry);layout.activityLayouts=store;return false;}
+    }
     else schedulePersist('activity-layout-preset');
     refreshUi();
     announce(`${entry.name} rearranged using the ${preset.name} starter.`);

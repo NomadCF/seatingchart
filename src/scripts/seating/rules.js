@@ -1,7 +1,7 @@
 function effectiveStudentRequirements(student) {
   const normalized = normalizeStudent(student || {});
   const requirements = deepClone(normalized.requirements || {});
-  if(normalized.accessUntil>=classroomDay()&&normalized.temporaryAccess){
+  if(normalized.accessFrom<=classroomDay()&&normalized.accessUntil>=classroomDay()&&normalized.temporaryAccess){
     const k=normalized.temporaryAccess;
     requirements[k]=k==='front'?'require':true;
   }

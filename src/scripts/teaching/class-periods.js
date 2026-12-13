@@ -13,6 +13,7 @@ const ClassPeriods=(()=>{
     if(!SharedDriveCollaborationV64.currentUserCanEdit('classes'))throw Error('Class management access required.');
     if(!name.trim())throw Error('Name the new class first.');
     persistActiveClass();
+    pushUndoSnapshot(linked?'Create linked period':'Start school year');
     const source=activeClassRecord(),next=createClassRecord(name.trim().slice(0,80));
     next.academicYear=year.trim().slice(0,20);
     next.layoutMode='freeform';
@@ -182,6 +183,10 @@ const ClassPeriods=(()=>{
       <article><h3>Room & school year</h3><p>${linked.length?'Furniture linked to '+esc(linked.map(c=>c.name).join(', ')):'No linked periods.'}</p>
       <label>Class name<input id="periodName" maxlength="80" placeholder="Period 2"></label><label>School year<input id="periodYear" maxlength="20" placeholder="2027–28"></label>
       <p>Start with the current room and an empty roster. Linked periods follow Room designer changes. A new year gets an independent room.</p>
+      <details><summary>New school year options</summary>
+      <p>Keep furniture and designs. Leave behind enrollments, notes, links, seating, attendance and schedules. Review artwork for identifying information. Previous backups stay unchanged.</p>
+      <label><input id="archiveLastYear" type="checkbox"> Archive the current period after creating the new year</label>
+      <label><input id="blankYear" type="checkbox"> Start with an empty room and no saved designs</label></details>
       <button data-hub="period">Create linked period</button><button class="secondary" data-hub="year">Start new year</button>
       ${cls.roomLink?'<button class="secondary" data-hub="unlink">Unlink this period</button>':''}</article>
       <article><h3>Temporary seating</h3>${held?'<p>Through '+esc(held.end)+'</p><button data-hub="restore">Restore regular seats</button><button class="secondary" data-hub="keep">Keep current seats instead</button>':'<p>Save regular seats first, then rearrange. They return after the selected date.</p><label>Through<input type="date" id="periodEnd" min="'+classroomDay()+'"></label><button data-hub="hold">Start temporary seating</button>'}
@@ -195,7 +200,14 @@ const ClassPeriods=(()=>{
       if(a==='archive')return Enrollment.open();
       if(a==='bells')return BellSchedule.open();
       if(a==='period'||a==='year'){
-        create(el('periodName').value,el('periodYear').value,a==='period');
+        const archive=a==='year'&&el('archiveLastYear').checked,blank=a==='year'&&el('blankYear').checked;
+        const next=create(el('periodName').value,el('periodYear').value,a==='period');
+        if(archive)cls.archived=true;
+        if(blank){
+          state.freeformLayout=engine().template('empty');state.customObjects=[];state.cells={};
+          resetFreeformGeometryCache();persistFreeformGeometrySession('new-year');
+        }
+        if(blank||archive){persistActiveClass();renderAll();}
         ClassroomHome.close();Classroom.navigate('chart');return;
       }
       if(a==='fair'){ClassroomHome.close();PlanningToolsV66.open('history');return;}

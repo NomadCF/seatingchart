@@ -1,6 +1,6 @@
 // Only structured geometry is stored. No user-supplied SVG markup or references.
 const ItemDesigner=(()=>{
-  const shapes=['Rectangle','Ellipse','Triangle','Diamond','Line','Star','Leaf','Freehand','Text'];
+  const shapes=['Rectangle','Ellipse','Triangle','Diamond','Line','Star','Leaf','Freehand','Text','Curve'];
   const iconType=kind=>typeof kind==='string'&&kind.startsWith('icon-')&&Object.hasOwn(StudioModel.catalog,kind.slice(5))?kind.slice(5):'';
   const number=(v,min,max,fallback)=>Number.isFinite(+v)?Math.min(max,Math.max(min,+v)):fallback;
   const color=v=>/^#[a-f0-9]{6}$/i.test(String(v))?String(v):'#397cba';
@@ -15,8 +15,9 @@ const ItemDesigner=(()=>{
         material:['oak','blue','marine','glass','grain'].includes(p?.material)?p.material:'',
         kind:p?.kind==='Image'&&raster(p.src)?'Image':shapes.includes(p?.kind)||iconType(p?.kind)?p.kind:'Rectangle',fill:color(p?.fill),
         x:number(p?.x,0,100,50),y:number(p?.y,0,100,50),w:number(p?.w,1,100,40),h:number(p?.h,1,100,40),
+        locked:p?.locked===true,hidden:p?.hidden===true,pivotX:number(p?.pivotX,-50,50,0),pivotY:number(p?.pivotY,-50,50,0),
         text:String(p?.text||'Text').slice(0,60),opacity:number(p?.opacity,5,100,100),vertical:p?.vertical===true,
-        flip:p?.flip===true,points:p?.kind==='Freehand'&&Array.isArray(p.points)?p.points.slice(0,256).map(pt=>[0,1].map(i=>Math.round(number(pt?.[i],-50,50,0)))):[],
+        flip:p?.flip===true,points:['Freehand','Curve'].includes(p?.kind)&&Array.isArray(p.points)?p.points.slice(0,256).map(pt=>[0,1].map(i=>Math.round(number(pt?.[i],-50,50,0)))):[],
         angle:number(p?.angle,-360,360,0),radius:number(p?.radius,0,50,8)
       }))};
   }
@@ -43,6 +44,10 @@ const ItemDesigner=(()=>{
     switch(p.kind){
       case 'Text':return '<text x="0" y="10" font-size="30" text-anchor="middle" textLength="96" lengthAdjust="spacingAndGlyphs" '+fill+'>'+escapeHtml(p.text)+'</text>';
       case 'Image':return '<image x="-50" y="-50" width="100" height="100" href="'+p.src+'"/>';
+      case 'Curve':{
+        const pts=p.points.length>=3?p.points:[[-45,38],[0,-50],[45,38]];
+        return '<path d="M'+pts[0]+' Q'+pts[1]+' '+pts[2]+'" stroke="'+p.fill+'" stroke-width="6" fill="none"/>';
+      }
       case 'Freehand':return '<polygon points="'+(p.points.length>2?p.points.join(' '):'-40,40 0,-40 40,40')+'" '+fill+'/>';
       case 'Ellipse':return '<circle r="50" '+fill+'/>';
       case 'Triangle':return '<path d="M0 -50L50 50H-50Z" '+fill+'/>';
@@ -64,8 +69,8 @@ const ItemDesigner=(()=>{
       if(v==='hide')return tag.replace(/^<(\w+)/,'<$1 display="none"');
       return tag.replace(tag.includes('fill="none"')?/stroke="[^"]*"/:/fill="[^"]*"/,attr=>attr.split('=')[0]+'="'+v+'"');
     });
-    return base+'<svg x="0" y="0" width="'+w+'" height="'+h+'" overflow="hidden">'+a.layers.map((p,i)=>
-      `<g data-layer="${i}" opacity="${p.opacity/100}" transform="translate(${w*p.x/100} ${h*p.y/100}) rotate(${p.angle}) scale(${(p.flip?-1:1)*w*p.w/10000} ${(p.vertical?-1:1)*h*p.h/10000})">${shape(p)}${(i===selected||selected?.has?.(i))?'<rect x="-50" y="-50" width="100" height="100" fill="none" stroke="#075ea8" stroke-dasharray="5 3" stroke-width="2" vector-effect="non-scaling-stroke"/>':''}</g>`).join('')+'</svg>';
+    return base+'<svg x="0" y="0" width="'+w+'" height="'+h+'" overflow="hidden">'+a.layers.map((p,i)=>p.hidden?'':
+      `<g data-layer="${i}" opacity="${p.opacity/100}" transform="translate(${w*p.x/100} ${h*p.y/100}) rotate(${p.angle} ${p.pivotX*w*p.w/10000} ${p.pivotY*h*p.h/10000}) scale(${(p.flip?-1:1)*w*p.w/10000} ${(p.vertical?-1:1)*h*p.h/10000})">${shape(p)}${(i===selected||selected?.has?.(i))?'<rect x="-50" y="-50" width="100" height="100" fill="none" stroke="#075ea8" stroke-dasharray="5 3" stroke-width="2" vector-effect="non-scaling-stroke"/>':''}</g>`).join('')+'</svg>';
   }
   function open({item=null,apply,refresh,guard,updateArtwork}){
     const E=ClassroomEngine,F=ClassroomFloor,esc=escapeHtml,catalog=StudioModel.catalog;
@@ -77,7 +82,7 @@ const ItemDesigner=(()=>{
     const legacy=item&&!Object.hasOwn(catalog,original);
     const iconOptions=Object.entries(catalog).map(([id,[label]])=>'<option value="icon-'+id+'">'+esc(label)+'</option>').join('');
     const options=Object.entries(catalog).map(([id,[label]])=>'<option value="'+id+'">'+esc(label)+'</option>').join('');
-    const fields=[['x','Across',0,100],['y','Down',0,100],['w','Width',1,100],['h','Height',1,100],['angle','Angle °',-360,360],['radius','Corners',0,50],['opacity','Opacity %',5,100]];
+    const fields=[['x','Across',0,100],['y','Down',0,100],['w','Width',1,100],['h','Height',1,100],['angle','Angle °',-360,360],['pivotX','Pivot X',-50,50],['pivotY','Pivot Y',-50,50],['radius','Corners',0,50],['opacity','Opacity %',5,100]];
     const node=ClassroomHome.panel('Item designer',`
       <div id="itemStudio">
       <div><label>Saved designs<select id="itemLibrary"><option value="">New design</option>${copies.map((s,i)=>'<option value="copy'+i+'">Copy · '+esc(s.from)+' / '+esc(s.label)+'</option>').join('')}${saved.map((s,i)=>'<option value="'+i+'">'+esc(s.label)+'</option>').join('')}</select></label>
@@ -104,7 +109,9 @@ const ItemDesigner=(()=>{
       <div id="artSelection"></div><div class="hubBar">
       <button data-hub="batchCopy">Copy checked</button><button data-hub="batchPaste">Paste layers</button>
       <button data-hub="batchSpace">Space evenly</button><button data-hub="batchClear">Clear selection</button></div></details>
+      <div id="layerFlags" class="hubBar"><button class="secondary" data-hub="lockLayer">Lock layer</button><button class="secondary" data-hub="hideLayer">Hide layer</button></div>
       <fieldset id="itemProps"><legend>Layer properties</legend><label>Fill <input type="color" id="layerFill"></label>
+      <div id="pointRow" hidden><label>Points · x,y pairs from −50 to 50<textarea id="artPoints" rows="3"></textarea></label><button data-hub="points">Apply points</button></div>
       <label id="artTextRow">Text<input id="artText" maxlength="60"></label><label>Material<select id="artMaterial"><option value="">Solid fill</option><option value="oak">Oak</option><option value="blue">Blue</option><option value="marine">Teal</option><option value="glass">Glass</option><option value="grain">Grain</option></select></label>
       <div class="itemPair">${fields.map(([k,label,min,max])=>'<label>'+label+'<input type="number" id="layer'+k+'" min="'+min+'" max="'+max+'"></label>').join('')}</div>
       <div class="hubBar">${[['vertical','Flip vertically'],['spread','Distribute across'],['mirror','Mirror'],['center','Center'],['left','Align left'],['top','Align top'],['back','Lower'],['front','Raise'],['clone','Copy'],['remove','Remove']].map(([k,v])=>'<button class="secondary" data-hub="'+k+'">'+v+'</button>').join('')}</div></fieldset></div></div>
@@ -151,8 +158,13 @@ const ItemDesigner=(()=>{
         choices.innerHTML=list.map((v,i)=>'<label><input type="checkbox" data-pick="'+i+'"> '+(i+1)+' · '+esc(catalog[iconType(v.kind)]?.[0]||v.kind)+'</label>').join('');
       }
       Array.from(choices.children).forEach((label,i)=>label.firstChild.checked=selection.has(i));
-      $('itemProps').disabled=!p;
+      $('layerFlags').hidden=!p;
+      node.querySelector('[data-hub=lockLayer]').textContent=p?.locked?'Unlock layer':'Lock layer';
+      node.querySelector('[data-hub=hideLayer]').textContent=p?.hidden?'Show layer':'Hide layer';
+      $('itemProps').disabled=!p||p.locked;
       if(p){
+        $('pointRow').hidden=!['Curve','Freehand'].includes(p.kind);
+        $('artPoints').value=p.points.length?p.points.join(' '):'-45,38 0,-50 45,38';
         $('artTextRow').hidden=p.kind!=='Text';$('artText').value=p.text;
         $('layerFill').disabled=!!iconType(p.kind)||p.kind==='Image';
         $('artMaterial').disabled=$('layerFill').disabled||p.kind==='Line';
@@ -193,6 +205,12 @@ const ItemDesigner=(()=>{
       if(cls!==activeClassRecord()||!node.open||uiState.pageLocked||uiState.visibilityMode)throw Error('Reopen the room.');
       guard();
       const layers=draft.art.layers;
+      if(a==='lockLayer'||a==='hideLayer'){
+        const layer=layers[active];if(!layer)return;
+        remember();const flag=a==='lockLayer'?'locked':'hidden';
+        layer[flag]=!layer[flag];controls();preview();return;
+      }
+      if(a==='spread'&&layers.some(p=>p.locked)||a==='batchSpace'&&checked().some(p=>p.locked))throw Error('Unlock these layers before distributing.');
       if(a.startsWith('batch')){
         const parts=checked();
         if(a==='batchClear')selection.clear();
@@ -226,7 +244,11 @@ const ItemDesigner=(()=>{
       }
       if(['vertical','spread','mirror','center','left','top','addLayer','clone','remove','front','back'].includes(a))remember();
       const p=layers[active];
-      if(a==='vertical')p.vertical=!p.vertical;
+      if(a==='points'){
+        const points=$('artPoints').value.trim().split(/\s+/).map(pair=>pair.split(',').map(v=>v===''?NaN:Number(v)));
+        if(points.length<3||points.length>256||p.kind==='Curve'&&points.length!==3||points.some(pt=>pt.length!==2||pt.some(n=>!Number.isInteger(n)||Math.abs(n)>50)))throw Error('Use three points for a curve or 3–256 for a polygon. Each pair must be whole numbers from −50 to 50.');
+        remember();p.points=points;
+      }else if(a==='vertical')p.vertical=!p.vertical;
       else if(a==='spread')layers.forEach((part,i)=>part.x=100*(i+.5)/layers.length);
       else if(a==='mirror')p.flip=!p.flip;
       else if(a==='center')p.x=p.y=50;
@@ -251,7 +273,7 @@ const ItemDesigner=(()=>{
           guard();
           pushUndoSnapshot('Remove design');state.customObjects=state.customObjects.filter(v=>v.type!==source);
         }else{
-          if(!draft.art.base&&!layers.length)throw Error('Show the original artwork or add a shape.');
+          if(!draft.art.base&&!layers.some(p=>!p.hidden))throw Error('Show the original artwork or add a shape.');
           for(const id of ['itemW','itemH',...(['round','table'].includes(draft.kind)?['itemCount']:[])]){
             const field=$(id);
             if(!field.value||!field.checkValidity())throw Error('Enter valid dimensions and a whole number of places.');
@@ -328,7 +350,7 @@ const ItemDesigner=(()=>{
     };
     canvas.onpointerdown=e=>{
       const current=draft.art.layers[active];
-      if(current?.kind==='Freehand'&&!selection.size){
+      if(current?.kind==='Freehand'&&!selection.size&&!current.locked&&!current.hidden){
         remember();current.points=[];current.w=current.h=100;current.x=current.y=50;current.angle=0;current.flip=false;
         drag={pen:true,matrix:canvas.getScreenCTM().inverse()};canvas.setPointerCapture(e.pointerId);
         canvas.onpointermove(e);return;
@@ -338,6 +360,7 @@ const ItemDesigner=(()=>{
       const matrix=canvas.getScreenCTM().inverse(),pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix);
       if(!selection.has(active))selection.clear();
       const moving=selection.size?checked():[p];
+      if(moving.some(m=>m.locked)){controls();preview();el('hubStatus').textContent='Unlock the selected layers to move them.';return;}
       remember();drag={matrix,pt,x:p.x,y:p.y,moving:moving.map(layer=>({layer,x:layer.x,y:layer.y}))};canvas.setPointerCapture(e.pointerId);controls();preview();
     };
     canvas.onpointermove=e=>{

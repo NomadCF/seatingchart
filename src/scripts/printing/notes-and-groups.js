@@ -25,7 +25,7 @@ function seatStudentHtml(student) {
 function printableNotesForCurrentMode(options = currentPrintOptions()) {
   const categories = ['private', 'substitute', 'public'].filter(category => !!options.notes?.[category]);
   if (!categories.length) return [];
-  return [...state.students]
+  return [...seatingStudents()]
     .sort((a,b) => studentDisplay(a).localeCompare(studentDisplay(b)))
     .map(student => {
       const notes = categories
@@ -64,7 +64,7 @@ function renderPrintGroupConfigSection() {
   const config = options.groupConfig || defaultPrintOptions().groupConfig;
   const groups = [...(state.groups || [])].sort((a,b) => Number(b.priority || 0) - Number(a.priority || 0) || String(a.name || '').localeCompare(String(b.name || '')));
   const zoneById = new Map((state.zones || []).map(zone => [String(zone.id), zone]));
-  const studentById = new Map((state.students || []).map(student => [String(student.id), student]));
+  const studentById = new Map((seatingStudents() || []).map(student => [String(student.id), student]));
   if (!groups.length) {
     return '<section class="print-panel-section print-group-config-section"><h3>Group Configuration<span class="print-section-count">0</span></h3><div class="print-empty-section">No groups are defined for this class.</div></section>';
   }
@@ -90,7 +90,7 @@ function renderPrintZoneConfigSection() {
   const options = currentPrintOptions();
   const config = options.zoneConfig || defaultPrintOptions().zoneConfig;
   const zones = [...(state.zones || [])].sort((a,b) => String(a.name || '').localeCompare(String(b.name || '')));
-  const studentById = new Map((state.students || []).map(student => [String(student.id), student]));
+  const studentById = new Map((seatingStudents() || []).map(student => [String(student.id), student]));
   const groupById = new Map((state.groups || []).map(group => [String(group.id), group]));
   const seatsByZoneId = new Map();
   Object.entries(state.cells || {}).forEach(([cellKey, cell]) => {

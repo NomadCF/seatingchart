@@ -87,7 +87,7 @@ const SharedDriveCollaborationV64 = (() => {
   function currentInterfaceMode(area) {
     const policy = uiState.sharedDriveInterfacePolicy;
     if (!policy) return uiState.googleDriveAccessRole === 'reader' ? 'view' : 'edit';
-    return normalizeCollaborationMode(policy.capabilities?.[area], 'none');
+    return normalizeCollaborationMode(inheritedCapability(policy.capabilities,area),'none');
   }
 
   function currentUserCanEdit(area) {
@@ -342,6 +342,7 @@ const SharedDriveCollaborationV64 = (() => {
   }
 
   async function addPermission() {
+    if(!currentUserCanEdit('invitations'))throw Error('Permission management unavailable for this role.');
     const fileId = googleDriveConfig().fileId;
     const email = String(node('sharedDriveEmail')?.value || '').trim();
     const role = node('sharedDriveRole')?.value === 'writer' ? 'writer' : 'reader';
@@ -392,6 +393,7 @@ const SharedDriveCollaborationV64 = (() => {
   }
 
   async function updatePermission(permissionId, role, row = null) {
+    if(!currentUserCanEdit('invitations'))throw Error('Permission management unavailable for this role.');
     const fileId = googleDriveConfig().fileId;
     const previousPermission = permissionRows.find(item => String(item.id) === String(permissionId));
     const previousRole = previousPermission?.role === 'reader' ? 'reader' : 'writer';
@@ -417,6 +419,7 @@ const SharedDriveCollaborationV64 = (() => {
   }
 
   async function saveInterfacePolicy(permissionId, row) {
+    if(!currentUserCanEdit('invitations'))throw Error('Permission management unavailable for this role.');
     const permission = permissionRows.find(item => String(item.id) === String(permissionId));
     if (!permission) throw new Error('The selected Google Drive permission is no longer available.');
     const driveRole = permission.role === 'reader' ? 'reader' : 'writer';
@@ -430,6 +433,7 @@ const SharedDriveCollaborationV64 = (() => {
   }
 
   async function removePermission(permissionId) {
+    if(!currentUserCanEdit('invitations'))throw Error('Permission management unavailable for this role.');
     const fileId = googleDriveConfig().fileId;
     await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}/permissions/${encodeURIComponent(permissionId)}`, { method: 'DELETE' });
     deleteStoredPolicy(permissionId);
@@ -736,7 +740,8 @@ const SharedDriveCollaborationV64 = (() => {
 
   function collaborationAreaForTarget(target) {
     if (!target) return '';
-    if (target.closest('#printOptionsModal,#printPreviewBanner,#printBtn,[data-v4-action="print"]')) return 'review';
+    if(target.closest('#todayModeModal')&&!target.closest('#closeTodayModeBtn'))return 'attendance';
+    if (target.closest('#printOptionsModal,#printPreviewBanner,#printBtn,[data-v4-action="print"]')) return 'printing';
     if (target.closest('#settingsModal,#settingsBtn,#googleHubSettingsBtn')) return 'settings';
     if (target.closest('.class-manager,#v4ClassMenu')) return 'classes';
     if (target.closest('#sharedDriveModal,#openSharedDriveManagerBtn,#googleHubDriveShareBtn,.v4-share-dashboard')) return 'share';
@@ -763,6 +768,7 @@ const SharedDriveCollaborationV64 = (() => {
   function readOnlySafeTarget(target, area) {
     if (target.closest('[data-help-nav],[data-guided-start],summary,.hint-close,[data-dialog-close],.v41-section-toggle,.v41-panel-toggle,[role="tab"],.side-tab')) return true;
     if (target.matches('input[type="search"]') || target.closest('label')?.querySelector?.('input[type="search"]') === target) return true;
+    if(area==='printing'||area==='attendance'&&target.closest('#todaySearch'))return true;
     if (area === 'review' && target.closest('#printOptionsModal,#printPreviewBanner,#printBtn,[data-v4-action="print"],#analyzeBtn')) return true;
     if (area === 'share' && !target.closest('[data-drive-write-action],[data-share-role],[data-collaboration-preset],[data-collaboration-capability],[data-remove-permission],[data-save-interface-policy]')) return true;
     if (area === 'classes' && target.closest('#classSelect')) return true;
@@ -790,7 +796,7 @@ const SharedDriveCollaborationV64 = (() => {
     if (event.type === 'keydown') {
       const key = String(event.key || '').toLowerCase();
       if ((event.ctrlKey || event.metaKey) && key === 's' && !currentUserCanEdit('save')) return blockCollaborationInteraction(event, 'save', currentInterfaceMode('save'));
-      if ((event.ctrlKey || event.metaKey) && key === 'p' && currentInterfaceMode('review') === 'none') return blockCollaborationInteraction(event, 'review', 'none');
+      if ((event.ctrlKey || event.metaKey) && key === 'p' && currentInterfaceMode('printing') === 'none') return blockCollaborationInteraction(event, 'review', 'none');
       if (!area) return;
       const mode = currentInterfaceMode(area);
       if (mode === 'none') return blockCollaborationInteraction(event, area, mode);

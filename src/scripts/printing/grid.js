@@ -27,7 +27,7 @@ function buildGridPrintPage(options, spec) {
   const visibleCols = bounds.maxCol - bounds.minCol + 1;
   const title = printChartMetaLine(options) || 'Seating Chart';
   const cropText = bounds.cropped ? ` · cropped from ${state.rows} × ${state.cols}` : '';
-  const subtitle = `${visibleRows} × ${visibleCols} Grid${cropText} · ${state.students.length} students`;
+  const subtitle = `${visibleRows} × ${visibleCols} Grid${cropText} · ${seatingStudents().length} students`;
   const page = createPrintVectorPage(spec, title, subtitle);
   const top = spec.margin + 52;
   const footer = 18;
@@ -56,7 +56,7 @@ function buildGridPrintPage(options, spec) {
       const width = sourceCellWidth * scale;
       const height = sourceCellHeight * scale;
       page.commands.push({ type: 'rect', x, y, width, height, radius: Math.min(12, 11 * scale), fill: palette.fill, stroke: palette.stroke, lineWidth: Math.max(0.7, Math.min(2.5, scale)) });
-      const student = getStudent(cell.assignedStudentId);
+      const student = seatingStudents().find(s=>s.id===cell.assignedStudentId);
       if (options.mode === 'seen') {
         page.commands.push({ type: 'text', x: x + 5 * scale, y: y + 12 * scale, text: `${row},${col}`, size: labelSize, weight: 700, color: palette.text });
         page.commands.push({ type: 'text', x: x + width - 5 * scale, y: y + 12 * scale, text: objectLabel(type), size: labelSize, weight: 700, color: palette.text, align: 'right' });

@@ -8,7 +8,7 @@ const ClassPrivacy=(()=>{
   }
   async function restrict(cls,mode,secret,teamPassword,details=false){
     if(cls.protectedNotes&&mode!=='omit')throw Error('This class has separately protected notes. Choose Leave out to create a copy without them, or share the existing protected file.');
-    cls.rosterArchive=[];
+    cls.lessons=[];cls.rosterArchive=[];
     const guests=new Set(cls.todaySession?.guestStudentIds||[]);
     if(!details)cls.students=cls.students.filter(s=>!s.todayGuest&&!guests.has(s.id));
     const notes=cls.students.filter(s=>s.notesPrivate).map(s=>({id:s.id,text:s.notesPrivate}));
@@ -49,9 +49,10 @@ const ClassPrivacy=(()=>{
   }
   function view(){
     const cls=activeClassRecord();
+    if(SharedDriveCollaborationV64.currentInterfaceMode('protected')==='none')throw Error('Protected notes unavailable for this role.');
     if(!cls.protectedNotes)throw Error('There are no separately protected notes in this class.');
     let retained=[],unlocked='',original=cls.protectedNotes;
-    const allowed=()=>SharedDriveCollaborationV64.currentUserCanEdit('setup')&&SharedDriveCollaborationV64.currentUserCanEdit('save');
+    const allowed=()=>SharedDriveCollaborationV64.currentUserCanEdit('protected')&&SharedDriveCollaborationV64.currentUserCanEdit('save');
     ClassroomHome.panel('Protected notes','<p>Protected notes use a separate password. Ordinary notes are readable by everyone who unlocks the class. This window closes after one minute.</p><label>Notes password <input id="notesKey" type="password" autocomplete="off"></label><button data-hub="view">View for one minute</button><div id="notesBody"></div>',async(a,b,node)=>{
       if(!node.open||uiState.pageLocked||uiState.visibilityMode||cls!==activeClassRecord())return;
       if(a==='saveNotes'){

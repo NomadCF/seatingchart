@@ -1,4 +1,5 @@
 function exportChartSvgCore(options = readPrintOptionsFromModal()) {
+  if(!APP_CONFIG.district.rosterPrint||SharedDriveCollaborationV64.currentInterfaceMode('printing')==='none')return setLiveStatusMessage('Printing disabled.');
   const pages = buildPrintVectorPages(options);
   const svg = buildPrintSvgDocument(options, pages);
   downloadText(`seating-chart-${new Date().toISOString().slice(0,10)}.svg`, svg, 'image/svg+xml');
@@ -6,6 +7,7 @@ function exportChartSvgCore(options = readPrintOptionsFromModal()) {
 }
 
 function exportChartPdfCore(options = readPrintOptionsFromModal()) {
+  if(!APP_CONFIG.district.rosterPrint||SharedDriveCollaborationV64.currentInterfaceMode('printing')==='none')return setLiveStatusMessage('Printing disabled.');
   const pages = buildPrintVectorPages(options, { forceFreeformFit: true });
   const pdf = buildPrintPdfDocument(options, pages);
   const blob = new Blob([pdf], { type: 'application/pdf' });

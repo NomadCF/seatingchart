@@ -136,9 +136,24 @@ const ClassroomWorkflowV53 = (() => {
     attendanceSummary(message);
   }
 
+  function startFreshDay(){
+    const old=state.todaySession;
+    if(!old?.date||old.date===classroomDay())return false;
+    if(!SharedDriveCollaborationV64.currentUserCanEdit('attendance')||uiState.pageLocked||uiState.visibilityMode)throw Error('Return to teacher mode to start attendance.');
+    pushUndoSnapshot('End previous attendance');
+    if(old.masterAssignments)restoreUsualSeats(old.masterAssignments);
+    removeGuests(new Set([...old.guestStudentIds,...state.students.filter(s=>s.todayGuest).map(s=>s.id)]));
+    state.todaySession=normalizeTodaySession(null);
+    renderAll();scheduleLinkedAutoSave('today-reset');return true;
+  }
+  function mayRecord(){
+    return !uiState.pageLocked&&!uiState.visibilityMode&&CrossTabCoordinator.canWrite({announce:false})&&SharedDriveCollaborationV64.currentUserCanEdit('attendance');
+  }
   function openTodayMode() {
+    if(SharedDriveCollaborationV64.currentInterfaceMode('attendance')==='none')return setLiveStatusMessage('Attendance unavailable for this role.');
+    const fresh=mayRecord()&&startFreshDay();
     el('todaySearch').value = el('todayGuestNameInput').value = '';
-    renderTodayModal();
+    renderTodayModal(fresh?'New day. Previous marks cleared. Review attendance before saving.':'');
     el('todayAttendanceList').scrollTop = 0;
     const modal = el('todayModeModal');
     modal.classList.add('show');
@@ -151,7 +166,10 @@ const ClassroomWorkflowV53 = (() => {
   }
 
   function saveTodayMode(message = '') {
+    if(!mayRecord())return setLiveStatusMessage('Attendance editing unavailable.');
+    if(startFreshDay())return renderTodayModal('Date changed. Review attendance again.');
     const today = activeToday();
+    pushUndoSnapshot('Update attendance');
     const enabled = el('todayModeActiveToggle').checked;
     const previouslyAbsent = new Set(today.absentStudentIds);
     // Capture once before clearing any seat. activeToday() creates a normalized copy.
@@ -197,6 +215,8 @@ const ClassroomWorkflowV53 = (() => {
   }
 
   function addTodayGuest() {
+    if(!mayRecord())return setLiveStatusMessage('Attendance editing unavailable.');
+    if(startFreshDay())return renderTodayModal('Date changed. Review attendance again.');
     const input = el('todayGuestNameInput');
     const name = input.value.trim();
     if (!name) {
@@ -222,6 +242,7 @@ const ClassroomWorkflowV53 = (() => {
   }
 
   function removeTodayGuest(id) {
+    if(!mayRecord())return setLiveStatusMessage('Attendance editing unavailable.');
     if (!state.todaySession.guestStudentIds.includes(String(id))) return;
     removeGuests(new Set([String(id)]));
     saveTodayMode('Guest removed. Attendance saved.');
@@ -237,6 +258,7 @@ const ClassroomWorkflowV53 = (() => {
   }
 
   function restoreTodayMaster() {
+    if(!mayRecord())return setLiveStatusMessage('Attendance editing unavailable.');
     const snapshot = state.todaySession.masterAssignments;
     if (!snapshot) return;
     restoreUsualSeats(snapshot);
@@ -244,7 +266,9 @@ const ClassroomWorkflowV53 = (() => {
   }
 
   function endTodayMode() {
+    if(!mayRecord())return setLiveStatusMessage('Attendance editing unavailable.');
     showInAppConfirm('Restore the usual seats and clear temporary guests, absences and notes for this class?', () => {
+      pushUndoSnapshot('End attendance');
       const today = activeToday();
       if (today.masterAssignments) restoreUsualSeats(today.masterAssignments);
       removeGuests(new Set(today.guestStudentIds));
@@ -258,6 +282,7 @@ const ClassroomWorkflowV53 = (() => {
   }
 
   function generateToday() {
+    if(!mayRecord()||!SharedDriveCollaborationV64.currentUserCanEdit('seating'))return setLiveStatusMessage('Seating and attendance access required.');
     el('todayModeActiveToggle').checked = true;
     saveTodayMode();
     el('todayModeModal').classList.remove('show');
@@ -390,6 +415,18 @@ const ClassroomWorkflowV53 = (() => {
       planFeedback('No current seats and students match this plan. To bring back its room, choose Restore room and seats.');
       return;
     }
+    const proposed=new Map();
+    const present=new Set(available);
+    for(const {seat} of targets){
+      const source=matched.get(seat),id=source?.assignedStudentId;
+      const next=id&&present.delete(String(id))?id:null;
+      proposed.set(seat.id,{assignedStudentId:next,manual:!!(next&&source.manual)});
+    }
+    try{
+      const layout=deepClone(state.freeformLayout);
+      for(const o of layout.objects)if(proposed.has(o.id))Object.assign(o,proposed.get(o.id));
+      ClassroomState.validateRoom(layout,false);
+    }catch(error){return planFeedback(error.message);}
     pushUndoSnapshot('Before restoring named plan assignments');
     for (const {seat} of targets) {
       const source = matched.get(seat);
@@ -404,12 +441,19 @@ const ClassroomWorkflowV53 = (() => {
   function restoreFullPlan(id) {
     const plan = planById(id);
     if (!plan) return;
+    const proposedLayout=normalizeFreeformLayout(plan.freeformLayout);
+    const present=new Set(seatingStudents().map(s=>s.id));
+    for(const seat of proposedLayout.objects)if(seat.assignedStudentId&&!present.has(seat.assignedStudentId)){seat.assignedStudentId=null;seat.manual=false;}
+    try{
+      if(!SharedDriveCollaborationV64.currentUserCanEdit('seating'))throw Error('Seating permission required.');
+      ClassroomState.validateRoom(proposedLayout);
+    }catch(error){return planFeedback(error.message);}
     pushUndoSnapshot('Before restoring named seating plan');
     state.rows = plan.rows;
     state.cols = plan.cols;
     state.cells = normalizeCellsRecord(plan.cells);
     state.layoutMode = plan.layoutMode;
-    state.freeformLayout = normalizeFreeformLayout(plan.freeformLayout);
+    state.freeformLayout = proposedLayout;
     const available = new Set(seatingStudents().map(s=>String(s.id)));
     for (const seat of [...Object.values(state.cells), ...state.freeformLayout.objects]) {
       if (seat.assignedStudentId && !available.has(String(seat.assignedStudentId))) {
@@ -423,6 +467,7 @@ const ClassroomWorkflowV53 = (() => {
       if (item.id === id) item.status = 'current';
       else if (item.status === 'current') item.status = 'previous';
     });
+    ClassPeriods.publish();
     finishPlanRestore(`Restored the room and seats from “${plan.name}”.`);
   }
 
@@ -725,7 +770,7 @@ const ClassroomWorkflowV53 = (() => {
 
   function updateContextHint(){const hint=el('studentListContextHint');if(!hint)return;const workflow=document.body.dataset.workflow||'setup';if(workflow==='setup')hint.innerHTML='Use this list to manage roster records, notes, rules, and today\'s attendance. Seat placement happens in the <strong>Seat Students</strong> stage, where the chart is visible.';else if(workflow==='seating')hint.innerHTML='Select or drag a student from the visible seating workspace, then place them on a seat. Locked placements stay in place when generating new options.';else hint.textContent='Use this list to review roster details. Open Class Setup to edit students or Seat Students to place them.';}
 
-  function decorateTodayUi(){const today=activeToday();document.body.classList.toggle('today-mode-active',today.active);el('todayModeBtn')?.setAttribute('aria-pressed',today.active?'true':'false');if(el('todayModeBtn'))el('todayModeBtn').textContent=today.active?`Today (${today.absentStudentIds.length} absent)`:'Today';const absent=new Set(today.absentStudentIds.map(String)),guests=new Set(today.guestStudentIds.map(String));document.querySelectorAll('[data-student-id]').forEach(node=>{const id=String(node.dataset.studentId||'');node.classList.toggle('today-absent-student',today.active&&absent.has(id));node.classList.toggle('today-guest-student',guests.has(id));});}
+  function decorateTodayUi(){const today=activeToday(),enabled=todaySessionActive();document.body.classList.toggle('today-mode-active',enabled);el('todayModeBtn')?.setAttribute('aria-pressed',enabled?'true':'false');if(el('todayModeBtn'))el('todayModeBtn').textContent=enabled?`Today (${today.absentStudentIds.length} absent)`:'Today';const absent=new Set(today.absentStudentIds.map(String)),guests=new Set(today.guestStudentIds.map(String));document.querySelectorAll('[data-student-id]').forEach(node=>{const id=String(node.dataset.studentId||'');node.classList.toggle('today-absent-student',enabled&&absent.has(id));node.classList.toggle('today-guest-student',enabled&&guests.has(id));});}
 
   function enhanceRenderedWorkspace(){updateContextHint();decorateTodayUi();renderInspector();renderImportProfiles();}
 

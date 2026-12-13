@@ -279,6 +279,11 @@ const ProductExperience = (() => {
       return feature.open();
     };
     const commands = [
+      ...Classroom.tools().flatMap(([,items])=>items).filter(([id])=>['library','lessons','clearances','daily','audience','nav-shuffle','nav-groups','nav-review','seatReview'].includes(id))
+        .map(([id,label,note])=>[label,note,'classroom',()=>Classroom.command(id),['library','clearances'].includes(id)?'room':id==='audience'?'share':'setup']),
+      ['Student directory','Find students across periods','setup',()=>StudentDirectory.open(),'setup'],
+      ['Data & recovery','Review backups and deleted items','setup',()=>RecoveryCenter.open(),'setup'],
+      ['Workspace options','Shortcuts and compact navigation','setup',()=>WorkspaceOptions.open(),'setup'],
       ['Arrange a draft', 'Drag furniture, arrange pods and divide the room into zones', 'room', () => RoomStudio.open(), 'room'],
       ['Split student groups', 'Create subgroups by grade, rule or student need', 'setup', () => TeamBuilder.open(), 'setup'],
       ['Classroom Intelligence', 'Explore scenarios, repair conflicts and compare plans', 'review', () => {
@@ -335,7 +340,7 @@ const ProductExperience = (() => {
   }
 
   function openCommandPalette() {
-    if (uiState.pageLocked || document.querySelector('.modal-backdrop.show:not(#v4CommandPalette)')) return;
+    if (uiState.pageLocked || document.querySelector('dialog[open],.modal-backdrop.show:not(#v4CommandPalette)')) return;
     if (uiState.visibilityMode) {
       setLiveStatusMessage('Command search is hidden in Presentation mode. Exit Presentation mode to use editing commands.');
       return;

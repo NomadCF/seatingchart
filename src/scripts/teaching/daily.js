@@ -49,6 +49,7 @@ const DailyClass=(()=>{
     const room=ClassroomEngine.fresh(),checks=ClassroomEngine.alerts(room);
     const save=()=>{
       if(!SharedDriveCollaborationV64.currentUserCanEdit('setup'))throw Error('Roster access required.');
+      pushUndoSnapshot('Daily jobs and participation');
       saved.day=date;saved.round=round;saved.jobs=el('dailyJobs').value;
       cls.daily=normalize(saved);delete node.dataset.dirty;scheduleLinkedAutoSave();el('hubStatus').textContent='Saved to this class.';
     };

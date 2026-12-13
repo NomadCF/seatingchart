@@ -21,6 +21,10 @@ jobs:
         run: npm install --no-package-lock
       - name: Validate and build portable HTML
         run: npm test
+      - name: Install browser for release tests
+        run: npx playwright install --with-deps chromium
+      - name: Require complete integration and browser suite
+        run: npm run test:browser -- --retries=0
       - name: Assemble release directory
         run: |
           mkdir -p release/hosted-pwa release/source

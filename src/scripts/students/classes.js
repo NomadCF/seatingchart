@@ -73,6 +73,7 @@ function normalizeClassRecord(record, index = 0) {
     requirementPresets: Array.isArray(cls.requirementPresets) ? cls.requirementPresets.map(normalizeRequirementPreset) : [],
     ruleOverrides: Array.isArray(cls.ruleOverrides) ? cls.ruleOverrides.map(normalizeRuleOverride).filter(item => item.id) : [],
     retiredKeys:Array.from(new Set((Array.isArray(cls.retiredKeys)?cls.retiredKeys:[]).map(String))),
+    lessons:LessonPlans.normalize(cls.lessons),
     daily:DailyClass.normalize(cls.daily),
     bell:BellSchedule.normalize(cls.bell),
     roomRevision:Math.max(0,Number(cls.roomRevision)||0),
@@ -298,11 +299,8 @@ function duplicateActiveClass() {
   persistActiveClass();
   const cls = activeClassRecord();
   if (!cls) return;
-  const copy = normalizeClassRecord(deepClone(cls));
-  copy.id = uid('class');
-  Object.assign(copy,{daily:null,bell:null,roomLink:'',nextRotation:'',rotationDays:0,rotationHistory:[],temporarySeats:null,
-    teamLog:[],itemHolds:[],teamReservation:null,archived:false});
-  copy.name = `${cls.name} Copy`;
+  pushUndoSnapshot('Duplicate classroom');
+  const copy=ClassroomState.independent(cls,cls.name+' Copy');
   copy.createdAt = new Date().toISOString();
   copy.updatedAt = new Date().toISOString();
   state.classes.push(copy);

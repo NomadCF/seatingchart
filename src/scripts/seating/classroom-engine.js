@@ -183,6 +183,7 @@ const ClassroomEngine=(()=>{
     function cost(id,i){
       const r=req.get(id),d=info[i];
       let v=repeat?3*(repeat.get(JSON.stringify([id,all[i].id]))||0):0;
+      if(filter?.prior?.has(id)&&filter.prior.get(id)!==all[i].id)v+=35;
       if(r.aisle&&!d.edge)v+=8;
       if(r.front==='prefer'&&d.frontRatio>.45)v+=8;
       if(r.side==='left'&&d.sideRatio>.5||r.side==='right'&&d.sideRatio<.5)v+=6;

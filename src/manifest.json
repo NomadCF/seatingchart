@@ -1,5 +1,6 @@
 {
   "scriptFiles": [
+    "core/district.js",
     "core/config.js",
     "interface/about-content.js",
     "core/state.js",
@@ -135,6 +136,10 @@
     "seating/planning-tools.js",
     "printing/export-support.js",
     "integrations/drive-polling.js",
+    "teaching/lessons.js",
+    "room/design-library.js",
+    "room/clearances.js",
+    "core/classroom-state.js",
     "storage/recycle.js",
     "interface/workspace-options.js",
     "printing/audience.js",

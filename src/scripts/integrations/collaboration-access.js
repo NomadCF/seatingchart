@@ -1,3 +1,9 @@
+// Existing custom policies inherit each new permission from the closest old one.
+function inheritedCapability(source,area){
+  const parent={attendance:'setup',printing:'review',protected:'setup',invitations:'share',recovery:'classes'}[area];
+  return source?.[area]??source?.[parent];
+}
+
 function normalizeCollaborationMode(value, fallback = 'none') {
   const mode = String(value || '').toLowerCase();
   return ['none', 'view', 'edit'].includes(mode) ? mode : fallback;
@@ -7,7 +13,9 @@ function collaborationPresetCapabilities(preset = 'full', driveRole = 'writer') 
   const source = COLLABORATION_PRESETS[preset] || COLLABORATION_PRESETS.full;
   const capabilities = {};
   COLLABORATION_AREAS.forEach(area => {
-    const mode = normalizeCollaborationMode(source[area], 'none');
+    let mode=normalizeCollaborationMode(inheritedCapability(source,area),'none');
+    if(area==='attendance'&&['aide','substitute'].includes(preset))mode='edit';
+    if(['protected','invitations','recovery'].includes(area)&&['aide','substitute','room','seating','reviewer'].includes(preset))mode='none';
     capabilities[area] = driveRole === 'reader' && mode === 'edit' ? 'view' : mode;
   });
   return capabilities;
@@ -32,7 +40,7 @@ function normalizeCollaborationPolicy(policy = {}, fallback = {}) {
     : collaborationPresetCapabilities(requestedPreset, driveRole);
   const capabilities = {};
   COLLABORATION_AREAS.forEach(area => {
-    let mode = normalizeCollaborationMode(sourceCapabilities[area], collaborationPresetCapabilities('full', driveRole)[area]);
+    let mode = normalizeCollaborationMode(inheritedCapability(sourceCapabilities,area), 'none');
     if (driveRole === 'reader' && mode === 'edit') mode = 'view';
     capabilities[area] = mode;
   });

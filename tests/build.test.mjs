@@ -143,3 +143,25 @@ test('planner globals and static control IDs are unique across the source module
   }
   assert.ok(names.size>100);
 });
+
+test('permanent classroom requirements and release regression coverage',()=>{
+  const read=file=>fs.readFileSync(file,'utf8');
+  const rules=read('AGENTS.md');
+  for(const phrase of ['authoritative classroom','affected features','recovery for destructive','permitted export fields','integration tests'])assert.ok(rules.includes(phrase),phrase);
+  const gate=read('.github/workflows/release.yml');
+  assert.ok(gate.includes('npm run test:browser')&&gate.indexOf('npm run test:browser')<gate.indexOf('Assemble release directory'));
+  assert.equal(read('.github/pull_request_template.md').split('- [ ]').length,6);
+  const tests=read('tests/browser/release-twelve.spec.mjs');
+  for(const entry of ['ClassroomState.change','ClassroomWorkflowV53.openTodayMode','Recycle.recover','DesignLibrary.pack','LessonPlans.apply'])assert.ok(tests.includes(entry),entry);
+});
+
+test('portable policy accepts only the exact embedded application script',async()=>{
+  const {createHash}=await import('node:crypto');
+  const html=assemblePlanner('src');
+  const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const policy=html.match(/script-src ([^;]+)/)[1];
+  const digest=body=>createHash('sha256').update(body).digest('base64');
+  assert.ok(policy.includes(digest(script)));
+  assert.ok(!policy.includes(digest(script+' ')));
+  assert.ok(!policy.includes('unsafe-inline'));
+});

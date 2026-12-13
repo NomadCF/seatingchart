@@ -1,3 +1,51 @@
+## 12.0.0 - 2026-12-13
+
+Integrate daily activities, classroom policies, recovery and release checks. Check linked reservations before layout changes, support a fresh school year with undo, and enforce script hashes in the planner and standalone viewer.
+
+## 11.9.0 - 2026-12-13
+
+Preview deleted records and recover individual students, groups or designs. Review storage usage before recovery.
+
+## 11.8.0 - 2026-12-13
+
+Add keyboard command search and a compact workspace
+
+## 11.7.0 - 2026-12-13
+
+Recall lesson arrangements with assignments, jobs and instructions
+
+## 11.6.0 - 2026-12-13
+
+Exchange encrypted design libraries and edit curved vector shapes. Lock or hide layers and adjust rotation pivots.
+
+## 11.5.0 - 2026-12-13
+
+Add scaled furniture clearance checks and unit conversion
+
+## 11.4.0 - 2026-12-13
+
+Distinguish shared and offline copies and protect newer Drive revisions. Require a strong revision tag when updating an existing file.
+
+## 11.3.0 - 2026-12-13
+
+Explain seat choices and capacity shortfalls and reduce unnecessary moves
+
+## 11.2.0 - 2026-12-13
+
+Add dated needs, linked profile controls and personal history
+
+## 11.1.0 - 2026-12-13
+
+Coordinate mutations, draft validation and undo across features
+
+## 11.0.2 - 2026-12-13
+
+Require opt-in analytics and a Drive revision guard and align printing
+
+## 11.0.1 - 2026-12-13
+
+Reset expired attendance and detach recovered profiles
+
 ## 11.0.0 - 2026-12-13
 
 Connect student profiles, attendance, room revisions, seating rules, daily teaching, projection and recovery across the planner.

@@ -1,7 +1,7 @@
 // Evaluate a copy using the same eligibility and rule checks as the main chart.
 const SeatReview=(()=>{
   const esc=escapeHtml;
-  const signature=room=>stableJsonStringify([state.activeClassId,room,state.students,state.groups,state.todaySession]);
+  const signature=room=>ClassroomState.stamp(room);
   // Clip a sight line against the obstacle in its own rotated coordinate system.
   function blocked(from,to,item){
     const center=StudioModel.center(item),rad=-(item.rotation||0)*Math.PI/180;
@@ -48,7 +48,17 @@ const SeatReview=(()=>{
     const noSeats=counts.filter(([,count])=>!count).map(([s])=>esc(studentDisplay(s)));
     const historyIds=new Map((activeClassRecord().rotationHistory?.at(-1)?.places||[]).map(p=>[p.id,p.student]));
     const repeats=before.filter(o=>o.assignedStudentId&&historyIds.get(o.id)===o.assignedStudentId).length;
+    const needs=roster.map(effectiveStudentRequirements);
+    const capacity=[
+      ['front',r=>r.front==='require',d=>d.frontRatio<=.42,'Move desks toward the board.'],
+      ['accessible',r=>r.ada,d=>d.nearAda,'Review accessible places and clearances.'],
+      ['high surface',r=>r.surface==='high',d=>d.surface==='high','Add a suitable high surface.']
+    ].map(([label,test,match,tip])=>{
+      const needed=needs.filter(test).length,available=info.filter(match).length;
+      return needed>available?'<p role="alert">'+needed+' need '+label+' seating · '+available+' qualifying places. '+tip+'</p>':'';
+    }).join('');
     const node=ClassroomHome.panel('Review seating',`
+      ${capacity}
       <p>${roster.length-waiting.length}/${roster.length} seated · ${alerts.filter(a=>a.severity==='bad').length} conflicts · ${alerts.filter(a=>a.severity!=='bad').length} warnings · ${repeats} repeated seats</p>
       ${noSeats.length?'<p role="alert">No suitable desk in this room for '+noSeats.join(', ')+'. Review height, front, access and reserved places.</p>':''}
       ${before.length<roster.length?'<p>Short by '+(roster.length-before.length)+' places.</p>':''}
@@ -76,6 +86,14 @@ const SeatReview=(()=>{
       const reasons=alerts.filter(a=>a.studentIds.includes(id)).map(a=>a.message);
       const facts=d?[d.frontRatio<=.42?'Front':d.frontRatio>.65?'Back':'Middle',d.edge?'Aisle or edge':'Interior',d.surface+' height',d.nearAda?'Accessible area':''].filter(Boolean):[];
       region.innerHTML='<strong>'+number(from)+' · '+esc(facts.join(' · '))+'</strong><p>'+esc(reasons.join(' ')||(current?'No current rule warnings for this student.':'Choose a suitable open seat.'))+'</p>';
+      if(d){
+        const r=effectiveStudentRequirements(student);
+        const notes=[r.front==='require'&&'Required front · '+(d.frontRatio<=.42?'met':'review'),
+          r.ada&&'Accessible area · '+(d.nearAda?'met':'review'),r.aisle&&'Aisle preference · '+(d.edge?'met':'review'),
+          r.surface!=='any'&&'Surface · '+(r.surface===d.surface?'met':'review'),
+          'Previous rotations in this seat · '+(activeClassRecord().rotationHistory||[]).filter(r=>r.places.some(p=>p.id===current.id&&p.student===id)).length];
+        region.innerHTML+='<details><summary>Why this seat?</summary>'+notes.filter(Boolean).map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>';
+      }
       if(current&&fixed(current)){region.append('Unlock this seat to move the student.');return;}
       const history=activeClassRecord().rotationHistory||[];
       const candidates=before.map((s,i)=>({s,i})).filter(({s,i})=>!s.assignedStudentId&&!fixed(s)&&eligible(id,i));
@@ -124,7 +142,8 @@ const SeatReview=(()=>{
         for(const s of seats)if(!fixed(s)&&(!s.assignedStudentId||pool.has(s.assignedStudentId))){
           target.add(s.id);s.assignedStudentId=null;
         }
-        E.arrange(room,{ids:pool,target});
+        const prior=new Map(before.map(o=>[o.assignedStudentId,o.id]));
+        E.arrange(room,{ids:pool,target,prior:a==='fix'?prior:null});
       }
       preview(room);
     }

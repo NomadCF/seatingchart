@@ -69,6 +69,11 @@ const RELEASE_HISTORY = [
     date: APP_LAST_UPDATED,
     title: 'One classroom',
     current: true,
+    changes: ['Start fresh attendance each day, schedule needs and review seating shortages.', 'Check clearances, save lesson setups and share encrypted furniture designs.', 'Recover individual records. Analytics now requires opt-in.']
+  },
+  {
+    version:'11.0.0',
+    title:'One classroom',
     changes: ['Link student records across periods, manage shared room revisions and reserve furniture.', 'Use attendance in daily activities and projection. Recover a deleted record in an independent period.']
   },
   {

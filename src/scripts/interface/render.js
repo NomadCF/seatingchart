@@ -43,6 +43,7 @@ function renderAll() {
   ModernizationSuite.enhanceRenderedWorkspace();
   ClassroomWorkflowV53?.enhanceRenderedWorkspace?.();
   window.Classroom?.refresh();
+  ClassroomState.refresh();
 }
 
 

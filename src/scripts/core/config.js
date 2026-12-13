@@ -3,13 +3,13 @@
 const APP_CONFIG = Object.freeze({
   name: 'Classroom Seating Planner',
   shortName: 'Seating Planner',
-  version: '11.0.0',
+  version: '12.0.0',
   copyrightHolder: 'Chris L. Franklin',
   copyrightYear: '2026',
   releaseDate: '2026-12-13',
   releaseDateDisplay: 'December 13, 2026',
-  buildDate: '2026-12-13T17:35:00Z',
-  district: Object.freeze({name:'',allowAnalytics:true,rosterPrint:true,rotationDays:7,reviewAfterDays:90,recoveryVersions:2}),
+  buildDate: '2026-12-13T19:36:00Z',
+  district: DISTRICT_DEFAULTS,
   commit: 'local',
   environment: 'production',
   dataSchemaVersion: 13,
@@ -48,9 +48,14 @@ const LOCAL_AUTOSAVE_SNAPSHOT_KEY = 'classroom-seating-planner-snapshots-v6';
 const GOOGLE_DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.file';
 const GOOGLE_DRIVE_USER_SESSION_KEY = 'classroom-seating-planner-google-drive-user-v6';
 const COLLABORATION_ACCESS_VERSION = 1;
-const COLLABORATION_AREAS = Object.freeze(['setup', 'room', 'seating', 'review', 'save', 'share', 'settings', 'classes']);
+const COLLABORATION_AREAS = Object.freeze(['setup', 'room', 'seating', 'review', 'save', 'share', 'settings', 'classes', 'attendance', 'printing', 'protected', 'invitations', 'recovery']);
 const COLLABORATION_AREA_LABELS = Object.freeze({
-  setup: 'Class setup, roster, rules, and notes',
+  attendance:'Attendance and guests',
+  printing:'Print and PDF tools',
+  protected:'Separately protected notes',
+  invitations:'Manage invitations and permissions',
+  recovery:'Restore deleted records',
+  setup: 'Class setup, roster, rules, and ordinary notes',
   room: 'Room design and objects',
   seating: 'Seat placement and generation',
   review: 'Review, analysis, print, PDF, and SVG',

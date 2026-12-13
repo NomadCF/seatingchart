@@ -126,6 +126,7 @@ async function uploadGoogleDriveCurrentSave(payload, folderId, etag, newFileName
   if (!cfg.fileId && folderId) metadata.parents = [folderId];
   const { boundary, body } = googleDriveMultipartBody(metadata, payload, 'application/json');
   const isUpdate = !!cfg.fileId;
+  if(isUpdate&&(!etag||etag==='*'||etag.startsWith('W/')))throw Error('Drive could not verify the revision. Your shared file was not overwritten. Download a backup and reopen the latest file.');
   const url = isUpdate
     ? `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(cfg.fileId)}?supportsAllDrives=true&uploadType=multipart&fields=id,name,modifiedTime,webViewLink,version,md5Checksum,headRevisionId,capabilities(canEdit,canShare)`
     : 'https://www.googleapis.com/upload/drive/v3/files?supportsAllDrives=true&uploadType=multipart&fields=id,name,modifiedTime,webViewLink,version,md5Checksum,headRevisionId,capabilities(canEdit,canShare)';
@@ -256,6 +257,8 @@ async function writeGoogleDriveSaveFile(options = {}) {
       if (!await DriveRecovery.store(target,preparedSave.payload,true)) throw Error('Browser recovery unavailable. Download a backup before trying again.');
       DriveRecovery.status('Synchronizing…');
       const latest = await driveFileInfo(target);
+      if(Number(String(latest.appProperties?.appVersion||'').split('.')[0])>Number(APP_REVISION.split('.')[0]))
+        throw Error('Update the planner before saving over a newer Drive file. Your recovery copy is retained.');
       if (!lease.valid(latest)) throw Error('The Drive write reservation changed. Please retry.');
       if (!latest.capabilities?.canEdit) throw new Error('This file is view only.');
       if (expected && latest.md5Checksum !== expected) throw new Error('The classroom changed while saving. Review the newer edits first.');

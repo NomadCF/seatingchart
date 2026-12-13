@@ -1,5 +1,11 @@
 # Editing the seating planner
 
+## Every change
+
+Follow the [five permanent requirements](../AGENTS.md) and include evidence in the [pull request](../.github/pull_request_template.md). Use synthetic data. Exercise both an allowed edit and a refused edit, then check the resulting classroom after undo or reload. See [cross-feature cases](../tests/browser/release-twelve.spec.mjs).
+
+For a district build, review [deployment defaults](../src/scripts/core/district.js) before assembling. These values ship in a public file. Never include passwords, keys or personal data. Exercise print, attendance and recovery with limited roles. Rebuild both outputs, run `npm test` and `npm run test:browser`, then verify the portable file offline. With two test Google accounts, confirm that a stale writer cannot replace a newer shared revision and that loss of edit access stops saving.
+
 Make changes in [src](../src). From the repository root, run `npm run build` with Node.js 24 or newer. The build uses Node's built-in modules. It checks the source, release versions, schemas, install assets and documentation before writing either file.
 
 | Generated file | Where it runs |

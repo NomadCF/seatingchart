@@ -87,9 +87,4 @@ function todaySessionActive() {
   return Boolean(session?.active&&(!session.date||session.date===classroomDay()));
 }
 
-function seatingStudents() {
-  const excluded = todaySessionActive() ? state.todaySession?.absentStudentIds : state.todaySession?.guestStudentIds;
-  const absent = new Set((excluded || []).map(String));
-  return (state.students || []).filter(student => !student.archived && (!student.todayGuest||todaySessionActive()) && !absent.has(String(student.id)));
-}
-
+function seatingStudents() {return ClassroomState.roster();}

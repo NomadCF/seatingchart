@@ -27,6 +27,7 @@ function normalizeStudent(raw) {
   };
   return { id, personKey:String(raw.personKey||'').slice(0,90),pronunciation:String(raw.pronunciation||'').slice(0,90),
     temporaryAccess:['front','ada','aisle'].includes(raw.temporaryAccess)?raw.temporaryAccess:'',
+    accessFrom:/^\d{4}-\d\d-\d\d$/.test(raw.accessFrom)?raw.accessFrom:'',
     accessUntil:/^\d{4}-\d\d-\d\d$/.test(raw.accessUntil)?raw.accessUntil:'',schoolId:String(raw.schoolId??id).trim(), firstName, lastName, nickName, grade, notesPrivate, notesSubstitute, notesPublic, noteCategories: { private: notesPrivate, substitute: notesSubstitute, public: notesPublic }, requirements, archived: Boolean(raw.archived), todayGuest: Boolean(raw.todayGuest), sourceSystem: String(raw.sourceSystem || '').slice(0, 80), sourceCourseId: String(raw.sourceCourseId || '').slice(0, 160), sourceUserId: String(raw.sourceUserId || '').slice(0, 160), sourceIdentifiers: raw.sourceIdentifiers && typeof raw.sourceIdentifiers === 'object' ? Object.fromEntries(Object.entries(raw.sourceIdentifiers).slice(0, 20).map(([key,value]) => [String(key).slice(0,80), String(value).slice(0,240)])) : {} };
 }
 

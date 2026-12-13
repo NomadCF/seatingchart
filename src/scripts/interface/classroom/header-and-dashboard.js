@@ -30,8 +30,7 @@
         ${btn('home','My classrooms','logo','cp-home')}
         ${detail?'<div class="cp-dock-slot"></div>':`<div class="cp-class"><label for="cpClass">Current class</label><select id="cpClass">${state.classes.filter(c=>!c.archived||c.id===state.activeClassId).map(c=>option(c.id,c.name,state.activeClassId)).join('')}</select>${ib('classes','settings','Manage classes')}</div>`}
         ${googleDriveConfig().fileId && pageSettings().preferredStorage==='googleDrive' ? `<button id="driveTeamStatus" class="secondary" type="button"><strong>${esc(uiState.driveFileGroup || 'Google Drive')}</strong><span id="driveTeamActivity">${esc(uiState.driveTeamStatus || googleDriveConfig().fileName || 'Work together')}</span><span id="driveSyncLabel" role="status">${esc(uiState.driveSyncLabel || '')}</span></button>` : ''}
-        <nav>${link('chart')}${link('design')}${link('students')}${link('groups')}
-        <div class="cp-rule"></div>${link('shuffle')}${link('review')}${link('tools')}${link('share')}
+        <nav>${page==='tools'?'':btn('commands','Find tools · Ctrl+K','search')}${link('chart')}${link('design')}${link('students')}${WorkspaceOptions.simple()?'':link('groups')+link('shuffle')+link('review')}${link('tools')}${link('share')}
         </nav>
         <div class="cp-end">${btn('settings','Settings','settings')}${btn('help','Help & guides','help')}
         <div class="cp-rule"></div>${btn('save','Save & backup','save')}<small id="cpStatus">${esc(el('inlineSaveStatus')?.textContent||'')}</small>${btn('lock','Lock planner','lock')}</div>

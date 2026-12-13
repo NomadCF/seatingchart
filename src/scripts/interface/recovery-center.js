@@ -53,12 +53,15 @@ const RecoveryCenter=(()=>{
       <p>Last local save · ${saveMeta().localLastSavedAt?esc(new Date(saveMeta().localLastSavedAt).toLocaleString()):'Unknown'}</p>
       <p>Last Drive save · ${cfg.lastSavedAt?esc(new Date(cfg.lastSavedAt).toLocaleString()):'Unknown'}</p>
       <p>${rows.length} encrypted Drive copies · ${size(rows.reduce((n,r)=>n+r.size,0))}${estimate?.quota?' · '+size(Math.max(0,estimate.quota-estimate.usage))+' available for this site':''}</p>
+      <p>${appSnapshots().length} of ${snapshotRetentionStorageLimit()} snapshot slots used · ${rows.filter(r=>r.pending).length} uploads pending</p>
+      ${estimate?.quota&&estimate.usage/estimate.quota>=.8?'<p role="alert">Browser storage is over 80% full. Download a backup before clearing any copies.</p>':''}
       <p>Download a copy, then use Open save or backup to restore it. Files remain encrypted. Verification leaves your current class unchanged.</p>
       <details><summary>Deleted items (${removed.length})</summary>
       <p>Recover a whole period as an unlinked copy in this file. It includes roster data. Your snapshot limit applies.</p>
-      ${removed.map((r,i)=>`<p>${esc(r.name)} · ${new Date(r.createdAt).toLocaleString()} <button data-hub="recoverClass" data-i="${i}">Recover as copy</button></p>`).join('')}</details>
+      ${removed.map((r,i)=>`<p>${esc(r.name)} · ${new Date(r.createdAt).toLocaleString()} <button data-hub="previewDeleted" data-i="${i}">Review items</button> <button data-hub="recoverClass" data-i="${i}">Recover as copy</button></p>`).join('')}</details>
       <label>Copy password <input type="password" autocomplete="off" id="recoverySecret"></label>
       <div id="verifyStatus" role="status"></div><div class="hubCards">${cards||'No Drive recovery files on this device.'}</div>`,async(a,b)=>{
+      if(a==='previewDeleted')return Recycle.recover(removed[b.dataset.i]?.id,true);
       if(a==='recoverClass')return Recycle.recover(removed[b.dataset.i]?.id);
       if(a==='retry'){DriveRecovery.resume();return;}
       const row=rows[Number(b.dataset.i)],record=await DriveRecovery.read(row.id);

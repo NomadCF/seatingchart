@@ -1,17 +1,18 @@
 # Classroom Seating Planner
 
-**Classroom edition 11.0.0** · [Open the planner](https://nomadcf.github.io/seatingchart/) · [Teacher guide](docs/CLASSROOM.md) · [Offline file](dist/Classroom-Seating-Planner.html) · [What changed](CHANGELOG.md)
+**Classroom edition 12.0.0** · [Open the planner](https://nomadcf.github.io/seatingchart/) · [Teacher guide](docs/CLASSROOM.md) · [Offline file](dist/Classroom-Seating-Planner.html) · [What changed](CHANGELOG.md)
 
 Pick a student at random, make groups for a lesson, or build a seating chart that matches your classroom. The planner runs in your browser. You can try it without a Google account or a student roster.
 
 ![Sample seating chart with 24 fictional students at six tables, a central aisle, a reading area and a searchable roster](docs/classroom/Seating-chart.webp)
 
-Before upgrading, keep an encrypted backup. Ask co-teachers to open version 11 before editing a shared file. Older copies may discard new fields. Use a fresh limited export for recipients who only need a chart. Earlier downloads remain unchanged.
+Before upgrading, keep an encrypted backup. Ask co-teachers to open version 12 before editing a shared file. Older copies may discard new fields. Use a fresh limited export for recipients who only need a chart. Earlier downloads remain unchanged.
 
 ## Start with what you need
 
 | I want to… | Start here |
 | --- | --- |
+| Reuse a lesson arrangement | Open **Teaching tools → Lesson setups** before taking attendance. [See what carries over](docs/CLASSROOM.md#reuse-a-lesson). |
 | Find a student across periods | Open **My classrooms → Student directory**. |
 | Project a chart or prepare a substitute file | Open **Print & share → Project & substitute**. |
 | Recover a deleted class, student or design | Open **My classrooms → Data & recovery → Deleted items**. |
@@ -24,7 +25,7 @@ Before upgrading, keep an encrypted backup. Ask co-teachers to open version 11 b
 | Pick a name or make random groups | Choose **Quick shuffle** on the welcome screen. Paste one name per line and select **Pick one**, **Make groups** or **Random seats**. No password is needed. This temporary list leaves your saved chart alone. |
 | Explore a finished classroom | Set a planner password and choose **Try a sample class** in an empty class. Move a table or swap two students. Use the class menu to create a separate class for your roster. |
 | Seat my own class | Choose individual desks, tables, a mixed layout, a discussion circle or an empty room. In **Students**, paste names or import a roster. On **Seating chart**, choose a student and then a desk, chair or table. **Seat waiting** fills open places while keeping existing assignments. |
-| Start a lesson | Open **Teaching tools → Daily tasks** to take attendance, save or compare seating plans, generate seating, switch activity layouts, run station rotations or set up testing. [See all six walkthroughs](docs/CLASSROOM.md#daily-tasks). |
+| Start a lesson | Open **Teaching tools → Daily tasks** to take attendance, save or compare seating plans, generate seating, switch activity layouts, run station rotations or set up testing. [See daily tasks](docs/CLASSROOM.md#daily-tasks). |
 
 **Guide me** walks through the page you are using. **Help & guides** offers 16 lessons, practice classes and a searchable reference. Older grids open in the same designer as new rooms.
 
@@ -44,7 +45,7 @@ Under **Print & share**, choose **Drive classrooms** to open a personal or share
 - **Keep a backup.** Use a password of at least **8 characters**. A longer passphrase is recommended. Browser autosave belongs to the current browser profile and site. Before switching devices, clearing browser data or upgrading an older file, download an encrypted copy from **Save & backup**. Keep the original and use **Open save or backup** to reopen a copy.
 - **Work offline.** On the [portable HTML file page](dist/Classroom-Seating-Planner.html), choose **Download raw file** and open the saved file in a desktop browser. A downloaded copy can have separate storage from the hosted app. Online integrations require a connection.
 - **Choose the audience.** Review names, notes and labels before printing or sharing. Use Planner Packs to share reusable layouts and settings without the roster. Check free text and any floor-plan images for identifying information.
-- **Choose connected services.** Google Drive and Google Classroom are optional. Hosted usage analytics are on by default. To opt out, open **Settings → Google** and clear **Allow anonymous usage analytics on this browser**.
+- **Choose connected services.** Google Drive and Google Classroom are optional. Hosted usage analytics are off by default. To opt in, open **Settings → Google** and select **Allow anonymous usage analytics on this browser**.
 
 Read the [privacy policy](PRIVACY.md), [data handling guide](DATA-HANDLING.md) and [security policy](SECURITY.md) before using real student records. [Report a bug](https://github.com/NomadCF/seatingchart/issues) using fictional examples. Report security concerns privately.
 

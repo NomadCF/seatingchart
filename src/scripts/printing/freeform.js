@@ -67,7 +67,7 @@ function addFreeformGrid(page, canvas, tile, transform, options) {
 
 function addFreeformObjectToPage(page, object, tile, transform, options) {
   const type = String(object.type || 'custom');
-  const student = getStudent(object.assignedStudentId);
+  const student = seatingStudents().find(s=>s.id===object.assignedStudentId);
   const sourceWidth = Math.max(1, Number(object.width) || (type === 'seat' ? DEFAULT_FREEFORM_SEAT_WIDTH : 160));
   const sourceHeight = Math.max(1, Number(object.height) || (type === 'seat' ? DEFAULT_FREEFORM_SEAT_HEIGHT : 96));
   const width = sourceWidth * transform.scale;

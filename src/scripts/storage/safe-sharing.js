@@ -20,7 +20,7 @@
       freeformLayout:roomOnlyFreeformLayout(source.freeformLayout)};
     const room=preset==='room';
     if(room){cls.zones=geometryZones(source.zones);cls.customObjects=source.customObjects.map(normalizeCustomObject).filter(Boolean);}
-    const ids=new Map(),visible=preset==='substitute'?seatingStudents():source.students.filter(s=>!s.archived&&!s.todayGuest);
+    const ids=new Map(),visible=preset==='substitute'?seatingStudents():ClassroomState.roster('enrolled');
     const anonymous=preset==='anonymous';
     const include = {
       ids: preset === 'support' ? Boolean(el('shareIncludeIds')?.checked) : false,

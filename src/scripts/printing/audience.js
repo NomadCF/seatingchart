@@ -64,6 +64,7 @@ const Audience=(()=>{
     el('audienceMode').onchange=render;render();
     el('audienceNotes').textContent=seatingStudents().map(s=>[studentFullName(s),s.grade,s.notesPublic,s.notesSubstitute].filter(Boolean).join(' · ')).join(' / ');
   }
+  document.addEventListener('classroom-updated',()=>{if(screen)refresh();});
   window.addEventListener('pagehide',stop);
   window.addEventListener('keydown',e=>{if(e.key==='Escape'&&screen)stop();},true);
   return {open,stop,view};

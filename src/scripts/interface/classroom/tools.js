@@ -47,6 +47,7 @@
       ['today','Attendance','Mark absences, add guests and save notes.','students','today present guest'],
       ['plans','Seating plans','Save, compare or restore a plan.','chart','history versions'],
       ['generate','Generate seating','Compare seat assignments against your rules.','shuffle','random shuffle seats'],
+      ['lessons','Lesson setups','Recall seating, jobs and lesson instructions.','book','activities lessons modes'],
       ['activities','Activity layouts','Switch the room for a new activity.','logo','lesson arrangements'],
       ['rotations','Station rotations','Build teams and time each round.','rotate','rotation timer'],
       ['test','Testing mode','Check seat spacing for exams.','review','test spacing assessment']
@@ -71,6 +72,8 @@
       ['studio','Arrange a draft','Try alignments, desk patterns and pods before applying them.','logo','studio build pods table'],
       ['savedRooms','Saved rooms','Reuse room templates across classes.','copy','save template restore'],
       ['presets','Room presets','Insert a group of objects in this room.','design','lab pods testing'],
+      ['clearances','Furniture clearances','Compare wall and furniture gaps in four units.','review','spacing distance'],
+      ['library','Design library','Import and share encrypted item designs.','design','furniture art'],
       ['audit','Room audit','Check furniture spacing and room issues.','review','overlap access'],
       ['zones','Seating zones','Reserve areas and assign groups.','chart','locations'],
       ['twin','Room measurements','Set dimensions and check clearances.','design','digital twin ada accessibility'],

@@ -2,7 +2,7 @@ let googleAnalyticsLoadPromise = null;
 let googleAnalyticsConfigured = false;
 
 function googleAnalyticsEnabled() {
-  return APP_CONFIG.district.allowAnalytics && safeStorageGet('localStorage', GOOGLE_ANALYTICS_DISABLED_STORAGE_KEY) !== 'true';
+  return APP_CONFIG.district.allowAnalytics && safeStorageGet('localStorage', GOOGLE_ANALYTICS_DISABLED_STORAGE_KEY) === 'false';
 }
 
 function googleAnalyticsRuntimeSupported() {
@@ -72,7 +72,7 @@ async function initializeGoogleAnalytics() {
 function setGoogleAnalyticsEnabled(enabled, options = {}) {
   const next = APP_CONFIG.district.allowAnalytics && !!enabled;
   const persisted = next
-    ? safeStorageRemove('localStorage', GOOGLE_ANALYTICS_DISABLED_STORAGE_KEY)
+    ? safeStorageSet('localStorage', GOOGLE_ANALYTICS_DISABLED_STORAGE_KEY, 'false')
     : safeStorageSet('localStorage', GOOGLE_ANALYTICS_DISABLED_STORAGE_KEY, 'true');
   window[`ga-disable-${GOOGLE_ANALYTICS_MEASUREMENT_ID}`] = !next;
   if (typeof window.gtag === 'function') {

@@ -8,7 +8,7 @@ The application operates in the browser. Classroom data is stored locally unless
 
 ## Analytics
 
-The hosted application enables Google Analytics by default. To opt out, open **Settings → Google** and clear **Allow anonymous usage analytics on this browser**. This preference stays in the current browser and is separate from your planner file. Analytics must not intentionally include student names, IDs, notes, seating assignments, encryption material, OAuth tokens, or planner file contents.
+The hosted application leaves Google Analytics off by default. To opt in, open **Settings → Google** and select **Allow anonymous usage analytics on this browser**. This preference stays in the current browser and is separate from your planner file. Analytics must not intentionally include student names, IDs, notes, seating assignments, encryption material, OAuth tokens, or planner file contents.
 
 ## Shared classroom activity
 

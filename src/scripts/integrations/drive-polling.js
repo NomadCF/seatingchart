@@ -155,7 +155,7 @@ window.DrivePollingV66 = (() => {
     const summary = [others.length ? others.join(', ') : 'No other active editors', lastEdit].filter(Boolean).join(' · ');
     report(summary);
     const activity=el('driveTeamActivity');
-    if(activity&&others.length) {
+    if(activity) {
       activity.replaceChildren();
       for(const person of others){
         const chip=document.createElement('span');
@@ -191,7 +191,7 @@ window.DrivePollingV66 = (() => {
       const known=new Set((old.teamLog||[]).map(e=>e.id));
       const discussions=(cls.teamLog||[]).filter(e=>e.target&&!known.has(e.id));
       if(discussions.length)sections.add(discussions.some(e=>e.text.startsWith('Suggestion'))?'new suggestion in Team activity':'new team comment');
-      for (const [key, label] of Object.entries({ students:'student details', groups:'groups', cells:'seats', freeformLayout:'room layout', todaySession:'attendance', name:'class name', seatingPlans:'plans' })) {
+      for (const [key, label] of Object.entries({ daily:'jobs and participation',itemHolds:'item reservations',bell:'schedule',roomRevision:'room revision',students:'student details', groups:'groups', cells:'seats', freeformLayout:'room layout', todaySession:'attendance', name:'class name', seatingPlans:'plans' })) {
         if (stableJsonStringify(old[key] ?? null) !== stableJsonStringify(cls[key] ?? null)) sections.add(label);
       }
     }

@@ -573,6 +573,12 @@ window.TestingModeV703 = (() => {
       announce('All 60 layout slots are full. Delete an unused activity layout before applying.');
       return null;
     }
+    const trial=deepClone(layout),positions=new Map(preview.proposedSeats.map(o=>[o.id,o]));
+    for(const seat of trial.objects){
+      const pos=positions.get(seat.id);
+      if(pos)Object.assign(seat,{x:pos.x,y:pos.y,rotation:pos.rotation});
+    }
+    try{ClassroomState.validateRoom(trial);}catch(error){announce(error.message);return null;}
     const sourceId = String(activityStore?.activeId || '');
     layouts.saveActive?.({ persist:false });
     const testingName = uniqueTestingName(preview.config.name || 'Testing', activityStore);
@@ -589,6 +595,7 @@ window.TestingModeV703 = (() => {
       object.y = number(proposal.y, object.y);
       object.rotation = number(proposal.rotation, object.rotation);
     });
+    ClassPeriods.publish();
     testingEntry.preset = 'testing';
     testingEntry.description = `Testing Mode generated layout. Requested minimum spacing: ${preview.config.spacing} ${preview.report.unit}.`;
     try { resetFreeformGeometryCache?.(); } catch (_) { /* optional */ }

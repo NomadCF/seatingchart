@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { Script } from 'node:vm';
@@ -56,7 +57,8 @@ export function assemblePlanner(srcDir) {
 
   const marker = '/* @bundle:application */';
   if (template.split(marker).length !== 2) throw new Error('Expected exactly one application marker');
-  const html = template
+  const digest=createHash('sha256').update(application).digest('base64');
+  const html = template.replace('__PLANNER_SCRIPT_SHA256__',digest)
     .replace(/\/\* @(layer|styles):([\w-]+) \*\//g, styles)
     .replace(/^[ \t]*<!-- @include:(\S+\.html) -->[ \t]*$/gm,
       (_, file) => read('html/' + file).replace(/\n$/, ''))

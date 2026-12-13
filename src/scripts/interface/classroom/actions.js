@@ -71,6 +71,9 @@
       case 'seatTools':return toolMenu('Seat options',['today','plans','generate','section-requirements','nav-review','clearSeats']);
       case 'savedRooms':return el('openRoomTemplatesBtn').click();
       case 'presets':return el('openFreeformPresetsBtn').click();
+      case 'clearances':return RoomClearance.open();
+      case 'library':return DesignLibrary.open();
+      case 'lessons':return LessonPlans.open();
       case 'audit':return el('openFreeformAuditBtn').click();
       case 'clearSeats':return showInAppConfirm('Clear seat assignments for this class? The room and student list will stay in place.',()=>el('clearAssignmentsBtn').click(),{title:'Clear assignments?',confirmText:'Clear seats'});
       case 'studio':return RoomStudio.open('build');

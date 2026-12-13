@@ -42,6 +42,7 @@ export function createRelease() {
 
   const required = [
     ['doctype', /^\s*<!doctype html>/i.test(built)],
+    ['bundled script CSP',/script-src 'sha256-[A-Za-z0-9+/]{43}=' /.test(built)&&!(/script-src [^;]*'unsafe-inline'/.test(built))],
     ['app version metadata', built.includes(`name="app-version" content="${version}"`)],
     ['runtime version', /const APP_CONFIG = Object\.freeze\(\{[^}]*?version: '([^']+)'/.exec(built)?.[1] === version],
     ['offline cache version', serviceWorker.includes(`'classroom-seating-planner-v${version}'`)],

@@ -18,7 +18,8 @@ const WorkspaceOptions=(()=>{
     const tools=Classroom.tools().flatMap(([,items])=>items);
     const panel=ClassroomHome.panel('Workspace options',`<p>Appearance and shortcuts stay on this device. Drag the lower corner of a large dialog to resize it.</p>
       <div class="hubCards"><article><label>Workspace colors<select id="viewTheme"><option value="standard">Ocean blue</option><option value="light">Light</option><option value="night">Dark</option><option value="contrast">High contrast</option></select></label>
-      <label><input id="viewMotion" type="checkbox" ${prefs.motion?'checked':''}> Reduce motion</label>
+      <label><input type="checkbox" id="viewSimple" ${prefs.simple?'checked':''}> Compact navigation · Ctrl+K for more tools</label>
+      <label><input id="viewMotion"  type="checkbox" ${prefs.motion?'checked':''}> Reduce motion</label>
       <button data-hub="saveLook">Save preferences</button>
       <details><summary>Teaching tools shortcuts · up to six</summary>
       ${tools.map(([id,name])=>'<label><input type="checkbox" data-pin="'+escapeHtml(id)+'" '+(chosen.includes(id)?'checked':'')+'>'+escapeHtml(name)+'</label>').join('')}</details></article>
@@ -29,7 +30,7 @@ const WorkspaceOptions=(()=>{
       if(a==='saveLook'){
         const pins=Array.from(panel.querySelectorAll('[data-pin]:checked'),n=>n.dataset.pin);
         if(pins.length>6)throw Error('Choose at most six shortcuts.');
-        safeStorageSet('localStorage',key,JSON.stringify({pins,theme:el('viewTheme').value,motion:el('viewMotion').checked}));
+        safeStorageSet('localStorage',key,JSON.stringify({pins,simple:el('viewSimple').checked,theme:el('viewTheme').value,motion:el('viewMotion').checked}));
         apply();Classroom.refresh();el('hubStatus').textContent='Preferences saved.';return;
       }
       if(!Classroom.available())throw Error('Return to teacher mode.');
@@ -37,5 +38,5 @@ const WorkspaceOptions=(()=>{
     });
     el('viewTheme').value=document.body.dataset.classroomView||'standard';
   }
-  return {open,apply,pins,describe};
+  return {open,apply,pins,describe,simple:()=>!!read().simple};
 })();

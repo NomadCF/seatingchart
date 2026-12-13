@@ -1,5 +1,11 @@
 # Security Policy
 
+## Classroom files and sharing
+
+The build hashes the application script for the content security policy. The protected standalone viewer hashes its own script. Rebuild from source after editing. Keep the generated files together at the same revision.
+
+Treat anyone with a full copy and the password as able to read the underlying records. Planner roles control the interface. Use Drive permissions to restrict file access and a limited export when someone only needs the chart. Review artwork and labels before sharing. Existing Drive files require a strong revision tag for conditional writes. If that check fails, preserve an encrypted local backup while reconciling copies.
+
 ## Supported version
 
 Security fixes target the current hosted and portable Classroom edition. See the [release history](CHANGELOG.md) for the version and release date.

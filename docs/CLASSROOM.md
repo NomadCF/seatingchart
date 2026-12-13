@@ -1,4 +1,20 @@
-# Classroom Seating Planner · 11.0.0
+# Classroom Seating Planner · 12.0.0
+
+## Reuse a lesson
+
+1. Arrange furniture and assign seats and daily jobs. End temporary seating and attendance before saving a regular arrangement.
+2. Open **Teaching tools → Lesson setups**. Name the setup, enter instructions and equipment, then choose **Capture setup**. Each class holds up to 12 setups.
+3. When you return, read the saved instructions and apply the setup. It restores positions, rotation, eligible assignments and the jobs list. Current attendance, groups and student needs still apply.
+4. If the roster or furniture changed, review the room and capture a replacement. For a linked room, move shared furniture in the designer first. The planner checks reservations in other periods.
+
+## Check the classroom before sharing
+
+- In **Student directory**, check linked profiles before updating a preferred name or permanent need. Unlink a profile for independent edits. Set dates for temporary needs. Review seat explanations and shortages after changing requirements.
+- Enter real room dimensions in **Room measurements**. Use **Furniture clearances** to compare estimated gaps against your chosen minimum. The estimates use bounding boxes. Measure actual walking paths in the classroom.
+- In **Item designer**, hide or lock individual layers while editing a curve or its pivot. To share artwork, use **Design library**, select designs and set a separate password. Check labels and images for personal details. Preview an import before accepting it. Duplicate names are skipped.
+- In **My classrooms**, distinguish shared files from local copies. A downloaded copy will not receive edits. If Drive cannot confirm a revision, keep an encrypted local backup, reopen the shared file and compare changes before retrying. Agree with co-teachers on who will edit during recovery.
+- In **Data & recovery → Deleted items**, preview the original class before restoring an individual record. Review links, notes and seating rules separately. Before starting a new school year, keep an encrypted backup and check the archived class.
+- Press **Ctrl+K** to find commands. Compact navigation is optional. Hosted usage analytics start off and can be enabled in **Settings → Google**.
 
 Open the [hosted planner](https://nomadcf.github.io/seatingchart/) or download the [portable HTML file](../dist/Classroom-Seating-Planner.html) and open it in a current desktop browser. The portable build works offline for local tasks. A downloaded copy has its own browser storage. Before moving a real class from the hosted site, make an encrypted backup there, then use **Open save or backup** on the welcome screen. Keep the original backup. Older versions do not know about the new furniture fields.
 

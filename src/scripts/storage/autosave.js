@@ -88,7 +88,7 @@ function setSaveReminder(enabled) {
 }
 
 function maybePromptDurableSaveAfterLocalChanges() {
-  if (!saveReminderEnabled() || document.querySelector('.modal-backdrop.show, #guidedLessonOverlay[aria-hidden="false"]')) return;
+  if (!saveReminderEnabled() || document.querySelector('dialog[open], .modal-backdrop.show, #guidedLessonOverlay[aria-hidden="false"]')) return;
   if (uiState.linkedSaveHandle || (pageSettings().preferredStorage === 'googleDrive' && googleDriveStorageConnected()) || appIsEmbeddedFrame()) return;
   if (uiState.durableSavePromptActive) return;
   const confirmModal = el('confirmModal');

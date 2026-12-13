@@ -6,7 +6,8 @@ async function tools(p) {
   if (!await p.locator('.cp-rail').isVisible()) await act(p,'menu');
   await act(p,'nav-tools');
   await act(p,'filterTools-0');
-  await expect(p.locator('#cpToolList .cp-tile')).toHaveCount(6);
+  await expect.poll(()=>p.locator('#cpToolList .cp-tile').evaluateAll(items=>items.map(item=>item.dataset.cp))).toEqual(
+    ['today','plans','generate','lessons','activities','rotations','test']);
 }
 async function create(p,password) {
   await p.fill('#welcomeEncryptionKeyInput',password);
@@ -16,6 +17,7 @@ async function create(p,password) {
 async function open(p,sample=true) {
   await p.goto('/index.html',{waitUntil:'domcontentloaded'});
   await create(p,'abcdefgh');
+  await p.evaluate(()=>setSaveReminder(false));
   await expect(p.locator('#classroom')).toBeVisible({timeout:15000});
   if (sample) await act(p,'sample');
   await tools(p);
@@ -86,7 +88,17 @@ test('password length at setup, change, PIN and protected standalone viewer',asy
   await p.click('#confirmContinueBtn');
   await expect.poll(()=>p.evaluate(()=>currentSessionEncryptionKey())).toBe('zyxwvuts');
   const html=await p.evaluate(()=>DistrictIntegrationsV57.buildEncryptedReadOnlyHtml('abcdefgh'));
-  await p.setContent(html);
+  // Navigate to the portable document in its own context. setContent inherits
+  // the planner's script hash, which belongs to a different application.
+  const {writeFile}=await import('node:fs/promises');
+  const {pathToFileURL}=await import('node:url');
+  const file=test.info().outputPath('standalone-viewer.html');
+  await writeFile(file,html);
+  await p.goto(pathToFileURL(file).href);
+  expect(await p.evaluate(()=>{
+    const script=document.createElement('script');script.textContent='window.extraScript=true';
+    document.head.appendChild(script);return Boolean(window.extraScript);
+  })).toBe(false);
   await p.fill('#readonlyViewerPassword','abcdefgh');
   await p.click('#readonlyOpenButton');
   await expect(p.locator('#readonlyProtectedView')).toBeVisible();

@@ -109,6 +109,7 @@ function readPrintOptionsFromModal() {
 }
 
 function openPrintOptionsModal() {
+  if(!APP_CONFIG.district.rosterPrint||SharedDriveCollaborationV64.currentInterfaceMode('printing')==='none')return setLiveStatusMessage('Printing disabled.');
   writePrintOptionsToModal();
   el('printOptionsModal')?.classList.add('show');
 }
@@ -118,6 +119,7 @@ function closePrintOptionsModal() {
 }
 
 function startPrintPreviewFromOptionsCore(options = readPrintOptionsFromModal()) {
+  if(!APP_CONFIG.district.rosterPrint||SharedDriveCollaborationV64.currentInterfaceMode('printing')==='none')return setLiveStatusMessage('Printing disabled.');
   closePrintOptionsModal();
   const cleanMode = options.mode === 'clean' || options.mode === 'substitute';
   document.body.classList.toggle('print-clean', cleanMode);
