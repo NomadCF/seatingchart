@@ -1656,10 +1656,10 @@ body.product-v4.workspace-v41.product-v42 .v4-share-card p{font-size:10.5px;line
 }#welcomeSecurityModal .password-reveal-field input{min-height:36px
 }#welcomeSecurityModal .password-reveal-btn{right:5px;bottom:5px
 }#welcomeSecurityModal .welcome-password-strength{grid-template-columns:auto minmax(90px, 1fr);align-items:center;gap:7px 9px;margin:0;padding:7px 8px;border-radius:9px;font-size:10px
-}#welcomeSecurityModal .welcome-password-strength .password-strength-label{white-space:nowrap
+}#welcomeSecurityModal .welcome-password-strength:not(:has(.password-strength-bar)){display:block
+}#welcomeSecurityModal .welcome-password-strength .password-strength-label{white-space:normal
 }#welcomeSecurityModal .welcome-password-strength .password-strength-bar{height:6px
-}#welcomeSecurityModal .welcome-password-strength .password-strength-tips,
-#welcomeSecurityModal .welcome-password-strength > div:last-child:not(.password-strength-bar){display:none
+}#welcomeSecurityModal .welcome-password-strength > div:last-child:not(.password-strength-bar){grid-column:1 / -1;font-size:12px;color:#3b5772
 }#welcomeSecurityModal .welcome-primary-action{width:100%;min-height:38px;margin-top:1px;border-radius:9px
 }#welcomeSecurityModal .welcome-existing-row{display:grid;grid-template-columns:minmax(0, 1fr);align-items:start;gap:9px;padding:10px 11px
 }#welcomeSecurityModal .welcome-existing-row > div:first-child{min-width:0;display:grid;gap:2px

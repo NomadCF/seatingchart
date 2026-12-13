@@ -1,3 +1,13 @@
+// Drawing guides, rotation badges and spacing previews must not trigger each
+// other's render passes. Only room objects affect the open task controls.
+function roomContentsChanged(mutations) {
+  return mutations.some(mutation =>
+    [...mutation.addedNodes, ...mutation.removedNodes].some(node =>
+      node instanceof Element && node.matches('.freeform-object,.cell')
+    )
+  );
+}
+
 window.ClassroomDigitalTwinV700 = (() => {
   'use strict';
 

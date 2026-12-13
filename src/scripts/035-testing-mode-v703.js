@@ -11,6 +11,27 @@ window.TestingModeV703 = (() => {
   const OBSTACLE_TYPES = new Set(['wall', 'door', 'teacher', 'table', 'shelf', 'cabinet', 'lab', 'sink', 'station', 'blocked', 'walkway', 'board', 'projector']);
 
   let preview = null;
+  let previewSource = '';
+  // A preview is only valid for the room, roster and attendance that produced it.
+  function sourceKey() {
+    const room = activeLayout();
+    const seats = list(room?.objects).map(o=>[o.id,o.type,o.x,o.y,o.width,o.height,o.rotation,o.locked,o.tableRef,o.assignedStudentId,o.surface,o.accessible]);
+    return JSON.stringify([state.activeClassId,room?.activityLayouts?.activeId,room?.canvas?.width,room?.canvas?.height,
+      room?.canvas?.frontSide,metrics(room),seats,activeStudents().map(s=>[s.id,s.requirements])]);
+  }
+
+  function invalidatePreview() {
+    preview = null;
+    previewSource = '';
+    clearPreviewOverlays();
+  }
+
+  function previewMap(result) {
+    const room = activeLayout();
+    const proposed = new Map(result.proposedSeats.map(o=>[o.id,o]));
+    const objects = room.objects.map(o=>proposed.get(o.id)||o);
+    return `<figure class="daily-map"><figcaption>Proposed seating</figcaption>${ClassroomFloor.plan({...room,objects},{prefix:'dailyTest',people:activeStudents()})}</figure>`;
+  }
   let observer = null;
   let observedCanvas = null;
   let refreshFrame = 0;
@@ -418,6 +439,8 @@ window.TestingModeV703 = (() => {
     const impossibleReasons = [];
     const adaNeeded = movable.some(seat => requirements(seat.assignedStudentId).ada) || locked.some(seat => requirements(seat.assignedStudentId).ada);
     const adaAreas = list(layout.objects).filter(object => object?.type === 'ada');
+    if (primary.length < 2) impossibleReasons.push('Seat at least two present students to measure spacing between them.');
+    if (activeStudents().length > primary.length) impossibleReasons.push(`${activeStudents().length-primary.length} present students have no seat. This preview checks seated students only.`);
     if (adaNeeded && !adaAreas.length && !primary.filter(s=>requirements(s.assignedStudentId).ada).every(s=>s.accessible)) impossibleReasons.push('At least one active student requires an accessibility area, but the room has no Accessibility Area object to target.');
 
     movable.forEach((seat, index) => {
@@ -519,6 +542,7 @@ window.TestingModeV703 = (() => {
 
   function generatePreview(configInput = {}) {
     preview = analyze(configInput);
+    previewSource = preview ? sourceKey() : "";
     if (!preview) {
       announce('Testing Mode is available for Freeform rooms.');
       return null;
@@ -550,6 +574,7 @@ window.TestingModeV703 = (() => {
   }
 
   function applyPreview() {
+    if (preview && previewSource !== sourceKey()) invalidatePreview();
     if (!preview) {
       announce('Generate a Testing Mode preview before applying it.');
       return null;
@@ -558,6 +583,10 @@ window.TestingModeV703 = (() => {
     const layout = activeLayout();
     if (!layout || !layouts) return null;
     const activityStore = layouts.ensureStore?.({ reconcileActive:true });
+    if (activityStore?.layouts?.length >= 60) {
+      announce('All 60 layout slots are full. Delete an unused activity layout before applying.');
+      return null;
+    }
     const sourceId = String(activityStore?.activeId || '');
     layouts.saveActive?.({ persist:false });
     const testingName = uniqueTestingName(preview.config.name || 'Testing', activityStore);
@@ -590,8 +619,8 @@ window.TestingModeV703 = (() => {
       targetLayout.testingMode = store;
     }
     schedulePersist('testing-mode-apply');
-    clearPreviewOverlays();
-    announce(`${testingEntry.name} applied as a separate Activity Layout. The source arrangement remains available for the return transition.`);
+    invalidatePreview();
+    announce(`${testingEntry.name} saved as a separate layout. You can return to the original room.`);
     refreshUi();
     return testingEntry;
   }
@@ -604,7 +633,10 @@ window.TestingModeV703 = (() => {
       return false;
     }
     const switched = Boolean(window.ActivityLayoutsV701?.activate?.(id));
-    if (switched) announce('Returned to the Activity Layout used before Testing Mode.');
+    if (switched) {
+      invalidatePreview();
+      announce('Original room restored.');
+    }
     return switched;
   }
 
@@ -618,7 +650,7 @@ window.TestingModeV703 = (() => {
     const report = result.report;
     const status = report.impossibleReasons.length ? 'Review needed' : 'Ready to apply';
     return `<div class="v703-report-head"><span class="pill ${report.impossibleReasons.length ? 'special' : ''}">${esc(status)}</span><span>${esc(result.generatedAt ? new Date(result.generatedAt).toLocaleString() : '')}</span></div>
-      <div class="v703-metrics"><article><span>Before</span><strong>${esc(formatValue(report.beforeSpacing, report.unit))}</strong><small>minimum active-student spacing</small></article><article><span>Preview</span><strong>${esc(formatValue(report.achievedSpacing, report.unit))}</strong><small>best generated minimum</small></article><article><span>Requested</span><strong>${esc(formatValue(report.requestedSpacing, report.unit))}</strong><small>${report.spacingConflicts ? `${report.spacingConflicts} pair${report.spacingConflicts === 1 ? '' : 's'} still under target` : 'target met for every active pair'}</small></article><article><span>Moves</span><strong>${report.movedCount}</strong><small>${report.lockedCount} locked seat${report.lockedCount === 1 ? '' : 's'} preserved</small></article></div>
+      <div class="v703-metrics"><article><span>Before</span><strong>${esc(formatValue(report.beforeSpacing, report.unit))}</strong><small>minimum active-student spacing</small></article><article><span>Preview</span><strong>${esc(formatValue(report.achievedSpacing, report.unit))}</strong><small>best generated minimum</small></article><article><span>Requested</span><strong>${esc(formatValue(report.requestedSpacing, report.unit))}</strong><small>${report.activeSeatCount < 2 ? 'needs two seated students' : report.spacingConflicts ? `${report.spacingConflicts} pair${report.spacingConflicts === 1 ? '' : 's'} still under target` : 'target met for every active pair'}</small></article><article><span>Moves</span><strong>${report.movedCount}</strong><small>${report.lockedCount} fixed or table seat${report.lockedCount === 1 ? '' : 's'} preserved</small></article></div>
       ${report.impossibleReasons.length ? `<div class="v703-findings warning"><strong>Why the requested layout is not fully possible yet</strong><ul>${report.impossibleReasons.map(item => `<li>${esc(item)}</li>`).join('')}</ul></div>` : '<div class="successbox">The generated layout meets the requested spacing and the required accessibility/front/aisle checks evaluated by Testing Mode.</div>'}
       ${report.needIssues.length ? `<div class="v703-findings"><strong>Needs to review</strong><ul>${report.needIssues.map(item => `<li>${esc(item)}</li>`).join('')}</ul></div>` : ''}`;
   }
@@ -632,17 +664,17 @@ window.TestingModeV703 = (() => {
   function configMarkup(store) {
     const config = preview?.config || store?.lastConfig || normalizeConfig();
     const room = metrics();
-    return `<div class="v703-config-grid"><label>Testing layout name<input id="testingModeV703Name" maxlength="80" value="${esc(config.name || 'Testing')}" /></label><label>Minimum student spacing<input id="testingModeV703Spacing" type="number" min="${room.scaled ? (room.unit === 'm' ? '0.5' : '2') : '0.8'}" max="${room.scaled ? (room.unit === 'm' ? '6' : '20') : '5'}" step="${room.scaled ? (room.unit === 'm' ? '0.1' : '0.5') : '0.1'}" value="${esc(config.spacing)}" /><span>${esc(room.unit)}</span></label><label class="checkline"><input id="testingModeV703PreserveLocked" type="checkbox"${config.preserveLocked ? ' checked' : ''} /> Preserve locked seat positions</label><label class="checkline"><input id="testingModeV703RespectNeeds" type="checkbox"${config.respectNeeds ? ' checked' : ''} /> Respect accessibility/front/aisle needs</label><label class="checkline"><input id="testingModeV703ExtraEdges" type="checkbox"${config.keepExtraSeatsNearEdges ? ' checked' : ''} /> Keep unused/absent seats near room edges</label></div>`;
+    return `<div class="v703-config-grid"><label>Testing layout name<input id="testingModeV703Name" maxlength="80" value="${esc(config.name || 'Testing')}" /></label><label>Minimum spacing (${esc(room.unit)})<input required id="testingModeV703Spacing" type="number" min="${room.scaled ? (room.unit === 'm' ? '0.5' : '2') : '0.8'}" max="${room.scaled ? (room.unit === 'm' ? '6' : '20') : '5'}" step="${room.scaled ? (room.unit === 'm' ? '0.1' : '0.5') : '0.1'}" value="${esc(config.spacing)}" /></label><label class="checkline"><input id="testingModeV703PreserveLocked" type="checkbox"${config.preserveLocked ? ' checked' : ''} /> Preserve locked seat positions</label><label class="checkline"><input id="testingModeV703RespectNeeds" type="checkbox"${config.respectNeeds ? ' checked' : ''} /> Respect accessibility/front/aisle needs</label><label class="checkline"><input id="testingModeV703ExtraEdges" type="checkbox"${config.keepExtraSeatsNearEdges ? ' checked' : ''} /> Keep unused/absent seats near room edges</label></div>`;
   }
 
   function modalMarkup() {
-    return `<div id="${MODAL_ID}" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="testingModeV703Title"><div class="modal v703-modal"><div class="panel-header"><div><span class="v703-kicker">V7.0.3 Classroom Digital Twin</span><h2 id="testingModeV703Title">Testing Mode</h2></div><button id="testingModeV703CloseBtn" class="tiny secondary" type="button">Close</button></div><div class="modal-body v703-modal-body">
-      <div class="v703-intro"><strong>Build a testing arrangement without reseating the class.</strong><span>Testing Mode keeps chairs with their tables, moves independent desks, preserves matching student assignments, honors locked positions, checks accessibility/front/aisle needs, and explains when the requested spacing cannot physically fit.</span></div>
-      <section class="section v703-section"><div class="v703-section-head"><div><h3>Generate testing layout</h3><p>The preview is non-destructive. Apply creates a separate Activity Layout so the normal room stays intact.</p></div></div><div id="testingModeV703Config"></div><div class="button-row"><button id="testingModeV703GenerateBtn" type="button">Generate preview</button><button id="testingModeV703ClearBtn" class="secondary" type="button">Clear preview</button></div></section>
-      <section class="section v703-section"><div class="v703-section-head"><div><h3>Feasibility</h3><p>Spacing is center-to-center. Physical units are used when the Digital Twin has real room dimensions; otherwise the planner uses approximate seat widths.</p></div></div><div id="testingModeV703Report"></div></section>
-      <section class="section v703-section"><div class="v703-section-head"><div><h3>Transition plan</h3><p>Move the room deliberately rather than scattering desks and hoping geometry develops a conscience.</p></div></div><div id="testingModeV703Transition"></div></section>
-      <section class="section v703-section"><div class="v703-apply-row"><div><strong>Apply only after reviewing the preview.</strong><span>Student assignments are not changed. The testing arrangement becomes its own Activity Layout.</span></div><button id="testingModeV703ApplyBtn" type="button"${preview ? '' : ' disabled'}>Apply as Activity Layout</button><button id="testingModeV703ReturnBtn" class="secondary" type="button">Return to source layout</button></div></section>
-      <div id="testingModeV703Status" class="hint" role="status" aria-live="polite"></div>
+    return `<div id="${MODAL_ID}" class="modal-backdrop daily-dialog" role="dialog" aria-modal="true" aria-labelledby="testingModeV703Title"><div class="modal v703-modal"><div class="panel-header"><div><span class="daily-kicker">Daily tasks</span><h2 id="testingModeV703Title">Testing Mode</h2></div><button id="testingModeV703CloseBtn" class="tiny secondary" type="button">Close</button></div><div class="modal-body v703-modal-body">
+      <div class="v703-intro"><strong>Check spacing for an exam.</strong><span>Students keep their seats. Only independent desks can move. Table groups stay together.</span></div>
+      <section class="section v703-section"><div class="v703-section-head"><div><h3>Preview a testing layout</h3><p>Preview first. Your current room stays saved when you apply the layout.</p></div></div><div id="testingModeV703Setup"></div><div id="testingModeV703Config"></div><div id="testingModeV703Status" class="daily-feedback" role="status"></div><div class="button-row"><button id="testingModeV703GenerateBtn" type="button">Generate preview</button><button id="testingModeV703ClearBtn" class="secondary" type="button">Clear preview</button></div></section>
+      <section class="section v703-section"><div class="v703-section-head"><div><h3>Spacing check</h3><p>Measured from seat center to seat center. Seat widths are approximate unless room dimensions are set.</p></div></div><div id="testingModeV703Report"></div></section>
+      <section class="section v703-section"><div class="v703-section-head"><div><h3>Transition plan</h3><p>Follow these steps to move desks into position.</p></div></div><div id="testingModeV703Transition"></div></section>
+      <section class="section v703-section"><div class="v703-apply-row"><div><strong>Save as a separate layout</strong><span>Check the spacing and any warnings before applying.</span></div><button id="testingModeV703ApplyBtn" type="button"${preview ? '' : ' disabled'}>Apply layout</button><button id="testingModeV703ReturnBtn" title="Return to source layout" class="secondary" type="button">Restore original room</button></div></section>
+
     </div></div></div>`;
   }
 
@@ -653,9 +685,21 @@ window.TestingModeV703 = (() => {
     host.innerHTML = modalMarkup();
     modal = host.firstElementChild;
     document.body.appendChild(modal);
+    modal.addEventListener('input', event => {
+      if (!preview || !event.target.closest('#testingModeV703Config')) return;
+      invalidatePreview();
+      renderModal(true);
+      announce('Settings changed. Generate a new preview to apply them.');
+    });
     modal.addEventListener('click', event => {
+      if (event.target?.id === 'testingSeatBtn') {
+        closeModal();
+        if (!window.Classroom.dailyAction('generate')) document.getElementById('generateBtn').click();
+        return;
+      }
       if (event.target === modal || event.target?.id === 'testingModeV703CloseBtn') { closeModal(); return; }
       if (event.target?.id === 'testingModeV703GenerateBtn') {
+        if (!modal.querySelector('#testingModeV703Spacing').reportValidity()) return;
         const config = {
           name:modal.querySelector('#testingModeV703Name')?.value,
           spacing:modal.querySelector('#testingModeV703Spacing')?.value,
@@ -664,6 +708,7 @@ window.TestingModeV703 = (() => {
           keepExtraSeatsNearEdges:modal.querySelector('#testingModeV703ExtraEdges')?.checked
         };
         generatePreview(config);
+        modal.querySelector('#testingModeV703Report').closest('section').scrollIntoView({block:'start'});
         return;
       }
       if (event.target?.id === 'testingModeV703ClearBtn') {
@@ -673,8 +718,23 @@ window.TestingModeV703 = (() => {
         announce('Testing preview cleared without changing the room.');
         return;
       }
-      if (event.target?.id === 'testingModeV703ApplyBtn') { applyPreview(); renderModal(); return; }
-      if (event.target?.id === 'testingModeV703ReturnBtn') { returnToSource(); renderModal(); }
+      if (event.target?.id === 'testingModeV703ApplyBtn') {
+        const applied = applyPreview();
+        renderModal();
+        if (applied && document.body.classList.contains('cp-live')) {
+          closeModal();
+          window.Classroom.dailyAction('nav-chart','Testing layout applied. Reopen Testing mode to restore the original room.');
+        }
+        return;
+      }
+      if (event.target?.id === 'testingModeV703ReturnBtn') {
+        const returned = returnToSource();
+        renderModal();
+        if (returned && document.body.classList.contains('cp-live')) {
+          closeModal();
+          window.Classroom.dailyAction('nav-chart','Original room restored.');
+        }
+      }
     });
     return modal;
   }
@@ -697,25 +757,36 @@ window.TestingModeV703 = (() => {
       return;
     }
     ensureModal();
+    document.getElementById('testingModeV703Status').textContent = '';
     renderModal();
     openById(MODAL_ID);
+    document.getElementById(MODAL_ID).querySelector('.modal-body').scrollTop = 0;
   }
 
   function closeModal() { closeById(MODAL_ID); }
 
-  function renderModal() {
+  function renderModal(keepInputs = false) {
+    if (preview && previewSource !== sourceKey()) invalidatePreview();
     const modal = ensureModal();
     const store = ensureStore();
     const configNode = modal.querySelector('#testingModeV703Config');
     const reportNode = modal.querySelector('#testingModeV703Report');
     const transitionNode = modal.querySelector('#testingModeV703Transition');
-    if (configNode) configNode.innerHTML = configMarkup(store);
-    if (reportNode) reportNode.innerHTML = reportMarkup(preview);
+    if (configNode && !keepInputs) configNode.innerHTML = configMarkup(store);
+    const seated = primarySeats().length, present = activeStudents().length;
+    modal.querySelector('#testingModeV703Setup').innerHTML = `${seated} of ${present} present students seated.${seated<present||seated<2?' <button class="secondary tiny" type="button" id="testingSeatBtn">Set up seating</button>':''}`;
+    if (reportNode) reportNode.innerHTML = preview ? reportMarkup(preview) + previewMap(preview) : '';
+    reportNode.closest('section').hidden = !preview;
+    transitionNode.closest('section').hidden = !preview;
+    modal.querySelector('#testingModeV703ClearBtn').disabled = !preview;
     if (transitionNode) transitionNode.innerHTML = transitionMarkup(preview);
     const apply = modal.querySelector('#testingModeV703ApplyBtn');
     if (apply) apply.disabled = !preview;
     const returnButton = modal.querySelector('#testingModeV703ReturnBtn');
-    if (returnButton) returnButton.disabled = !store?.sourceActivityLayoutId;
+    const activity = activeLayout()?.activityLayouts;
+    const canReturn = activity?.activeId !== store?.sourceActivityLayoutId && activity?.layouts?.some(item=>item.id===store?.sourceActivityLayoutId);
+    if (returnButton) returnButton.disabled = !canReturn;
+    apply.closest('section').hidden = !preview && !canReturn;
   }
 
   function toolbarMarkup() {
@@ -778,7 +849,7 @@ window.TestingModeV703 = (() => {
       refreshFrame = 0;
       installToolbar();
       if (preview) renderPreviewOverlays();
-      if (document.getElementById(MODAL_ID)?.classList.contains('show')) renderModal();
+      if (document.getElementById(MODAL_ID)?.classList.contains('show')) renderModal(true);
     });
   }
 
@@ -788,10 +859,7 @@ window.TestingModeV703 = (() => {
     if (observer && observedCanvas === canvas) return;
     observer?.disconnect();
     observedCanvas = canvas;
-    observer = new MutationObserver(mutations => {
-      if (mutations.every(mutation => [...mutation.addedNodes, ...mutation.removedNodes].every(node => node instanceof Element && node.classList.contains(OVERLAY_CLASS)))) return;
-      refreshUi();
-    });
+    observer = new MutationObserver(mutations => { if (roomContentsChanged(mutations)) refreshUi(); });
     observer.observe(canvas, { childList:true, subtree:false });
   }
 

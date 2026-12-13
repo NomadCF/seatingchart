@@ -109,6 +109,8 @@ window.PhysicalTablePodsV682 = (() => {
       halo?.classList.add('v682-table-association');
     });
     canvas.dataset.v682PhysicalTables = VERSION;
+    // Ignore the cue and accent mutations just drawn by this pass.
+    observer?.takeRecords();
     return true;
   }
 

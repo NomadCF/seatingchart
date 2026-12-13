@@ -342,8 +342,74 @@ window.Classroom=(()=>{
       <div class="cp-table"><table><thead><tr><th>Student</th><th>Grade</th><th>Seat</th><th>Needs</th><th></th></tr></thead>
       <tbody id="cpRows">${rosterRows()}</tbody></table></div></div>`;
   }
-  function cards(items){
-    return '<div class="cp-cards">'+items.map(([action,label,note,k])=>btn(action,`<div><strong>${label}</strong><small>${note}</small></div>`,k,'cp-tile')).join('')+'</div>';
+  // The quick tools and the detailed workspaces share the same class and dialogs.
+  function dailyAction(key, message=''){
+    if(!live||!visible()||!allowed())return false;
+    if(detail&&key==='generate')return false;
+    run(()=>{
+      if(detail)go('chart');
+      room=E.fresh();
+      action(key);
+      if(message)notify(message);
+    });
+    return true;
+  }
+  function dailySummary(){
+    const people=seatingStudents().length,places=seatList().length;
+    const today=state.todaySession,plans=state.seatingPlans.length;
+    const stations=room.objects.filter(o=>['station','lab','table'].includes(o.type)).length;
+    const rotation=room.stationRotations?.plans?.find(p=>p.id===room.stationRotations.activePlanId);
+    const layouts=room.activityLayouts?.layouts||[];
+    const active=layouts.find(l=>l.id===room.activityLayouts.activeId);
+    return {
+      today:today.active?`${today.date===classroomDay()?'':today.date+' · '}${people} present · ${today.absentStudentIds.length} absent`:`${people} on roster`,
+      plans:plans?`${plans} saved`:'Save your first plan',
+      generate:!people?'No students to seat':`${people} students · ${places} places`,
+      activities:active?active.name:state.layoutMode==='grid'?'Grid layout':'Current room',
+      rotations:rotation?`${rotation.name} · Round ${rotation.currentRound+1}`:stations<2?'Needs 2 tables or stations':`${stations} stations available`,
+      test:places?`${places} places · Preview first`:'Add desks or tables'
+    };
+  }
+  function emptyTask(title,copy,key,label,iconName){
+    modal(title,`<p>${copy}</p><div class="cp-actions">${btn(key,label,iconName,'primary')}${btn('dismiss','Cancel')}</div>`);
+  }
+  function generateSeating(){
+    dismiss();
+    if(!seatingStudents().length){
+      if(state.todaySession.active&&state.todaySession.absentStudentIds.length)
+        return emptyTask('No students marked present','Check attendance or add a guest before generating seats.','today','Review attendance','students');
+      return emptyTask('Add students first','Paste a class list, then compare seating options for the students in this class.','add','Add students','plus');
+    }
+    if(!seatList().length)return emptyTask('Add places to sit','Place desks or tables in the room before generating seats.','nav-design','Open room designer','design');
+    el('generateBtn').click();
+  }
+  const roomTasks=()=>({twin:window.ClassroomDigitalTwinV700,activities:window.ActivityLayoutsV701,rotations:window.StationRotationsV702,test:window.TestingModeV703});
+  function openRoomTask(key,confirmed=false){
+    dismiss();
+    const tool=roomTasks()[key];
+    const saved=state.freeformLayout?.initialized&&state.freeformLayout.objects.length;
+    if(state.layoutMode==='grid'){
+      if(!confirmed){
+        const copy=saved?'A room is already saved for this class. Open it and sync the grid seating to matching places. Your existing furniture will stay in the room.':
+          'This tool needs movable furniture. Create a room from this grid and keep its seating. You can switch back to the grid in Room controls.';
+        return emptyTask(roomTaskTitle(key),copy,'roomTask-'+key,saved?'Open saved room':'Use grid as room','design');
+      }
+      guard();
+      if(saved)switchLayoutMode('freeform');
+      else saveEdit('Convert to Freeform');
+      room=E.fresh();
+    }
+    if(key==='test'&&!seatList().length)
+      return emptyTask('Add places to test','Add desks or tables to preview student spacing.','nav-design','Open room designer','design');
+    tool.open();
+  }
+  function roomTaskTitle(key){
+    return directories[0][1].find(entry=>entry[0]===key)?.[1]||'Room measurements';
+  }
+
+
+  function cards(items,summary={}){
+    return '<div class="cp-cards">'+items.map(([action,label,note,k])=>btn(action,`<div><strong>${label}</strong><small>${note}</small>${summary[action]?`<span class="cp-task-status">${esc(summary[action])}</span>`:''}</div>`,k,'cp-tile')).join('')+'</div>';
   }
   function other(){
     if(page==='shuffle')return '<div class="cp-panel cp-fill">'+quick()+'</div>';
@@ -374,11 +440,11 @@ window.Classroom=(()=>{
   }
   const directories=[
     ['Daily tasks',[
-      ['today','Attendance','Mark absences and add temporary students.','students','today present guest'],
+      ['today','Attendance','Mark absences, add guests and save notes.','students','today present guest'],
       ['plans','Seating plans','Save, compare or restore a plan.','chart','history versions'],
-      ['generate','Generate seating','Compare charts against your rules.','shuffle','random shuffle seats'],
+      ['generate','Generate seating','Compare seat assignments against your rules.','shuffle','random shuffle seats'],
       ['activities','Activity layouts','Switch the room for a new activity.','logo','lesson arrangements'],
-      ['rotations','Station rotations','Move students between stations.','rotate','rotation timer'],
+      ['rotations','Station rotations','Build teams and time each round.','rotate','rotation timer'],
       ['test','Testing mode','Check seat spacing for exams.','review','test spacing assessment']
     ]],
     ['Class & students',[
@@ -426,7 +492,7 @@ window.Classroom=(()=>{
         const text=[name,label,note,tags].join(' ').toLowerCase();
         return words.every(word=>text.includes(word));
       });
-      return matches.length?`<section class="cp-panel cp-directory"><h2>${name}</h2>${cards(matches)}</section>`:'';
+      return matches.length?`<section class="cp-panel cp-directory"><h2>${name}</h2>${cards(matches,index===0?dailySummary():{})}</section>`:'';
     }).join('')||`<div class="cp-panel cp-fill"><h2>No matching tools</h2><p>Try a shorter word or browse every category.</p>${btn('clearTools','Reset search','search')}</div>`;
   }
   function toolsPage(){
@@ -781,7 +847,7 @@ window.Classroom=(()=>{
       return;
     }
     drawer=false;root.classList.remove('cp-open');$('DetailMenu').setAttribute('aria-expanded','false');
-    if(a.startsWith('nav-')){if(a==='nav-design'&&start){go('design');return loadLayout('empty');}return go(a.slice(4));}
+    if(a.startsWith('nav-')){dismiss();if(a==='nav-design'&&start){go('design');return loadLayout('empty');}return go(a.slice(4));}
     if(a.startsWith('advanced-'))return openWorkspace(a.slice(9),a==='advanced-setup'?'overview':'');
     if(a.startsWith('section-'))return openWorkspace('setup',a.slice(8));
     if(a.startsWith('filterTools-')||a==='clearTools'){
@@ -800,22 +866,16 @@ window.Classroom=(()=>{
     }
     if(a.startsWith('edit-'))return openStudentEditModal(state.students[Number(a.slice(5))].id);
     if(a.startsWith('kit-')){armed=armed===a.slice(4)?'':a.slice(4);return render();}
-    const native={undo:'undoBtn',redo:'redoBtn',settings:'settingsBtn',lock:'pageLockBtn',generate:'generateBtn',export:'openExportSupportBtn',
+    const native={undo:'undoBtn',redo:'redoBtn',settings:'settingsBtn',lock:'pageLockBtn',export:'openExportSupportBtn',
       newClass:'newClassBtn',renameClass:'renameClassBtn',copyClass:'duplicateClassBtn',deleteClass:'deleteClassBtn'};
     if(native[a]){
       dismiss();el(native[a]).click();
       if(['undo','redo'].includes(a)){reset();refresh();}
       return;
     }
-    const modes={twin:window.ClassroomDigitalTwinV700,activities:window.ActivityLayoutsV701,rotations:window.StationRotationsV702,test:window.TestingModeV703};
-    if(modes[a]){
-      dismiss();
-      if(state.layoutMode==='grid'){
-        if(!window.confirm('This tool uses a Freeform room. Convert this grid and keep the current places?'))return;
-        saveEdit('Convert to Freeform');
-      }
-      return modes[a].open();
-    }
+    if(a==='generate')return generateSeating();
+    if(a.startsWith('roomTask-'))return openRoomTask(a.slice(9),true);
+    if(roomTasks()[a])return openRoomTask(a);
     switch(a){
       case 'print':return mapDialog();
       case 'printMap':return printMap();
@@ -847,7 +907,7 @@ window.Classroom=(()=>{
         <p><strong>Teaching tools</strong> finds tasks by name or topic. Use Room views for grid editing or Seat options for detailed placement. Choose any page in the menu to switch tasks.</p>
         <div class="cp-actions">${btn('guides','Full guides','book')}${btn('dismiss','Done','check','primary')}</div>`);
       case 'guides':dismiss();return openHelpGuideModal();
-      case 'today':return ClassroomWorkflowV53.openTodayMode();
+      case 'today':dismiss();return ClassroomWorkflowV53.openTodayMode();
       case 'plans':return ClassroomWorkflowV53.openSeatingPlans();
       case 'safe':return ModernizationSuite.openSafeShare();
       case 'packs':return window.PlannerPacksV720.open();
@@ -1094,5 +1154,5 @@ window.Classroom=(()=>{
     document.body.classList.remove('cp-boot');
     if(visible())enter();
   }
-  return {install,conceal,refresh,enter,openWorkspace,showTask};
+  return {install,conceal,refresh,enter,openWorkspace,showTask,dailyAction};
 })();

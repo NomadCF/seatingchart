@@ -245,7 +245,7 @@ window.GroupedSeatingVisualsV681 = (() => {
       const object = objectMap.get(String(node.dataset.objectId || ''));
       if (!object) return;
       if (object.type === 'seat') {
-        node.classList.add('v681-seat-tile');
+        if (!node.classList.contains('v681-seat-tile')) node.classList.add('v681-seat-tile');
         const status = seatStatus(object, node, findings);
         setAttributeIfChanged(node, 'data-v681-status-kind', status.kind);
         setAttributeIfChanged(node, 'data-v681-status-label', status.label);
@@ -261,7 +261,7 @@ window.GroupedSeatingVisualsV681 = (() => {
           setStyleIfChanged(node, '--v681-seat-accent', dotColor || 'var(--seat-border, #9db7ef)');
         }
       } else if (object.type === 'table') {
-        node.classList.add('v681-table-surface');
+        if (!node.classList.contains('v681-table-surface')) node.classList.add('v681-table-surface');
         node.classList.toggle('v681-table-round', tableLooksRound(object));
         const association = associationForObject(associations, object.id);
         if (association) {

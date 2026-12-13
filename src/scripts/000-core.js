@@ -73,7 +73,9 @@ const PBKDF2_MIN_ITERATIONS = 150000;
 const PBKDF2_MAX_ITERATIONS = 2000000;
 const NETWORK_TIMEOUT_MS = 60000;
 const MAX_API_PAGES = 200;
-const MIN_LOCAL_CREDENTIAL_LENGTH = 6;
+const MIN_PASSWORD_LENGTH = 8;
+const PASSWORD_GUIDANCE = `Use at least ${MIN_PASSWORD_LENGTH} characters. A longer password is recommended.`;
+const MIN_LOCAL_CREDENTIAL_LENGTH = 6; // Numeric lock and presentation PINs only.
 const MAX_LOCAL_CREDENTIAL_LENGTH = 256;
 const GOOGLE_ANALYTICS_MEASUREMENT_ID = 'G-NMRMNM7ZCD';
 const GOOGLE_ANALYTICS_DISABLED_STORAGE_KEY = 'classroom-seating-planner-google-analytics-disabled-v6';
@@ -2497,7 +2499,11 @@ function getHashedCredential(storageKey) {
 
 function newLocalCredentialValidationMessage(secret, label = 'PIN/password') {
   const value = String(secret || '');
-  if (value.length < MIN_LOCAL_CREDENTIAL_LENGTH) return `Use at least ${MIN_LOCAL_CREDENTIAL_LENGTH} characters for the ${label}.`;
+  if (/^\d+$/.test(value)) {
+    if (value.length < MIN_LOCAL_CREDENTIAL_LENGTH) return `Use at least ${MIN_LOCAL_CREDENTIAL_LENGTH} digits for a PIN.`;
+  } else if (Array.from(value).length < MIN_PASSWORD_LENGTH) {
+    return PASSWORD_GUIDANCE;
+  }
   if (value.length > MAX_LOCAL_CREDENTIAL_LENGTH) return `Use no more than ${MAX_LOCAL_CREDENTIAL_LENGTH} characters for the ${label}.`;
   return '';
 }
@@ -6081,11 +6087,15 @@ function normalizeChartMeta(value) {
   };
 }
 
+function classroomDay(date = new Date()) {
+  return [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-');
+}
+
 function normalizeTodaySession(value) {
   const source = value && typeof value === 'object' ? value : {};
   return {
     active: Boolean(source.active),
-    date: String(source.date || new Date().toISOString().slice(0, 10)).slice(0, 10),
+    date: String(source.date || classroomDay()).slice(0, 10),
     absentStudentIds: Array.isArray(source.absentStudentIds) ? Array.from(new Set(source.absentStudentIds.map(String))) : [],
     guestStudentIds: Array.isArray(source.guestStudentIds) ? Array.from(new Set(source.guestStudentIds.map(String))) : [],
     note: String(source.note || '').slice(0, 1000),
@@ -6166,7 +6176,8 @@ function todaySessionActive() {
 }
 
 function seatingStudents() {
-  const absent = todaySessionActive() ? new Set((state.todaySession?.absentStudentIds || []).map(String)) : new Set();
+  const excluded = todaySessionActive() ? state.todaySession?.absentStudentIds : state.todaySession?.guestStudentIds;
+  const absent = new Set((excluded || []).map(String));
   return (state.students || []).filter(student => !student.archived && !absent.has(String(student.id)));
 }
 
@@ -9687,7 +9698,7 @@ async function decryptTextEnvelopeAndTrustKey(parsed, keyOverride = '') {
 }
 
 function currentSessionEncryptionKey() {
-  return String(uiState.encryptionKey || '').trim();
+  return String(uiState.encryptionKey || '');
 }
 
 function savePayloadWillEncrypt() {
@@ -9729,7 +9740,7 @@ function wrappedKeyStorageForMode(mode) {
 }
 
 async function wrapSessionEncryptionKeyValue(keyValue, protectorSecret, mode, source = 'pin') {
-  const keyText = String(keyValue || '').trim();
+  const keyText = String(keyValue || '');
   const protector = String(protectorSecret || '');
   if (!keyText || !protector) return '';
   return encryptTextWithSecret(keyText, protector, `wrapped-encryption-key-${mode}`, {
@@ -9773,37 +9784,28 @@ function clearWrappedSessionEncryptionKeys() {
 
 function passwordStrengthDetails(password) {
   const text = String(password || '');
-  const words = text.trim().split(/\s+/).filter(Boolean);
-  let score = 0;
-  if (text.length >= 10) score += 1;
-  if (text.length >= 14 || words.length >= 3) score += 1;
-  if (/[a-z]/.test(text) && /[A-Z]/.test(text)) score += 1;
-  if (/\d/.test(text)) score += 1;
-  if (/[^A-Za-z0-9\s]/.test(text)) score += 1;
-  if (words.length >= 4 && text.length >= 18) score += 2;
-  score = Math.max(0, Math.min(score, 5));
-  const labels = ['Too weak','Weak','Fair','Good','Strong','Excellent'];
-  const colors = ['#ef4444','#f97316','#eab308','#84cc16','#22c55e','#047857'];
-  const tips = [];
-  if (text.length < 12) tips.push('Use at least 12 characters; 16+ is better.');
-  if (words.length < 4) tips.push('A passphrase with 4+ unrelated words is easier to remember and harder to guess.');
-  if (!(/[a-z]/.test(text) && /[A-Z]/.test(text)) && words.length < 4) tips.push('Mix upper/lowercase or use a longer passphrase.');
-  if (!/\d/.test(text) && words.length < 4) tips.push('Add numbers or make the phrase longer.');
-  if (!/[^A-Za-z0-9\s]/.test(text) && words.length < 4) tips.push('Add punctuation or make the phrase longer.');
-  if (!tips.length) tips.push('Good passphrase pattern. Keep it somewhere recoverable according to your workflow.');
-  return { score, label: labels[score], color: colors[score], width: `${Math.max(8, (score + 1) * 16)}%`, acceptable: score >= 2 && (text.length >= 10 || words.length >= 3), tips };
+  // Count Unicode characters for new passwords. Never normalize the encryption key.
+  const length = Array.from(text).length;
+  const missing = MIN_PASSWORD_LENGTH - length;
+  const acceptable = missing <= 0;
+  const label = acceptable ? `${length} characters · Minimum met`
+    : `Add ${missing} more character${missing === 1 ? '' : 's'} to reach ${MIN_PASSWORD_LENGTH}.`;
+  // Length beyond the minimum is advice, never an extra acceptance test.
+  const tips = [length >= 16 ? 'Keep this password somewhere safe.' : 'A longer password or a memorable passphrase is recommended.'];
+  return { acceptable, label, color: acceptable ? '#167154' : '#996006', width: `${Math.min(100, length / MIN_PASSWORD_LENGTH * 100)}%`, tips };
 }
 
 function renderPasswordStrengthHtml(password) {
   const details = passwordStrengthDetails(password);
-  return `<div class="password-strength-label">Strength: ${escapeHtml(details.label)}</div><div class="password-strength-bar" style="--strength-width:${escapeHtml(details.width)};--strength-color:${escapeHtml(details.color)}"><span class="password-strength-fill"></span></div><ul class="password-strength-tips">${details.tips.map(tip => `<li>${escapeHtml(tip)}</li>`).join('')}</ul>`;
+  return `<div class="password-strength-label">${escapeHtml(details.label)}</div><div class="password-strength-bar" style="--strength-width:${details.width};--strength-color:${details.color}"><span class="password-strength-fill"></span></div><div>${escapeHtml(details.tips[0])}</div>`;
 }
 
 function updatePasswordStrengthDisplay(inputId, targetId) {
   const target = el(targetId);
   if (!target) return;
   const value = String(el(inputId)?.value || '');
-  target.innerHTML = value ? renderPasswordStrengthHtml(value) : '<div class="password-strength-label">Strength: Not entered</div><div>Use a memorable passphrase, ideally 4+ unrelated words or 16+ mixed characters. No recovery exists for encrypted saves.</div>';
+  if (value) target.innerHTML = renderPasswordStrengthHtml(value);
+  else target.textContent = PASSWORD_GUIDANCE;
 }
 
 function shouldShowWelcomeSecuritySetup() {
@@ -9879,7 +9881,7 @@ async function completeWelcomeSecuritySetupCore() {
   }
   const strength = passwordStrengthDetails(password);
   if (!strength.acceptable) {
-    showWelcomeSecurityError('Use a stronger encryption password. A 4-word passphrase or 16+ mixed characters is recommended.');
+    showWelcomeSecurityError(PASSWORD_GUIDANCE);
     updatePasswordStrengthDisplay('welcomeEncryptionKeyInput', 'welcomePasswordStrength');
     input?.focus();
     return;

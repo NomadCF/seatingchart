@@ -1677,10 +1677,10 @@ body.product-v4.workspace-v41.product-v42 .v4-share-card p{font-size:10.5px;line
 }#welcomeSecurityModal .password-reveal-field input{min-height:36px
 }#welcomeSecurityModal .password-reveal-btn{right:5px;bottom:5px
 }#welcomeSecurityModal .welcome-password-strength{grid-template-columns:auto minmax(90px, 1fr);align-items:center;gap:7px 9px;margin:0;padding:7px 8px;border-radius:9px;font-size:10px
-}#welcomeSecurityModal .welcome-password-strength .password-strength-label{white-space:nowrap
+}#welcomeSecurityModal .welcome-password-strength:not(:has(.password-strength-bar)){display:block
+}#welcomeSecurityModal .welcome-password-strength .password-strength-label{white-space:normal
 }#welcomeSecurityModal .welcome-password-strength .password-strength-bar{height:6px
-}#welcomeSecurityModal .welcome-password-strength .password-strength-tips,
-#welcomeSecurityModal .welcome-password-strength > div:last-child:not(.password-strength-bar){display:none
+}#welcomeSecurityModal .welcome-password-strength > div:last-child:not(.password-strength-bar){grid-column:1 / -1;font-size:12px;color:#3b5772
 }#welcomeSecurityModal .welcome-primary-action{width:100%;min-height:38px;margin-top:1px;border-radius:9px
 }#welcomeSecurityModal .welcome-existing-row{display:grid;grid-template-columns:minmax(0, 1fr);align-items:start;gap:9px;padding:10px 11px
 }#welcomeSecurityModal .welcome-existing-row > div:first-child{min-width:0;display:grid;gap:2px
@@ -5781,6 +5781,163 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
     body.cp-detail #v4WorkflowNav .v4-workflow-step {padding-inline:2px!important}
   }
 }
+
+/* Shared Daily tasks dialogs use one scrollable body and stable actions. */
+@media screen {
+  #classroom .cp-directory .cp-task-status {
+    display:block;margin-top:5px;color:#18578f;font-size:12px;font-weight:680;overflow-wrap:anywhere
+  }
+  body .daily-dialog .modal {
+    display:flex;flex-direction:column;overflow:hidden;max-height:calc(100dvh - 32px);
+    border:1px solid #a6c2db;border-radius:16px;background:var(--cp-sheet);
+    box-shadow:0 16px 55px #001c3966,0 4px 12px #081e3336;
+    color:var(--cp-ink);font:14px/1.45 "Segoe UI",Inter,Arial,sans-serif
+  }
+  body .daily-dialog .panel-header {
+    padding:14px 20px;flex:none;border-bottom:1px solid var(--cp-line);
+    background:linear-gradient(165deg,#fff,#e5f1fc 69%,#d3e7f8);align-items:center
+  }
+  body .daily-dialog .panel-header h2 {font-size:21px;letter-spacing:-.55px;color:var(--cp-ink);margin:0}
+  body .daily-dialog .daily-kicker {display:block;font-size:11px;text-transform:uppercase;letter-spacing:.1em;font-weight:750;color:#23598b;margin:0 0 2px}
+  body .daily-dialog .modal:is(.v701-modal,.v702-modal,.v703-modal) {height:auto}
+  body .daily-dialog .modal-body {align-content:start;min-height:0;overflow:auto;padding:16px 20px;overscroll-behavior:contain;background:transparent}
+  body .daily-dialog .daily-footer {
+    flex:none;position:static;background:#f5faff;padding:12px 18px;border-top:1px solid var(--cp-line);margin:0;
+    display:flex;flex-wrap:wrap;gap:8px;align-items:center
+  }
+  body .daily-dialog .modal .daily-footer button {width:auto;flex:0 1 auto}
+  body .daily-dialog :is(.workflow-card,.v701-section,.v702-section,.v703-section) {
+    border:1px solid #c3d7ea;border-radius:12px;background:#fff;padding:14px;min-width:0;
+    box-shadow:0 2px 3px #163a5a0c;gap:10px
+  }
+  body .daily-dialog :is(.v701-intro,.v702-intro,.v703-intro,.today-summary-row) {
+    display:flex;flex-wrap:wrap;gap:4px 10px;align-items:center;justify-content:start;
+    background:#e6f3ff;color:#284d70;padding:12px 14px;border:1px solid #b8d8f3;border-radius:11px
+  }
+  body .daily-dialog .today-summary-row {justify-content:space-between}
+  body .daily-dialog .today-summary-row>div {flex:1 1 360px}
+  body .daily-dialog .modal :is(h3,.v701-section-head h3,.v702-section-head h3,.v703-section-head h3,#rotationSetup summary) {
+    font-size:16px;color:var(--cp-ink);font-weight:710;letter-spacing:-.2px;line-height:1.35
+  }
+  body .daily-dialog .modal :is(label,.checkline) {font-size:13px;text-transform:none;letter-spacing:0;font-weight:600;color:#284661}
+  body .daily-dialog .modal :is(.muted,.v701-section-head p,.v702-section-head p,.v703-section-head p) {font-size:13px;color:#405c78;line-height:1.45}
+  body .daily-dialog .modal button {font-size:13px;white-space:normal;line-height:1.3;min-height:38px;max-width:100%;overflow-wrap:anywhere}
+  body .daily-dialog .modal button:not(.secondary,.danger,.ghost,.tiny,.icon-button,.hint-dismiss) {background:var(--cp-blue);border-color:#13477e;color:#fff}
+  body .daily-dialog .modal button.secondary {background:linear-gradient(#fff,#e7f1fc);border-color:var(--cp-line);color:#1c4268}
+  body .daily-dialog .modal button:enabled:hover {filter:brightness(.96);border-color:#4483bd}
+  body .daily-dialog .modal :is(button,input,summary,select,textarea):focus-visible {outline:3px solid #2377ba;outline-offset:2px}
+  body .daily-dialog .modal input[type=checkbox] {
+    width:18px!important;height:18px!important;min-height:0;flex:0 0 18px;padding:0;margin:0;accent-color:#165b9b
+  }
+  body .daily-dialog .modal :is(input:not([type=checkbox]),select,textarea) {min-width:0;width:100%;font-size:14px;color:var(--cp-ink);background:#fff;border:1px solid #b6cbdf}
+  body .daily-dialog [hidden],body .daily-dialog .modal [hidden],body .daily-dialog :is(.daily-feedback,#todayGenerateHint,#todayGuestList,#todayAttendanceList):empty {display:none!important}
+  body .daily-dialog .daily-feedback:not(:empty) {color:#164d7d;font-size:13px;font-weight:650;padding:8px 12px;border-radius:9px;background:#e3f2ff;overflow-wrap:anywhere}
+  body .daily-dialog .daily-map {margin:0;min-width:0;text-align:center;font-weight:700}
+  body .daily-dialog .daily-map svg {display:block;width:100%;height:auto;max-height:330px;pointer-events:none}
+  #todayModeModal .today-grid {align-items:start}
+  #todayModeModal #todayFeedback:not(:empty) {flex:1 1 100%;padding:2px 0;background:none}
+  #todayModeModal #todayAttendanceList:not(:empty) {overscroll-behavior:auto}
+  #todayModeModal :is(#todayFilters,#todayGuestEntry) {display:flex;align-items:center;gap:6px}
+  #todayModeModal :is(#todayFilters,#todayGuestEntry) button {width:auto;flex:none}
+  #todayModeModal .today-attendance-list {display:grid;gap:4px;max-height:min(42dvh,390px);overflow:auto;padding:3px;scrollbar-gutter:stable}
+  #todayModeModal .today-attendance-row {padding:6px 10px;border-color:#d6e4f0;margin:0;min-height:45px;cursor:pointer;background:#f6faff}
+  #todayModeModal .today-attendance-row .checkline {margin:0;padding:0;border:0;min-height:0;gap:7px;cursor:pointer;background:none}
+  #todayModeModal .today-person {display:flex;align-items:center;flex-wrap:wrap;gap:3px 9px}
+  #todayModeModal .today-person strong {font-size:14px}
+  #todayModeModal .today-person small,#seatingPlanCount {font-size:12px;font-weight:500;color:var(--cp-sub)}
+  #todayModeModal .today-attendance-row:has(:checked) {background:#fff3df;border-color:#e6bf80}
+  #todayModeModal .today-attendance-row:has(:checked) .checkline {color:#814204}
+  #seatingPlansModal .seating-plan-row {display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;align-items:center;background:#fff}
+  #seatingPlansModal .seating-plan-main {flex:1 1 215px;min-width:0;overflow-wrap:anywhere}
+  #seatingPlansModal .seating-plan-actions {display:flex;flex-wrap:wrap;gap:6px}
+  #seatingPlanComparison {max-height:200px;overflow:auto;overflow-wrap:anywhere}
+  #seatingPlanComparison ul {margin:6px 0;padding-left:16px}
+  #seatingPlanComparison li {padding:3px 0}
+  #seatingCandidateModal .candidate-grid {min-height:0}
+  #seatingCandidateModal .candidate-card {min-width:0;background:#fff}
+  #seatingCandidateModal .candidate-card.selected {border-color:#307bb9;box-shadow:0 0 0 2px #548ec344}
+  #seatingCandidateModal .candidate-detail {margin-top:12px}
+  #activityLayoutsV701Modal #activityLayoutsV701CurrentSection {display:grid;grid-template-columns:minmax(180px,30%) minmax(0,1fr);align-items:center}
+  #activityLayoutsV701CurrentSection .daily-map {grid-row:span 2}
+  #activityLayoutsV701CurrentSection .daily-map svg {max-height:175px}
+  #activityLayoutsV701Modal .v701-current-actions,#activityLayoutsV701Modal .v701-card-actions {display:flex;align-items:end;flex-wrap:wrap;gap:7px}
+  #activityLayoutsV701Modal .v701-current-actions label {flex:1 1 100%;width:100%}
+  #activityLayoutsV701Modal .v701-card-actions select {flex:1 1 130px}
+  #activityLayoutsV701Modal .v701-preset-grid {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+  #activityLayoutsV701Modal button.v701-preset {display:flex;flex-direction:column;text-align:left;align-items:flex-start;justify-content:center;gap:4px;min-height:82px;padding:12px;white-space:normal}
+  #activityLayoutsV701Modal button.v701-preset strong {font-size:14px}
+  #activityLayoutsV701Modal button.v701-preset span {font-size:12px;white-space:normal;line-height:1.42;color:#385776;font-weight:500}
+  #activityLayoutsV701Modal .v701-layout-card {min-width:0;overflow-wrap:anywhere}
+  #stationRotationsV702Modal .v702-modal {width:min(980px,97vw)}
+  #stationRotationsV702Modal #rotationSetup {display:block}
+  #stationRotationsV702Modal :is(.v702-modal-body,.v702-section,#stationRotationsV702Schedule) {grid-template-columns:minmax(0,1fr);min-width:0}
+  #stationRotationsV702Schedule .v702-schedule-wrap {max-width:100%;overflow:auto;max-height:45dvh}
+  #stationRotationsV702Schedule :is(th,td) {font-size:12px;min-width:100px;background:#fff}
+  #stationRotationsV702Schedule :is(td strong,td span) {font-size:12px}
+  #stationRotationsV702Schedule tr.current :is(th,td) {background:#e3f1ff}
+  #stationRotationsV702Schedule th {position:sticky;left:0;z-index:1;background:#edf5fd}
+  #stationRotationsV702Schedule thead th {top:0;left:auto;z-index:2}
+  #stationRotationsV702Schedule thead th:first-child {left:0;z-index:3}
+  #stationRotationsV702Modal .v702-plan-card.active {border-color:#518aca;box-shadow:0 0 0 1px #a5c4e6}
+  #rotationSetup summary {cursor:pointer}
+  #rotationSetupHelp,#testingModeV703Setup {font-size:14px;color:#214f7c;font-weight:600;padding:8px 0}
+  #rotationSetupFields {display:grid;gap:12px}
+  #rotationSetupFields .v702-create-grid {grid-template-columns:1.4fr 1.7fr .7fr 1fr 1fr;align-items:end}
+  #rotationSetupFields .v702-candidate-list {grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:7px}
+  #rotationSetupFields .v702-candidate {display:flex;margin:0;gap:12px;padding:9px 12px;cursor:pointer;background:#f6faff;overflow-wrap:anywhere}
+  #rotationSetupFields .v702-candidate:has(:checked) {background:#e9f4ff;border-color:#7daed8}
+  #rotationSetupFields .v702-candidate small {font-size:11px;color:#47627d}
+  #stationRotationsV702Current .v702-current-grid {display:flex;flex-wrap:wrap;align-items:end}
+  #stationRotationsV702Current .v702-current-grid label {flex:1 1 60%}
+  #stationRotationsV702Current .v702-timer-card {min-width:125px}
+  #stationRotationsV702Modal :is(.v702-team-card,.v702-station-card,.v702-plan-card) {overflow-wrap:anywhere;min-width:0}
+  #stationRotationsV702Modal .v702-team-card header {
+    display:flex;align-items:center;justify-content:space-between;position:static;min-height:0;
+    padding:5px 7px;background:#e5f1fc;color:#143d63;box-shadow:none;border:0;border-radius:7px
+  }
+  #stationRotationsV702Modal .v702-team-card header strong {font-size:13px;color:#143d63}
+  #stationRotationsV702Modal .v702-station-number {background:#1b5b99;font-size:12px}
+  #stationRotationsV702Modal :is(.v702-station-card small,.v702-plan-card span,.v702-timer-card span) {font-size:12px}
+  #testingModeV703Modal :is(.v703-metrics small,.v703-findings li) {font-size:12px}
+  #stationRotationsV702Modal .v702-team-card .v702-student-chip {font-size:12px}
+  #testingModeV703Config .v703-config-grid label:nth-child(2) {display:flex;flex-direction:column;align-items:stretch;gap:4px}
+  #testingModeV703Config .v703-config-grid {align-items:end}
+  #testingModeV703Report {display:grid;gap:12px}
+  #testingModeV703Modal .v703-apply-row {display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+  #testingModeV703Modal .v703-apply-row>div {flex:1 1 260px}
+  @media (max-width:900px) {
+    #rotationSetupFields .v702-create-grid {grid-template-columns:1fr 1fr}
+    #activityLayoutsV701Modal .v701-preset-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+    #activityLayoutsV701Modal #activityLayoutsV701CurrentSection {grid-template-columns:minmax(0,1fr)}
+    #activityLayoutsV701Modal .v701-current-actions button {flex:1 1 32%;width:auto}
+  }
+  @media (max-width:700px) {
+    body .daily-dialog .modal {max-height:calc(100dvh - 14px);border-radius:13px}
+    body .daily-dialog .panel-header {padding:10px 14px}
+    body .daily-dialog .panel-header h2 {font-size:19px}
+    body .daily-dialog .modal .panel-header>button {width:40px!important;height:40px;font-size:0!important;gap:0}
+    body .daily-dialog .modal .panel-header>button::before {content:"×";font-size:25px;line-height:1}
+    body .daily-dialog .modal .panel-header>button::after {content:none}
+    body .daily-dialog .today-summary-row>div {flex:auto}
+    body .daily-dialog .modal-body {padding:10px}
+    body .daily-dialog .modal :is(.workflow-card,.v701-section,.v702-section,.v703-section) {padding:10px}
+    body .daily-dialog .modal .daily-footer {display:flex;padding:8px;gap:6px}
+    body .daily-dialog .modal .daily-footer button {flex:1 1 100px;padding:7px;font-size:13px;min-height:44px}
+    #todayModeModal .today-attendance-list {max-height:32dvh}
+    #todayModeModal .today-attendance-row {padding:5px 7px;gap:4px}
+    #todayModeModal #todayFilters button,#todayModeModal #todayGuestEntry button {padding:6px 9px}
+    #seatingCandidateModal .candidate-grid {display:flex;overflow-x:auto;gap:8px}
+    #seatingCandidateModal .candidate-card {flex:0 0 87%}
+    #activityLayoutsV701Modal .v701-preset-grid {grid-template-columns:1fr}
+    #activityLayoutsV701Modal button.v701-preset {min-height:68px}
+    #stationRotationsV702Current .v702-current-grid button,#stationRotationsV702Current .v702-timer-card {flex:1 1 42%;width:auto}
+    #rotationSetupFields .v702-create-grid {grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+    #rotationSetupFields .v702-create-grid label {min-width:0}
+    #rotationSetupFields .v702-create-grid label:nth-child(-n+2) {grid-column:1/-1}
+    #rotationSetupFields .v702-candidate-list {grid-template-columns:repeat(2,minmax(0,1fr))}
+    #rotationSetupFields .v702-candidate {padding:7px;gap:7px}
+  }
+}
 </style>
 </head>
 <body class="left-collapsed cp-boot">
@@ -6599,29 +6756,53 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
     <button type="button" data-save-menu-action="safe-share">Safe Sharing Presets...</button>
   </div>
 
-  <div id="todayModeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="todayModeTitle">
+  <div id="todayModeModal" class="modal-backdrop daily-dialog" role="dialog" aria-modal="true" aria-labelledby="todayModeTitle">
     <div class="modal modern-modal today-mode-modal">
-      <div class="panel-header"><h2 id="todayModeTitle">Today&apos;s Classroom</h2><button id="closeTodayModeBtn" class="tiny secondary" type="button">Close</button></div>
+      <div class="panel-header"><div><span class="daily-kicker" id="todayDate"></span><h2 id="todayModeTitle">Attendance</h2></div><button id="closeTodayModeBtn" class="tiny secondary" type="button">Close</button></div>
       <div class="modal-body">
-        <div class="today-summary-row"><div><strong id="todayModeStatus">Today mode is off</strong><p class="muted">Temporary attendance, guests, seating, and notes stay separate from the master chart until you deliberately keep them.</p></div><label class="checkline"><input id="todayModeActiveToggle" type="checkbox" /> <span>Use Today mode</span></label></div>
-        <div class="settings-grid two-col today-grid">
-          <section class="workflow-card"><h3>Attendance</h3><div id="todayAttendanceList" class="today-attendance-list"></div></section>
-          <section class="workflow-card"><h3>Guests and temporary notes</h3><div class="row"><div class="field"><label for="todayGuestNameInput">Guest name</label><input id="todayGuestNameInput" maxlength="100" placeholder="Guest or visiting student" /></div><button id="addTodayGuestBtn" class="secondary" type="button">Add guest</button></div><div id="todayGuestList" class="list compact-list"></div><div class="field"><label for="todayNoteInput">Today-only note</label><textarea id="todayNoteInput" rows="5" maxlength="1000" placeholder="Substitute note, testing arrangement, temporary change..."></textarea></div></section>
+        <div class="today-summary-row">
+          <div><strong id="todayModeStatus" aria-live="polite"></strong><p class="muted">Check absent students. End the day to restore usual seats and clear guests and notes.</p></div>
+          <label class="checkline"><input id="todayModeActiveToggle" type="checkbox" /> <span>Use Today mode</span></label>
         </div>
-        <div class="button-row today-actions"><button id="saveTodayModeBtn" type="button">Save Today</button><button id="generateTodayBtn" class="secondary" type="button">Generate for present students</button><button id="printTodayBtn" class="secondary" type="button">Print today&apos;s chart</button><button id="restoreMasterFromTodayBtn" class="secondary" type="button">Restore master seating</button><button id="clearTodayModeBtn" class="danger" type="button">End Today mode</button></div>
+        <p class="daily-feedback" id="todayEarlier"></p>
+        <div class="settings-grid two-col today-grid">
+          <section class="workflow-card"><h3>Class roster</h3>
+            <div id="todayFilters"><input type="search" id="todaySearch" placeholder="Find by name or grade" aria-label="Find by name or grade" />
+              <button id="todayAllPresent" class="secondary tiny" type="button">All present</button>
+            </div>
+            <button type="button" id="todayAddStudents">Add students</button>
+            <p id="todayNoMatch" hidden>No matches. Try another name or grade.</p>
+            <div id="todayAttendanceList" class="today-attendance-list"></div>
+          </section>
+          <section class="workflow-card"><h3>Guests and notes</h3>
+            <div id="todayGuestEntry"><input id="todayGuestNameInput" maxlength="100" aria-label="Guest name" placeholder="Guest name" /><button id="addTodayGuestBtn" class="secondary" type="button">Add guest</button></div>
+            <div id="todayGuestList" class="list compact-list"></div>
+            <div class="field"><label for="todayNoteInput">Notes for today</label><textarea id="todayNoteInput" rows="3" maxlength="1000" placeholder="Temporary moves or reminders"></textarea></div>
+            <p class="muted">Editing guests, generating seats or printing also saves attendance.</p>
+            <div class="button-row"><button id="restoreMasterFromTodayBtn" class="secondary" type="button">Restore usual seats</button><button id="clearTodayModeBtn" class="danger" type="button">End day</button></div>
+          </section>
+        </div>
+        <div id="todayGenerateHint" class="muted"></div>
+      </div>
+      <div class="button-row today-actions daily-footer">
+        <div id="todayFeedback" class="daily-feedback" role="status"></div>
+        <button id="saveTodayModeBtn" type="button">Save attendance</button>
+        <button id="generateTodayBtn" class="secondary" type="button">Seat present students</button>
+        <button id="printTodayBtn" class="secondary" type="button">Print today’s chart</button>
       </div>
     </div>
   </div>
 
-  <div id="seatingPlansModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="seatingPlansTitle">
+
+  <div id="seatingPlansModal" class="modal-backdrop daily-dialog" role="dialog" aria-modal="true" aria-labelledby="seatingPlansTitle">
     <div class="modal modern-modal seating-plans-modal">
-      <div class="panel-header"><h2 id="seatingPlansTitle">Named Seating Plans</h2><button id="closeSeatingPlansBtn" class="tiny secondary" type="button">Close</button></div>
+      <div class="panel-header"><div><span class="daily-kicker">Daily tasks</span><h2 id="seatingPlansTitle">Seating plans</h2></div><button id="closeSeatingPlansBtn" class="tiny secondary" type="button">Close</button></div>
       <div class="modal-body">
         <div class="settings-grid two-col">
-          <section class="workflow-card"><h3>Save current chart</h3><div class="field"><label for="seatingPlanNameInput">Plan name</label><input id="seatingPlanNameInput" maxlength="80" placeholder="Quarter 1, Testing arrangement..." /></div><div class="field"><label for="seatingPlanReasonInput">Reason</label><input id="seatingPlanReasonInput" maxlength="160" /></div><div class="field"><label for="seatingPlanNotesInput">Notes</label><textarea id="seatingPlanNotesInput" rows="4" maxlength="1200"></textarea></div><button id="saveSeatingPlanBtn" type="button">Save named plan</button></section>
-          <section class="workflow-card"><h3>Compare plans</h3><div class="field"><label for="comparePlanASelect">Plan A</label><select id="comparePlanASelect"></select></div><div class="field"><label for="comparePlanBSelect">Plan B</label><select id="comparePlanBSelect"></select></div><button id="compareSeatingPlansBtn" class="secondary" type="button">Compare</button><div id="seatingPlanComparison" class="plan-comparison muted">Choose two plans to compare assignments and room changes.</div></section>
+          <section class="workflow-card"><h3>Save current chart</h3><div class="field"><label for="seatingPlanNameInput">Plan name</label><input id="seatingPlanNameInput" maxlength="80" placeholder="Quarter 1, Testing arrangement..." /></div><div class="field"><label for="seatingPlanReasonInput">Reason (optional)</label><input id="seatingPlanReasonInput" maxlength="160" /></div><div class="field"><label for="seatingPlanNotesInput">Notes (optional)</label><textarea id="seatingPlanNotesInput" rows="2" maxlength="1200"></textarea></div><button id="saveSeatingPlanBtn" type="button">Save plan</button><div role="status" class="daily-feedback" id="seatingPlanFeedback"></div></section>
+          <section class="workflow-card"><h3>Compare plans</h3><div class="field"><label for="comparePlanASelect">Plan A</label><select id="comparePlanASelect"></select></div><div class="field"><label for="comparePlanBSelect">Plan B</label><select id="comparePlanBSelect"></select></div><button id="compareSeatingPlansBtn" class="secondary" type="button">Compare</button><div id="seatingPlanComparison" aria-live="polite" class="plan-comparison muted">Choose two plans to compare assignments and room changes.</div></section>
         </div>
-        <h3>Saved plans</h3><div id="seatingPlansList" class="settings-list seating-plans-list"></div>
+        <h3>Saved plans <small id="seatingPlanCount"></small></h3><p class="muted">Restore seats only to keep the current room. Restore room and seats to bring back the saved layout too.</p><div id="seatingPlansList" class="settings-list seating-plans-list"></div>
       </div>
     </div>
   </div>
@@ -6853,7 +7034,7 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
                       </label>
                       <div class="encryption-key-row" style="margin-top:8px;">
                         <label for="settingsEncryptionKey">New / updated encryption password</label>
-                        <input id="settingsEncryptionKey" type="password" autocomplete="off" placeholder="Session key is hidden after entry" />
+                        <input id="settingsEncryptionKey" type="password" autocomplete="new-password" placeholder="At least 8 characters" />
                       </div>
                       <div id="settingsPasswordStrength" class="password-strength-meter" aria-live="polite"></div>
                       <div class="button-row" style="margin-top:8px;"><button id="settingsApplyEncryptionKeyBtn" class="secondary" type="button">Update Session Encryption Password</button></div>
@@ -6960,7 +7141,7 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
                     </section>
             <section class="section settings-section">
                       <h3>Lock / Presentation PINs</h3>
-                      <div class="hint">PINs are stored as salted PBKDF2-SHA-256 hashes, not plain text. Chart data encryption still uses the encryption key when set, otherwise the lock PIN/password is used as a fallback.</div>
+                      <div class="hint">Use a PIN with 6 or more digits or a password with 8 or more characters. PINs are stored as salted PBKDF2-SHA-256 hashes, not plain text. Chart data encryption still uses the encryption key when set, otherwise the lock PIN/password is used as a fallback.</div>
                       <div class="settings-grid two-col">
                         <div class="security-card">
                           <h4>Lock / Unlock PIN</h4>
@@ -7348,7 +7529,7 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
             <span class="welcome-required-badge">Required</span>
           </div>
           <div class="settings-grid two-col welcome-password-grid">
-            <div class="field password-reveal-field"><label for="welcomeEncryptionKeyInput">Password</label><input id="welcomeEncryptionKeyInput" type="password" autocomplete="new-password" placeholder="Use 4+ words or 16+ characters" /><button id="welcomeTogglePasswordBtn" class="ghost tiny password-reveal-btn" type="button" aria-pressed="false" aria-label="Show encryption password" title="Show or hide this password">Show</button></div>
+            <div class="field password-reveal-field"><label for="welcomeEncryptionKeyInput">Password</label><input id="welcomeEncryptionKeyInput" type="password" autocomplete="new-password" placeholder="At least 8 characters" /><button id="welcomeTogglePasswordBtn" class="ghost tiny password-reveal-btn" type="button" aria-pressed="false" aria-label="Show encryption password" title="Show or hide this password">Show</button></div>
             <div class="field password-reveal-field"><label for="welcomeEncryptionKeyConfirmInput">Confirm password</label><input id="welcomeEncryptionKeyConfirmInput" type="password" autocomplete="new-password" placeholder="Enter it again" /><button id="welcomeTogglePasswordConfirmBtn" class="ghost tiny password-reveal-btn" type="button" aria-pressed="false" aria-label="Show confirm password" title="Show or hide this password">Show</button></div>
           </div>
           <div id="welcomePasswordStrength" class="password-strength-meter welcome-password-strength" aria-live="polite"></div>
@@ -7499,7 +7680,7 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
         <button id="pageLockSetupCancelTopBtn" class="tiny secondary" type="button">Close</button>
       </div>
       <div class="modal-body">
-        <div class="hint" style="margin-bottom:10px;">Create the PIN/password that will be required to unlock this page. It will be stored only as a salted cryptographic hash, not as plain text.</div>
+        <div class="hint" style="margin-bottom:10px;">To unlock this page, create a PIN with 6 or more digits or a password with 8 or more characters. It will be stored only as a salted cryptographic hash, not as plain text.</div>
         <div class="field">
           <label for="pageLockSetupInput">PIN/password</label>
           <input id="pageLockSetupInput" type="password" minlength="6" maxlength="256" autocomplete="new-password" />
@@ -7564,7 +7745,7 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
         <button id="visibilitySetupCancelTopBtn" class="tiny secondary" type="button">Close</button>
       </div>
       <div class="modal-body">
-        <div class="hint" style="margin-bottom:10px;">No Presentation Mode PIN, Lock PIN, or encryption key is currently available. Create a Presentation Mode PIN/password. It is stored only as a salted cryptographic hash.</div>
+        <div class="hint" style="margin-bottom:10px;">Use a PIN with 6 or more digits or a password with 8 or more characters. Create a Presentation Mode PIN/password. It is stored only as a salted cryptographic hash.</div>
         <div class="field"><label for="visibilitySetupInput">Presentation Mode PIN/password</label><input id="visibilitySetupInput" type="password" minlength="6" maxlength="256" autocomplete="new-password" /></div>
         <div class="field"><label for="visibilitySetupConfirmInput">Confirm Presentation Mode PIN/password</label><input id="visibilitySetupConfirmInput" type="password" minlength="6" maxlength="256" autocomplete="new-password" /></div>
         <div id="visibilitySetupError" class="warning" style="display:none; margin-top:8px;"></div>
@@ -7599,9 +7780,9 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
 
   <div id="keyboardCarryBanner" class="keyboard-carry-banner no-print" role="status" aria-live="polite"><span id="keyboardCarryText">Keyboard placement active.</span><button id="cancelKeyboardCarryBtn" class="tiny secondary" type="button">Cancel</button></div>
 
-  <div id="seatingCandidateModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="seatingCandidateTitle">
-    <div class="modal modern-modal"><div class="panel-header"><h2 id="seatingCandidateTitle">Compare Seating Options</h2><button id="closeSeatingCandidateBtn" class="tiny secondary" type="button">Close</button></div>
-      <div class="modal-body candidate-modal-body"><div id="seatingCandidateIntro" class="hint">Generating options without changing the current chart.</div><div id="seatingProgressWrap" style="margin:10px 0;"><div class="progress-track"><div id="seatingProgressFill" class="progress-fill"></div></div><div id="seatingProgressText" class="muted" style="margin-top:5px;">Preparing generator…</div></div><div id="seatingCandidateGrid" class="candidate-grid"></div><div id="seatingCandidateDetail" class="candidate-detail" aria-live="polite"></div><div class="button-row candidate-actions" style="margin-top:12px;"><button id="acceptSeatingCandidateBtn" type="button" disabled>Use This Seating Option</button><button id="generateMoreCandidatesBtn" class="secondary" type="button">Generate Different Options</button><button id="cancelSeatingWorkerBtn" class="secondary" type="button">Cancel Generation</button></div></div>
+  <div id="seatingCandidateModal" class="modal-backdrop daily-dialog" role="dialog" aria-modal="true" aria-labelledby="seatingCandidateTitle">
+    <div class="modal modern-modal"><div class="panel-header"><div><span class="daily-kicker">Daily tasks</span><h2 id="seatingCandidateTitle">Generate seating</h2></div><button id="closeSeatingCandidateBtn" class="tiny secondary" type="button">Close</button></div>
+      <div class="modal-body candidate-modal-body"><div id="seatingCandidateIntro" class="hint">Generating options without changing the current chart.</div><div id="seatingProgressWrap" style="margin:10px 0;"><div class="progress-track"><div id="seatingProgressFill" class="progress-fill"></div></div><div id="seatingProgressText" class="muted" style="margin-top:5px;">Preparing generator…</div></div><div id="seatingCandidateGrid" class="candidate-grid"></div><div id="seatingCandidateDetail" class="candidate-detail" aria-live="polite"></div></div><div class="button-row candidate-actions daily-footer"><button id="acceptSeatingCandidateBtn" type="button" disabled>Use this option</button><button id="generateMoreCandidatesBtn" class="secondary" type="button">More options</button><button id="cancelSeatingWorkerBtn" class="secondary" type="button">Stop generating</button></div>
     </div>
   </div>
 
@@ -7693,7 +7874,9 @@ const PBKDF2_MIN_ITERATIONS = 150000;
 const PBKDF2_MAX_ITERATIONS = 2000000;
 const NETWORK_TIMEOUT_MS = 60000;
 const MAX_API_PAGES = 200;
-const MIN_LOCAL_CREDENTIAL_LENGTH = 6;
+const MIN_PASSWORD_LENGTH = 8;
+const PASSWORD_GUIDANCE = `Use at least ${MIN_PASSWORD_LENGTH} characters. A longer password is recommended.`;
+const MIN_LOCAL_CREDENTIAL_LENGTH = 6; // Numeric lock and presentation PINs only.
 const MAX_LOCAL_CREDENTIAL_LENGTH = 256;
 const GOOGLE_ANALYTICS_MEASUREMENT_ID = 'G-NMRMNM7ZCD';
 const GOOGLE_ANALYTICS_DISABLED_STORAGE_KEY = 'classroom-seating-planner-google-analytics-disabled-v6';
@@ -10117,7 +10300,11 @@ function getHashedCredential(storageKey) {
 
 function newLocalCredentialValidationMessage(secret, label = 'PIN/password') {
   const value = String(secret || '');
-  if (value.length < MIN_LOCAL_CREDENTIAL_LENGTH) return `Use at least ${MIN_LOCAL_CREDENTIAL_LENGTH} characters for the ${label}.`;
+  if (/^\d+$/.test(value)) {
+    if (value.length < MIN_LOCAL_CREDENTIAL_LENGTH) return `Use at least ${MIN_LOCAL_CREDENTIAL_LENGTH} digits for a PIN.`;
+  } else if (Array.from(value).length < MIN_PASSWORD_LENGTH) {
+    return PASSWORD_GUIDANCE;
+  }
   if (value.length > MAX_LOCAL_CREDENTIAL_LENGTH) return `Use no more than ${MAX_LOCAL_CREDENTIAL_LENGTH} characters for the ${label}.`;
   return '';
 }
@@ -13701,11 +13888,15 @@ function normalizeChartMeta(value) {
   };
 }
 
+function classroomDay(date = new Date()) {
+  return [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-');
+}
+
 function normalizeTodaySession(value) {
   const source = value && typeof value === 'object' ? value : {};
   return {
     active: Boolean(source.active),
-    date: String(source.date || new Date().toISOString().slice(0, 10)).slice(0, 10),
+    date: String(source.date || classroomDay()).slice(0, 10),
     absentStudentIds: Array.isArray(source.absentStudentIds) ? Array.from(new Set(source.absentStudentIds.map(String))) : [],
     guestStudentIds: Array.isArray(source.guestStudentIds) ? Array.from(new Set(source.guestStudentIds.map(String))) : [],
     note: String(source.note || '').slice(0, 1000),
@@ -13786,7 +13977,8 @@ function todaySessionActive() {
 }
 
 function seatingStudents() {
-  const absent = todaySessionActive() ? new Set((state.todaySession?.absentStudentIds || []).map(String)) : new Set();
+  const excluded = todaySessionActive() ? state.todaySession?.absentStudentIds : state.todaySession?.guestStudentIds;
+  const absent = new Set((excluded || []).map(String));
   return (state.students || []).filter(student => !student.archived && !absent.has(String(student.id)));
 }
 
@@ -17307,7 +17499,7 @@ async function decryptTextEnvelopeAndTrustKey(parsed, keyOverride = '') {
 }
 
 function currentSessionEncryptionKey() {
-  return String(uiState.encryptionKey || '').trim();
+  return String(uiState.encryptionKey || '');
 }
 
 function savePayloadWillEncrypt() {
@@ -17349,7 +17541,7 @@ function wrappedKeyStorageForMode(mode) {
 }
 
 async function wrapSessionEncryptionKeyValue(keyValue, protectorSecret, mode, source = 'pin') {
-  const keyText = String(keyValue || '').trim();
+  const keyText = String(keyValue || '');
   const protector = String(protectorSecret || '');
   if (!keyText || !protector) return '';
   return encryptTextWithSecret(keyText, protector, `wrapped-encryption-key-${mode}`, {
@@ -17393,37 +17585,28 @@ function clearWrappedSessionEncryptionKeys() {
 
 function passwordStrengthDetails(password) {
   const text = String(password || '');
-  const words = text.trim().split(/\s+/).filter(Boolean);
-  let score = 0;
-  if (text.length >= 10) score += 1;
-  if (text.length >= 14 || words.length >= 3) score += 1;
-  if (/[a-z]/.test(text) && /[A-Z]/.test(text)) score += 1;
-  if (/\d/.test(text)) score += 1;
-  if (/[^A-Za-z0-9\s]/.test(text)) score += 1;
-  if (words.length >= 4 && text.length >= 18) score += 2;
-  score = Math.max(0, Math.min(score, 5));
-  const labels = ['Too weak','Weak','Fair','Good','Strong','Excellent'];
-  const colors = ['#ef4444','#f97316','#eab308','#84cc16','#22c55e','#047857'];
-  const tips = [];
-  if (text.length < 12) tips.push('Use at least 12 characters; 16+ is better.');
-  if (words.length < 4) tips.push('A passphrase with 4+ unrelated words is easier to remember and harder to guess.');
-  if (!(/[a-z]/.test(text) && /[A-Z]/.test(text)) && words.length < 4) tips.push('Mix upper/lowercase or use a longer passphrase.');
-  if (!/\d/.test(text) && words.length < 4) tips.push('Add numbers or make the phrase longer.');
-  if (!/[^A-Za-z0-9\s]/.test(text) && words.length < 4) tips.push('Add punctuation or make the phrase longer.');
-  if (!tips.length) tips.push('Good passphrase pattern. Keep it somewhere recoverable according to your workflow.');
-  return { score, label: labels[score], color: colors[score], width: `${Math.max(8, (score + 1) * 16)}%`, acceptable: score >= 2 && (text.length >= 10 || words.length >= 3), tips };
+  // Count Unicode characters for new passwords. Never normalize the encryption key.
+  const length = Array.from(text).length;
+  const missing = MIN_PASSWORD_LENGTH - length;
+  const acceptable = missing <= 0;
+  const label = acceptable ? `${length} characters · Minimum met`
+    : `Add ${missing} more character${missing === 1 ? '' : 's'} to reach ${MIN_PASSWORD_LENGTH}.`;
+  // Length beyond the minimum is advice, never an extra acceptance test.
+  const tips = [length >= 16 ? 'Keep this password somewhere safe.' : 'A longer password or a memorable passphrase is recommended.'];
+  return { acceptable, label, color: acceptable ? '#167154' : '#996006', width: `${Math.min(100, length / MIN_PASSWORD_LENGTH * 100)}%`, tips };
 }
 
 function renderPasswordStrengthHtml(password) {
   const details = passwordStrengthDetails(password);
-  return `<div class="password-strength-label">Strength: ${escapeHtml(details.label)}</div><div class="password-strength-bar" style="--strength-width:${escapeHtml(details.width)};--strength-color:${escapeHtml(details.color)}"><span class="password-strength-fill"></span></div><ul class="password-strength-tips">${details.tips.map(tip => `<li>${escapeHtml(tip)}</li>`).join('')}</ul>`;
+  return `<div class="password-strength-label">${escapeHtml(details.label)}</div><div class="password-strength-bar" style="--strength-width:${details.width};--strength-color:${details.color}"><span class="password-strength-fill"></span></div><div>${escapeHtml(details.tips[0])}</div>`;
 }
 
 function updatePasswordStrengthDisplay(inputId, targetId) {
   const target = el(targetId);
   if (!target) return;
   const value = String(el(inputId)?.value || '');
-  target.innerHTML = value ? renderPasswordStrengthHtml(value) : '<div class="password-strength-label">Strength: Not entered</div><div>Use a memorable passphrase, ideally 4+ unrelated words or 16+ mixed characters. No recovery exists for encrypted saves.</div>';
+  if (value) target.innerHTML = renderPasswordStrengthHtml(value);
+  else target.textContent = PASSWORD_GUIDANCE;
 }
 
 function shouldShowWelcomeSecuritySetup() {
@@ -17499,7 +17682,7 @@ async function completeWelcomeSecuritySetupCore() {
   }
   const strength = passwordStrengthDetails(password);
   if (!strength.acceptable) {
-    showWelcomeSecurityError('Use a stronger encryption password. A 4-word passphrase or 16+ mixed characters is recommended.');
+    showWelcomeSecurityError(PASSWORD_GUIDANCE);
     updatePasswordStrengthDisplay('welcomeEncryptionKeyInput', 'welcomePasswordStrength');
     input?.focus();
     return;
@@ -24830,8 +25013,8 @@ const WorkflowExpansion = (() => {
     return [
       { key:'encryption', title:'Encryption password', done:activeKey, warn:!activeKey, text: activeKey ? 'Active session encryption key is present.' : 'Create or enter the encryption password before continuing.', staticOnly:true },
       { key:'settings', title:'Settings access requirement', done:requestedAccess !== 'none', warn:requestedAccess === 'none', text: requestedAccess === 'none' ? 'Settings will open without a prompt. Save only if this is intentional.' : `Settings will require: ${accessLabels[requestedAccess] || accessLabels.auto}.`, body:'settings' },
-      { key:'lock', title:'Lock PIN/password', done:lockState.done, warn:!lockState.done, text: lockState.valid ? 'Ready to save a valid Lock PIN/password.' : (getLockCredential() ? 'Lock PIN/password is already set.' : `Enter matching Lock PIN/password values with at least ${MIN_LOCAL_CREDENTIAL_LENGTH} characters.`), body:'lock' },
-      { key:'eye', title:'Presentation Mode PIN/password', done:eyeState.done, warn:!eyeState.done, text: eyeState.valid ? 'Ready to save a valid Presentation Mode PIN/password.' : (getVisibilityCredential() ? 'Presentation Mode PIN/password is already set.' : `Enter matching Presentation Mode PIN/password values with at least ${MIN_LOCAL_CREDENTIAL_LENGTH} characters.`), body:'eye' },
+      { key:'lock', title:'Lock PIN/password', done:lockState.done, warn:!lockState.done, text: lockState.valid ? 'Ready to save a valid Lock PIN/password.' : (getLockCredential() ? 'Lock PIN/password is already set.' : `Enter matching Lock PIN/password values. Use 6 or more digits for a PIN or at least 8 characters for a password.`), body:'lock' },
+      { key:'eye', title:'Presentation Mode PIN/password', done:eyeState.done, warn:!eyeState.done, text: eyeState.valid ? 'Ready to save a valid Presentation Mode PIN/password.' : (getVisibilityCredential() ? 'Presentation Mode PIN/password is already set.' : `Enter matching Presentation Mode PIN/password values. Use 6 or more digits for a PIN or at least 8 characters for a password.`), body:'eye' },
       { key:'autolock', title:'Auto-lock rules', done:autoLock, warn:!autoLock, text: autoLock ? 'At least one auto-lock trigger is configured.' : 'No auto-lock triggers are enabled yet.', body:'autolock' },
       { key:'storage', title:'Storage encryption', done:storageEncrypted, warn:!storageEncrypted, text: storageEncrypted ? 'Local browser save and snapshot index are encrypted or empty.' : 'Save once after setup to encrypt current browser storage.', staticOnly:true }
     ];
@@ -25340,7 +25523,7 @@ const WorkflowExpansion = (() => {
     if (!newKey) { setLiveStatusMessage('Enter a new encryption password before updating the session key.'); input?.focus(); return; }
     const strength = passwordStrengthDetails(newKey);
     updatePasswordStrengthDisplay('settingsEncryptionKey', 'settingsPasswordStrength');
-    if (!strength.acceptable) { setLiveStatusMessage('Use a stronger encryption password before updating. A 4-word passphrase or 16+ mixed characters is recommended.'); input?.focus(); return; }
+    if (!strength.acceptable) { setLiveStatusMessage(PASSWORD_GUIDANCE); input?.focus(); return; }
     const oldKey = currentSessionEncryptionKey();
     const reencryptSnapshots = !!el('settingsReencryptAllSnapshots')?.checked;
     showInAppConfirm('Update the active encryption password? The current browser save and snapshot index will be re-encrypted with the new password. Older downloaded saves/backups still require the old password used when they were created.', async () => {
@@ -26919,6 +27102,7 @@ const ModernizationSuite = (() => {
   }
 
   function stopSeatingWorker(message = '') {
+    if (el('cancelSeatingWorkerBtn')) el('cancelSeatingWorkerBtn').hidden = true;
     if (uiState.seatingWorker) uiState.seatingWorker.terminate();
     uiState.seatingWorker = null;
     if (uiState.seatingWorkerUrl) {
@@ -26928,6 +27112,7 @@ const ModernizationSuite = (() => {
     const moreButton = el('generateMoreCandidatesBtn');
     if (moreButton) { moreButton.disabled = false; moreButton.removeAttribute('aria-busy'); }
     if (message) {
+      if (!uiState.seatingCandidates.length) el('seatingCandidateGrid').innerHTML = '';
       const text = el('seatingProgressText');
       if (text) text.textContent = message;
     }
@@ -27032,6 +27217,8 @@ const ModernizationSuite = (() => {
     const grid = el('seatingCandidateGrid');
     if (!grid) return;
     if (!uiState.seatingCandidates.length) {
+      el('acceptSeatingCandidateBtn').disabled = true;
+      el('acceptSeatingCandidateBtn').textContent = 'Use this option';
       grid.innerHTML = '<div class="hint">Seating options are being evaluated. Your current chart remains unchanged.</div>';
       renderCandidateDetail();
       return;
@@ -27049,15 +27236,17 @@ const ModernizationSuite = (() => {
               <div class="candidate-card-head"><div><span class="candidate-option-kicker">Option ${index + 1}</span><h3>${escapeHtml(badges[0] || 'Alternative layout')}</h3></div><div class="candidate-fit compact"><strong>${metrics.fit}</strong><span>Fit</span></div></div>
               <div class="candidate-badges">${badges.map(badge => `<span>${escapeHtml(badge)}</span>`).join('')}</div>
               <div class="candidate-metrics">
-                <div class="candidate-metric"><strong>${metrics.groupRules.total ? `${metrics.groupRules.met}/${metrics.groupRules.total}` : 'None'}</strong><span>Group rules</span></div>
-                <div class="candidate-metric"><strong>${metrics.requirements.total ? `${metrics.requirements.met}/${metrics.requirements.total}` : 'None'}</strong><span>Needs met</span></div>
-                <div class="candidate-metric"><strong>${metrics.moved}</strong><span>Students changed</span></div>
+                <div class="candidate-metric"><strong>${metrics.groupRules.total ? `${metrics.groupRules.met}/${metrics.groupRules.total}` : '—'}</strong><span>Group rules</span></div>
+                <div class="candidate-metric"><strong>${metrics.requirements.total ? `${metrics.requirements.met}/${metrics.requirements.total}` : '—'}</strong><span>Needs met</span></div>
+                <div class="candidate-metric"><strong>${metrics.moved}</strong><span>Students moved</span></div>
               </div>
               <p class="candidate-issue-summary ${metrics.hard ? 'bad' : ''}">${escapeHtml(issueText)}${difference ? ` · ${difference} placements differ from Option 1` : ''}</p>
-              <button type="button" class="${selectedCandidateIndex === index ? '' : 'secondary'}" data-select-candidate="${index}">${selectedCandidateIndex === index ? 'Comparing this option' : 'Compare this option'}</button>
+              <button type="button" class="${selectedCandidateIndex === index ? '' : 'secondary'}" data-select-candidate="${index}">${selectedCandidateIndex === index ? 'Selected' : 'Preview this option'}</button>
             </article>`;
     }).join('');
-    el('acceptSeatingCandidateBtn').disabled = selectedCandidateIndex < 0;
+    const useButton = el('acceptSeatingCandidateBtn');
+    useButton.disabled = selectedCandidateIndex < 0;
+    useButton.textContent = selectedCandidateIndex < 0 ? 'Use this option' : `Use option ${selectedCandidateIndex+1}`;
     renderCandidateDetail();
   }
 
@@ -27076,7 +27265,7 @@ const ModernizationSuite = (() => {
     }
     const seats = buildGeneratorSeats();
     uiState.seatingGeneratorSeats = deepClone(seats);
-    if (!state.students.length || !seats.length) { setLiveStatusMessage('Add students and usable seats first.'); return false; }
+    if (!seatingStudents().length || !seats.length) { setLiveStatusMessage('Add students and usable seats first.'); return false; }
 
     const previousCandidates = anotherBatch ? deepClone(uiState.seatingCandidates || []) : [];
     const currentSignatures = anotherBatch
@@ -27106,7 +27295,9 @@ const ModernizationSuite = (() => {
     uiState.pageSettings.generatorCandidateCount = clampNumber(el('generatorCandidateCount')?.value || pageSettings().generatorCandidateCount,1,5);
     uiState.pageSettings.generatorAttempts = clampNumber(el('generatorAttemptsInput')?.value || pageSettings().generatorAttempts,20,1200);
     schedulePageSettingsPersistence('generator-settings');
-    el('seatingCandidateModal')?.classList.add('show');
+    el('cancelSeatingWorkerBtn').hidden = false;
+    el('seatingCandidateModal').classList.add('show');
+    el('seatingCandidateModal').querySelector('.modal-body').scrollTop = 0;
     DialogManager.synchronize();
     if (el('seatingCandidateTitle')) el('seatingCandidateTitle').textContent = mode === 'randomize' ? 'Randomized Seating Options' : 'Generated Seating Options';
     if (el('seatingCandidateIntro')) el('seatingCandidateIntro').textContent = anotherBatch
@@ -27209,6 +27400,7 @@ const ModernizationSuite = (() => {
     if (state.layoutMode === 'freeform') syncGridAssignmentsToFreeformByPosition();
     renderAll();
     el('seatingCandidateModal')?.classList.remove('show');
+    if (document.body.classList.contains('cp-live')) window.Classroom.dailyAction('nav-chart',`Option ${selectedCandidateIndex+1} applied. Use Undo to go back.`);
     setLiveStatusMessage(`Applied Option ${selectedCandidateIndex + 1}: ${candidate.metrics.fit}/100 fit, ${candidate.metrics.groupRules.met}/${candidate.metrics.groupRules.total || 0} group rules met, and ${candidate.metrics.requirements.met}/${candidate.metrics.requirements.total || 0} individual needs met.`);
   }
 
@@ -31222,7 +31414,7 @@ const UserWorkflowV44 = (() => {
                       <div class="field"><label for="v44OnboardingLockPin">PIN or password</label><input id="v44OnboardingLockPin" type="password" autocomplete="new-password" minlength="${MIN_LOCAL_CREDENTIAL_LENGTH}" maxlength="${MAX_LOCAL_CREDENTIAL_LENGTH}" /></div>
                       <div class="field"><label for="v44OnboardingLockPinConfirm">Confirm PIN or password</label><input id="v44OnboardingLockPinConfirm" type="password" autocomplete="new-password" minlength="${MIN_LOCAL_CREDENTIAL_LENGTH}" maxlength="${MAX_LOCAL_CREDENTIAL_LENGTH}" /></div>
                     </div>
-                    <div class="muted">Use at least ${MIN_LOCAL_CREDENTIAL_LENGTH} characters. This PIN can unlock the page and can be selected as the Settings credential.</div>
+                    <div class="muted">Use a PIN with 6 or more digits or a password with 8 or more characters. This PIN can unlock the page and can be selected as the Settings credential.</div>
                   </details>
                 </div>
                 <div class="v44-security-choice-actions"><span class="muted">Protection choices save automatically.</span></div>
@@ -31674,7 +31866,7 @@ const StartupRecoveryV45 = (() => {
     if (n.required) n.required.textContent = recovery ? 'Existing password' : 'Required';
     if (n.input) {
       n.input.autocomplete = recovery ? 'current-password' : 'new-password';
-      n.input.placeholder = recovery ? 'Password used for this browser save' : 'Use 4+ words or 16+ characters';
+      n.input.placeholder = recovery ? 'Password used for this browser save' : 'At least 8 characters';
     }
     if (n.confirmField) n.confirmField.hidden = recovery;
     if (n.strength) n.strength.hidden = recovery;
@@ -32613,132 +32805,251 @@ const ClassroomWorkflowV53 = (() => {
     });
   }
 
-  function ensureTodayMasterSnapshot() {
-    const today = activeToday();
-    if (!today.masterAssignments) today.masterAssignments = snapshotAssignments();
-    if (!today.startedAt) today.startedAt = new Date().toISOString();
-    return today;
+  function attendanceSummary(message = '') {
+    const modal = el('todayModeModal');
+    const checked = el('todayModeActiveToggle').checked;
+    const roster = [...modal.querySelectorAll('[data-today-absent-id]')];
+    const absent = roster.filter(box => box.checked).length;
+    const guests = state.todaySession.guestStudentIds.length;
+    const present = roster.length - absent + guests;
+    const saved = state.todaySession;
+    el('saveTodayModeBtn').textContent = saved.active && !checked ? 'Pause attendance' : 'Save attendance';
+    const priorDay = saved.active && saved.date !== classroomDay();
+    el('todayModeStatus').textContent = checked
+      ? `${present} present · ${absent} absent · ${guests} guest${guests === 1 ? '' : 's'}`
+      : `${roster.length} on roster · Attendance off`;
+    el('todayDate').textContent = new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+    el('todayEarlier').textContent = priorDay
+      ? `Attendance from ${saved.date} is still active. End that day to start fresh, or save these marks for today.` : '';
+    el('todayFeedback').textContent = message;
+    el('restoreMasterFromTodayBtn').disabled = !saved.active || !saved.masterAssignments;
+    el('clearTodayModeBtn').disabled = !(saved.active || saved.guestStudentIds.length || saved.absentStudentIds.length || saved.note);
+    el('todayAllPresent').disabled = !absent;
+    el('generateTodayBtn').disabled = present === 0;
+    el('todayAddStudents').hidden = roster.length > 0;
+    el('todayFilters').hidden = roster.length === 0;
+    el('todayGenerateHint').textContent = !present ? 'Mark someone present or add a guest to generate seating.' : '';
   }
 
-  function renderTodayModal() {
+  function filterAttendance() {
+    const query = el('todaySearch').value.trim().toLowerCase();
+    const grade = query.match(/^(?:grade\s+(.+)|(\d+))$/);
+    let matches = 0;
+    const rows = el('todayAttendanceList').querySelectorAll('.today-attendance-row');
+    for (const row of rows) {
+      row.hidden = grade ? row.dataset.grade !== (grade[1] || grade[2])
+        : !row.querySelector('.today-person').textContent.toLowerCase().includes(query);
+      if (!row.hidden) matches++;
+    }
+    el('todayNoMatch').hidden = !rows.length || matches > 0;
+  }
+
+  function renderTodayModal(message = '') {
     const today = activeToday();
-    const activeToggle = el('todayModeActiveToggle');
-    if (activeToggle) activeToggle.checked = today.active;
-    if (el('todayModeStatus')) {
-      const present = seatingStudents().length;
-      const absent = today.absentStudentIds.length;
-      el('todayModeStatus').textContent = today.active ? `Today mode active · ${present} present · ${absent} absent` : 'Today mode is off';
-    }
+    el('todayModeActiveToggle').checked = today.active;
+    const guests = new Set(today.guestStudentIds);
+    const absent = new Set(today.absentStudentIds);
+    const roster = state.students.filter(s => !s.archived && !guests.has(String(s.id)))
+      .sort((a,b) => studentDisplay(a).localeCompare(studentDisplay(b)));
     const list = el('todayAttendanceList');
-    if (list) {
-      const guests = new Set(today.guestStudentIds.map(String));
-      const absent = new Set(today.absentStudentIds.map(String));
-      const roster = (state.students || []).filter(student => !student.archived && !guests.has(String(student.id))).sort((a,b)=>studentDisplay(a).localeCompare(studentDisplay(b)));
-      list.innerHTML = roster.length ? roster.map(student => `
-            <label class="today-attendance-row${absent.has(String(student.id)) ? ' absent' : ''}">
-              <span><strong>${escapeHtml(studentDisplay(student))}</strong>${student.grade ? `<small>${escapeHtml(student.grade)}</small>` : ''}</span>
-              <span class="checkline"><input type="checkbox" data-today-absent-id="${escapeHtml(student.id)}" ${absent.has(String(student.id)) ? 'checked' : ''} /> Absent</span>
-            </label>`).join('') : '<div class="restore-empty">Add students before recording attendance.</div>';
-    }
-    const guestList = el('todayGuestList');
-    if (guestList) {
-      const guests = (state.students || []).filter(student => today.guestStudentIds.includes(String(student.id)));
-      guestList.innerHTML = guests.length ? guests.map(student => `<div class="settings-list-row"><span>${escapeHtml(studentDisplay(student))}</span><button class="tiny danger" type="button" data-remove-today-guest="${escapeHtml(student.id)}">Remove</button></div>`).join('') : '<div class="muted">No guests added.</div>';
-    }
-    if (el('todayNoteInput')) el('todayNoteInput').value = today.note || '';
+    const scroll = list.scrollTop;
+    list.innerHTML = roster.map(s => `
+      <label class="today-attendance-row" data-grade="${escapeHtml(String(s.grade || '').toLowerCase())}">
+        <span class="today-person"><strong>${escapeHtml(studentDisplay(s))}</strong>${s.grade ? ` <small>Grade ${escapeHtml(s.grade)}</small>` : ''}</span>
+        <span class="checkline"><input type="checkbox" data-today-absent-id="${escapeHtml(s.id)}" ${absent.has(String(s.id)) ? 'checked' : ''} /> Absent</span>
+      </label>`).join('');
+    filterAttendance();
+    list.scrollTop = scroll;
+    el('todayGuestList').innerHTML = state.students.filter(s => guests.has(String(s.id))).map(s =>
+      `<div class="settings-list-row"><span>${escapeHtml(studentDisplay(s))}</span><button class="tiny danger" type="button" data-remove-today-guest="${escapeHtml(s.id)}" aria-label="Remove ${escapeHtml(studentDisplay(s))}">Remove</button></div>`
+    ).join('');
+    el('todayNoteInput').value = today.note;
+    attendanceSummary(message);
   }
 
   function openTodayMode() {
+    el('todaySearch').value = el('todayGuestNameInput').value = '';
     renderTodayModal();
-    el('todayModeModal')?.classList.add('show');
+    el('todayAttendanceList').scrollTop = 0;
+    const modal = el('todayModeModal');
+    modal.classList.add('show');
+    modal.querySelector('.modal-body').scrollTop = 0;
   }
 
-  function saveTodayMode() {
+  function attendanceChanged() {
+    el('todayModeActiveToggle').checked = true;
+    attendanceSummary('Save attendance to keep these changes.');
+  }
+
+  function saveTodayMode(message = '') {
     const today = activeToday();
-    const wasActive = today.active;
-    today.active = Boolean(el('todayModeActiveToggle')?.checked);
-    if (today.active) ensureTodayMasterSnapshot();
-    today.absentStudentIds = Array.from(document.querySelectorAll('[data-today-absent-id]:checked')).map(input => String(input.dataset.todayAbsentId));
-    today.note = String(el('todayNoteInput')?.value || '').trim().slice(0,1000);
-    today.date = new Date().toISOString().slice(0,10);
+    const enabled = el('todayModeActiveToggle').checked;
+    const previouslyAbsent = new Set(today.absentStudentIds);
+    // Capture once before clearing any seat. activeToday() creates a normalized copy.
+    if (enabled && !today.masterAssignments) {
+      today.masterAssignments = snapshotAssignments();
+      today.startedAt = new Date().toISOString();
+    }
+    today.absentStudentIds = [...el('todayAttendanceList').querySelectorAll('[data-today-absent-id]:checked')].map(box => box.dataset.todayAbsentId);
+    today.note = el('todayNoteInput').value.trim().slice(0,1000);
+    today.date = classroomDay();
     today.updatedAt = new Date().toISOString();
-    if (today.active) today.absentStudentIds.forEach(clearAssignmentsForStudent);
-    if (!today.active && wasActive && today.masterAssignments) restoreAssignments(today.masterAssignments);
+    if (enabled) {
+      today.absentStudentIds.forEach(clearAssignmentsForStudent);
+      // A student who arrives late gets their usual seat if it is still open.
+      const returned = [...previouslyAbsent].filter(id => !today.absentStudentIds.includes(id) && getStudent(id));
+      const refill = (entries, savedSeat) => {
+        const taken = new Set(entries.map(([,seat]) => seat.assignedStudentId));
+        for (const [key, seat] of entries) {
+          const old = savedSeat(key);
+          if (!seat.assignedStudentId && returned.includes(old?.assignedStudentId) && !taken.has(old.assignedStudentId)) {
+            seat.assignedStudentId = old.assignedStudentId;
+            seat.manual = Boolean(old.manual);
+            taken.add(old.assignedStudentId);
+          }
+        }
+      };
+      refill(Object.entries(state.cells).filter(([,cell])=>cell.type==='seat'), key => today.masterAssignments[key]);
+      const oldSeats = new Map((today.masterAssignments.__freeform || []).map(s => [s.id,s]));
+      refill((state.freeformLayout?.objects || []).filter(o=>o.type==='seat').map(o=>[o.id,o]), key => oldSeats.get(key));
+    } else if (today.active && today.masterAssignments) {
+      restoreUsualSeats(today.masterAssignments);
+      today.masterAssignments = null;
+      today.startedAt = '';
+    }
+    today.active = enabled;
     state.todaySession = today;
+    const feedback = message || (enabled ? 'Attendance saved. Absent students are excluded from seating.' : 'Attendance paused. Saved marks are kept until you end the day.');
     renderAll();
-    renderTodayModal();
+    renderTodayModal(feedback);
     scheduleLinkedAutoSave('today-mode');
-    setLiveStatusMessage(today.active ? 'Today mode saved. Absent students are excluded from generation.' : 'Today mode turned off.');
+    setLiveStatusMessage(feedback);
   }
 
   function addTodayGuest() {
-    const name = String(el('todayGuestNameInput')?.value || '').trim();
-    if (!name) return setLiveStatusMessage('Enter a guest name first.');
+    const input = el('todayGuestNameInput');
+    const name = input.value.trim();
+    if (!name) {
+      attendanceSummary('Enter a guest name first.');
+      return input.focus();
+    }
     const parts = name.split(/\s+/);
-    const student = normalizeStudent({ id:uid('guest'), firstName:parts.shift() || name, lastName:parts.join(' '), todayGuest:true });
+    const student = normalizeStudent({ id:uid('guest'), firstName:parts.shift(), lastName:parts.join(' '), todayGuest:true });
     state.students.push(student);
-    const today = ensureTodayMasterSnapshot();
-    today.active = true;
-    today.guestStudentIds.push(String(student.id));
-    today.guestStudentIds = Array.from(new Set(today.guestStudentIds));
-    state.todaySession = today;
-    if (el('todayGuestNameInput')) el('todayGuestNameInput').value = '';
-    renderAll();
-    renderTodayModal();
+    state.todaySession.guestStudentIds.push(String(student.id));
+    el('todayModeActiveToggle').checked = true;
+    input.value = '';
+    saveTodayMode(`${name} added for today. Attendance saved.`);
+  }
+
+  function removeGuests(ids) {
+    ids.forEach(clearAssignmentsForStudent);
+    state.students = state.students.filter(s => !ids.has(String(s.id)));
+    for (const item of [...state.groups, ...state.zones]) {
+      item.studentIds = (item.studentIds || []).filter(id => !ids.has(String(id)));
+    }
+    state.todaySession.guestStudentIds = state.todaySession.guestStudentIds.filter(id => !ids.has(String(id)));
   }
 
   function removeTodayGuest(id) {
-    const today = activeToday();
-    clearAssignmentsForStudent(id);
-    state.students = state.students.filter(student => String(student.id) !== String(id));
-    today.guestStudentIds = today.guestStudentIds.filter(value => String(value) !== String(id));
-    state.groups.forEach(group => group.studentIds = (group.studentIds || []).filter(value => String(value) !== String(id)));
-    state.zones.forEach(zone => zone.studentIds = (zone.studentIds || []).filter(value => String(value) !== String(id)));
-    state.todaySession = today;
-    renderAll();
-    renderTodayModal();
+    if (!state.todaySession.guestStudentIds.includes(String(id))) return;
+    removeGuests(new Set([String(id)]));
+    saveTodayMode('Guest removed. Attendance saved.');
+  }
+
+  function restoreUsualSeats(snapshot) {
+    restoreAssignments(snapshot);
+    if (state.layoutMode !== 'freeform') return;
+    // A teacher can start in a grid, then open a room task during the day.
+    // Grid snapshots predate the newly created furniture IDs.
+    if (!snapshot.__freeform?.length) syncGridAssignmentsToFreeformByPosition();
+    else syncFreeformAssignmentsToGridByPosition();
   }
 
   function restoreTodayMaster() {
-    const today = activeToday();
-    if (!today.masterAssignments) return setLiveStatusMessage('No master seating snapshot is stored for Today mode.');
-    restoreAssignments(today.masterAssignments);
-    renderAll();
-    setLiveStatusMessage('Restored the master seating assignments. Today mode remains active.');
+    const snapshot = state.todaySession.masterAssignments;
+    if (!snapshot) return;
+    restoreUsualSeats(snapshot);
+    saveTodayMode('Usual seats restored for students who are here. Attendance saved.');
   }
 
   function endTodayMode() {
-    const perform = () => {
+    showInAppConfirm('Restore the usual seats and clear temporary guests, absences and notes for this class?', () => {
       const today = activeToday();
-      if (today.masterAssignments) restoreAssignments(today.masterAssignments);
-      const guestIds = new Set(today.guestStudentIds.map(String));
-      state.students = state.students.filter(student => !guestIds.has(String(student.id)));
-      state.groups.forEach(group => group.studentIds = (group.studentIds || []).filter(id => !guestIds.has(String(id))));
-      state.zones.forEach(zone => zone.studentIds = (zone.studentIds || []).filter(id => !guestIds.has(String(id))));
-      state.todaySession = normalizeTodaySession({ active:false, date:new Date().toISOString().slice(0,10) });
+      if (today.masterAssignments) restoreUsualSeats(today.masterAssignments);
+      removeGuests(new Set(today.guestStudentIds));
+      state.todaySession = normalizeTodaySession(null);
+      el('todaySearch').value = el('todayGuestNameInput').value = '';
       renderAll();
-      renderTodayModal();
-      setLiveStatusMessage('Today mode ended and the master seating chart was restored.');
-    };
-    if (typeof showInAppConfirm === 'function') {
-      showInAppConfirm('End Today mode, remove temporary guests, and restore the master seating chart?', perform, { title:'End Today Mode', confirmText:'End Today Mode', cancelText:'Keep Today Mode' });
-    } else perform();
+      renderTodayModal('Day ended. Usual seating restored.');
+      scheduleLinkedAutoSave('today-end');
+      setLiveStatusMessage('Day ended. Usual seating restored.');
+    }, { title:'End attendance for the day?', confirmText:'End day', cancelText:'Keep attendance' });
   }
 
   function generateToday() {
-    const today = activeToday();
-    if (!today.active) {
-      if (el('todayModeActiveToggle')) el('todayModeActiveToggle').checked = true;
-      saveTodayMode();
-    }
-    today.absentStudentIds.forEach(clearAssignmentsForStudent);
-    el('todayModeModal')?.classList.remove('show');
-    ProductExperience?.setWorkflow?.('seating');
-    setTimeout(()=>el('generateBtn')?.click(),50);
+    el('todayModeActiveToggle').checked = true;
+    saveTodayMode();
+    el('todayModeModal').classList.remove('show');
+    if (!window.Classroom?.dailyAction('generate')) el('generateBtn')?.click();
   }
 
+  function installAttendance() {
+    el('todayModeBtn').addEventListener('click',openTodayMode);
+    el('closeTodayModeBtn').addEventListener('click',()=>{
+      const today = state.todaySession;
+      const absent = new Set(today.absentStudentIds);
+      const dirty = el('todayModeActiveToggle').checked !== today.active ||
+        el('todayNoteInput').value.trim() !== today.note ||
+        [...el('todayAttendanceList').querySelectorAll('input')].some(box=>box.checked !== absent.has(box.dataset.todayAbsentId));
+      const close = () => el('todayModeModal').classList.remove('show');
+      if (!dirty) return close();
+      showInAppConfirm('Discard the attendance changes since your last save?',close,
+        {title:'Unsaved attendance',confirmText:'Discard changes',cancelText:'Keep editing'});
+    });
+    el('saveTodayModeBtn').addEventListener('click',()=>{
+      if (!state.todaySession.active) el('todayModeActiveToggle').checked = true;
+      saveTodayMode();
+    });
+    el('todayModeActiveToggle').addEventListener('change',()=>attendanceSummary('Save attendance to apply this change.'));
+    el('todayAttendanceList').addEventListener('change',attendanceChanged);
+    el('todayNoteInput').addEventListener('input',attendanceChanged);
+    el('todaySearch').addEventListener('input',filterAttendance);
+    el('todayAllPresent').addEventListener('click',()=>{
+      el('todayAttendanceList').querySelectorAll('input').forEach(box=>box.checked=false);
+      attendanceChanged();
+    });
+    el('todayAddStudents').addEventListener('click',()=>{
+      el('todayModeModal').classList.remove('show');
+      if (!window.Classroom?.dailyAction('add')) ProductExperience.setWorkflow('setup');
+    });
+    el('addTodayGuestBtn').addEventListener('click',addTodayGuest);
+    el('todayGuestNameInput').addEventListener('keydown',e=>{
+      if (e.key === 'Enter') { e.preventDefault(); addTodayGuest(); }
+    });
+    el('generateTodayBtn').addEventListener('click',generateToday);
+    el('printTodayBtn').addEventListener('click',()=>{
+      el('todayModeActiveToggle').checked = true;
+      saveTodayMode();
+      el('todayModeModal').classList.remove('show');
+      if (!window.Classroom?.dailyAction('printOptions')) el('printBtn').click();
+    });
+    el('restoreMasterFromTodayBtn').addEventListener('click',restoreTodayMaster);
+    el('clearTodayModeBtn').addEventListener('click',endTodayMode);
+    el('todayGuestList').addEventListener('click',event=>{
+      const btn = event.target.closest('[data-remove-today-guest]');
+      if (btn) removeTodayGuest(btn.dataset.removeTodayGuest);
+    });
+  }
+
+
   function saveSeatingPlan() {
-    const name = String(el('seatingPlanNameInput')?.value || '').trim() || `Plan ${new Date().toLocaleDateString()}`;
+    if (state.seatingPlans.length >= 60) return planFeedback('All 60 plan slots are full. Delete an old plan before saving another.');
+    const base = el('seatingPlanNameInput').value.trim() || `Plan ${new Date().toLocaleDateString()}`;
+    let name = base;
+    for (let i=2; state.seatingPlans.some(plan=>plan.name.toLowerCase()===name.toLowerCase()); i++) {
+      name = `${base.slice(0,75)} (${i})`;
+    }
     state.seatingPlans = (state.seatingPlans || []).map(plan => ({...plan,status:plan.status==='current'?'previous':plan.status}));
     const plan = normalizeSeatingPlan({
       id:uid('seating-plan'), name,
@@ -32748,81 +33059,202 @@ const ClassroomWorkflowV53 = (() => {
       rows:state.rows, cols:state.cols, cells:deepClone(state.cells), freeformLayout:deepClone(state.freeformLayout)
     }, state.seatingPlans.length);
     state.seatingPlans.unshift(plan);
-    if (state.seatingPlans.length > 60) state.seatingPlans.length = 60;
     persistActiveClass();
     scheduleLinkedAutoSave('seating-plan');
     ['seatingPlanNameInput','seatingPlanReasonInput','seatingPlanNotesInput'].forEach(id=>{if(el(id))el(id).value='';});
     renderSeatingPlans();
+    planFeedback(`Saved “${name}”.`);
     setLiveStatusMessage(`Saved named seating plan “${plan.name}”.`);
   }
 
-  function planById(id) { return (state.seatingPlans || []).find(plan => String(plan.id) === String(id)); }
+  function planById(id) { return state.seatingPlans.find(plan => String(plan.id) === String(id)); }
 
-  function planAssignmentSnapshot(plan) {
-    const snapshot = {};
-    Object.entries(plan?.cells || {}).forEach(([key,cell]) => { snapshot[key] = { assignedStudentId:cell.assignedStudentId || null, manual:Boolean(cell.manual) }; });
-    snapshot.__freeform = (plan?.freeformLayout?.objects || []).filter(obj=>obj.type==='seat').map(obj=>({ id:obj.id, cellKey:obj.cellKey || '', assignedStudentId:obj.assignedStudentId || null, manual:Boolean(obj.manual), locked:Boolean(obj.locked) }));
-    return snapshot;
+  function planFeedback(message) {
+    el('seatingPlanFeedback').textContent = message;
+  }
+
+  function planSeats(plan) {
+    if (plan.layoutMode === 'freeform') {
+      return (plan.freeformLayout?.objects || []).filter(o => o.type === 'seat').map((seat,i) =>
+        ({seat, key:seat.cellKey, id:seat.id, name:seat.label || `Seat ${i+1}`}));
+    }
+    return Object.entries(plan.cells).filter(([,cell]) => cell.type === 'seat').map(([key,seat]) =>
+      ({seat, key, id:key, name:`Row ${seat.row}, seat ${seat.col}`}));
+  }
+
+  function finishPlanRestore(message) {
+    renderAll();
+    scheduleLinkedAutoSave('restore-plan');
+    renderSeatingPlans();
+    planFeedback(message);
+    setLiveStatusMessage(message);
+    if (document.body.classList.contains('cp-live')) {
+      el('seatingPlansModal').classList.remove('show');
+      window.Classroom.dailyAction('nav-chart', message);
+    }
   }
 
   function restorePlanAssignments(id) {
     const plan = planById(id);
     if (!plan) return;
+    const saved = planSeats(plan);
+    const byId = new Map(saved.map(row => [row.id,row.seat]));
+    const byCell = new Map(saved.filter(row => row.key).map(row => [row.key,row.seat]));
+    const targets = planSeats(state);
+    const available = new Set(seatingStudents().map(s=>String(s.id)));
+    const matched = new Map();
+    // Prefer physical seat IDs. A changed grid mapping must not place anyone twice.
+    for (const {seat,id} of targets) {
+      if (state.layoutMode === plan.layoutMode && byId.has(id)) matched.set(seat,byId.get(id));
+    }
+    const used = new Set(matched.values());
+    for (const {seat,key} of targets) {
+      const source = byCell.get(key);
+      if (!matched.has(seat) && source && !used.has(source)) {
+        matched.set(seat,source);
+        used.add(source);
+      }
+    }
+    if (!matched.size || (saved.some(({seat})=>seat.assignedStudentId) &&
+        ![...matched.values()].some(seat=>available.has(String(seat.assignedStudentId))))) {
+      planFeedback('No current seats and students match this plan. To bring back its room, choose Restore room and seats.');
+      return;
+    }
     pushUndoSnapshot('Before restoring named plan assignments');
-    const snap = planAssignmentSnapshot(plan);
-    Object.entries(state.cells || {}).forEach(([key,cell])=>{
-      const saved=snap[key];
-      if(saved){cell.assignedStudentId=saved.assignedStudentId;cell.manual=saved.manual;}
-      else if(cell.type==='seat'){cell.assignedStudentId=null;cell.manual=false;}
-    });
-    const byId=new Map((snap.__freeform||[]).map(item=>[String(item.id),item]));
-    const byCell=new Map((snap.__freeform||[]).filter(item=>item.cellKey).map(item=>[String(item.cellKey),item]));
-    (state.freeformLayout?.objects||[]).forEach(obj=>{
-      if(obj.type!=='seat')return;
-      const saved=byId.get(String(obj.id))||byCell.get(String(obj.cellKey||''));
-      obj.assignedStudentId=saved?.assignedStudentId||null;
-      obj.manual=Boolean(saved?.manual);
-      if(saved)obj.locked=Boolean(saved.locked);
-    });
-    renderAll();
-    setLiveStatusMessage(`Restored assignments from “${plan.name}” without replacing the room.`);
+    for (const {seat} of targets) {
+      const source = matched.get(seat);
+      const studentId = source?.assignedStudentId;
+      seat.assignedStudentId = studentId && available.delete(String(studentId)) ? studentId : null;
+      seat.manual = Boolean(seat.assignedStudentId && source.manual);
+    }
+    if (state.layoutMode === 'freeform') syncFreeformAssignmentsToGridByPosition();
+    finishPlanRestore(`Restored seats from “${plan.name}”.${available.size ? ` ${available.size} students waiting.` : ''}`);
   }
 
   function restoreFullPlan(id) {
     const plan = planById(id);
     if (!plan) return;
     pushUndoSnapshot('Before restoring named seating plan');
-    state.rows=plan.rows;state.cols=plan.cols;state.cells=normalizeCellsRecord(plan.cells);state.layoutMode=plan.layoutMode;state.freeformLayout=normalizeFreeformLayout(plan.freeformLayout);
+    state.rows = plan.rows;
+    state.cols = plan.cols;
+    state.cells = normalizeCellsRecord(plan.cells);
+    state.layoutMode = plan.layoutMode;
+    state.freeformLayout = normalizeFreeformLayout(plan.freeformLayout);
+    const available = new Set(seatingStudents().map(s=>String(s.id)));
+    for (const seat of [...Object.values(state.cells), ...state.freeformLayout.objects]) {
+      if (seat.assignedStudentId && !available.has(String(seat.assignedStudentId))) {
+        seat.assignedStudentId = null;
+        seat.manual = false;
+      }
+    }
     resetFreeformGeometryCache();
     rememberFreeformGeometry(state.freeformLayout.objects || []);
-    state.seatingPlans=(state.seatingPlans||[]).map(item=>({...item,status:String(item.id)===String(id)?'current':(item.status==='current'?'previous':item.status)}));
-    renderAll();
-    renderSeatingPlans();
-    setLiveStatusMessage(`Restored the room and assignments from “${plan.name}”.`);
+    state.seatingPlans.forEach(item=>{
+      if (item.id === id) item.status = 'current';
+      else if (item.status === 'current') item.status = 'previous';
+    });
+    finishPlanRestore(`Restored the room and seats from “${plan.name}”.`);
   }
 
   function renderSeatingPlans() {
-    const plans=(state.seatingPlans||[]).map(normalizeSeatingPlan);
-    state.seatingPlans=plans;
-    const list=el('seatingPlansList');
-    if(list) list.innerHTML=plans.length?plans.map(plan=>`<div class="seating-plan-row"><div class="seating-plan-main"><strong>${escapeHtml(plan.name)} <span class="pill">${escapeHtml(plan.status)}</span></strong><span>${escapeHtml(new Date(plan.createdAt).toLocaleString())}${plan.reason?` · ${escapeHtml(plan.reason)}`:''}</span>${plan.notes?`<p>${escapeHtml(plan.notes)}</p>`:''}</div><div class="seating-plan-actions"><button class="tiny secondary" type="button" data-plan-assignments="${escapeHtml(plan.id)}">Assignments only</button><button class="tiny secondary" type="button" data-plan-full="${escapeHtml(plan.id)}">Room + assignments</button><button class="tiny secondary" type="button" data-plan-archive="${escapeHtml(plan.id)}">${plan.status==='archived'?'Unarchive':'Archive'}</button><button class="tiny danger" type="button" data-plan-delete="${escapeHtml(plan.id)}">Delete</button></div></div>`).join(''):'<div class="restore-empty">No named seating plans saved yet.</div>';
-    const options='<option value="">Choose a plan</option>'+plans.map(plan=>`<option value="${escapeHtml(plan.id)}">${escapeHtml(plan.name)}</option>`).join('');
-    ['comparePlanASelect','comparePlanBSelect'].forEach(id=>{if(el(id))el(id).innerHTML=options;});
+    const plans = state.seatingPlans;
+    el('seatingPlansList').innerHTML = plans.map(plan=>{
+      const id = escapeHtml(plan.id);
+      const seats = planSeats(plan);
+      return `<div class="seating-plan-row"><div class="seating-plan-main">
+          <strong>${escapeHtml(plan.name)} <span class="pill">${escapeHtml(plan.status)}</span></strong>
+          <span>${seats.filter(s=>s.seat.assignedStudentId).length} seated · ${seats.length} places · ${escapeHtml(new Date(plan.createdAt).toLocaleString())}</span>
+          ${plan.reason ? `<span>${escapeHtml(plan.reason)}</span>` : ''}${plan.notes ? `<p>${escapeHtml(plan.notes)}</p>` : ''}
+        </div><div class="seating-plan-actions">
+          <button class="tiny secondary" type="button" data-plan-assignments="${id}">Restore seats only</button>
+          <button class="tiny secondary" type="button" data-plan-full="${id}">Restore room and seats</button>
+          <button class="tiny secondary" type="button" data-plan-archive="${id}">${plan.status==='archived'?'Unarchive':'Archive'}</button>
+          <button class="tiny danger" type="button" data-plan-delete="${id}">Delete</button>
+        </div></div>`;
+    }).join('') || '<div class="restore-empty">Save your first plan to return to this room and seating later.</div>';
+    const count = plans.length;
+    el('seatingPlanCount').textContent = `${count} of 60`;
+    const options = plans.map(plan=>`<option value="${escapeHtml(plan.id)}">${escapeHtml(plan.name)}${plan.status==='archived'?' (archived)':''}</option>`).join('');
+    const left = el('comparePlanASelect'), right = el('comparePlanBSelect');
+    left.innerHTML = right.innerHTML = options;
+    if (count > 1) left.selectedIndex = 1;
+    left.disabled = right.disabled = count < 2;
+    resetComparison();
+    window.Classroom?.refresh();
+  }
+
+  function resetComparison() {
+    const a = el('comparePlanASelect').value, b = el('comparePlanBSelect').value;
+    el('compareSeatingPlansBtn').disabled = !a || !b || a===b;
+    el('seatingPlanComparison').textContent = state.seatingPlans.length<2
+      ? 'Save two plans to compare changes.' : a===b ? 'Choose two different plans.' : 'See who moved and how the room changed.';
   }
 
   function comparePlans() {
-    const a=planById(el('comparePlanASelect')?.value);const b=planById(el('comparePlanBSelect')?.value);const out=el('seatingPlanComparison');
-    if(!out)return;
-    if(!a||!b){out.textContent='Choose two plans to compare.';return;}
-    const map=plan=>{
-      const result=new Map();Object.values(plan.cells||{}).forEach(cell=>{if(cell.assignedStudentId)result.set(String(cell.assignedStudentId),`Grid ${cell.row},${cell.col}`);});
-      (plan.freeformLayout?.objects||[]).forEach(obj=>{if(obj.type==='seat'&&obj.assignedStudentId)result.set(String(obj.assignedStudentId),obj.label||`Freeform ${Math.round(obj.x)},${Math.round(obj.y)}`);});return result;
+    const a = planById(el('comparePlanASelect').value), b = planById(el('comparePlanBSelect').value);
+    if (!a || !b || a===b) return resetComparison();
+    const map = plan => new Map(planSeats(plan).filter(row => row.seat.assignedStudentId).map(row => [String(row.seat.assignedStudentId),row]));
+    const before = map(a), after = map(b);
+    const changes = [];
+    for (const id of new Set([...before.keys(),...after.keys()])) {
+      const from = before.get(id), to = after.get(id);
+      if (a.layoutMode===b.layoutMode && from?.id===to?.id) continue;
+      const student = getStudent(id);
+      changes.push(`<li><strong>${escapeHtml(student ? studentDisplay(student) : 'Former student')}</strong> · ${escapeHtml(from?.name || 'Unassigned')} → ${escapeHtml(to?.name || 'Unassigned')}</li>`);
+    }
+    const geometry = plan => {
+      const objects = plan.layoutMode==='grid' ? Object.values(plan.cells) : plan.freeformLayout.objects;
+      const size = plan.layoutMode==='grid' ? [plan.rows,plan.cols] : [plan.freeformLayout.canvas.width,plan.freeformLayout.canvas.height];
+      return JSON.stringify([plan.layoutMode,size,objects.map(o=>JSON.stringify([o.type,o.row,o.col,o.x,o.y,o.width,o.height,o.rotation,o.tableRef,o.surface,o.accessible])).sort()]);
     };
-    const ma=map(a),mb=map(b),ids=new Set([...ma.keys(),...mb.keys()]);let moved=0,added=0,removed=0;
-    ids.forEach(id=>{if(!ma.has(id))added++;else if(!mb.has(id))removed++;else if(ma.get(id)!==mb.get(id))moved++;});
-    const roomChanged=a.layoutMode!==b.layoutMode||a.rows!==b.rows||a.cols!==b.cols||(a.freeformLayout?.objects||[]).length!==(b.freeformLayout?.objects||[]).length;
-    out.innerHTML=`<strong>${escapeHtml(a.name)} vs ${escapeHtml(b.name)}</strong><br>${moved} student(s) moved · ${added} added · ${removed} removed · Room ${roomChanged?'changed':'unchanged'}.`;
+    el('seatingPlanComparison').innerHTML = `<strong>${changes.length} placement${changes.length===1?'':'s'} changed · Room ${geometry(a)===geometry(b)?'unchanged':'changed'}</strong>${changes.length ? `<ul>${changes.join('')}</ul>` : ''}`;
   }
+
+  function openSeatingPlans() {
+    const modal = el('seatingPlansModal');
+    if (modal.dataset.draftClass !== state.activeClassId) {
+      for (const field of modal.querySelectorAll('input,textarea')) field.value = '';
+      modal.dataset.draftClass = state.activeClassId;
+    }
+    renderSeatingPlans();
+    planFeedback('');
+    el('seatingPlansModal').classList.add('show');
+    el('seatingPlansModal').querySelector('.modal-body').scrollTop = 0;
+  }
+
+  function installPlans() {
+    el('openSeatingPlansBtn').addEventListener('click',openSeatingPlans);
+    el('closeSeatingPlansBtn').addEventListener('click',()=>el('seatingPlansModal').classList.remove('show'));
+    el('saveSeatingPlanBtn').addEventListener('click',saveSeatingPlan);
+    el('compareSeatingPlansBtn').addEventListener('click',comparePlans);
+    ['comparePlanASelect','comparePlanBSelect'].forEach(id=>el(id).addEventListener('change',resetComparison));
+    el('seatingPlansList').addEventListener('click',event=>{
+      const button = event.target.closest('button');
+      if (!button) return;
+      const {planAssignments,planFull,planDelete,planArchive} = button.dataset;
+      if (planAssignments) return restorePlanAssignments(planAssignments);
+      if (planFull) return restoreFullPlan(planFull);
+      const plan = planById(planDelete || planArchive);
+      if (!plan) return;
+      const update = message => {
+        persistActiveClass();
+        scheduleLinkedAutoSave('seating-plan');
+        renderSeatingPlans();
+        planFeedback(message);
+      };
+      if (planDelete) {
+        showInAppConfirm(`Delete “${plan.name}” from saved plans? The current chart will stay as it is.`, ()=>{
+          state.seatingPlans = state.seatingPlans.filter(item => item.id!==planDelete);
+          update('Plan deleted.');
+        }, {title:'Delete saved plan?',confirmText:'Delete plan'});
+      } else {
+        const archive = plan.status!=='archived';
+        plan.status = archive?'archived':'previous';
+        update(archive?'Plan archived. You can still compare or restore it.':'Plan unarchived.');
+      }
+    });
+  }
+
 
   function renderPresets() {
     const grid=el('freeformPresetGrid');if(!grid)return;
@@ -33037,8 +33469,8 @@ const ClassroomWorkflowV53 = (() => {
 
   function installEvents(){
     el('freeformAdvancedTools')?.addEventListener('toggle',syncMoreToolsDisclosure);syncMoreToolsDisclosure();
-    el('todayModeBtn')?.addEventListener('click',openTodayMode);el('closeTodayModeBtn')?.addEventListener('click',()=>el('todayModeModal')?.classList.remove('show'));el('saveTodayModeBtn')?.addEventListener('click',saveTodayMode);el('addTodayGuestBtn')?.addEventListener('click',addTodayGuest);el('generateTodayBtn')?.addEventListener('click',generateToday);el('printTodayBtn')?.addEventListener('click',()=>{el('todayModeModal')?.classList.remove('show');el('printBtn')?.click();});el('restoreMasterFromTodayBtn')?.addEventListener('click',restoreTodayMaster);el('clearTodayModeBtn')?.addEventListener('click',endTodayMode);el('todayGuestList')?.addEventListener('click',event=>{const btn=event.target.closest('[data-remove-today-guest]');if(btn)removeTodayGuest(btn.dataset.removeTodayGuest);});
-    el('openSeatingPlansBtn')?.addEventListener('click',()=>{renderSeatingPlans();el('seatingPlansModal')?.classList.add('show');});el('closeSeatingPlansBtn')?.addEventListener('click',()=>el('seatingPlansModal')?.classList.remove('show'));el('saveSeatingPlanBtn')?.addEventListener('click',saveSeatingPlan);el('compareSeatingPlansBtn')?.addEventListener('click',comparePlans);el('seatingPlansList')?.addEventListener('click',event=>{const a=event.target.closest('[data-plan-assignments]');const f=event.target.closest('[data-plan-full]');const d=event.target.closest('[data-plan-delete]');const ar=event.target.closest('[data-plan-archive]');if(a)restorePlanAssignments(a.dataset.planAssignments);if(f)restoreFullPlan(f.dataset.planFull);if(d){state.seatingPlans=(state.seatingPlans||[]).filter(plan=>String(plan.id)!==String(d.dataset.planDelete));persistActiveClass();renderSeatingPlans();}if(ar){const plan=planById(ar.dataset.planArchive);if(plan){plan.status=plan.status==='archived'?'previous':'archived';persistActiveClass();renderSeatingPlans();}}});
+    installAttendance();
+    installPlans();
     el('openFreeformPresetsBtn')?.addEventListener('click',()=>{renderPresets();el('freeformPresetsModal')?.classList.add('show');});el('closeFreeformPresetsBtn')?.addEventListener('click',()=>el('freeformPresetsModal')?.classList.remove('show'));el('freeformPresetGrid')?.addEventListener('click',event=>{const btn=event.target.closest('[data-insert-freeform-preset]');if(btn)insertPreset(btn.dataset.insertFreeformPreset);});
     el('fitFreeformRoomInlineBtn')?.addEventListener('click',()=>el('fitFreeformRoomBtn')?.click());el('fitFreeformSelectionInlineBtn')?.addEventListener('click',()=>el('fitFreeformSelectionBtn')?.click());el('toggleFreeformMarqueeBtn')?.addEventListener('click',toggleMarqueeMode);el('toggleFreeformPanBtn')?.addEventListener('click',togglePan);el('applyFreeformInspectorBtn')?.addEventListener('click',applyInspector);document.querySelectorAll('[data-freeform-inline-arrange]').forEach(btn=>btn.addEventListener('click',()=>document.querySelector(`[data-freeform-arrange="${cssEscape(btn.dataset.freeformInlineArrange)}"]`)?.click()));
     const setGlobalSearchOpen = open => {
@@ -33097,7 +33529,7 @@ const ClassroomWorkflowV53 = (() => {
 
   function install(){if(installed)return;installed=true;installEvents();syncMarqueeMode();document.body.dataset.classroomWorkflow=APP_REVISION;}
   function afterReady(){enhanceRenderedWorkspace();renderSeatingPlans();renderImportProfiles();}
-  return Object.freeze({install,afterReady,enhanceRenderedWorkspace,renderInspector,openTodayMode,openSeatingPlans:()=>{renderSeatingPlans();el('seatingPlansModal')?.classList.add('show');},openGlobalSearch:()=>el('globalSearchBtn')?.click(),openPresets:()=>el('openFreeformPresetsBtn')?.click()});
+  return Object.freeze({install,afterReady,enhanceRenderedWorkspace,renderInspector,openTodayMode,openSeatingPlans,openGlobalSearch:()=>el('globalSearchBtn')?.click(),openPresets:()=>el('openFreeformPresetsBtn')?.click()});
 })();
 
 const ClassSetupWorkspaceV54 = (() => {
@@ -34034,8 +34466,8 @@ const DistrictIntegrationsV57 = (() => {
         <div id="readOnlyPackageProfileSummary" class="hint mini"></div>
         <label class="checkline"><input id="readOnlyPackagePasswordToggle" type="checkbox" /> Password-protect and encrypt this HTML package</label>
         <div id="readOnlyPackagePasswordFields" class="row" hidden>
-          <div class="field"><label for="readOnlyPackagePassword">Viewer password</label><input id="readOnlyPackagePassword" type="password" autocomplete="new-password" minlength="10" maxlength="256" /></div>
-          <div class="field"><label for="readOnlyPackagePasswordConfirm">Confirm password</label><input id="readOnlyPackagePasswordConfirm" type="password" autocomplete="new-password" minlength="10" maxlength="256" /></div>
+          <div class="field"><label for="readOnlyPackagePassword">Viewer password <small>(8 minimum, longer recommended)</small></label><input id="readOnlyPackagePassword" type="password" autocomplete="new-password" minlength="${MIN_PASSWORD_LENGTH}" maxlength="256" /></div>
+          <div class="field"><label for="readOnlyPackagePasswordConfirm">Confirm password</label><input id="readOnlyPackagePasswordConfirm" type="password" autocomplete="new-password" minlength="${MIN_PASSWORD_LENGTH}" maxlength="256" /></div>
         </div>
         <div id="readOnlyPackageStatus" class="muted">Unprotected packages open immediately. Protected packages require the viewer password and keep the classroom data encrypted at rest.</div>
         <button id="downloadReadOnlyClassroomBtn" type="button">Download Read-only Classroom HTML</button>`;
@@ -34753,7 +35185,7 @@ const DistrictIntegrationsV57 = (() => {
           const ciphertext = b64(encryption.ciphertext);
           if (salt.length !== 16 || iv.length !== 12 || ciphertext.length < 17) throw new Error('Damaged envelope');
           const password = passwordInput.value;
-          if (password.length < 10 || password.length > 256) throw new Error('Invalid password length');
+          if (password.length < 8 || password.length > 256) throw new Error('Invalid password length');
           const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
           const key = await crypto.subtle.deriveKey({ name:'PBKDF2', salt, iterations, hash:'SHA-256' }, baseKey, { name:'AES-GCM', length:256 }, false, ['decrypt']);
           const plain = await crypto.subtle.decrypt({ name:'AES-GCM', iv }, key, ciphertext);
@@ -34772,12 +35204,12 @@ const DistrictIntegrationsV57 = (() => {
       document.getElementById('readonlyOpenButton').addEventListener('click', openReadOnlyPackage);
       document.getElementById('readonlyViewerPassword').addEventListener('keydown', event => { if (event.key === 'Enter') openReadOnlyPackage(); });
     `;
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; media-src 'none'; base-uri 'none'; form-action 'none'"><title>Encrypted read-only classroom package</title><style>${readOnlyViewerStyles()}${unlockStyles}</style></head><body><section id="readonlyUnlock" class="readonly-unlock"><h1>Encrypted read-only classroom package</h1><p>Enter the viewer password supplied separately. The classroom name, students, notes, and room layout remain encrypted until the password is accepted.</p><label for="readonlyViewerPassword">Viewer password</label><input id="readonlyViewerPassword" type="password" autocomplete="current-password" minlength="10" maxlength="256"><button id="readonlyOpenButton" type="button">Open classroom</button><p id="readonlyUnlockError" class="readonly-unlock-error" role="alert"></p></section><div id="readonlyProtectedView" class="readonly-protected-view" hidden></div><script>${unlockScript}<\/script></body></html>`;
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; media-src 'none'; base-uri 'none'; form-action 'none'"><title>Encrypted read-only classroom package</title><style>${readOnlyViewerStyles()}${unlockStyles}</style></head><body><section id="readonlyUnlock" class="readonly-unlock"><h1>Encrypted read-only classroom package</h1><p>Enter the viewer password supplied separately. The classroom name, students, notes, and room layout remain encrypted until the password is accepted.</p><label for="readonlyViewerPassword">Viewer password <small>(8 minimum, longer recommended)</small></label><input id="readonlyViewerPassword" type="password" autocomplete="current-password" minlength="${MIN_PASSWORD_LENGTH}" maxlength="256"><button id="readonlyOpenButton" type="button">Open classroom</button><p id="readonlyUnlockError" class="readonly-unlock-error" role="alert"></p></section><div id="readonlyProtectedView" class="readonly-protected-view" hidden></div><script>${unlockScript}<\/script></body></html>`;
   }
 
   function confirmedViewerPassword(password, confirmation = password) {
     const secret = String(password || '');
-    if (secret.length < 10 || secret.length > 256) throw new Error('Use a viewer password with 10 to 256 characters.');
+    if (Array.from(secret).length < MIN_PASSWORD_LENGTH || secret.length > 256) throw new Error('Use a viewer password with 8 to 256 characters. Longer is better.');
     if (secret !== String(confirmation || '')) throw new Error('The viewer passwords do not match.');
     return secret;
   }
@@ -36847,7 +37279,7 @@ const SharedDriveCollaborationV64 = (() => {
     const style = document.createElement('style');
     style.textContent = `.shared-drive-modal{max-width:min(980px,96vw)}.shared-drive-howto{margin-bottom:10px;padding:10px 12px;border:1px solid #bfdbfe;border-radius:12px;background:#eff6ff;color:#1e3a8a;font-size:12px;line-height:1.4}.shared-drive-howto strong{color:#172554}.shared-drive-howto ol{margin:6px 0;padding-left:20px}.shared-drive-howto p{margin:6px 0 0}.shared-drive-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.shared-drive-permission-list{display:grid;gap:7px;max-height:300px;overflow:auto}.shared-drive-permission-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px;border:1px solid var(--border);border-radius:10px;background:#fff}.shared-drive-permission-row>div:first-child{display:grid;gap:2px;min-width:0}.shared-drive-permission-row span{color:var(--muted);font-size:11px}.shared-drive-permission-row select{min-width:110px}.shared-viewer-grid{display:grid;gap:8px}.shared-viewer-cell,.shared-viewer-object{box-sizing:border-box;border:1px solid var(--border);border-radius:10px;background:#fff;padding:8px;display:grid;place-items:center;text-align:center;min-height:72px}.shared-viewer-cell.seat{background:#dbeafe}.shared-viewer-canvas{position:relative;background:#fff;border:1px solid var(--border);overflow:auto}.shared-viewer-object{position:absolute}.drive-merge-conflict{display:grid;gap:7px;padding:9px;border:1px solid #fed7aa;border-radius:10px;background:#fffbeb}.drive-merge-conflict pre{max-height:180px;overflow:auto;white-space:pre-wrap;font-size:11px}.shared-drive-permission-identity{display:grid;gap:3px;min-width:0}.shared-drive-permission-controls{display:grid;gap:7px;min-width:min(520px,100%)}.shared-drive-capability-details{border:1px solid var(--border);border-radius:10px;background:#f8fafc;padding:7px}.shared-drive-capability-details summary{cursor:pointer;font-size:11px;font-weight:850;color:var(--text)}.shared-drive-capability-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin-top:8px}.shared-drive-capability-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(108px,140px);gap:7px;align-items:center;margin:0;padding:5px 0;border-bottom:1px solid rgba(148,163,184,.22);text-transform:none;letter-spacing:0}.shared-drive-capability-row span{font-size:11px;color:var(--text);font-weight:750}.shared-drive-capability-row select{min-width:0}.collaboration-access-banner{position:fixed;left:50%;bottom:14px;z-index:38800;transform:translateX(-50%);max-width:min(720px,calc(100vw - 28px));padding:9px 12px;border:1px solid #bfdbfe;border-radius:12px;background:#eff6ff;color:#1e3a8a;box-shadow:0 12px 34px rgba(15,23,42,.22);font-size:12px;font-weight:800}.collaboration-access-banner[hidden]{display:none}@media(max-width:760px){.shared-drive-grid,.shared-drive-permission-row,.shared-drive-capability-grid{grid-template-columns:1fr}.shared-drive-permission-controls{min-width:0}.shared-drive-capability-row{grid-template-columns:1fr}}body[data-drive-access-role="reader"] [data-drive-write-action]{display:none!important}.drive-read-only-banner{position:fixed;left:50%;bottom:14px;z-index:39000;transform:translateX(-50%);max-width:min(680px,calc(100vw - 28px));padding:9px 12px;border:1px solid #f2ca83;border-radius:12px;background:#fffbeb;color:#7c2d12;box-shadow:0 12px 34px rgba(15,23,42,.22);font-size:12px;font-weight:800}.drive-read-only-banner[hidden]{display:none}body[data-drive-access-role="reader"] .app button,body[data-drive-access-role="reader"] .app input,body[data-drive-access-role="reader"] .app select,body[data-drive-access-role="reader"] .app textarea,body[data-drive-access-role="reader"] .app [draggable="true"]{cursor:not-allowed}`;
     document.head.appendChild(style);
-    document.body.insertAdjacentHTML('beforeend', `<div id="sharedDriveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sharedDriveTitle"><div class="modal shared-drive-modal"><div class="panel-header"><div><span class="v44-modal-eyebrow">Google Drive</span><h2 id="sharedDriveTitle">Share and collaborate</h2></div><div class="button-row"><button id="sharedDriveGuideBtn" type="button" class="tiny ghost" data-guided-start="drive-collaboration" data-guided-mode="explain">Guide me</button><button id="closeSharedDriveBtn" type="button" class="tiny secondary">Close</button></div></div><div class="modal-body"><div id="sharedDriveHowTo" class="shared-drive-howto"><strong>Editable multi-user setup</strong><ol><li>Save or load the master planner in Google Drive.</li><li>Enter a Google-account email, choose Drive Viewer or Editor, then choose which planner areas are hidden, view only, or editable.</li><li>Have the recipient open the same hosted planner, connect Drive, and load the shared file.</li><li>Save changes back to Drive; overlapping edits use the merge resolver.</li></ol><p>This is revision-aware shared-file editing, not live Google Docs-style cursor streaming.</p></div><div class="button-row"><span id="sharedDriveRoleBadge" class="pill">Role unknown</span><button id="refreshSharedDriveBtn" type="button" class="secondary">Refresh access</button><button id="copySharedDriveLinkBtn" type="button" class="secondary">Copy Drive link</button></div><p id="sharedDriveStatus" class="hint">Connect Google Drive and save or load a file first.</p><div class="shared-drive-grid"><section class="section"><h3>Choose who can open the editable save</h3><div class="field"><label for="sharedDriveEmail">Google account email</label><input id="sharedDriveEmail" type="email" autocomplete="off" placeholder="teacher@example.org"></div><div class="field"><label for="sharedDriveRole">Google Drive role</label><select id="sharedDriveRole"><option value="reader">Viewer — cannot save changes</option><option value="writer">Editor — may save the master when interface access allows it</option></select></div><div class="field"><label for="sharedDriveInterfacePreset">Planner interface access</label><select id="sharedDriveInterfacePreset">${presetOptionsMarkup("reviewer")}</select></div><details class="shared-drive-capability-details" open><summary>Choose which areas are hidden, view only, or editable</summary><div id="sharedDriveCapabilityGrid" class="shared-drive-capability-grid"></div></details><label class="checkline"><input id="sharedDriveNotify" type="checkbox" checked> Send Google notification</label><div class="field"><label for="sharedDriveMessage">Optional message</label><textarea id="sharedDriveMessage" rows="3" placeholder="Open the district-hosted planner, connect this Google account, then load the shared Drive save."></textarea></div><button id="addSharedDrivePermissionBtn" type="button" data-drive-write-action>Add person to Drive file</button><div class="hint mini">Google Drive still owns file access. The planner profile controls which interface areas this person can see or edit after opening the shared save. These are workflow controls, not cryptographic data redaction; use an encrypted read-only package when information itself must be excluded.</div></section><section class="section"><h3>Create a separate encrypted viewer</h3><div class="field"><label for="sharedViewerPreset">Viewer profile</label><select id="sharedViewerPreset"><option value="substitute">Substitute chart and substitute notes</option><option value="student">Student-facing names only</option><option value="anonymous">Anonymous numbered chart</option><option value="room">Room layout only</option></select></div><div class="row"><div class="field"><label for="sharedViewerPassword">Viewer password</label><input id="sharedViewerPassword" type="password" autocomplete="new-password" minlength="10" maxlength="256"></div><div class="field"><label for="sharedViewerPasswordConfirm">Confirm</label><input id="sharedViewerPasswordConfirm" type="password" autocomplete="new-password" minlength="10" maxlength="256"></div></div><div class="button-row"><button id="createDriveViewerFileBtn" type="button" data-drive-write-action>Create in Drive</button><button id="downloadEncryptedViewerHtmlBtn" type="button" class="secondary">Download encrypted HTML</button></div><p id="sharedViewerResult" class="muted">Use this for a stable read-only copy, not collaborative editing. Send the password through another channel.</p></section></div><section class="section"><h3>Current Drive permissions</h3><div class="hint mini">Change a person's role here or remove access. Removing access does not recall a file the person already downloaded or printed.</div><div id="sharedDrivePermissionList" class="shared-drive-permission-list"></div></section></div></div></div><div id="sharedViewerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sharedViewerModalTitle"><div class="modal shared-drive-modal"><div class="panel-header"><h2 id="sharedViewerModalTitle">Shared classroom view</h2><button id="closeSharedViewerBtn" type="button" class="tiny secondary">Close</button></div><div id="sharedViewerModalBody" class="modal-body"></div></div></div><div id="driveMergeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="driveMergeTitle"><div class="modal shared-drive-modal"><div class="panel-header"><h2 id="driveMergeTitle">Resolve Drive merge conflicts</h2><button id="cancelDriveMergeBtn" type="button" class="tiny secondary">Cancel</button></div><div class="modal-body"><div class="hint">Non-conflicting local and remote classroom changes were merged automatically. Save timestamps, revision hashes, backup manifests, and record update times are resolved automatically and are never presented as classroom conflicts. Choose which value wins only for genuine overlapping edits.</div><div id="driveMergeConflictList" class="list" style="margin-top:10px"></div><div class="button-row" style="margin-top:10px"><button id="commitDriveMergeBtn" type="button">Merge and save</button></div></div></div></div>`);
+    document.body.insertAdjacentHTML('beforeend', `<div id="sharedDriveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sharedDriveTitle"><div class="modal shared-drive-modal"><div class="panel-header"><div><span class="v44-modal-eyebrow">Google Drive</span><h2 id="sharedDriveTitle">Share and collaborate</h2></div><div class="button-row"><button id="sharedDriveGuideBtn" type="button" class="tiny ghost" data-guided-start="drive-collaboration" data-guided-mode="explain">Guide me</button><button id="closeSharedDriveBtn" type="button" class="tiny secondary">Close</button></div></div><div class="modal-body"><div id="sharedDriveHowTo" class="shared-drive-howto"><strong>Editable multi-user setup</strong><ol><li>Save or load the master planner in Google Drive.</li><li>Enter a Google-account email, choose Drive Viewer or Editor, then choose which planner areas are hidden, view only, or editable.</li><li>Have the recipient open the same hosted planner, connect Drive, and load the shared file.</li><li>Save changes back to Drive; overlapping edits use the merge resolver.</li></ol><p>This is revision-aware shared-file editing, not live Google Docs-style cursor streaming.</p></div><div class="button-row"><span id="sharedDriveRoleBadge" class="pill">Role unknown</span><button id="refreshSharedDriveBtn" type="button" class="secondary">Refresh access</button><button id="copySharedDriveLinkBtn" type="button" class="secondary">Copy Drive link</button></div><p id="sharedDriveStatus" class="hint">Connect Google Drive and save or load a file first.</p><div class="shared-drive-grid"><section class="section"><h3>Choose who can open the editable save</h3><div class="field"><label for="sharedDriveEmail">Google account email</label><input id="sharedDriveEmail" type="email" autocomplete="off" placeholder="teacher@example.org"></div><div class="field"><label for="sharedDriveRole">Google Drive role</label><select id="sharedDriveRole"><option value="reader">Viewer — cannot save changes</option><option value="writer">Editor — may save the master when interface access allows it</option></select></div><div class="field"><label for="sharedDriveInterfacePreset">Planner interface access</label><select id="sharedDriveInterfacePreset">${presetOptionsMarkup("reviewer")}</select></div><details class="shared-drive-capability-details" open><summary>Choose which areas are hidden, view only, or editable</summary><div id="sharedDriveCapabilityGrid" class="shared-drive-capability-grid"></div></details><label class="checkline"><input id="sharedDriveNotify" type="checkbox" checked> Send Google notification</label><div class="field"><label for="sharedDriveMessage">Optional message</label><textarea id="sharedDriveMessage" rows="3" placeholder="Open the district-hosted planner, connect this Google account, then load the shared Drive save."></textarea></div><button id="addSharedDrivePermissionBtn" type="button" data-drive-write-action>Add person to Drive file</button><div class="hint mini">Google Drive still owns file access. The planner profile controls which interface areas this person can see or edit after opening the shared save. These are workflow controls, not cryptographic data redaction; use an encrypted read-only package when information itself must be excluded.</div></section><section class="section"><h3>Create a separate encrypted viewer</h3><div class="field"><label for="sharedViewerPreset">Viewer profile</label><select id="sharedViewerPreset"><option value="substitute">Substitute chart and substitute notes</option><option value="student">Student-facing names only</option><option value="anonymous">Anonymous numbered chart</option><option value="room">Room layout only</option></select></div><div class="row"><div class="field"><label for="sharedViewerPassword">Viewer password <small>(8 minimum, longer recommended)</small></label><input id="sharedViewerPassword" type="password" autocomplete="new-password" minlength="${MIN_PASSWORD_LENGTH}" maxlength="256"></div><div class="field"><label for="sharedViewerPasswordConfirm">Confirm</label><input id="sharedViewerPasswordConfirm" type="password" autocomplete="new-password" minlength="${MIN_PASSWORD_LENGTH}" maxlength="256"></div></div><div class="button-row"><button id="createDriveViewerFileBtn" type="button" data-drive-write-action>Create in Drive</button><button id="downloadEncryptedViewerHtmlBtn" type="button" class="secondary">Download encrypted HTML</button></div><p id="sharedViewerResult" class="muted">Use this for a stable read-only copy, not collaborative editing. Send the password through another channel.</p></section></div><section class="section"><h3>Current Drive permissions</h3><div class="hint mini">Change a person's role here or remove access. Removing access does not recall a file the person already downloaded or printed.</div><div id="sharedDrivePermissionList" class="shared-drive-permission-list"></div></section></div></div></div><div id="sharedViewerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sharedViewerModalTitle"><div class="modal shared-drive-modal"><div class="panel-header"><h2 id="sharedViewerModalTitle">Shared classroom view</h2><button id="closeSharedViewerBtn" type="button" class="tiny secondary">Close</button></div><div id="sharedViewerModalBody" class="modal-body"></div></div></div><div id="driveMergeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="driveMergeTitle"><div class="modal shared-drive-modal"><div class="panel-header"><h2 id="driveMergeTitle">Resolve Drive merge conflicts</h2><button id="cancelDriveMergeBtn" type="button" class="tiny secondary">Cancel</button></div><div class="modal-body"><div class="hint">Non-conflicting local and remote classroom changes were merged automatically. Save timestamps, revision hashes, backup manifests, and record update times are resolved automatically and are never presented as classroom conflicts. Choose which value wins only for genuine overlapping edits.</div><div id="driveMergeConflictList" class="list" style="margin-top:10px"></div><div class="button-row" style="margin-top:10px"><button id="commitDriveMergeBtn" type="button">Merge and save</button></div></div></div></div>`);
   }
 
   function openManager() {
@@ -39765,7 +40197,7 @@ window.GroupedSeatingVisualsV681 = (() => {
       const object = objectMap.get(String(node.dataset.objectId || ''));
       if (!object) return;
       if (object.type === 'seat') {
-        node.classList.add('v681-seat-tile');
+        if (!node.classList.contains('v681-seat-tile')) node.classList.add('v681-seat-tile');
         const status = seatStatus(object, node, findings);
         setAttributeIfChanged(node, 'data-v681-status-kind', status.kind);
         setAttributeIfChanged(node, 'data-v681-status-label', status.label);
@@ -39781,7 +40213,7 @@ window.GroupedSeatingVisualsV681 = (() => {
           setStyleIfChanged(node, '--v681-seat-accent', dotColor || 'var(--seat-border, #9db7ef)');
         }
       } else if (object.type === 'table') {
-        node.classList.add('v681-table-surface');
+        if (!node.classList.contains('v681-table-surface')) node.classList.add('v681-table-surface');
         node.classList.toggle('v681-table-round', tableLooksRound(object));
         const association = associationForObject(associations, object.id);
         if (association) {
@@ -40294,6 +40726,8 @@ window.PhysicalTablePodsV682 = (() => {
       halo?.classList.add('v682-table-association');
     });
     canvas.dataset.v682PhysicalTables = VERSION;
+    // Ignore the cue and accent mutations just drawn by this pass.
+    observer?.takeRecords();
     return true;
   }
 
@@ -41506,6 +41940,16 @@ window.InteroperabilityUiBridgeV69 = (() => {
 })();
 
 'use strict';
+// Drawing guides, rotation badges and spacing previews must not trigger each
+// other's render passes. Only room objects affect the open task controls.
+function roomContentsChanged(mutations) {
+  return mutations.some(mutation =>
+    [...mutation.addedNodes, ...mutation.removedNodes].some(node =>
+      node instanceof Element && node.matches('.freeform-object,.cell')
+    )
+  );
+}
+
 window.ClassroomDigitalTwinV700 = (() => {
   'use strict';
 
@@ -42637,6 +43081,10 @@ window.ActivityLayoutsV701 = (() => {
     const layout = activeLayout();
     const store = ensureStore({ reconcileActive:false });
     if (!layout || !store) return null;
+    if (store.layouts.length >= 60) {
+      announce('All 60 layout slots are full. Delete an unused layout to make space.');
+      return null;
+    }
     saveActive({ persist:false });
     const preset = presetById(presetId);
     const base = captureArrangement(layout);
@@ -42654,7 +43102,7 @@ window.ActivityLayoutsV701 = (() => {
     store.layouts.push(entry);
     layout.activityLayouts = store;
     applyEntry(entry, { announceChange:false, persist:true });
-    announce(`${entry.name} created from the ${preset.name} starter. Fine-tune the room normally; changes stay with this arrangement.`);
+    announce(`${entry.name} created from the ${preset.name} starter. Use Room designer to adjust it.`);
     return entry;
   }
 
@@ -42662,6 +43110,10 @@ window.ActivityLayoutsV701 = (() => {
     const layout = activeLayout();
     const store = ensureStore({ reconcileActive:false });
     if (!layout || !store) return null;
+    if (store.layouts.length >= 60) {
+      announce('All 60 layout slots are full. Delete an unused layout to make space.');
+      return null;
+    }
     saveActive({ persist:false });
     const source = store.layouts.find(entry => entry.id === String(id || store.activeId)) || activeEntry(store);
     if (!source) return null;
@@ -42698,7 +43150,7 @@ window.ActivityLayoutsV701 = (() => {
     const layout = activeLayout();
     const store = ensureStore({ reconcileActive:false });
     if (!layout || !store || store.layouts.length <= 1) {
-      announce('Keep at least one activity layout. Even software needs somewhere to put the chairs.');
+      announce('Keep at least one layout for this room.');
       return false;
     }
     const index = store.layouts.findIndex(entry => entry.id === String(id || ''));
@@ -42881,23 +43333,24 @@ window.ActivityLayoutsV701 = (() => {
   }
 
   function modalMarkup() {
-    return `<div id="${MODAL_ID}" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="activityLayoutsV701Title">
+    return `<div id="${MODAL_ID}" class="modal-backdrop daily-dialog" role="dialog" aria-modal="true" aria-labelledby="activityLayoutsV701Title">
       <div class="modal v701-modal">
-        <div class="panel-header"><div><span class="v701-kicker">V7.0.1 Classroom Digital Twin</span><h2 id="activityLayoutsV701Title">Activity layouts</h2></div><button id="activityLayoutsV701CloseBtn" class="tiny secondary" type="button">Close</button></div>
+        <div class="panel-header"><div><span class="daily-kicker">Daily tasks</span><h2 id="activityLayoutsV701Title">Activity layouts</h2></div><button id="activityLayoutsV701CloseBtn" class="tiny secondary" type="button">Close</button></div>
         <div class="modal-body v701-modal-body">
-          <div class="v701-intro"><strong>One physical room. Multiple teaching arrangements.</strong><span>Room dimensions, floor-plan background, and fixed physical features stay shared. Each activity layout remembers movable Freeform furniture and seat geometry. Matching seat assignments carry across layout switches.</span></div>
+          <div id="activityLayoutsV701Status" class="daily-feedback" role="status"></div>
+          <div class="v701-intro"><strong>One room, several arrangements.</strong><span>Keep walls and fixtures in place. Students stay with matching seats when you switch.</span></div>
           <section class="section v701-section" id="activityLayoutsV701CurrentSection"></section>
-          <section class="section v701-section"><div class="v701-section-head"><div><h3>Create from a starter</h3><p>Start from the current room, then rearrange its movable objects. These are starters, not irreversible templates.</p></div></div><label class="v701-new-name">Optional name<input id="activityLayoutsV701NewName" maxlength="80" placeholder="e.g. Period 3 discussion" /></label><div class="v701-preset-grid">${PRESETS.map(preset => `<button class="secondary v701-preset" type="button" data-v701-create-preset="${esc(preset.id)}"><strong>${esc(preset.name)}</strong><span>${esc(preset.description)}</span></button>`).join('')}</div></section>
-          <section class="section v701-section"><div class="v701-section-head"><div><h3>Saved arrangements</h3><p>Switch, duplicate, rename, or re-apply a starter without changing the shared physical room.</p></div></div><div id="activityLayoutsV701List" class="v701-layout-list"></div></section>
-          <section class="section v701-section"><div class="v701-section-head"><div><h3>Compare arrangements</h3><p>See what moves before asking anyone to relocate half the furniture during a three-minute passing period.</p></div></div><div class="v701-compare-controls"><select id="activityLayoutsV701CompareLeft" aria-label="First activity layout"></select><span>vs.</span><select id="activityLayoutsV701CompareRight" aria-label="Second activity layout"></select><button id="activityLayoutsV701CompareBtn" class="secondary" type="button">Compare</button></div></section>
-          <div id="activityLayoutsV701Status" class="hint" role="status" aria-live="polite"></div>
+          <section class="section v701-section"><div class="v701-section-head"><div><h3>Create from a starter</h3><p>Choose a starter to create and switch to a new arrangement. Your current layout stays saved.</p></div></div><label class="v701-new-name">Optional name<input id="activityLayoutsV701NewName" maxlength="80" placeholder="e.g. Period 3 discussion" /></label><div class="v701-preset-grid">${PRESETS.map(preset => `<button class="secondary v701-preset" type="button" data-v701-create-preset="${esc(preset.id)}"><strong>${esc(preset.name)}</strong><span>${esc(preset.description)}</span></button>`).join('')}</div></section>
+          <section class="section v701-section"><div class="v701-section-head"><div><h3>Saved arrangements</h3><p>Switch to a layout or duplicate it before trying changes.</p></div></div><div id="activityLayoutsV701List" class="v701-layout-list"></div></section>
+          <section class="section v701-section"><div class="v701-section-head"><div><h3>Compare arrangements</h3><p>Choose two different layouts to see which furniture moves.</p></div></div><div class="v701-compare-controls"><select id="activityLayoutsV701CompareLeft" aria-label="First activity layout"></select><span>vs.</span><select id="activityLayoutsV701CompareRight" aria-label="Second activity layout"></select><button id="activityLayoutsV701CompareBtn" class="secondary" type="button">Compare</button></div></section>
+
         </div>
       </div>
     </div>`;
   }
 
   function compareModalMarkup() {
-    return `<div id="${COMPARE_MODAL_ID}" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="activityLayoutsV701CompareTitle"><div class="modal v701-compare-modal"><div class="panel-header"><div><span class="v701-kicker">Activity layout comparison</span><h2 id="activityLayoutsV701CompareTitle">Arrangement changes</h2></div><button id="activityLayoutsV701CompareCloseBtn" class="tiny secondary" type="button">Close</button></div><div id="activityLayoutsV701CompareBody" class="modal-body"></div></div></div>`;
+    return `<div id="${COMPARE_MODAL_ID}" class="modal-backdrop daily-dialog" role="dialog" aria-modal="true" aria-labelledby="activityLayoutsV701CompareTitle"><div class="modal v701-compare-modal"><div class="panel-header"><div><span class="v701-kicker">Activity layout comparison</span><h2 id="activityLayoutsV701CompareTitle">Arrangement changes</h2></div><button id="activityLayoutsV701CompareCloseBtn" class="tiny secondary" type="button">Close</button></div><div id="activityLayoutsV701CompareBody" class="modal-body"></div></div></div>`;
   }
 
   function ensureModals() {
@@ -42940,8 +43393,11 @@ window.ActivityLayoutsV701 = (() => {
     }
     saveActive({ persist:false });
     ensureModals();
+    document.getElementById('activityLayoutsV701Status').textContent = '';
+    document.getElementById('activityLayoutsV701NewName').value = '';
     renderModal();
     openById(MODAL_ID);
+    document.getElementById(MODAL_ID).querySelector('.modal-body').scrollTop = 0;
   }
 
   function closeModal() { closeById(MODAL_ID); }
@@ -42959,7 +43415,7 @@ window.ActivityLayoutsV701 = (() => {
   function entryCard(entry, store) {
     const active = entry.id === store.activeId;
     const preset = entry.preset === 'custom' ? null : presetById(entry.preset);
-    return `<article class="v701-layout-card${active ? ' active' : ''}" data-v701-layout-id="${esc(entry.id)}"><div class="v701-card-main"><div><strong>${esc(entry.name)}</strong><span>${esc(preset?.name || 'Custom arrangement')}</span></div>${active ? '<span class="pill special">Active</span>' : ''}</div><p>${esc(entry.description || preset?.description || 'Custom room arrangement.')}</p><div class="v701-card-stats"><span class="pill">${entry.objects.filter(object => object.type === 'seat').length} seats</span><span class="pill">${entry.objects.filter(object => object.type === 'table').length} tables</span><span class="pill">${entry.groups.length} groups</span></div><div class="v701-card-actions"><button class="tiny secondary" type="button" data-v701-activate="${esc(entry.id)}"${active ? ' disabled' : ''}>${active ? 'Current' : 'Switch'}</button><button class="tiny secondary" type="button" data-v701-duplicate="${esc(entry.id)}">Duplicate</button><select data-v701-preset-select="${esc(entry.id)}" aria-label="Starter for ${esc(entry.name)}"><option value="custom">Starter…</option>${PRESETS.map(item => `<option value="${esc(item.id)}">${esc(item.name)}</option>`).join('')}</select><button class="tiny ghost" type="button" data-v701-apply-preset="${esc(entry.id)}">Apply starter</button></div></article>`;
+    return `<article class="v701-layout-card${active ? ' active' : ''}" data-v701-layout-id="${esc(entry.id)}"><div class="v701-card-main"><div><strong>${esc(entry.name)}</strong><span>${esc(preset?.name || 'Custom arrangement')}</span></div>${active ? '<span class="pill special">Active</span>' : ''}</div><p>${esc(entry.description || preset?.description || 'Custom room arrangement.')}</p><div class="v701-card-stats"><span class="pill">${entry.objects.filter(object => object.type === 'seat').length} seats</span><span class="pill">${entry.objects.filter(object => object.type === 'table').length} tables</span><span class="pill">${entry.groups.length} groups</span></div><div class="v701-card-actions"><button class="tiny secondary" type="button" data-v701-activate="${esc(entry.id)}"${active ? ' disabled' : ''}>${active ? 'Current' : 'Switch'}</button><button class="tiny secondary" type="button" data-v701-duplicate="${esc(entry.id)}">Duplicate</button><select data-v701-preset-select="${esc(entry.id)}" aria-label="Starter for ${esc(entry.name)}"><option value="custom">Starter…</option>${PRESETS.map(item => `<option value="${esc(item.id)}">${esc(item.name)}</option>`).join('')}</select><button class="tiny ghost" type="button" disabled data-v701-apply-preset="${esc(entry.id)}">Apply starter</button></div></article>`;
   }
 
   function renderModal() {
@@ -42968,7 +43424,9 @@ window.ActivityLayoutsV701 = (() => {
     if (!store) return;
     const current = activeEntry(store);
     const currentSection = modal.querySelector('#activityLayoutsV701CurrentSection');
-    if (currentSection) currentSection.innerHTML = `<div class="v701-section-head"><div><h3>Current arrangement</h3><p>Changes you make in Room Design are kept with the active activity layout when you switch.</p></div><span class="pill special">${esc(current?.name || '')}</span></div><div class="v701-current-actions"><label>Rename current<input id="activityLayoutsV701RenameInput" maxlength="80" value="${esc(current?.name || '')}" /></label><button id="activityLayoutsV701RenameBtn" class="secondary" type="button">Rename</button><button id="activityLayoutsV701DuplicateCurrentBtn" class="secondary" type="button">Duplicate</button><button id="activityLayoutsV701SaveCurrentBtn" class="ghost" type="button">Save current geometry</button><button id="activityLayoutsV701DeleteCurrentBtn" class="danger" type="button"${store.layouts.length <= 1 ? ' disabled' : ''}>Delete</button></div>`;
+    const room = activeLayout();
+    const map = ClassroomFloor.plan(room,{prefix:'dailyActivity',names:false});
+    if (currentSection) currentSection.innerHTML = `<div class="daily-map">${map}</div><div class="v701-section-head"><div><h3>Current arrangement</h3><p>Edits in Room designer are saved with this layout.</p></div><span class="pill special">${esc(current?.name || '')}</span></div><div class="v701-current-actions"><label>Rename current<input id="activityLayoutsV701RenameInput" maxlength="80" value="${esc(current?.name || '')}" /></label><button id="activityLayoutsV701RenameBtn" class="secondary" type="button">Rename</button><button id="activityLayoutsV701DuplicateCurrentBtn" class="secondary" type="button">Duplicate</button><button id="activityLayoutsV701SaveCurrentBtn" class="ghost" type="button">Save positions</button><button type="button" id="activityLayoutsV701EditBtn">Room designer</button><button id="activityLayoutsV701DeleteCurrentBtn" class="danger" type="button"${store.layouts.length <= 1 ? ' disabled' : ''}>Delete</button></div>`;
     const listNode = modal.querySelector('#activityLayoutsV701List');
     if (listNode) listNode.innerHTML = store.layouts.map(entry => entryCard(entry, store)).join('');
     const options = store.layouts.map(entry => `<option value="${esc(entry.id)}">${esc(entry.name)}</option>`).join('');
@@ -42980,36 +43438,55 @@ window.ActivityLayoutsV701 = (() => {
     if (right) {
       right.innerHTML = options;
       const fallback = store.layouts.find(entry => entry.id !== (left?.value || store.activeId))?.id || store.activeId;
-      right.value = store.layouts.some(entry => entry.id === previousRight) ? previousRight : fallback;
+      right.value = previousRight !== left.value && store.layouts.some(entry => entry.id === previousRight) ? previousRight : fallback;
+      modal.querySelector('#activityLayoutsV701CompareBtn').disabled = left.value === right.value;
     }
     renderToolbar();
   }
 
   function bindModalEvents(modal) {
     modal.querySelector('#activityLayoutsV701CloseBtn')?.addEventListener('click', closeModal);
+    modal.addEventListener('change',event=>{
+      if (event.target.matches('[data-v701-preset-select]')) {
+        event.target.parentNode.querySelector('[data-v701-apply-preset]').disabled = event.target.value==='custom';
+      }
+      modal.querySelector('#activityLayoutsV701CompareBtn').disabled =
+        modal.querySelector('#activityLayoutsV701CompareLeft').value === modal.querySelector('#activityLayoutsV701CompareRight').value;
+    });
     modal.addEventListener('click', event => {
       if (event.target === modal) { closeModal(); return; }
       const createButton = event.target.closest?.('[data-v701-create-preset]');
       if (createButton) {
         const name = String(modal.querySelector('#activityLayoutsV701NewName')?.value || '').trim();
-        create(createButton.dataset.v701CreatePreset, { name });
+        if (!create(createButton.dataset.v701CreatePreset, { name })) return;
+        modal.querySelector('.modal-body').scrollTop = 0;
         const input = modal.querySelector('#activityLayoutsV701NewName');
         if (input) input.value = '';
         renderModal();
         return;
       }
       const activateButton = event.target.closest?.('[data-v701-activate]');
-      if (activateButton) { activate(activateButton.dataset.v701Activate); renderModal(); return; }
+      if (activateButton) { activate(activateButton.dataset.v701Activate); renderModal(); modal.querySelector('.modal-body').scrollTop = 0; return; }
       const duplicateButton = event.target.closest?.('[data-v701-duplicate]');
       if (duplicateButton) { duplicate(duplicateButton.dataset.v701Duplicate); renderModal(); return; }
       const presetButton = event.target.closest?.('[data-v701-apply-preset]');
       if (presetButton) {
         const select = modal.querySelector(`[data-v701-preset-select="${CSS.escape(presetButton.dataset.v701ApplyPreset)}"]`);
-        if (select?.value && select.value !== 'custom') applyPreset(presetButton.dataset.v701ApplyPreset, select.value);
+        if (select?.value && select.value !== 'custom') {
+          const id = presetButton.dataset.v701ApplyPreset, preset = select.value;
+          showInAppConfirm('Replace the furniture positions in this arrangement? Duplicate it first if you want to keep the old positions.',()=>{
+            applyPreset(id, preset);
+            renderModal();
+          },{title:'Apply starter?',confirmText:'Apply starter'});
+        }
         renderModal();
       }
     });
     modal.addEventListener('click', event => {
+      if (event.target?.id === 'activityLayoutsV701EditBtn') {
+        closeModal();
+        if (!window.Classroom.dailyAction('nav-design')) ProductExperience.setWorkflow('room');
+      }
       if (event.target?.id === 'activityLayoutsV701RenameBtn') {
         const store = ensureStore({ reconcileActive:false });
         rename(store?.activeId, modal.querySelector('#activityLayoutsV701RenameInput')?.value);
@@ -43021,13 +43498,16 @@ window.ActivityLayoutsV701 = (() => {
       }
       if (event.target?.id === 'activityLayoutsV701SaveCurrentBtn') {
         saveActive({ persist:true });
-        announce('Current activity layout geometry saved.');
+        announce('Furniture positions saved.');
         renderModal();
       }
       if (event.target?.id === 'activityLayoutsV701DeleteCurrentBtn') {
         const store = ensureStore({ reconcileActive:false });
-        remove(store?.activeId);
-        renderModal();
+        const current = activeEntry(store);
+        if (current) showInAppConfirm(`Delete “${current.name}” and switch to another saved arrangement?`,()=>{
+          remove(current.id);
+          renderModal();
+        },{title:'Delete arrangement?',confirmText:'Delete layout'});
       }
       if (event.target?.id === 'activityLayoutsV701CompareBtn') {
         openComparison(modal.querySelector('#activityLayoutsV701CompareLeft')?.value, modal.querySelector('#activityLayoutsV701CompareRight')?.value);
@@ -43064,7 +43544,7 @@ window.ActivityLayoutsV701 = (() => {
     if (canvasObserver && lastLayoutRef === canvas) return;
     canvasObserver?.disconnect();
     lastLayoutRef = canvas;
-    canvasObserver = new MutationObserver(() => refreshUi());
+    canvasObserver = new MutationObserver(mutations => { if (roomContentsChanged(mutations)) refreshUi(); });
     canvasObserver.observe(canvas, { childList:true, subtree:false });
   }
 
@@ -43278,6 +43758,7 @@ window.StationRotationsV702 = (() => {
   function schedulePersist(reason = 'station-rotations') {
     try { persistActiveClass?.(); } catch (_) { /* best effort */ }
     try { scheduleLinkedAutoSave?.(reason); } catch (_) {}
+    window.Classroom?.refresh();
   }
 
   function announce(message) {
@@ -43344,7 +43825,11 @@ window.StationRotationsV702 = (() => {
     if (!layout || !store || state?.layoutMode !== 'freeform') return null;
     const candidates = stationCandidates(layout);
     const requestedIds = [...new Set(list(options.stationIds).map(String).filter(Boolean))];
-    const selected = candidates.filter(item => !requestedIds.length || requestedIds.includes(item.objectId));
+    const selected = candidates.filter(item => !Array.isArray(options.stationIds) || requestedIds.includes(item.objectId));
+    if (selected.length > 24 || store.plans.length >= 40) {
+      announce(selected.length > 24 ? 'Choose up to 24 stations.' : 'Delete a saved rotation before adding another. You can keep 40 rotations.');
+      return null;
+    }
     if (selected.length < 2) {
       announce('Add or select at least two Activity Stations, Lab Stations, or tables before creating a rotation.');
       return null;
@@ -43396,6 +43881,10 @@ window.StationRotationsV702 = (() => {
   function duplicatePlan(id = '') {
     const store = ensureStore();
     if (!store) return null;
+    if (store.plans.length >= 40) {
+      announce('Delete an unused rotation to make space. You can keep up to 40.');
+      return null;
+    }
     const source = store.plans.find(item => item.id === String(id || store.activePlanId)) || activePlan(store);
     if (!source) return null;
     const copy = normalizePlan({
@@ -43681,13 +44170,14 @@ window.StationRotationsV702 = (() => {
         return `<td><strong>${esc(station?.name || 'Open')}</strong><span>${team.studentIds.map(id => studentLabel(students.get(String(id)) || { id })).map(esc).join(', ') || 'No students'}</span></td>`;
       }).join('')}</tr>`;
     }).join('');
-    return `<div class="v702-schedule-wrap"><table class="v702-schedule"><thead><tr><th>Round</th>${headers}</tr></thead><tbody>${rows}</tbody></table></div>`;
+    return `<div class="v702-schedule-wrap" role="region" tabindex="0" aria-label="Round schedule by team"><table class="v702-schedule"><thead><tr><th>Round</th>${headers}</tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
   function teamCards(plan) {
     if (!plan) return '<div class="hint">No rotation plan selected.</div>';
     const students = new Map(list(state?.students).map(student => [String(student.id), student]));
-    return `<div class="v702-team-grid">${plan.teams.map(team => `<article class="v702-team-card"><header><strong>${esc(team.name)}</strong><span class="pill">${team.studentIds.length}</span></header><div>${team.studentIds.map(id => `<span class="v702-student-chip">${esc(studentLabel(students.get(String(id)) || { id }))}</span>`).join('') || '<span class="hint">No students</span>'}</div></article>`).join('')}</div>`;
+    const destinations = new Map(roundAssignments(plan).map(row=>[row.team.id,row.station.name]));
+    return `<div class="v702-team-grid">${plan.teams.map(team => `<article class="v702-team-card"><header><strong>${esc(team.name)} → ${esc(destinations.get(team.id) || "Open")}</strong><span class="pill">${team.studentIds.length}</span></header><div>${team.studentIds.map(id => `<span class="v702-student-chip">${esc(studentLabel(students.get(String(id)) || { id }))}</span>`).join('') || '<span class="hint">No students</span>'}</div></article>`).join('')}</div>`;
   }
 
   function stationCards(plan) {
@@ -43696,7 +44186,7 @@ window.StationRotationsV702 = (() => {
     return `<div class="v702-station-grid">${plan.stations.map((station, index) => {
       const object = objectMap.get(String(station.objectId));
       const missing = !object;
-      return `<article class="v702-station-card${missing ? ' missing' : ''}"><span class="v702-station-number">${index + 1}</span><div><strong>${esc(station.name)}</strong><small>${missing ? 'Anchor missing from current room' : object.type === 'table' ? 'Table' : object.type === 'lab' ? 'Lab Station' : 'Activity Station'}</small></div></article>`;
+      return `<article class="v702-station-card${missing ? ' missing' : ''}"><span class="v702-station-number">${index + 1}</span><div><strong>${esc(station.name)}</strong><small>${missing ? 'Missing from current room' : object.type === 'table' ? 'Table' : object.type === 'lab' ? 'Lab Station' : 'Activity Station'}</small></div></article>`;
     }).join('')}</div>`;
   }
 
@@ -43706,17 +44196,57 @@ window.StationRotationsV702 = (() => {
   }
 
   function modalMarkup() {
-    return `<div id="${MODAL_ID}" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="stationRotationsV702Title"><div class="modal v702-modal"><div class="panel-header"><div><span class="v702-kicker">V7.0.2 Classroom Digital Twin</span><h2 id="stationRotationsV702Title">Station rotations</h2></div><button id="stationRotationsV702CloseBtn" class="tiny secondary" type="button">Close</button></div><div class="modal-body v702-modal-body">
-      <div class="v702-intro"><strong>Build the lesson flow on top of the room you already designed.</strong><span>Rotation plans use existing Activity Stations, Lab Stations, and tables as destinations. They never rewrite seat assignments. Balanced teams use roster order and team size only, with no hidden student scoring.</span></div>
+    return `<div id="${MODAL_ID}" class="modal-backdrop daily-dialog" role="dialog" aria-modal="true" aria-labelledby="stationRotationsV702Title"><div class="modal v702-modal"><div class="panel-header"><div><span class="daily-kicker">Daily tasks</span><h2 id="stationRotationsV702Title">Station rotations</h2></div><button id="stationRotationsV702CloseBtn" class="tiny secondary" type="button">Close</button></div><div class="modal-body v702-modal-body">
+      <div id="stationRotationsV702Status" class="daily-feedback" role="status"></div>
+      <div class="v702-intro"><strong>Rotate teams through the room.</strong><span>Each team moves to the next station each round. Students keep their usual seats on the chart.</span></div>
       <section class="section v702-section" id="stationRotationsV702Current"></section>
-      <section class="section v702-section"><div class="v702-section-head"><div><h3>Create rotation</h3><p>Select at least two station anchors. Today Mode absences are excluded when teams are built.</p></div></div><div class="v702-create-grid"><label>Name<input id="stationRotationsV702Name" maxlength="80" value="Station Rotation" /></label><label>Team source<select id="stationRotationsV702TeamSource"><option value="balanced">Balanced by team size</option><option value="classroom-groups">Use classroom groups first</option></select></label><label>Teams<input id="stationRotationsV702TeamCount" type="number" min="1" max="24" value="4" /></label><label>Minutes / station<input id="stationRotationsV702Duration" type="number" min="1" max="180" value="12" /></label><label>Transition minutes<input id="stationRotationsV702Transition" type="number" min="0" max="30" value="2" /></label></div><div id="stationRotationsV702CandidateList" class="v702-candidate-list"></div><button id="stationRotationsV702CreateBtn" type="button">Create rotation</button></section>
-      <section class="section v702-section"><div class="v702-section-head"><div><h3>Teams</h3><p>Rotation teams are plan-specific. Rebuild them when Today Mode attendance changes.</p></div><div class="v702-inline-actions"><button id="stationRotationsV702RebuildBalancedBtn" class="secondary tiny" type="button">Rebuild balanced</button><button id="stationRotationsV702RebuildGroupsBtn" class="secondary tiny" type="button">Use classroom groups</button></div></div><div id="stationRotationsV702Teams"></div></section>
-      <section class="section v702-section"><div class="v702-section-head"><div><h3>Stations</h3><p>Anchors follow the real Freeform room geometry, including Activity Layout changes.</p></div></div><div id="stationRotationsV702Stations"></div></section>
+      <details id="rotationSetup" class="section v702-section" open><summary>Create a rotation</summary>
+        <div id="rotationSetupHelp" role="status"></div><div id="rotationSetupFields"><div class="v702-create-grid"><label>Name<input id="stationRotationsV702Name" maxlength="80" value="Station Rotation" /></label><label>Team source<select id="stationRotationsV702TeamSource"><option value="balanced">Equal team sizes</option><option value="classroom-groups">Class groups first</option></select></label><label>Teams<input id="stationRotationsV702TeamCount" type="number" min="1" max="24" value="4" required /></label><label>Minutes / station<input id="stationRotationsV702Duration" type="number" min="1" max="180" value="12" required /></label><label>Transition minutes<input id="stationRotationsV702Transition" type="number" min="0" max="30" value="2" required /></label></div><div id="stationRotationsV702CandidateList" class="v702-candidate-list"></div><button id="stationRotationsV702CreateBtn" type="button">Create rotation</button></div></details>
+      <section class="section v702-section"><div class="v702-section-head"><div><h3>Teams</h3><p>Current destinations for each team. Rebuild after attendance changes.</p></div><div class="v702-inline-actions"><button id="stationRotationsV702RebuildBalancedBtn" class="secondary tiny" type="button">Rebuild balanced</button><button id="stationRotationsV702RebuildGroupsBtn" class="secondary tiny" type="button">Use classroom groups</button></div></div><div id="stationRotationsV702Teams"></div></section>
+      <section class="section v702-section"><div class="v702-section-head"><div><h3>Stations</h3><p>Check each station against the current room.</p></div></div><div id="stationRotationsV702Stations"></div></section>
       <section class="section v702-section"><div class="v702-section-head"><div><h3>Round schedule</h3><p>Each team advances one station per round. Empty stations remain available when there are fewer teams than destinations.</p></div></div><div id="stationRotationsV702Schedule"></div></section>
       <section class="section v702-section"><div class="v702-section-head"><div><h3>Saved rotations</h3><p>Keep separate flows for different lessons without duplicating the classroom.</p></div></div><div id="stationRotationsV702Saved"></div></section>
-      <div id="stationRotationsV702Status" class="hint" role="status" aria-live="polite"></div>
+
     </div></div></div>`;
   }
+
+  function updateRotationChoices(modal,reset=false) {
+    const candidates = stationCandidates();
+    const count = activeStudents().length;
+    const candidateList = modal.querySelector('#stationRotationsV702CandidateList');
+    const key = JSON.stringify([state.activeClassId, candidates.map(s=>[s.objectId,s.name])]);
+    reset = reset || candidateList.dataset.key !== key;
+    if (reset) {
+      candidateList.dataset.key = key;
+      candidateList.innerHTML = candidates.map((station,index) =>
+        `<label class="v702-candidate"><input type="checkbox" data-v702-station-candidate value="${esc(station.objectId)}"${index<6?' checked':''}><span><strong>${esc(station.name)}</strong><small>${station.type==='table'?'Table':station.type==='lab'?'Lab bench':'Activity station'}</small></span></label>`
+      ).join('');
+    }
+    const selected = candidateList.querySelectorAll('input:checked').length;
+    const teams = modal.querySelector('#stationRotationsV702TeamCount');
+    const max = Math.max(1,Math.min(count,selected,24));
+    teams.max = String(max);
+    if (reset || Number(teams.value) > max || !teams.dataset.manual) teams.value = String(max);
+    if (reset) delete teams.dataset.manual;
+    const reason = !count ? 'Add students or check attendance before creating teams.'
+      : candidates.length < 2 ? 'Add at least two tables, lab benches or activity stations in Room designer.'
+      : selected < 2 ? 'Choose at least two stations.'
+      : selected > 24 ? 'Choose up to 24 stations per rotation.' : '';
+    modal.querySelector('#stationRotationsV702CreateBtn').disabled = Boolean(reason);
+    modal.querySelector('#rotationSetupHelp').innerHTML = reason ?
+      `${reason} ${!count || candidates.length<2 ? `<button type="button" id="rotationSetupBtn" class="secondary">${!count?(state.todaySession.active?'Attendance':'Add students'):'Room designer'}</button>`:''}` :
+      `${count} present · ${selected} stations selected · up to ${max} team${max===1?'':'s'}`;
+    modal.querySelector('#rotationSetupFields').hidden = !count || candidates.length<2;
+  }
+
+  function rotationRosterNote(plan) {
+    if (!plan) return '';
+    const current = new Set(activeStudents().map(s=>String(s.id)));
+    const members = new Set(plan.teams.flatMap(team=>team.studentIds.map(String)));
+    return members.size!==current.size || [...members].some(id=>!current.has(id))
+      ? '<p class="daily-feedback">Attendance has changed. Rebuild teams below to match the current roster.</p>' : '';
+  }
+
 
   function ensureModal() {
     let modal = document.getElementById(MODAL_ID);
@@ -43725,12 +44255,23 @@ window.StationRotationsV702 = (() => {
     host.innerHTML = modalMarkup();
     modal = host.firstElementChild;
     document.body.appendChild(modal);
+    modal.addEventListener('change',event=>{
+      if (event.target.id==='stationRotationsV702TeamCount') event.target.dataset.manual = 'true';
+      if (event.target.matches('[data-v702-station-candidate]')) updateRotationChoices(modal);
+    });
     modal.querySelector('#stationRotationsV702CloseBtn')?.addEventListener('click', closeModal);
     modal.addEventListener('click', event => {
       if (event.target === modal) { closeModal(); return; }
+      if (event.target?.id === 'rotationSetupBtn') {
+        closeModal();
+        const action = activeStudents().length?'nav-design':state.todaySession.active?'today':'add';
+        if (!window.Classroom.dailyAction(action)) ProductExperience.setWorkflow(action==='nav-design'?'room':'setup');
+        return;
+      }
       if (event.target?.id === 'stationRotationsV702CreateBtn') {
+        for (const field of modal.querySelectorAll('#rotationSetupFields input[type=number]')) if (!field.reportValidity()) return;
         const checked = [...modal.querySelectorAll('[data-v702-station-candidate]:checked')].map(node => node.value);
-        createPlan({
+        const created = createPlan({
           name:modal.querySelector('#stationRotationsV702Name')?.value,
           teamSource:modal.querySelector('#stationRotationsV702TeamSource')?.value,
           teamCount:modal.querySelector('#stationRotationsV702TeamCount')?.value,
@@ -43738,6 +44279,8 @@ window.StationRotationsV702 = (() => {
           transitionMinutes:modal.querySelector('#stationRotationsV702Transition')?.value,
           stationIds:checked
         });
+        if (created) modal.querySelector('#rotationSetup').open = false;
+        modal.querySelector('.modal-body').scrollTop = 0;
         renderModal();
         return;
       }
@@ -43760,7 +44303,10 @@ window.StationRotationsV702 = (() => {
       const duplicate = event.target?.closest?.('[data-v702-duplicate]');
       if (duplicate) { duplicatePlan(duplicate.dataset.v702Duplicate); renderModal(); return; }
       const remove = event.target?.closest?.('[data-v702-delete]');
-      if (remove) { deletePlan(remove.dataset.v702Delete); renderModal(); }
+      if (remove) showInAppConfirm('Remove this saved rotation? Your room and seating will stay the same.',()=>{
+        deletePlan(remove.dataset.v702Delete);
+        renderModal();
+      },{title:'Delete rotation?',confirmText:'Delete rotation'});
     });
     return modal;
   }
@@ -43782,9 +44328,18 @@ window.StationRotationsV702 = (() => {
       announce('Station rotations are available for Freeform rooms.');
       return;
     }
-    ensureModal();
+    const modal = ensureModal();
+    if (modal.dataset.draftClass !== state.activeClassId) {
+      for (const input of modal.querySelectorAll('#rotationSetupFields input:not([type=checkbox])')) input.value = input.defaultValue;
+      modal.querySelector('#stationRotationsV702TeamSource').selectedIndex = 0;
+      modal.dataset.draftClass = state.activeClassId;
+    }
+    modal.querySelector('#rotationSetup').open = !activePlan();
+    modal.querySelector('#stationRotationsV702Status').textContent = '';
+    updateRotationChoices(modal,true);
     renderModal();
     openById(MODAL_ID);
+    document.getElementById(MODAL_ID).querySelector('.modal-body').scrollTop = 0;
   }
 
   function closeModal() { closeById(MODAL_ID); }
@@ -43797,15 +44352,19 @@ window.StationRotationsV702 = (() => {
     if (current) {
       const link = linkedLayoutState(plan);
       const seconds = phaseSeconds(plan);
-      current.innerHTML = plan ? `<div class="v702-section-head"><div><h3>Current rotation</h3><p>${esc(plan.activityLayoutId ? `Linked to ${link.linkedName || 'an Activity Layout'}.` : 'Not linked to a saved Activity Layout.')}</p></div><span class="pill special">Round ${plan.currentRound + 1} of ${roundCount(plan)}</span></div><div class="v702-current-grid"><label>Rename<input id="stationRotationsV702RenameInput" maxlength="80" value="${esc(plan.name)}" /></label><button id="stationRotationsV702RenameBtn" class="secondary" type="button">Rename</button><div class="v702-timer-card"><span>${plan.phase === 'transition' ? 'Transition' : plan.phase === 'round' ? 'Station time' : 'Ready'}</span><strong id="stationRotationsV702ModalTimer">${esc(formatTime(seconds))}</strong></div><button id="stationRotationsV702PrevBtnModal" class="secondary" type="button">Previous</button><button id="stationRotationsV702NextBtnModal" class="secondary" type="button">Next</button><button id="stationRotationsV702StartBtnModal" type="button">Start round</button>${plan.transitionMinutes > 0 ? '<button id="stationRotationsV702TransitionBtn" class="secondary" type="button">Transition</button>' : ''}<button id="stationRotationsV702StopBtnModal" class="ghost" type="button">Stop timer</button>${!link.matches && link.linkedId ? `<button id="stationRotationsV702SwitchLayoutBtn" class="secondary" type="button">Switch to ${esc(link.linkedName || 'linked layout')}</button>` : ''}</div>` : '<div class="v702-section-head"><div><h3>No active rotation</h3><p>Create a plan below, or select a saved one.</p></div></div>';
+      current.innerHTML = plan ? `<div class="v702-section-head"><div><h3>Current rotation</h3><p>${esc(plan.activityLayoutId ? `Linked to ${link.linkedName || 'an Activity Layout'}.` : 'Not linked to a saved Activity Layout.')}</p></div><span class="pill special">Round ${plan.currentRound + 1} of ${roundCount(plan)}</span></div><div class="v702-current-grid"><label>Rename<input id="stationRotationsV702RenameInput" maxlength="80" value="${esc(plan.name)}" /></label><button id="stationRotationsV702RenameBtn" class="secondary" type="button">Rename</button><div class="v702-timer-card"><span>${plan.phase === 'transition' ? 'Transition' : plan.phase === 'round' ? 'Station time' : 'Timer'}</span><strong id="stationRotationsV702ModalTimer">${esc(formatTime(seconds))}</strong></div><button id="stationRotationsV702PrevBtnModal" class="secondary" type="button">Previous</button><button id="stationRotationsV702NextBtnModal" class="secondary" type="button">Next</button><button id="stationRotationsV702StartBtnModal" type="button">Start round</button>${plan.transitionMinutes > 0 ? '<button id="stationRotationsV702TransitionBtn" class="secondary" type="button">Transition</button>' : ''}<button id="stationRotationsV702StopBtnModal" class="ghost" type="button">Stop timer</button>${!link.matches && link.linkedId ? `<button id="stationRotationsV702SwitchLayoutBtn" class="secondary" type="button">Switch to ${esc(link.linkedName || 'linked layout')}</button>` : ''}</div>` : '<div class="v702-section-head"><div><h3>No active rotation</h3><p>Create a plan below, or select a saved one.</p></div></div>';
     }
-    const candidates = stationCandidates();
-    const candidateList = modal.querySelector('#stationRotationsV702CandidateList');
-    if (candidateList) candidateList.innerHTML = candidates.length ? candidates.map((station, index) => `<label class="v702-candidate"><input type="checkbox" data-v702-station-candidate value="${esc(station.objectId)}"${index < Math.min(6, candidates.length) ? ' checked' : ''}><span><strong>${esc(station.name)}</strong><small>${station.type === 'table' ? 'Table' : station.type === 'lab' ? 'Lab Station' : 'Activity Station'}</small></span></label>`).join('') : '<div class="hint">No station anchors found. Add Activity Stations, Lab Stations, or tables in Room Design first.</div>';
-    const teamCount = modal.querySelector('#stationRotationsV702TeamCount');
-    if (teamCount) teamCount.max = String(Math.max(1, candidates.length));
+    updateRotationChoices(modal);
+    current.hidden = !plan;
+    const setup = modal.querySelector('#rotationSetup');
+    if (!plan) setup.open = true;
+    for (const part of ['Teams','Stations','Schedule','Saved']) {
+      modal.querySelector('#stationRotationsV702'+part).closest('section').hidden = part==='Saved' ? !store.plans.length : !plan;
+    }
+    modal.querySelector('#stationRotationsV702RebuildBalancedBtn').disabled = !activeStudents().length;
+    modal.querySelector('#stationRotationsV702RebuildGroupsBtn').disabled = !activeStudents().length;
     const teams = modal.querySelector('#stationRotationsV702Teams');
-    if (teams) teams.innerHTML = teamCards(plan);
+    if (teams) teams.innerHTML = rotationRosterNote(plan) + teamCards(plan);
     const stations = modal.querySelector('#stationRotationsV702Stations');
     if (stations) stations.innerHTML = stationCards(plan);
     const schedule = modal.querySelector('#stationRotationsV702Schedule');
@@ -43863,7 +44422,7 @@ window.StationRotationsV702 = (() => {
     if (observer && observedCanvas === canvas) return;
     observer?.disconnect();
     observedCanvas = canvas;
-    observer = new MutationObserver(() => refreshUi());
+    observer = new MutationObserver(mutations => { if (roomContentsChanged(mutations)) refreshUi(); });
     observer.observe(canvas, { childList:true, subtree:false });
   }
 
@@ -43872,7 +44431,7 @@ window.StationRotationsV702 = (() => {
       const target = event.target instanceof Element ? event.target : null;
       if (target?.matches?.('#classSelect,#layoutModeSelect,[data-class-id]')) setTimeout(refreshUi, 0);
     }, true);
-    window.addEventListener('resize', refreshUi, { passive:true });
+    window.addEventListener('resize', renderCanvasOverlays, { passive:true });
     window.addEventListener('beforeunload', () => {
       const store = ensureStore();
       if (store && activeLayout()) activeLayout().stationRotations = store;
@@ -43944,6 +44503,27 @@ window.TestingModeV703 = (() => {
   const OBSTACLE_TYPES = new Set(['wall', 'door', 'teacher', 'table', 'shelf', 'cabinet', 'lab', 'sink', 'station', 'blocked', 'walkway', 'board', 'projector']);
 
   let preview = null;
+  let previewSource = '';
+  // A preview is only valid for the room, roster and attendance that produced it.
+  function sourceKey() {
+    const room = activeLayout();
+    const seats = list(room?.objects).map(o=>[o.id,o.type,o.x,o.y,o.width,o.height,o.rotation,o.locked,o.tableRef,o.assignedStudentId,o.surface,o.accessible]);
+    return JSON.stringify([state.activeClassId,room?.activityLayouts?.activeId,room?.canvas?.width,room?.canvas?.height,
+      room?.canvas?.frontSide,metrics(room),seats,activeStudents().map(s=>[s.id,s.requirements])]);
+  }
+
+  function invalidatePreview() {
+    preview = null;
+    previewSource = '';
+    clearPreviewOverlays();
+  }
+
+  function previewMap(result) {
+    const room = activeLayout();
+    const proposed = new Map(result.proposedSeats.map(o=>[o.id,o]));
+    const objects = room.objects.map(o=>proposed.get(o.id)||o);
+    return `<figure class="daily-map"><figcaption>Proposed seating</figcaption>${ClassroomFloor.plan({...room,objects},{prefix:'dailyTest',people:activeStudents()})}</figure>`;
+  }
   let observer = null;
   let observedCanvas = null;
   let refreshFrame = 0;
@@ -44351,6 +44931,8 @@ window.TestingModeV703 = (() => {
     const impossibleReasons = [];
     const adaNeeded = movable.some(seat => requirements(seat.assignedStudentId).ada) || locked.some(seat => requirements(seat.assignedStudentId).ada);
     const adaAreas = list(layout.objects).filter(object => object?.type === 'ada');
+    if (primary.length < 2) impossibleReasons.push('Seat at least two present students to measure spacing between them.');
+    if (activeStudents().length > primary.length) impossibleReasons.push(`${activeStudents().length-primary.length} present students have no seat. This preview checks seated students only.`);
     if (adaNeeded && !adaAreas.length && !primary.filter(s=>requirements(s.assignedStudentId).ada).every(s=>s.accessible)) impossibleReasons.push('At least one active student requires an accessibility area, but the room has no Accessibility Area object to target.');
 
     movable.forEach((seat, index) => {
@@ -44452,6 +45034,7 @@ window.TestingModeV703 = (() => {
 
   function generatePreview(configInput = {}) {
     preview = analyze(configInput);
+    previewSource = preview ? sourceKey() : "";
     if (!preview) {
       announce('Testing Mode is available for Freeform rooms.');
       return null;
@@ -44483,6 +45066,7 @@ window.TestingModeV703 = (() => {
   }
 
   function applyPreview() {
+    if (preview && previewSource !== sourceKey()) invalidatePreview();
     if (!preview) {
       announce('Generate a Testing Mode preview before applying it.');
       return null;
@@ -44491,6 +45075,10 @@ window.TestingModeV703 = (() => {
     const layout = activeLayout();
     if (!layout || !layouts) return null;
     const activityStore = layouts.ensureStore?.({ reconcileActive:true });
+    if (activityStore?.layouts?.length >= 60) {
+      announce('All 60 layout slots are full. Delete an unused activity layout before applying.');
+      return null;
+    }
     const sourceId = String(activityStore?.activeId || '');
     layouts.saveActive?.({ persist:false });
     const testingName = uniqueTestingName(preview.config.name || 'Testing', activityStore);
@@ -44523,8 +45111,8 @@ window.TestingModeV703 = (() => {
       targetLayout.testingMode = store;
     }
     schedulePersist('testing-mode-apply');
-    clearPreviewOverlays();
-    announce(`${testingEntry.name} applied as a separate Activity Layout. The source arrangement remains available for the return transition.`);
+    invalidatePreview();
+    announce(`${testingEntry.name} saved as a separate layout. You can return to the original room.`);
     refreshUi();
     return testingEntry;
   }
@@ -44537,7 +45125,10 @@ window.TestingModeV703 = (() => {
       return false;
     }
     const switched = Boolean(window.ActivityLayoutsV701?.activate?.(id));
-    if (switched) announce('Returned to the Activity Layout used before Testing Mode.');
+    if (switched) {
+      invalidatePreview();
+      announce('Original room restored.');
+    }
     return switched;
   }
 
@@ -44551,7 +45142,7 @@ window.TestingModeV703 = (() => {
     const report = result.report;
     const status = report.impossibleReasons.length ? 'Review needed' : 'Ready to apply';
     return `<div class="v703-report-head"><span class="pill ${report.impossibleReasons.length ? 'special' : ''}">${esc(status)}</span><span>${esc(result.generatedAt ? new Date(result.generatedAt).toLocaleString() : '')}</span></div>
-      <div class="v703-metrics"><article><span>Before</span><strong>${esc(formatValue(report.beforeSpacing, report.unit))}</strong><small>minimum active-student spacing</small></article><article><span>Preview</span><strong>${esc(formatValue(report.achievedSpacing, report.unit))}</strong><small>best generated minimum</small></article><article><span>Requested</span><strong>${esc(formatValue(report.requestedSpacing, report.unit))}</strong><small>${report.spacingConflicts ? `${report.spacingConflicts} pair${report.spacingConflicts === 1 ? '' : 's'} still under target` : 'target met for every active pair'}</small></article><article><span>Moves</span><strong>${report.movedCount}</strong><small>${report.lockedCount} locked seat${report.lockedCount === 1 ? '' : 's'} preserved</small></article></div>
+      <div class="v703-metrics"><article><span>Before</span><strong>${esc(formatValue(report.beforeSpacing, report.unit))}</strong><small>minimum active-student spacing</small></article><article><span>Preview</span><strong>${esc(formatValue(report.achievedSpacing, report.unit))}</strong><small>best generated minimum</small></article><article><span>Requested</span><strong>${esc(formatValue(report.requestedSpacing, report.unit))}</strong><small>${report.activeSeatCount < 2 ? 'needs two seated students' : report.spacingConflicts ? `${report.spacingConflicts} pair${report.spacingConflicts === 1 ? '' : 's'} still under target` : 'target met for every active pair'}</small></article><article><span>Moves</span><strong>${report.movedCount}</strong><small>${report.lockedCount} fixed or table seat${report.lockedCount === 1 ? '' : 's'} preserved</small></article></div>
       ${report.impossibleReasons.length ? `<div class="v703-findings warning"><strong>Why the requested layout is not fully possible yet</strong><ul>${report.impossibleReasons.map(item => `<li>${esc(item)}</li>`).join('')}</ul></div>` : '<div class="successbox">The generated layout meets the requested spacing and the required accessibility/front/aisle checks evaluated by Testing Mode.</div>'}
       ${report.needIssues.length ? `<div class="v703-findings"><strong>Needs to review</strong><ul>${report.needIssues.map(item => `<li>${esc(item)}</li>`).join('')}</ul></div>` : ''}`;
   }
@@ -44565,17 +45156,17 @@ window.TestingModeV703 = (() => {
   function configMarkup(store) {
     const config = preview?.config || store?.lastConfig || normalizeConfig();
     const room = metrics();
-    return `<div class="v703-config-grid"><label>Testing layout name<input id="testingModeV703Name" maxlength="80" value="${esc(config.name || 'Testing')}" /></label><label>Minimum student spacing<input id="testingModeV703Spacing" type="number" min="${room.scaled ? (room.unit === 'm' ? '0.5' : '2') : '0.8'}" max="${room.scaled ? (room.unit === 'm' ? '6' : '20') : '5'}" step="${room.scaled ? (room.unit === 'm' ? '0.1' : '0.5') : '0.1'}" value="${esc(config.spacing)}" /><span>${esc(room.unit)}</span></label><label class="checkline"><input id="testingModeV703PreserveLocked" type="checkbox"${config.preserveLocked ? ' checked' : ''} /> Preserve locked seat positions</label><label class="checkline"><input id="testingModeV703RespectNeeds" type="checkbox"${config.respectNeeds ? ' checked' : ''} /> Respect accessibility/front/aisle needs</label><label class="checkline"><input id="testingModeV703ExtraEdges" type="checkbox"${config.keepExtraSeatsNearEdges ? ' checked' : ''} /> Keep unused/absent seats near room edges</label></div>`;
+    return `<div class="v703-config-grid"><label>Testing layout name<input id="testingModeV703Name" maxlength="80" value="${esc(config.name || 'Testing')}" /></label><label>Minimum spacing (${esc(room.unit)})<input required id="testingModeV703Spacing" type="number" min="${room.scaled ? (room.unit === 'm' ? '0.5' : '2') : '0.8'}" max="${room.scaled ? (room.unit === 'm' ? '6' : '20') : '5'}" step="${room.scaled ? (room.unit === 'm' ? '0.1' : '0.5') : '0.1'}" value="${esc(config.spacing)}" /></label><label class="checkline"><input id="testingModeV703PreserveLocked" type="checkbox"${config.preserveLocked ? ' checked' : ''} /> Preserve locked seat positions</label><label class="checkline"><input id="testingModeV703RespectNeeds" type="checkbox"${config.respectNeeds ? ' checked' : ''} /> Respect accessibility/front/aisle needs</label><label class="checkline"><input id="testingModeV703ExtraEdges" type="checkbox"${config.keepExtraSeatsNearEdges ? ' checked' : ''} /> Keep unused/absent seats near room edges</label></div>`;
   }
 
   function modalMarkup() {
-    return `<div id="${MODAL_ID}" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="testingModeV703Title"><div class="modal v703-modal"><div class="panel-header"><div><span class="v703-kicker">V7.0.3 Classroom Digital Twin</span><h2 id="testingModeV703Title">Testing Mode</h2></div><button id="testingModeV703CloseBtn" class="tiny secondary" type="button">Close</button></div><div class="modal-body v703-modal-body">
-      <div class="v703-intro"><strong>Build a testing arrangement without reseating the class.</strong><span>Testing Mode keeps chairs with their tables, moves independent desks, preserves matching student assignments, honors locked positions, checks accessibility/front/aisle needs, and explains when the requested spacing cannot physically fit.</span></div>
-      <section class="section v703-section"><div class="v703-section-head"><div><h3>Generate testing layout</h3><p>The preview is non-destructive. Apply creates a separate Activity Layout so the normal room stays intact.</p></div></div><div id="testingModeV703Config"></div><div class="button-row"><button id="testingModeV703GenerateBtn" type="button">Generate preview</button><button id="testingModeV703ClearBtn" class="secondary" type="button">Clear preview</button></div></section>
-      <section class="section v703-section"><div class="v703-section-head"><div><h3>Feasibility</h3><p>Spacing is center-to-center. Physical units are used when the Digital Twin has real room dimensions; otherwise the planner uses approximate seat widths.</p></div></div><div id="testingModeV703Report"></div></section>
-      <section class="section v703-section"><div class="v703-section-head"><div><h3>Transition plan</h3><p>Move the room deliberately rather than scattering desks and hoping geometry develops a conscience.</p></div></div><div id="testingModeV703Transition"></div></section>
-      <section class="section v703-section"><div class="v703-apply-row"><div><strong>Apply only after reviewing the preview.</strong><span>Student assignments are not changed. The testing arrangement becomes its own Activity Layout.</span></div><button id="testingModeV703ApplyBtn" type="button"${preview ? '' : ' disabled'}>Apply as Activity Layout</button><button id="testingModeV703ReturnBtn" class="secondary" type="button">Return to source layout</button></div></section>
-      <div id="testingModeV703Status" class="hint" role="status" aria-live="polite"></div>
+    return `<div id="${MODAL_ID}" class="modal-backdrop daily-dialog" role="dialog" aria-modal="true" aria-labelledby="testingModeV703Title"><div class="modal v703-modal"><div class="panel-header"><div><span class="daily-kicker">Daily tasks</span><h2 id="testingModeV703Title">Testing Mode</h2></div><button id="testingModeV703CloseBtn" class="tiny secondary" type="button">Close</button></div><div class="modal-body v703-modal-body">
+      <div class="v703-intro"><strong>Check spacing for an exam.</strong><span>Students keep their seats. Only independent desks can move. Table groups stay together.</span></div>
+      <section class="section v703-section"><div class="v703-section-head"><div><h3>Preview a testing layout</h3><p>Preview first. Your current room stays saved when you apply the layout.</p></div></div><div id="testingModeV703Setup"></div><div id="testingModeV703Config"></div><div id="testingModeV703Status" class="daily-feedback" role="status"></div><div class="button-row"><button id="testingModeV703GenerateBtn" type="button">Generate preview</button><button id="testingModeV703ClearBtn" class="secondary" type="button">Clear preview</button></div></section>
+      <section class="section v703-section"><div class="v703-section-head"><div><h3>Spacing check</h3><p>Measured from seat center to seat center. Seat widths are approximate unless room dimensions are set.</p></div></div><div id="testingModeV703Report"></div></section>
+      <section class="section v703-section"><div class="v703-section-head"><div><h3>Transition plan</h3><p>Follow these steps to move desks into position.</p></div></div><div id="testingModeV703Transition"></div></section>
+      <section class="section v703-section"><div class="v703-apply-row"><div><strong>Save as a separate layout</strong><span>Check the spacing and any warnings before applying.</span></div><button id="testingModeV703ApplyBtn" type="button"${preview ? '' : ' disabled'}>Apply layout</button><button id="testingModeV703ReturnBtn" title="Return to source layout" class="secondary" type="button">Restore original room</button></div></section>
+
     </div></div></div>`;
   }
 
@@ -44586,9 +45177,21 @@ window.TestingModeV703 = (() => {
     host.innerHTML = modalMarkup();
     modal = host.firstElementChild;
     document.body.appendChild(modal);
+    modal.addEventListener('input', event => {
+      if (!preview || !event.target.closest('#testingModeV703Config')) return;
+      invalidatePreview();
+      renderModal(true);
+      announce('Settings changed. Generate a new preview to apply them.');
+    });
     modal.addEventListener('click', event => {
+      if (event.target?.id === 'testingSeatBtn') {
+        closeModal();
+        if (!window.Classroom.dailyAction('generate')) document.getElementById('generateBtn').click();
+        return;
+      }
       if (event.target === modal || event.target?.id === 'testingModeV703CloseBtn') { closeModal(); return; }
       if (event.target?.id === 'testingModeV703GenerateBtn') {
+        if (!modal.querySelector('#testingModeV703Spacing').reportValidity()) return;
         const config = {
           name:modal.querySelector('#testingModeV703Name')?.value,
           spacing:modal.querySelector('#testingModeV703Spacing')?.value,
@@ -44597,6 +45200,7 @@ window.TestingModeV703 = (() => {
           keepExtraSeatsNearEdges:modal.querySelector('#testingModeV703ExtraEdges')?.checked
         };
         generatePreview(config);
+        modal.querySelector('#testingModeV703Report').closest('section').scrollIntoView({block:'start'});
         return;
       }
       if (event.target?.id === 'testingModeV703ClearBtn') {
@@ -44606,8 +45210,23 @@ window.TestingModeV703 = (() => {
         announce('Testing preview cleared without changing the room.');
         return;
       }
-      if (event.target?.id === 'testingModeV703ApplyBtn') { applyPreview(); renderModal(); return; }
-      if (event.target?.id === 'testingModeV703ReturnBtn') { returnToSource(); renderModal(); }
+      if (event.target?.id === 'testingModeV703ApplyBtn') {
+        const applied = applyPreview();
+        renderModal();
+        if (applied && document.body.classList.contains('cp-live')) {
+          closeModal();
+          window.Classroom.dailyAction('nav-chart','Testing layout applied. Reopen Testing mode to restore the original room.');
+        }
+        return;
+      }
+      if (event.target?.id === 'testingModeV703ReturnBtn') {
+        const returned = returnToSource();
+        renderModal();
+        if (returned && document.body.classList.contains('cp-live')) {
+          closeModal();
+          window.Classroom.dailyAction('nav-chart','Original room restored.');
+        }
+      }
     });
     return modal;
   }
@@ -44630,25 +45249,36 @@ window.TestingModeV703 = (() => {
       return;
     }
     ensureModal();
+    document.getElementById('testingModeV703Status').textContent = '';
     renderModal();
     openById(MODAL_ID);
+    document.getElementById(MODAL_ID).querySelector('.modal-body').scrollTop = 0;
   }
 
   function closeModal() { closeById(MODAL_ID); }
 
-  function renderModal() {
+  function renderModal(keepInputs = false) {
+    if (preview && previewSource !== sourceKey()) invalidatePreview();
     const modal = ensureModal();
     const store = ensureStore();
     const configNode = modal.querySelector('#testingModeV703Config');
     const reportNode = modal.querySelector('#testingModeV703Report');
     const transitionNode = modal.querySelector('#testingModeV703Transition');
-    if (configNode) configNode.innerHTML = configMarkup(store);
-    if (reportNode) reportNode.innerHTML = reportMarkup(preview);
+    if (configNode && !keepInputs) configNode.innerHTML = configMarkup(store);
+    const seated = primarySeats().length, present = activeStudents().length;
+    modal.querySelector('#testingModeV703Setup').innerHTML = `${seated} of ${present} present students seated.${seated<present||seated<2?' <button class="secondary tiny" type="button" id="testingSeatBtn">Set up seating</button>':''}`;
+    if (reportNode) reportNode.innerHTML = preview ? reportMarkup(preview) + previewMap(preview) : '';
+    reportNode.closest('section').hidden = !preview;
+    transitionNode.closest('section').hidden = !preview;
+    modal.querySelector('#testingModeV703ClearBtn').disabled = !preview;
     if (transitionNode) transitionNode.innerHTML = transitionMarkup(preview);
     const apply = modal.querySelector('#testingModeV703ApplyBtn');
     if (apply) apply.disabled = !preview;
     const returnButton = modal.querySelector('#testingModeV703ReturnBtn');
-    if (returnButton) returnButton.disabled = !store?.sourceActivityLayoutId;
+    const activity = activeLayout()?.activityLayouts;
+    const canReturn = activity?.activeId !== store?.sourceActivityLayoutId && activity?.layouts?.some(item=>item.id===store?.sourceActivityLayoutId);
+    if (returnButton) returnButton.disabled = !canReturn;
+    apply.closest('section').hidden = !preview && !canReturn;
   }
 
   function toolbarMarkup() {
@@ -44711,7 +45341,7 @@ window.TestingModeV703 = (() => {
       refreshFrame = 0;
       installToolbar();
       if (preview) renderPreviewOverlays();
-      if (document.getElementById(MODAL_ID)?.classList.contains('show')) renderModal();
+      if (document.getElementById(MODAL_ID)?.classList.contains('show')) renderModal(true);
     });
   }
 
@@ -44721,10 +45351,7 @@ window.TestingModeV703 = (() => {
     if (observer && observedCanvas === canvas) return;
     observer?.disconnect();
     observedCanvas = canvas;
-    observer = new MutationObserver(mutations => {
-      if (mutations.every(mutation => [...mutation.addedNodes, ...mutation.removedNodes].every(node => node instanceof Element && node.classList.contains(OVERLAY_CLASS)))) return;
-      refreshUi();
-    });
+    observer = new MutationObserver(mutations => { if (roomContentsChanged(mutations)) refreshUi(); });
     observer.observe(canvas, { childList:true, subtree:false });
   }
 
@@ -46875,8 +47502,74 @@ window.Classroom=(()=>{
       <div class="cp-table"><table><thead><tr><th>Student</th><th>Grade</th><th>Seat</th><th>Needs</th><th></th></tr></thead>
       <tbody id="cpRows">${rosterRows()}</tbody></table></div></div>`;
   }
-  function cards(items){
-    return '<div class="cp-cards">'+items.map(([action,label,note,k])=>btn(action,`<div><strong>${label}</strong><small>${note}</small></div>`,k,'cp-tile')).join('')+'</div>';
+  // The quick tools and the detailed workspaces share the same class and dialogs.
+  function dailyAction(key, message=''){
+    if(!live||!visible()||!allowed())return false;
+    if(detail&&key==='generate')return false;
+    run(()=>{
+      if(detail)go('chart');
+      room=E.fresh();
+      action(key);
+      if(message)notify(message);
+    });
+    return true;
+  }
+  function dailySummary(){
+    const people=seatingStudents().length,places=seatList().length;
+    const today=state.todaySession,plans=state.seatingPlans.length;
+    const stations=room.objects.filter(o=>['station','lab','table'].includes(o.type)).length;
+    const rotation=room.stationRotations?.plans?.find(p=>p.id===room.stationRotations.activePlanId);
+    const layouts=room.activityLayouts?.layouts||[];
+    const active=layouts.find(l=>l.id===room.activityLayouts.activeId);
+    return {
+      today:today.active?`${today.date===classroomDay()?'':today.date+' · '}${people} present · ${today.absentStudentIds.length} absent`:`${people} on roster`,
+      plans:plans?`${plans} saved`:'Save your first plan',
+      generate:!people?'No students to seat':`${people} students · ${places} places`,
+      activities:active?active.name:state.layoutMode==='grid'?'Grid layout':'Current room',
+      rotations:rotation?`${rotation.name} · Round ${rotation.currentRound+1}`:stations<2?'Needs 2 tables or stations':`${stations} stations available`,
+      test:places?`${places} places · Preview first`:'Add desks or tables'
+    };
+  }
+  function emptyTask(title,copy,key,label,iconName){
+    modal(title,`<p>${copy}</p><div class="cp-actions">${btn(key,label,iconName,'primary')}${btn('dismiss','Cancel')}</div>`);
+  }
+  function generateSeating(){
+    dismiss();
+    if(!seatingStudents().length){
+      if(state.todaySession.active&&state.todaySession.absentStudentIds.length)
+        return emptyTask('No students marked present','Check attendance or add a guest before generating seats.','today','Review attendance','students');
+      return emptyTask('Add students first','Paste a class list, then compare seating options for the students in this class.','add','Add students','plus');
+    }
+    if(!seatList().length)return emptyTask('Add places to sit','Place desks or tables in the room before generating seats.','nav-design','Open room designer','design');
+    el('generateBtn').click();
+  }
+  const roomTasks=()=>({twin:window.ClassroomDigitalTwinV700,activities:window.ActivityLayoutsV701,rotations:window.StationRotationsV702,test:window.TestingModeV703});
+  function openRoomTask(key,confirmed=false){
+    dismiss();
+    const tool=roomTasks()[key];
+    const saved=state.freeformLayout?.initialized&&state.freeformLayout.objects.length;
+    if(state.layoutMode==='grid'){
+      if(!confirmed){
+        const copy=saved?'A room is already saved for this class. Open it and sync the grid seating to matching places. Your existing furniture will stay in the room.':
+          'This tool needs movable furniture. Create a room from this grid and keep its seating. You can switch back to the grid in Room controls.';
+        return emptyTask(roomTaskTitle(key),copy,'roomTask-'+key,saved?'Open saved room':'Use grid as room','design');
+      }
+      guard();
+      if(saved)switchLayoutMode('freeform');
+      else saveEdit('Convert to Freeform');
+      room=E.fresh();
+    }
+    if(key==='test'&&!seatList().length)
+      return emptyTask('Add places to test','Add desks or tables to preview student spacing.','nav-design','Open room designer','design');
+    tool.open();
+  }
+  function roomTaskTitle(key){
+    return directories[0][1].find(entry=>entry[0]===key)?.[1]||'Room measurements';
+  }
+
+
+  function cards(items,summary={}){
+    return '<div class="cp-cards">'+items.map(([action,label,note,k])=>btn(action,`<div><strong>${label}</strong><small>${note}</small>${summary[action]?`<span class="cp-task-status">${esc(summary[action])}</span>`:''}</div>`,k,'cp-tile')).join('')+'</div>';
   }
   function other(){
     if(page==='shuffle')return '<div class="cp-panel cp-fill">'+quick()+'</div>';
@@ -46907,11 +47600,11 @@ window.Classroom=(()=>{
   }
   const directories=[
     ['Daily tasks',[
-      ['today','Attendance','Mark absences and add temporary students.','students','today present guest'],
+      ['today','Attendance','Mark absences, add guests and save notes.','students','today present guest'],
       ['plans','Seating plans','Save, compare or restore a plan.','chart','history versions'],
-      ['generate','Generate seating','Compare charts against your rules.','shuffle','random shuffle seats'],
+      ['generate','Generate seating','Compare seat assignments against your rules.','shuffle','random shuffle seats'],
       ['activities','Activity layouts','Switch the room for a new activity.','logo','lesson arrangements'],
-      ['rotations','Station rotations','Move students between stations.','rotate','rotation timer'],
+      ['rotations','Station rotations','Build teams and time each round.','rotate','rotation timer'],
       ['test','Testing mode','Check seat spacing for exams.','review','test spacing assessment']
     ]],
     ['Class & students',[
@@ -46959,7 +47652,7 @@ window.Classroom=(()=>{
         const text=[name,label,note,tags].join(' ').toLowerCase();
         return words.every(word=>text.includes(word));
       });
-      return matches.length?`<section class="cp-panel cp-directory"><h2>${name}</h2>${cards(matches)}</section>`:'';
+      return matches.length?`<section class="cp-panel cp-directory"><h2>${name}</h2>${cards(matches,index===0?dailySummary():{})}</section>`:'';
     }).join('')||`<div class="cp-panel cp-fill"><h2>No matching tools</h2><p>Try a shorter word or browse every category.</p>${btn('clearTools','Reset search','search')}</div>`;
   }
   function toolsPage(){
@@ -47314,7 +48007,7 @@ window.Classroom=(()=>{
       return;
     }
     drawer=false;root.classList.remove('cp-open');$('DetailMenu').setAttribute('aria-expanded','false');
-    if(a.startsWith('nav-')){if(a==='nav-design'&&start){go('design');return loadLayout('empty');}return go(a.slice(4));}
+    if(a.startsWith('nav-')){dismiss();if(a==='nav-design'&&start){go('design');return loadLayout('empty');}return go(a.slice(4));}
     if(a.startsWith('advanced-'))return openWorkspace(a.slice(9),a==='advanced-setup'?'overview':'');
     if(a.startsWith('section-'))return openWorkspace('setup',a.slice(8));
     if(a.startsWith('filterTools-')||a==='clearTools'){
@@ -47333,22 +48026,16 @@ window.Classroom=(()=>{
     }
     if(a.startsWith('edit-'))return openStudentEditModal(state.students[Number(a.slice(5))].id);
     if(a.startsWith('kit-')){armed=armed===a.slice(4)?'':a.slice(4);return render();}
-    const native={undo:'undoBtn',redo:'redoBtn',settings:'settingsBtn',lock:'pageLockBtn',generate:'generateBtn',export:'openExportSupportBtn',
+    const native={undo:'undoBtn',redo:'redoBtn',settings:'settingsBtn',lock:'pageLockBtn',export:'openExportSupportBtn',
       newClass:'newClassBtn',renameClass:'renameClassBtn',copyClass:'duplicateClassBtn',deleteClass:'deleteClassBtn'};
     if(native[a]){
       dismiss();el(native[a]).click();
       if(['undo','redo'].includes(a)){reset();refresh();}
       return;
     }
-    const modes={twin:window.ClassroomDigitalTwinV700,activities:window.ActivityLayoutsV701,rotations:window.StationRotationsV702,test:window.TestingModeV703};
-    if(modes[a]){
-      dismiss();
-      if(state.layoutMode==='grid'){
-        if(!window.confirm('This tool uses a Freeform room. Convert this grid and keep the current places?'))return;
-        saveEdit('Convert to Freeform');
-      }
-      return modes[a].open();
-    }
+    if(a==='generate')return generateSeating();
+    if(a.startsWith('roomTask-'))return openRoomTask(a.slice(9),true);
+    if(roomTasks()[a])return openRoomTask(a);
     switch(a){
       case 'print':return mapDialog();
       case 'printMap':return printMap();
@@ -47380,7 +48067,7 @@ window.Classroom=(()=>{
         <p><strong>Teaching tools</strong> finds tasks by name or topic. Use Room views for grid editing or Seat options for detailed placement. Choose any page in the menu to switch tasks.</p>
         <div class="cp-actions">${btn('guides','Full guides','book')}${btn('dismiss','Done','check','primary')}</div>`);
       case 'guides':dismiss();return openHelpGuideModal();
-      case 'today':return ClassroomWorkflowV53.openTodayMode();
+      case 'today':dismiss();return ClassroomWorkflowV53.openTodayMode();
       case 'plans':return ClassroomWorkflowV53.openSeatingPlans();
       case 'safe':return ModernizationSuite.openSafeShare();
       case 'packs':return window.PlannerPacksV720.open();
@@ -47627,7 +48314,7 @@ window.Classroom=(()=>{
     document.body.classList.remove('cp-boot');
     if(visible())enter();
   }
-  return {install,conceal,refresh,enter,openWorkspace,showTask};
+  return {install,conceal,refresh,enter,openWorkspace,showTask,dailyAction};
 })();
 const GuidedLearning = (() => {
   const STORAGE_KEY = 'classroom-seating-planner-guided-learning-v6';

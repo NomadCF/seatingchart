@@ -365,6 +365,7 @@ const ModernizationSuite = (() => {
   }
 
   function stopSeatingWorker(message = '') {
+    if (el('cancelSeatingWorkerBtn')) el('cancelSeatingWorkerBtn').hidden = true;
     if (uiState.seatingWorker) uiState.seatingWorker.terminate();
     uiState.seatingWorker = null;
     if (uiState.seatingWorkerUrl) {
@@ -374,6 +375,7 @@ const ModernizationSuite = (() => {
     const moreButton = el('generateMoreCandidatesBtn');
     if (moreButton) { moreButton.disabled = false; moreButton.removeAttribute('aria-busy'); }
     if (message) {
+      if (!uiState.seatingCandidates.length) el('seatingCandidateGrid').innerHTML = '';
       const text = el('seatingProgressText');
       if (text) text.textContent = message;
     }
@@ -478,6 +480,8 @@ const ModernizationSuite = (() => {
     const grid = el('seatingCandidateGrid');
     if (!grid) return;
     if (!uiState.seatingCandidates.length) {
+      el('acceptSeatingCandidateBtn').disabled = true;
+      el('acceptSeatingCandidateBtn').textContent = 'Use this option';
       grid.innerHTML = '<div class="hint">Seating options are being evaluated. Your current chart remains unchanged.</div>';
       renderCandidateDetail();
       return;
@@ -495,15 +499,17 @@ const ModernizationSuite = (() => {
               <div class="candidate-card-head"><div><span class="candidate-option-kicker">Option ${index + 1}</span><h3>${escapeHtml(badges[0] || 'Alternative layout')}</h3></div><div class="candidate-fit compact"><strong>${metrics.fit}</strong><span>Fit</span></div></div>
               <div class="candidate-badges">${badges.map(badge => `<span>${escapeHtml(badge)}</span>`).join('')}</div>
               <div class="candidate-metrics">
-                <div class="candidate-metric"><strong>${metrics.groupRules.total ? `${metrics.groupRules.met}/${metrics.groupRules.total}` : 'None'}</strong><span>Group rules</span></div>
-                <div class="candidate-metric"><strong>${metrics.requirements.total ? `${metrics.requirements.met}/${metrics.requirements.total}` : 'None'}</strong><span>Needs met</span></div>
-                <div class="candidate-metric"><strong>${metrics.moved}</strong><span>Students changed</span></div>
+                <div class="candidate-metric"><strong>${metrics.groupRules.total ? `${metrics.groupRules.met}/${metrics.groupRules.total}` : '—'}</strong><span>Group rules</span></div>
+                <div class="candidate-metric"><strong>${metrics.requirements.total ? `${metrics.requirements.met}/${metrics.requirements.total}` : '—'}</strong><span>Needs met</span></div>
+                <div class="candidate-metric"><strong>${metrics.moved}</strong><span>Students moved</span></div>
               </div>
               <p class="candidate-issue-summary ${metrics.hard ? 'bad' : ''}">${escapeHtml(issueText)}${difference ? ` · ${difference} placements differ from Option 1` : ''}</p>
-              <button type="button" class="${selectedCandidateIndex === index ? '' : 'secondary'}" data-select-candidate="${index}">${selectedCandidateIndex === index ? 'Comparing this option' : 'Compare this option'}</button>
+              <button type="button" class="${selectedCandidateIndex === index ? '' : 'secondary'}" data-select-candidate="${index}">${selectedCandidateIndex === index ? 'Selected' : 'Preview this option'}</button>
             </article>`;
     }).join('');
-    el('acceptSeatingCandidateBtn').disabled = selectedCandidateIndex < 0;
+    const useButton = el('acceptSeatingCandidateBtn');
+    useButton.disabled = selectedCandidateIndex < 0;
+    useButton.textContent = selectedCandidateIndex < 0 ? 'Use this option' : `Use option ${selectedCandidateIndex+1}`;
     renderCandidateDetail();
   }
 
@@ -522,7 +528,7 @@ const ModernizationSuite = (() => {
     }
     const seats = buildGeneratorSeats();
     uiState.seatingGeneratorSeats = deepClone(seats);
-    if (!state.students.length || !seats.length) { setLiveStatusMessage('Add students and usable seats first.'); return false; }
+    if (!seatingStudents().length || !seats.length) { setLiveStatusMessage('Add students and usable seats first.'); return false; }
 
     const previousCandidates = anotherBatch ? deepClone(uiState.seatingCandidates || []) : [];
     const currentSignatures = anotherBatch
@@ -552,7 +558,9 @@ const ModernizationSuite = (() => {
     uiState.pageSettings.generatorCandidateCount = clampNumber(el('generatorCandidateCount')?.value || pageSettings().generatorCandidateCount,1,5);
     uiState.pageSettings.generatorAttempts = clampNumber(el('generatorAttemptsInput')?.value || pageSettings().generatorAttempts,20,1200);
     schedulePageSettingsPersistence('generator-settings');
-    el('seatingCandidateModal')?.classList.add('show');
+    el('cancelSeatingWorkerBtn').hidden = false;
+    el('seatingCandidateModal').classList.add('show');
+    el('seatingCandidateModal').querySelector('.modal-body').scrollTop = 0;
     DialogManager.synchronize();
     if (el('seatingCandidateTitle')) el('seatingCandidateTitle').textContent = mode === 'randomize' ? 'Randomized Seating Options' : 'Generated Seating Options';
     if (el('seatingCandidateIntro')) el('seatingCandidateIntro').textContent = anotherBatch
@@ -655,6 +663,7 @@ const ModernizationSuite = (() => {
     if (state.layoutMode === 'freeform') syncGridAssignmentsToFreeformByPosition();
     renderAll();
     el('seatingCandidateModal')?.classList.remove('show');
+    if (document.body.classList.contains('cp-live')) window.Classroom.dailyAction('nav-chart',`Option ${selectedCandidateIndex+1} applied. Use Undo to go back.`);
     setLiveStatusMessage(`Applied Option ${selectedCandidateIndex + 1}: ${candidate.metrics.fit}/100 fit, ${candidate.metrics.groupRules.met}/${candidate.metrics.groupRules.total || 0} group rules met, and ${candidate.metrics.requirements.met}/${candidate.metrics.requirements.total || 0} individual needs met.`);
   }
 

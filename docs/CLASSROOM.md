@@ -9,6 +9,28 @@ Open `dist/Classroom-Seating-Planner.html` in a current desktop browser. The por
 - **Try a sample class** creates a saved example with 24 fictional students in an empty class. Use the class menu to make a separate class for your own roster.
 - **Table groups**, **Individual desks**, **Mixed seating**, **Discussion circle** and **Empty room** are editable starting points. For a simple chart, pick **Use 5 × 6 grid**.
 
+## Passwords
+
+Use at least **8 characters** for a new planner or viewer password. A longer passphrase is recommended. Uppercase letters, numbers and symbols are optional. Use the exact password, including spaces, when opening a saved file. Changing the planner password does not change older downloads. The separate screen lock and presentation controls also accept numeric PINs of at least six digits.
+
+## Daily tasks
+
+Select your class, then open **Teaching tools → Daily tasks**. The tiles show counts and the current arrangement. Use them to check that you have the right class before making changes.
+
+| Task | What to do |
+| --- | --- |
+| Attendance | Mark absences and choose **Save attendance**. Find a student by name or enter a grade, such as **Grade 5**. Adding or removing a guest, generating seats or printing also saves your marks and notes. |
+| Seating plans | Save the current chart with a name. After saving a second plan, choose two different plans and select **Compare** to see who moved. **Restore seats only** keeps your furniture in place. **Restore room and seats** also brings back the saved layout. |
+| Generate seating | Compare the options, review conflicts and choose **Use option** to apply the selected chart. On a phone, swipe the options sideways. Close the window to keep your current seats. |
+| Activity layouts | Choose a starter to make a separate arrangement, or duplicate one you already have. Review the room image and choose **Room designer** to adjust it. Switch between arrangements to reuse them. |
+| Station rotations | Place at least two tables, lab benches or activity stations in the room. Select the stops, team source and timing. Choose **Create rotation**, then **Start round**. Select **Next** to advance. Rebuild teams after attendance changes. |
+| Testing mode | Check who is seated, choose the minimum spacing and generate a preview. Review the map, warnings and move list. **Apply layout** saves a separate arrangement. Reopen Testing mode and choose **Restore original room** after the exam. |
+
+**During the day**, uncheck an absence when a student arrives. The student gets their usual seat back if it is free. To pause attendance, clear **Use Today mode** and choose **Pause attendance**. **End day** restores the usual seats and clears temporary guests, marks and notes. If you reopen an earlier day, check the date before saving.
+
+Activity layouts, station rotations and testing use a Freeform room. When starting with a grid, you can keep its seating as you move to Freeform or cancel to stay in the grid. If a Freeform room already exists, the planner offers to open it.
+
+
 ## Build the room
 
 1. Open **Room designer**. Drag a piece from the palette or tap the piece and then its location. Use **Room settings** to choose the front wall, canvas dimensions and grid spacing. For a measured drawing and an optional floor-plan image, open **Room measurements**. Canvas units are relative until the room is calibrated.

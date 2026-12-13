@@ -155,6 +155,7 @@ window.StationRotationsV702 = (() => {
   function schedulePersist(reason = 'station-rotations') {
     try { persistActiveClass?.(); } catch (_) { /* best effort */ }
     try { scheduleLinkedAutoSave?.(reason); } catch (_) {}
+    window.Classroom?.refresh();
   }
 
   function announce(message) {
@@ -221,7 +222,11 @@ window.StationRotationsV702 = (() => {
     if (!layout || !store || state?.layoutMode !== 'freeform') return null;
     const candidates = stationCandidates(layout);
     const requestedIds = [...new Set(list(options.stationIds).map(String).filter(Boolean))];
-    const selected = candidates.filter(item => !requestedIds.length || requestedIds.includes(item.objectId));
+    const selected = candidates.filter(item => !Array.isArray(options.stationIds) || requestedIds.includes(item.objectId));
+    if (selected.length > 24 || store.plans.length >= 40) {
+      announce(selected.length > 24 ? 'Choose up to 24 stations.' : 'Delete a saved rotation before adding another. You can keep 40 rotations.');
+      return null;
+    }
     if (selected.length < 2) {
       announce('Add or select at least two Activity Stations, Lab Stations, or tables before creating a rotation.');
       return null;
@@ -273,6 +278,10 @@ window.StationRotationsV702 = (() => {
   function duplicatePlan(id = '') {
     const store = ensureStore();
     if (!store) return null;
+    if (store.plans.length >= 40) {
+      announce('Delete an unused rotation to make space. You can keep up to 40.');
+      return null;
+    }
     const source = store.plans.find(item => item.id === String(id || store.activePlanId)) || activePlan(store);
     if (!source) return null;
     const copy = normalizePlan({
@@ -558,13 +567,14 @@ window.StationRotationsV702 = (() => {
         return `<td><strong>${esc(station?.name || 'Open')}</strong><span>${team.studentIds.map(id => studentLabel(students.get(String(id)) || { id })).map(esc).join(', ') || 'No students'}</span></td>`;
       }).join('')}</tr>`;
     }).join('');
-    return `<div class="v702-schedule-wrap"><table class="v702-schedule"><thead><tr><th>Round</th>${headers}</tr></thead><tbody>${rows}</tbody></table></div>`;
+    return `<div class="v702-schedule-wrap" role="region" tabindex="0" aria-label="Round schedule by team"><table class="v702-schedule"><thead><tr><th>Round</th>${headers}</tr></thead><tbody>${rows}</tbody></table></div>`;
   }
 
   function teamCards(plan) {
     if (!plan) return '<div class="hint">No rotation plan selected.</div>';
     const students = new Map(list(state?.students).map(student => [String(student.id), student]));
-    return `<div class="v702-team-grid">${plan.teams.map(team => `<article class="v702-team-card"><header><strong>${esc(team.name)}</strong><span class="pill">${team.studentIds.length}</span></header><div>${team.studentIds.map(id => `<span class="v702-student-chip">${esc(studentLabel(students.get(String(id)) || { id }))}</span>`).join('') || '<span class="hint">No students</span>'}</div></article>`).join('')}</div>`;
+    const destinations = new Map(roundAssignments(plan).map(row=>[row.team.id,row.station.name]));
+    return `<div class="v702-team-grid">${plan.teams.map(team => `<article class="v702-team-card"><header><strong>${esc(team.name)} → ${esc(destinations.get(team.id) || "Open")}</strong><span class="pill">${team.studentIds.length}</span></header><div>${team.studentIds.map(id => `<span class="v702-student-chip">${esc(studentLabel(students.get(String(id)) || { id }))}</span>`).join('') || '<span class="hint">No students</span>'}</div></article>`).join('')}</div>`;
   }
 
   function stationCards(plan) {
@@ -573,7 +583,7 @@ window.StationRotationsV702 = (() => {
     return `<div class="v702-station-grid">${plan.stations.map((station, index) => {
       const object = objectMap.get(String(station.objectId));
       const missing = !object;
-      return `<article class="v702-station-card${missing ? ' missing' : ''}"><span class="v702-station-number">${index + 1}</span><div><strong>${esc(station.name)}</strong><small>${missing ? 'Anchor missing from current room' : object.type === 'table' ? 'Table' : object.type === 'lab' ? 'Lab Station' : 'Activity Station'}</small></div></article>`;
+      return `<article class="v702-station-card${missing ? ' missing' : ''}"><span class="v702-station-number">${index + 1}</span><div><strong>${esc(station.name)}</strong><small>${missing ? 'Missing from current room' : object.type === 'table' ? 'Table' : object.type === 'lab' ? 'Lab Station' : 'Activity Station'}</small></div></article>`;
     }).join('')}</div>`;
   }
 
@@ -583,17 +593,57 @@ window.StationRotationsV702 = (() => {
   }
 
   function modalMarkup() {
-    return `<div id="${MODAL_ID}" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="stationRotationsV702Title"><div class="modal v702-modal"><div class="panel-header"><div><span class="v702-kicker">V7.0.2 Classroom Digital Twin</span><h2 id="stationRotationsV702Title">Station rotations</h2></div><button id="stationRotationsV702CloseBtn" class="tiny secondary" type="button">Close</button></div><div class="modal-body v702-modal-body">
-      <div class="v702-intro"><strong>Build the lesson flow on top of the room you already designed.</strong><span>Rotation plans use existing Activity Stations, Lab Stations, and tables as destinations. They never rewrite seat assignments. Balanced teams use roster order and team size only, with no hidden student scoring.</span></div>
+    return `<div id="${MODAL_ID}" class="modal-backdrop daily-dialog" role="dialog" aria-modal="true" aria-labelledby="stationRotationsV702Title"><div class="modal v702-modal"><div class="panel-header"><div><span class="daily-kicker">Daily tasks</span><h2 id="stationRotationsV702Title">Station rotations</h2></div><button id="stationRotationsV702CloseBtn" class="tiny secondary" type="button">Close</button></div><div class="modal-body v702-modal-body">
+      <div id="stationRotationsV702Status" class="daily-feedback" role="status"></div>
+      <div class="v702-intro"><strong>Rotate teams through the room.</strong><span>Each team moves to the next station each round. Students keep their usual seats on the chart.</span></div>
       <section class="section v702-section" id="stationRotationsV702Current"></section>
-      <section class="section v702-section"><div class="v702-section-head"><div><h3>Create rotation</h3><p>Select at least two station anchors. Today Mode absences are excluded when teams are built.</p></div></div><div class="v702-create-grid"><label>Name<input id="stationRotationsV702Name" maxlength="80" value="Station Rotation" /></label><label>Team source<select id="stationRotationsV702TeamSource"><option value="balanced">Balanced by team size</option><option value="classroom-groups">Use classroom groups first</option></select></label><label>Teams<input id="stationRotationsV702TeamCount" type="number" min="1" max="24" value="4" /></label><label>Minutes / station<input id="stationRotationsV702Duration" type="number" min="1" max="180" value="12" /></label><label>Transition minutes<input id="stationRotationsV702Transition" type="number" min="0" max="30" value="2" /></label></div><div id="stationRotationsV702CandidateList" class="v702-candidate-list"></div><button id="stationRotationsV702CreateBtn" type="button">Create rotation</button></section>
-      <section class="section v702-section"><div class="v702-section-head"><div><h3>Teams</h3><p>Rotation teams are plan-specific. Rebuild them when Today Mode attendance changes.</p></div><div class="v702-inline-actions"><button id="stationRotationsV702RebuildBalancedBtn" class="secondary tiny" type="button">Rebuild balanced</button><button id="stationRotationsV702RebuildGroupsBtn" class="secondary tiny" type="button">Use classroom groups</button></div></div><div id="stationRotationsV702Teams"></div></section>
-      <section class="section v702-section"><div class="v702-section-head"><div><h3>Stations</h3><p>Anchors follow the real Freeform room geometry, including Activity Layout changes.</p></div></div><div id="stationRotationsV702Stations"></div></section>
+      <details id="rotationSetup" class="section v702-section" open><summary>Create a rotation</summary>
+        <div id="rotationSetupHelp" role="status"></div><div id="rotationSetupFields"><div class="v702-create-grid"><label>Name<input id="stationRotationsV702Name" maxlength="80" value="Station Rotation" /></label><label>Team source<select id="stationRotationsV702TeamSource"><option value="balanced">Equal team sizes</option><option value="classroom-groups">Class groups first</option></select></label><label>Teams<input id="stationRotationsV702TeamCount" type="number" min="1" max="24" value="4" required /></label><label>Minutes / station<input id="stationRotationsV702Duration" type="number" min="1" max="180" value="12" required /></label><label>Transition minutes<input id="stationRotationsV702Transition" type="number" min="0" max="30" value="2" required /></label></div><div id="stationRotationsV702CandidateList" class="v702-candidate-list"></div><button id="stationRotationsV702CreateBtn" type="button">Create rotation</button></div></details>
+      <section class="section v702-section"><div class="v702-section-head"><div><h3>Teams</h3><p>Current destinations for each team. Rebuild after attendance changes.</p></div><div class="v702-inline-actions"><button id="stationRotationsV702RebuildBalancedBtn" class="secondary tiny" type="button">Rebuild balanced</button><button id="stationRotationsV702RebuildGroupsBtn" class="secondary tiny" type="button">Use classroom groups</button></div></div><div id="stationRotationsV702Teams"></div></section>
+      <section class="section v702-section"><div class="v702-section-head"><div><h3>Stations</h3><p>Check each station against the current room.</p></div></div><div id="stationRotationsV702Stations"></div></section>
       <section class="section v702-section"><div class="v702-section-head"><div><h3>Round schedule</h3><p>Each team advances one station per round. Empty stations remain available when there are fewer teams than destinations.</p></div></div><div id="stationRotationsV702Schedule"></div></section>
       <section class="section v702-section"><div class="v702-section-head"><div><h3>Saved rotations</h3><p>Keep separate flows for different lessons without duplicating the classroom.</p></div></div><div id="stationRotationsV702Saved"></div></section>
-      <div id="stationRotationsV702Status" class="hint" role="status" aria-live="polite"></div>
+
     </div></div></div>`;
   }
+
+  function updateRotationChoices(modal,reset=false) {
+    const candidates = stationCandidates();
+    const count = activeStudents().length;
+    const candidateList = modal.querySelector('#stationRotationsV702CandidateList');
+    const key = JSON.stringify([state.activeClassId, candidates.map(s=>[s.objectId,s.name])]);
+    reset = reset || candidateList.dataset.key !== key;
+    if (reset) {
+      candidateList.dataset.key = key;
+      candidateList.innerHTML = candidates.map((station,index) =>
+        `<label class="v702-candidate"><input type="checkbox" data-v702-station-candidate value="${esc(station.objectId)}"${index<6?' checked':''}><span><strong>${esc(station.name)}</strong><small>${station.type==='table'?'Table':station.type==='lab'?'Lab bench':'Activity station'}</small></span></label>`
+      ).join('');
+    }
+    const selected = candidateList.querySelectorAll('input:checked').length;
+    const teams = modal.querySelector('#stationRotationsV702TeamCount');
+    const max = Math.max(1,Math.min(count,selected,24));
+    teams.max = String(max);
+    if (reset || Number(teams.value) > max || !teams.dataset.manual) teams.value = String(max);
+    if (reset) delete teams.dataset.manual;
+    const reason = !count ? 'Add students or check attendance before creating teams.'
+      : candidates.length < 2 ? 'Add at least two tables, lab benches or activity stations in Room designer.'
+      : selected < 2 ? 'Choose at least two stations.'
+      : selected > 24 ? 'Choose up to 24 stations per rotation.' : '';
+    modal.querySelector('#stationRotationsV702CreateBtn').disabled = Boolean(reason);
+    modal.querySelector('#rotationSetupHelp').innerHTML = reason ?
+      `${reason} ${!count || candidates.length<2 ? `<button type="button" id="rotationSetupBtn" class="secondary">${!count?(state.todaySession.active?'Attendance':'Add students'):'Room designer'}</button>`:''}` :
+      `${count} present · ${selected} stations selected · up to ${max} team${max===1?'':'s'}`;
+    modal.querySelector('#rotationSetupFields').hidden = !count || candidates.length<2;
+  }
+
+  function rotationRosterNote(plan) {
+    if (!plan) return '';
+    const current = new Set(activeStudents().map(s=>String(s.id)));
+    const members = new Set(plan.teams.flatMap(team=>team.studentIds.map(String)));
+    return members.size!==current.size || [...members].some(id=>!current.has(id))
+      ? '<p class="daily-feedback">Attendance has changed. Rebuild teams below to match the current roster.</p>' : '';
+  }
+
 
   function ensureModal() {
     let modal = document.getElementById(MODAL_ID);
@@ -602,12 +652,23 @@ window.StationRotationsV702 = (() => {
     host.innerHTML = modalMarkup();
     modal = host.firstElementChild;
     document.body.appendChild(modal);
+    modal.addEventListener('change',event=>{
+      if (event.target.id==='stationRotationsV702TeamCount') event.target.dataset.manual = 'true';
+      if (event.target.matches('[data-v702-station-candidate]')) updateRotationChoices(modal);
+    });
     modal.querySelector('#stationRotationsV702CloseBtn')?.addEventListener('click', closeModal);
     modal.addEventListener('click', event => {
       if (event.target === modal) { closeModal(); return; }
+      if (event.target?.id === 'rotationSetupBtn') {
+        closeModal();
+        const action = activeStudents().length?'nav-design':state.todaySession.active?'today':'add';
+        if (!window.Classroom.dailyAction(action)) ProductExperience.setWorkflow(action==='nav-design'?'room':'setup');
+        return;
+      }
       if (event.target?.id === 'stationRotationsV702CreateBtn') {
+        for (const field of modal.querySelectorAll('#rotationSetupFields input[type=number]')) if (!field.reportValidity()) return;
         const checked = [...modal.querySelectorAll('[data-v702-station-candidate]:checked')].map(node => node.value);
-        createPlan({
+        const created = createPlan({
           name:modal.querySelector('#stationRotationsV702Name')?.value,
           teamSource:modal.querySelector('#stationRotationsV702TeamSource')?.value,
           teamCount:modal.querySelector('#stationRotationsV702TeamCount')?.value,
@@ -615,6 +676,8 @@ window.StationRotationsV702 = (() => {
           transitionMinutes:modal.querySelector('#stationRotationsV702Transition')?.value,
           stationIds:checked
         });
+        if (created) modal.querySelector('#rotationSetup').open = false;
+        modal.querySelector('.modal-body').scrollTop = 0;
         renderModal();
         return;
       }
@@ -637,7 +700,10 @@ window.StationRotationsV702 = (() => {
       const duplicate = event.target?.closest?.('[data-v702-duplicate]');
       if (duplicate) { duplicatePlan(duplicate.dataset.v702Duplicate); renderModal(); return; }
       const remove = event.target?.closest?.('[data-v702-delete]');
-      if (remove) { deletePlan(remove.dataset.v702Delete); renderModal(); }
+      if (remove) showInAppConfirm('Remove this saved rotation? Your room and seating will stay the same.',()=>{
+        deletePlan(remove.dataset.v702Delete);
+        renderModal();
+      },{title:'Delete rotation?',confirmText:'Delete rotation'});
     });
     return modal;
   }
@@ -659,9 +725,18 @@ window.StationRotationsV702 = (() => {
       announce('Station rotations are available for Freeform rooms.');
       return;
     }
-    ensureModal();
+    const modal = ensureModal();
+    if (modal.dataset.draftClass !== state.activeClassId) {
+      for (const input of modal.querySelectorAll('#rotationSetupFields input:not([type=checkbox])')) input.value = input.defaultValue;
+      modal.querySelector('#stationRotationsV702TeamSource').selectedIndex = 0;
+      modal.dataset.draftClass = state.activeClassId;
+    }
+    modal.querySelector('#rotationSetup').open = !activePlan();
+    modal.querySelector('#stationRotationsV702Status').textContent = '';
+    updateRotationChoices(modal,true);
     renderModal();
     openById(MODAL_ID);
+    document.getElementById(MODAL_ID).querySelector('.modal-body').scrollTop = 0;
   }
 
   function closeModal() { closeById(MODAL_ID); }
@@ -674,15 +749,19 @@ window.StationRotationsV702 = (() => {
     if (current) {
       const link = linkedLayoutState(plan);
       const seconds = phaseSeconds(plan);
-      current.innerHTML = plan ? `<div class="v702-section-head"><div><h3>Current rotation</h3><p>${esc(plan.activityLayoutId ? `Linked to ${link.linkedName || 'an Activity Layout'}.` : 'Not linked to a saved Activity Layout.')}</p></div><span class="pill special">Round ${plan.currentRound + 1} of ${roundCount(plan)}</span></div><div class="v702-current-grid"><label>Rename<input id="stationRotationsV702RenameInput" maxlength="80" value="${esc(plan.name)}" /></label><button id="stationRotationsV702RenameBtn" class="secondary" type="button">Rename</button><div class="v702-timer-card"><span>${plan.phase === 'transition' ? 'Transition' : plan.phase === 'round' ? 'Station time' : 'Ready'}</span><strong id="stationRotationsV702ModalTimer">${esc(formatTime(seconds))}</strong></div><button id="stationRotationsV702PrevBtnModal" class="secondary" type="button">Previous</button><button id="stationRotationsV702NextBtnModal" class="secondary" type="button">Next</button><button id="stationRotationsV702StartBtnModal" type="button">Start round</button>${plan.transitionMinutes > 0 ? '<button id="stationRotationsV702TransitionBtn" class="secondary" type="button">Transition</button>' : ''}<button id="stationRotationsV702StopBtnModal" class="ghost" type="button">Stop timer</button>${!link.matches && link.linkedId ? `<button id="stationRotationsV702SwitchLayoutBtn" class="secondary" type="button">Switch to ${esc(link.linkedName || 'linked layout')}</button>` : ''}</div>` : '<div class="v702-section-head"><div><h3>No active rotation</h3><p>Create a plan below, or select a saved one.</p></div></div>';
+      current.innerHTML = plan ? `<div class="v702-section-head"><div><h3>Current rotation</h3><p>${esc(plan.activityLayoutId ? `Linked to ${link.linkedName || 'an Activity Layout'}.` : 'Not linked to a saved Activity Layout.')}</p></div><span class="pill special">Round ${plan.currentRound + 1} of ${roundCount(plan)}</span></div><div class="v702-current-grid"><label>Rename<input id="stationRotationsV702RenameInput" maxlength="80" value="${esc(plan.name)}" /></label><button id="stationRotationsV702RenameBtn" class="secondary" type="button">Rename</button><div class="v702-timer-card"><span>${plan.phase === 'transition' ? 'Transition' : plan.phase === 'round' ? 'Station time' : 'Timer'}</span><strong id="stationRotationsV702ModalTimer">${esc(formatTime(seconds))}</strong></div><button id="stationRotationsV702PrevBtnModal" class="secondary" type="button">Previous</button><button id="stationRotationsV702NextBtnModal" class="secondary" type="button">Next</button><button id="stationRotationsV702StartBtnModal" type="button">Start round</button>${plan.transitionMinutes > 0 ? '<button id="stationRotationsV702TransitionBtn" class="secondary" type="button">Transition</button>' : ''}<button id="stationRotationsV702StopBtnModal" class="ghost" type="button">Stop timer</button>${!link.matches && link.linkedId ? `<button id="stationRotationsV702SwitchLayoutBtn" class="secondary" type="button">Switch to ${esc(link.linkedName || 'linked layout')}</button>` : ''}</div>` : '<div class="v702-section-head"><div><h3>No active rotation</h3><p>Create a plan below, or select a saved one.</p></div></div>';
     }
-    const candidates = stationCandidates();
-    const candidateList = modal.querySelector('#stationRotationsV702CandidateList');
-    if (candidateList) candidateList.innerHTML = candidates.length ? candidates.map((station, index) => `<label class="v702-candidate"><input type="checkbox" data-v702-station-candidate value="${esc(station.objectId)}"${index < Math.min(6, candidates.length) ? ' checked' : ''}><span><strong>${esc(station.name)}</strong><small>${station.type === 'table' ? 'Table' : station.type === 'lab' ? 'Lab Station' : 'Activity Station'}</small></span></label>`).join('') : '<div class="hint">No station anchors found. Add Activity Stations, Lab Stations, or tables in Room Design first.</div>';
-    const teamCount = modal.querySelector('#stationRotationsV702TeamCount');
-    if (teamCount) teamCount.max = String(Math.max(1, candidates.length));
+    updateRotationChoices(modal);
+    current.hidden = !plan;
+    const setup = modal.querySelector('#rotationSetup');
+    if (!plan) setup.open = true;
+    for (const part of ['Teams','Stations','Schedule','Saved']) {
+      modal.querySelector('#stationRotationsV702'+part).closest('section').hidden = part==='Saved' ? !store.plans.length : !plan;
+    }
+    modal.querySelector('#stationRotationsV702RebuildBalancedBtn').disabled = !activeStudents().length;
+    modal.querySelector('#stationRotationsV702RebuildGroupsBtn').disabled = !activeStudents().length;
     const teams = modal.querySelector('#stationRotationsV702Teams');
-    if (teams) teams.innerHTML = teamCards(plan);
+    if (teams) teams.innerHTML = rotationRosterNote(plan) + teamCards(plan);
     const stations = modal.querySelector('#stationRotationsV702Stations');
     if (stations) stations.innerHTML = stationCards(plan);
     const schedule = modal.querySelector('#stationRotationsV702Schedule');
@@ -740,7 +819,7 @@ window.StationRotationsV702 = (() => {
     if (observer && observedCanvas === canvas) return;
     observer?.disconnect();
     observedCanvas = canvas;
-    observer = new MutationObserver(() => refreshUi());
+    observer = new MutationObserver(mutations => { if (roomContentsChanged(mutations)) refreshUi(); });
     observer.observe(canvas, { childList:true, subtree:false });
   }
 
@@ -749,7 +828,7 @@ window.StationRotationsV702 = (() => {
       const target = event.target instanceof Element ? event.target : null;
       if (target?.matches?.('#classSelect,#layoutModeSelect,[data-class-id]')) setTimeout(refreshUi, 0);
     }, true);
-    window.addEventListener('resize', refreshUi, { passive:true });
+    window.addEventListener('resize', renderCanvasOverlays, { passive:true });
     window.addEventListener('beforeunload', () => {
       const store = ensureStore();
       if (store && activeLayout()) activeLayout().stationRotations = store;

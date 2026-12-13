@@ -204,8 +204,8 @@ const DistrictIntegrationsV57 = (() => {
         <div id="readOnlyPackageProfileSummary" class="hint mini"></div>
         <label class="checkline"><input id="readOnlyPackagePasswordToggle" type="checkbox" /> Password-protect and encrypt this HTML package</label>
         <div id="readOnlyPackagePasswordFields" class="row" hidden>
-          <div class="field"><label for="readOnlyPackagePassword">Viewer password</label><input id="readOnlyPackagePassword" type="password" autocomplete="new-password" minlength="10" maxlength="256" /></div>
-          <div class="field"><label for="readOnlyPackagePasswordConfirm">Confirm password</label><input id="readOnlyPackagePasswordConfirm" type="password" autocomplete="new-password" minlength="10" maxlength="256" /></div>
+          <div class="field"><label for="readOnlyPackagePassword">Viewer password <small>(8 minimum, longer recommended)</small></label><input id="readOnlyPackagePassword" type="password" autocomplete="new-password" minlength="${MIN_PASSWORD_LENGTH}" maxlength="256" /></div>
+          <div class="field"><label for="readOnlyPackagePasswordConfirm">Confirm password</label><input id="readOnlyPackagePasswordConfirm" type="password" autocomplete="new-password" minlength="${MIN_PASSWORD_LENGTH}" maxlength="256" /></div>
         </div>
         <div id="readOnlyPackageStatus" class="muted">Unprotected packages open immediately. Protected packages require the viewer password and keep the classroom data encrypted at rest.</div>
         <button id="downloadReadOnlyClassroomBtn" type="button">Download Read-only Classroom HTML</button>`;
@@ -923,7 +923,7 @@ const DistrictIntegrationsV57 = (() => {
           const ciphertext = b64(encryption.ciphertext);
           if (salt.length !== 16 || iv.length !== 12 || ciphertext.length < 17) throw new Error('Damaged envelope');
           const password = passwordInput.value;
-          if (password.length < 10 || password.length > 256) throw new Error('Invalid password length');
+          if (password.length < 8 || password.length > 256) throw new Error('Invalid password length');
           const baseKey = await crypto.subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveKey']);
           const key = await crypto.subtle.deriveKey({ name:'PBKDF2', salt, iterations, hash:'SHA-256' }, baseKey, { name:'AES-GCM', length:256 }, false, ['decrypt']);
           const plain = await crypto.subtle.decrypt({ name:'AES-GCM', iv }, key, ciphertext);
@@ -942,12 +942,12 @@ const DistrictIntegrationsV57 = (() => {
       document.getElementById('readonlyOpenButton').addEventListener('click', openReadOnlyPackage);
       document.getElementById('readonlyViewerPassword').addEventListener('keydown', event => { if (event.key === 'Enter') openReadOnlyPackage(); });
     `;
-    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; media-src 'none'; base-uri 'none'; form-action 'none'"><title>Encrypted read-only classroom package</title><style>${readOnlyViewerStyles()}${unlockStyles}</style></head><body><section id="readonlyUnlock" class="readonly-unlock"><h1>Encrypted read-only classroom package</h1><p>Enter the viewer password supplied separately. The classroom name, students, notes, and room layout remain encrypted until the password is accepted.</p><label for="readonlyViewerPassword">Viewer password</label><input id="readonlyViewerPassword" type="password" autocomplete="current-password" minlength="10" maxlength="256"><button id="readonlyOpenButton" type="button">Open classroom</button><p id="readonlyUnlockError" class="readonly-unlock-error" role="alert"></p></section><div id="readonlyProtectedView" class="readonly-protected-view" hidden></div><script>${unlockScript}<\/script></body></html>`;
+    return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; frame-src 'none'; object-src 'none'; media-src 'none'; base-uri 'none'; form-action 'none'"><title>Encrypted read-only classroom package</title><style>${readOnlyViewerStyles()}${unlockStyles}</style></head><body><section id="readonlyUnlock" class="readonly-unlock"><h1>Encrypted read-only classroom package</h1><p>Enter the viewer password supplied separately. The classroom name, students, notes, and room layout remain encrypted until the password is accepted.</p><label for="readonlyViewerPassword">Viewer password <small>(8 minimum, longer recommended)</small></label><input id="readonlyViewerPassword" type="password" autocomplete="current-password" minlength="${MIN_PASSWORD_LENGTH}" maxlength="256"><button id="readonlyOpenButton" type="button">Open classroom</button><p id="readonlyUnlockError" class="readonly-unlock-error" role="alert"></p></section><div id="readonlyProtectedView" class="readonly-protected-view" hidden></div><script>${unlockScript}<\/script></body></html>`;
   }
 
   function confirmedViewerPassword(password, confirmation = password) {
     const secret = String(password || '');
-    if (secret.length < 10 || secret.length > 256) throw new Error('Use a viewer password with 10 to 256 characters.');
+    if (Array.from(secret).length < MIN_PASSWORD_LENGTH || secret.length > 256) throw new Error('Use a viewer password with 8 to 256 characters. Longer is better.');
     if (secret !== String(confirmation || '')) throw new Error('The viewer passwords do not match.');
     return secret;
   }

@@ -420,6 +420,10 @@ window.ActivityLayoutsV701 = (() => {
     const layout = activeLayout();
     const store = ensureStore({ reconcileActive:false });
     if (!layout || !store) return null;
+    if (store.layouts.length >= 60) {
+      announce('All 60 layout slots are full. Delete an unused layout to make space.');
+      return null;
+    }
     saveActive({ persist:false });
     const preset = presetById(presetId);
     const base = captureArrangement(layout);
@@ -437,7 +441,7 @@ window.ActivityLayoutsV701 = (() => {
     store.layouts.push(entry);
     layout.activityLayouts = store;
     applyEntry(entry, { announceChange:false, persist:true });
-    announce(`${entry.name} created from the ${preset.name} starter. Fine-tune the room normally; changes stay with this arrangement.`);
+    announce(`${entry.name} created from the ${preset.name} starter. Use Room designer to adjust it.`);
     return entry;
   }
 
@@ -445,6 +449,10 @@ window.ActivityLayoutsV701 = (() => {
     const layout = activeLayout();
     const store = ensureStore({ reconcileActive:false });
     if (!layout || !store) return null;
+    if (store.layouts.length >= 60) {
+      announce('All 60 layout slots are full. Delete an unused layout to make space.');
+      return null;
+    }
     saveActive({ persist:false });
     const source = store.layouts.find(entry => entry.id === String(id || store.activeId)) || activeEntry(store);
     if (!source) return null;
@@ -481,7 +489,7 @@ window.ActivityLayoutsV701 = (() => {
     const layout = activeLayout();
     const store = ensureStore({ reconcileActive:false });
     if (!layout || !store || store.layouts.length <= 1) {
-      announce('Keep at least one activity layout. Even software needs somewhere to put the chairs.');
+      announce('Keep at least one layout for this room.');
       return false;
     }
     const index = store.layouts.findIndex(entry => entry.id === String(id || ''));
@@ -664,23 +672,24 @@ window.ActivityLayoutsV701 = (() => {
   }
 
   function modalMarkup() {
-    return `<div id="${MODAL_ID}" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="activityLayoutsV701Title">
+    return `<div id="${MODAL_ID}" class="modal-backdrop daily-dialog" role="dialog" aria-modal="true" aria-labelledby="activityLayoutsV701Title">
       <div class="modal v701-modal">
-        <div class="panel-header"><div><span class="v701-kicker">V7.0.1 Classroom Digital Twin</span><h2 id="activityLayoutsV701Title">Activity layouts</h2></div><button id="activityLayoutsV701CloseBtn" class="tiny secondary" type="button">Close</button></div>
+        <div class="panel-header"><div><span class="daily-kicker">Daily tasks</span><h2 id="activityLayoutsV701Title">Activity layouts</h2></div><button id="activityLayoutsV701CloseBtn" class="tiny secondary" type="button">Close</button></div>
         <div class="modal-body v701-modal-body">
-          <div class="v701-intro"><strong>One physical room. Multiple teaching arrangements.</strong><span>Room dimensions, floor-plan background, and fixed physical features stay shared. Each activity layout remembers movable Freeform furniture and seat geometry. Matching seat assignments carry across layout switches.</span></div>
+          <div id="activityLayoutsV701Status" class="daily-feedback" role="status"></div>
+          <div class="v701-intro"><strong>One room, several arrangements.</strong><span>Keep walls and fixtures in place. Students stay with matching seats when you switch.</span></div>
           <section class="section v701-section" id="activityLayoutsV701CurrentSection"></section>
-          <section class="section v701-section"><div class="v701-section-head"><div><h3>Create from a starter</h3><p>Start from the current room, then rearrange its movable objects. These are starters, not irreversible templates.</p></div></div><label class="v701-new-name">Optional name<input id="activityLayoutsV701NewName" maxlength="80" placeholder="e.g. Period 3 discussion" /></label><div class="v701-preset-grid">${PRESETS.map(preset => `<button class="secondary v701-preset" type="button" data-v701-create-preset="${esc(preset.id)}"><strong>${esc(preset.name)}</strong><span>${esc(preset.description)}</span></button>`).join('')}</div></section>
-          <section class="section v701-section"><div class="v701-section-head"><div><h3>Saved arrangements</h3><p>Switch, duplicate, rename, or re-apply a starter without changing the shared physical room.</p></div></div><div id="activityLayoutsV701List" class="v701-layout-list"></div></section>
-          <section class="section v701-section"><div class="v701-section-head"><div><h3>Compare arrangements</h3><p>See what moves before asking anyone to relocate half the furniture during a three-minute passing period.</p></div></div><div class="v701-compare-controls"><select id="activityLayoutsV701CompareLeft" aria-label="First activity layout"></select><span>vs.</span><select id="activityLayoutsV701CompareRight" aria-label="Second activity layout"></select><button id="activityLayoutsV701CompareBtn" class="secondary" type="button">Compare</button></div></section>
-          <div id="activityLayoutsV701Status" class="hint" role="status" aria-live="polite"></div>
+          <section class="section v701-section"><div class="v701-section-head"><div><h3>Create from a starter</h3><p>Choose a starter to create and switch to a new arrangement. Your current layout stays saved.</p></div></div><label class="v701-new-name">Optional name<input id="activityLayoutsV701NewName" maxlength="80" placeholder="e.g. Period 3 discussion" /></label><div class="v701-preset-grid">${PRESETS.map(preset => `<button class="secondary v701-preset" type="button" data-v701-create-preset="${esc(preset.id)}"><strong>${esc(preset.name)}</strong><span>${esc(preset.description)}</span></button>`).join('')}</div></section>
+          <section class="section v701-section"><div class="v701-section-head"><div><h3>Saved arrangements</h3><p>Switch to a layout or duplicate it before trying changes.</p></div></div><div id="activityLayoutsV701List" class="v701-layout-list"></div></section>
+          <section class="section v701-section"><div class="v701-section-head"><div><h3>Compare arrangements</h3><p>Choose two different layouts to see which furniture moves.</p></div></div><div class="v701-compare-controls"><select id="activityLayoutsV701CompareLeft" aria-label="First activity layout"></select><span>vs.</span><select id="activityLayoutsV701CompareRight" aria-label="Second activity layout"></select><button id="activityLayoutsV701CompareBtn" class="secondary" type="button">Compare</button></div></section>
+
         </div>
       </div>
     </div>`;
   }
 
   function compareModalMarkup() {
-    return `<div id="${COMPARE_MODAL_ID}" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="activityLayoutsV701CompareTitle"><div class="modal v701-compare-modal"><div class="panel-header"><div><span class="v701-kicker">Activity layout comparison</span><h2 id="activityLayoutsV701CompareTitle">Arrangement changes</h2></div><button id="activityLayoutsV701CompareCloseBtn" class="tiny secondary" type="button">Close</button></div><div id="activityLayoutsV701CompareBody" class="modal-body"></div></div></div>`;
+    return `<div id="${COMPARE_MODAL_ID}" class="modal-backdrop daily-dialog" role="dialog" aria-modal="true" aria-labelledby="activityLayoutsV701CompareTitle"><div class="modal v701-compare-modal"><div class="panel-header"><div><span class="v701-kicker">Activity layout comparison</span><h2 id="activityLayoutsV701CompareTitle">Arrangement changes</h2></div><button id="activityLayoutsV701CompareCloseBtn" class="tiny secondary" type="button">Close</button></div><div id="activityLayoutsV701CompareBody" class="modal-body"></div></div></div>`;
   }
 
   function ensureModals() {
@@ -723,8 +732,11 @@ window.ActivityLayoutsV701 = (() => {
     }
     saveActive({ persist:false });
     ensureModals();
+    document.getElementById('activityLayoutsV701Status').textContent = '';
+    document.getElementById('activityLayoutsV701NewName').value = '';
     renderModal();
     openById(MODAL_ID);
+    document.getElementById(MODAL_ID).querySelector('.modal-body').scrollTop = 0;
   }
 
   function closeModal() { closeById(MODAL_ID); }
@@ -742,7 +754,7 @@ window.ActivityLayoutsV701 = (() => {
   function entryCard(entry, store) {
     const active = entry.id === store.activeId;
     const preset = entry.preset === 'custom' ? null : presetById(entry.preset);
-    return `<article class="v701-layout-card${active ? ' active' : ''}" data-v701-layout-id="${esc(entry.id)}"><div class="v701-card-main"><div><strong>${esc(entry.name)}</strong><span>${esc(preset?.name || 'Custom arrangement')}</span></div>${active ? '<span class="pill special">Active</span>' : ''}</div><p>${esc(entry.description || preset?.description || 'Custom room arrangement.')}</p><div class="v701-card-stats"><span class="pill">${entry.objects.filter(object => object.type === 'seat').length} seats</span><span class="pill">${entry.objects.filter(object => object.type === 'table').length} tables</span><span class="pill">${entry.groups.length} groups</span></div><div class="v701-card-actions"><button class="tiny secondary" type="button" data-v701-activate="${esc(entry.id)}"${active ? ' disabled' : ''}>${active ? 'Current' : 'Switch'}</button><button class="tiny secondary" type="button" data-v701-duplicate="${esc(entry.id)}">Duplicate</button><select data-v701-preset-select="${esc(entry.id)}" aria-label="Starter for ${esc(entry.name)}"><option value="custom">Starter…</option>${PRESETS.map(item => `<option value="${esc(item.id)}">${esc(item.name)}</option>`).join('')}</select><button class="tiny ghost" type="button" data-v701-apply-preset="${esc(entry.id)}">Apply starter</button></div></article>`;
+    return `<article class="v701-layout-card${active ? ' active' : ''}" data-v701-layout-id="${esc(entry.id)}"><div class="v701-card-main"><div><strong>${esc(entry.name)}</strong><span>${esc(preset?.name || 'Custom arrangement')}</span></div>${active ? '<span class="pill special">Active</span>' : ''}</div><p>${esc(entry.description || preset?.description || 'Custom room arrangement.')}</p><div class="v701-card-stats"><span class="pill">${entry.objects.filter(object => object.type === 'seat').length} seats</span><span class="pill">${entry.objects.filter(object => object.type === 'table').length} tables</span><span class="pill">${entry.groups.length} groups</span></div><div class="v701-card-actions"><button class="tiny secondary" type="button" data-v701-activate="${esc(entry.id)}"${active ? ' disabled' : ''}>${active ? 'Current' : 'Switch'}</button><button class="tiny secondary" type="button" data-v701-duplicate="${esc(entry.id)}">Duplicate</button><select data-v701-preset-select="${esc(entry.id)}" aria-label="Starter for ${esc(entry.name)}"><option value="custom">Starter…</option>${PRESETS.map(item => `<option value="${esc(item.id)}">${esc(item.name)}</option>`).join('')}</select><button class="tiny ghost" type="button" disabled data-v701-apply-preset="${esc(entry.id)}">Apply starter</button></div></article>`;
   }
 
   function renderModal() {
@@ -751,7 +763,9 @@ window.ActivityLayoutsV701 = (() => {
     if (!store) return;
     const current = activeEntry(store);
     const currentSection = modal.querySelector('#activityLayoutsV701CurrentSection');
-    if (currentSection) currentSection.innerHTML = `<div class="v701-section-head"><div><h3>Current arrangement</h3><p>Changes you make in Room Design are kept with the active activity layout when you switch.</p></div><span class="pill special">${esc(current?.name || '')}</span></div><div class="v701-current-actions"><label>Rename current<input id="activityLayoutsV701RenameInput" maxlength="80" value="${esc(current?.name || '')}" /></label><button id="activityLayoutsV701RenameBtn" class="secondary" type="button">Rename</button><button id="activityLayoutsV701DuplicateCurrentBtn" class="secondary" type="button">Duplicate</button><button id="activityLayoutsV701SaveCurrentBtn" class="ghost" type="button">Save current geometry</button><button id="activityLayoutsV701DeleteCurrentBtn" class="danger" type="button"${store.layouts.length <= 1 ? ' disabled' : ''}>Delete</button></div>`;
+    const room = activeLayout();
+    const map = ClassroomFloor.plan(room,{prefix:'dailyActivity',names:false});
+    if (currentSection) currentSection.innerHTML = `<div class="daily-map">${map}</div><div class="v701-section-head"><div><h3>Current arrangement</h3><p>Edits in Room designer are saved with this layout.</p></div><span class="pill special">${esc(current?.name || '')}</span></div><div class="v701-current-actions"><label>Rename current<input id="activityLayoutsV701RenameInput" maxlength="80" value="${esc(current?.name || '')}" /></label><button id="activityLayoutsV701RenameBtn" class="secondary" type="button">Rename</button><button id="activityLayoutsV701DuplicateCurrentBtn" class="secondary" type="button">Duplicate</button><button id="activityLayoutsV701SaveCurrentBtn" class="ghost" type="button">Save positions</button><button type="button" id="activityLayoutsV701EditBtn">Room designer</button><button id="activityLayoutsV701DeleteCurrentBtn" class="danger" type="button"${store.layouts.length <= 1 ? ' disabled' : ''}>Delete</button></div>`;
     const listNode = modal.querySelector('#activityLayoutsV701List');
     if (listNode) listNode.innerHTML = store.layouts.map(entry => entryCard(entry, store)).join('');
     const options = store.layouts.map(entry => `<option value="${esc(entry.id)}">${esc(entry.name)}</option>`).join('');
@@ -763,36 +777,55 @@ window.ActivityLayoutsV701 = (() => {
     if (right) {
       right.innerHTML = options;
       const fallback = store.layouts.find(entry => entry.id !== (left?.value || store.activeId))?.id || store.activeId;
-      right.value = store.layouts.some(entry => entry.id === previousRight) ? previousRight : fallback;
+      right.value = previousRight !== left.value && store.layouts.some(entry => entry.id === previousRight) ? previousRight : fallback;
+      modal.querySelector('#activityLayoutsV701CompareBtn').disabled = left.value === right.value;
     }
     renderToolbar();
   }
 
   function bindModalEvents(modal) {
     modal.querySelector('#activityLayoutsV701CloseBtn')?.addEventListener('click', closeModal);
+    modal.addEventListener('change',event=>{
+      if (event.target.matches('[data-v701-preset-select]')) {
+        event.target.parentNode.querySelector('[data-v701-apply-preset]').disabled = event.target.value==='custom';
+      }
+      modal.querySelector('#activityLayoutsV701CompareBtn').disabled =
+        modal.querySelector('#activityLayoutsV701CompareLeft').value === modal.querySelector('#activityLayoutsV701CompareRight').value;
+    });
     modal.addEventListener('click', event => {
       if (event.target === modal) { closeModal(); return; }
       const createButton = event.target.closest?.('[data-v701-create-preset]');
       if (createButton) {
         const name = String(modal.querySelector('#activityLayoutsV701NewName')?.value || '').trim();
-        create(createButton.dataset.v701CreatePreset, { name });
+        if (!create(createButton.dataset.v701CreatePreset, { name })) return;
+        modal.querySelector('.modal-body').scrollTop = 0;
         const input = modal.querySelector('#activityLayoutsV701NewName');
         if (input) input.value = '';
         renderModal();
         return;
       }
       const activateButton = event.target.closest?.('[data-v701-activate]');
-      if (activateButton) { activate(activateButton.dataset.v701Activate); renderModal(); return; }
+      if (activateButton) { activate(activateButton.dataset.v701Activate); renderModal(); modal.querySelector('.modal-body').scrollTop = 0; return; }
       const duplicateButton = event.target.closest?.('[data-v701-duplicate]');
       if (duplicateButton) { duplicate(duplicateButton.dataset.v701Duplicate); renderModal(); return; }
       const presetButton = event.target.closest?.('[data-v701-apply-preset]');
       if (presetButton) {
         const select = modal.querySelector(`[data-v701-preset-select="${CSS.escape(presetButton.dataset.v701ApplyPreset)}"]`);
-        if (select?.value && select.value !== 'custom') applyPreset(presetButton.dataset.v701ApplyPreset, select.value);
+        if (select?.value && select.value !== 'custom') {
+          const id = presetButton.dataset.v701ApplyPreset, preset = select.value;
+          showInAppConfirm('Replace the furniture positions in this arrangement? Duplicate it first if you want to keep the old positions.',()=>{
+            applyPreset(id, preset);
+            renderModal();
+          },{title:'Apply starter?',confirmText:'Apply starter'});
+        }
         renderModal();
       }
     });
     modal.addEventListener('click', event => {
+      if (event.target?.id === 'activityLayoutsV701EditBtn') {
+        closeModal();
+        if (!window.Classroom.dailyAction('nav-design')) ProductExperience.setWorkflow('room');
+      }
       if (event.target?.id === 'activityLayoutsV701RenameBtn') {
         const store = ensureStore({ reconcileActive:false });
         rename(store?.activeId, modal.querySelector('#activityLayoutsV701RenameInput')?.value);
@@ -804,13 +837,16 @@ window.ActivityLayoutsV701 = (() => {
       }
       if (event.target?.id === 'activityLayoutsV701SaveCurrentBtn') {
         saveActive({ persist:true });
-        announce('Current activity layout geometry saved.');
+        announce('Furniture positions saved.');
         renderModal();
       }
       if (event.target?.id === 'activityLayoutsV701DeleteCurrentBtn') {
         const store = ensureStore({ reconcileActive:false });
-        remove(store?.activeId);
-        renderModal();
+        const current = activeEntry(store);
+        if (current) showInAppConfirm(`Delete “${current.name}” and switch to another saved arrangement?`,()=>{
+          remove(current.id);
+          renderModal();
+        },{title:'Delete arrangement?',confirmText:'Delete layout'});
       }
       if (event.target?.id === 'activityLayoutsV701CompareBtn') {
         openComparison(modal.querySelector('#activityLayoutsV701CompareLeft')?.value, modal.querySelector('#activityLayoutsV701CompareRight')?.value);
@@ -847,7 +883,7 @@ window.ActivityLayoutsV701 = (() => {
     if (canvasObserver && lastLayoutRef === canvas) return;
     canvasObserver?.disconnect();
     lastLayoutRef = canvas;
-    canvasObserver = new MutationObserver(() => refreshUi());
+    canvasObserver = new MutationObserver(mutations => { if (roomContentsChanged(mutations)) refreshUi(); });
     canvasObserver.observe(canvas, { childList:true, subtree:false });
   }
 

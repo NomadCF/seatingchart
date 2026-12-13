@@ -840,29 +840,53 @@
     <button type="button" data-save-menu-action="safe-share">Safe Sharing Presets...</button>
   </div>
 
-  <div id="todayModeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="todayModeTitle">
+  <div id="todayModeModal" class="modal-backdrop daily-dialog" role="dialog" aria-modal="true" aria-labelledby="todayModeTitle">
     <div class="modal modern-modal today-mode-modal">
-      <div class="panel-header"><h2 id="todayModeTitle">Today&apos;s Classroom</h2><button id="closeTodayModeBtn" class="tiny secondary" type="button">Close</button></div>
+      <div class="panel-header"><div><span class="daily-kicker" id="todayDate"></span><h2 id="todayModeTitle">Attendance</h2></div><button id="closeTodayModeBtn" class="tiny secondary" type="button">Close</button></div>
       <div class="modal-body">
-        <div class="today-summary-row"><div><strong id="todayModeStatus">Today mode is off</strong><p class="muted">Temporary attendance, guests, seating, and notes stay separate from the master chart until you deliberately keep them.</p></div><label class="checkline"><input id="todayModeActiveToggle" type="checkbox" /> <span>Use Today mode</span></label></div>
-        <div class="settings-grid two-col today-grid">
-          <section class="workflow-card"><h3>Attendance</h3><div id="todayAttendanceList" class="today-attendance-list"></div></section>
-          <section class="workflow-card"><h3>Guests and temporary notes</h3><div class="row"><div class="field"><label for="todayGuestNameInput">Guest name</label><input id="todayGuestNameInput" maxlength="100" placeholder="Guest or visiting student" /></div><button id="addTodayGuestBtn" class="secondary" type="button">Add guest</button></div><div id="todayGuestList" class="list compact-list"></div><div class="field"><label for="todayNoteInput">Today-only note</label><textarea id="todayNoteInput" rows="5" maxlength="1000" placeholder="Substitute note, testing arrangement, temporary change..."></textarea></div></section>
+        <div class="today-summary-row">
+          <div><strong id="todayModeStatus" aria-live="polite"></strong><p class="muted">Check absent students. End the day to restore usual seats and clear guests and notes.</p></div>
+          <label class="checkline"><input id="todayModeActiveToggle" type="checkbox" /> <span>Use Today mode</span></label>
         </div>
-        <div class="button-row today-actions"><button id="saveTodayModeBtn" type="button">Save Today</button><button id="generateTodayBtn" class="secondary" type="button">Generate for present students</button><button id="printTodayBtn" class="secondary" type="button">Print today&apos;s chart</button><button id="restoreMasterFromTodayBtn" class="secondary" type="button">Restore master seating</button><button id="clearTodayModeBtn" class="danger" type="button">End Today mode</button></div>
+        <p class="daily-feedback" id="todayEarlier"></p>
+        <div class="settings-grid two-col today-grid">
+          <section class="workflow-card"><h3>Class roster</h3>
+            <div id="todayFilters"><input type="search" id="todaySearch" placeholder="Find by name or grade" aria-label="Find by name or grade" />
+              <button id="todayAllPresent" class="secondary tiny" type="button">All present</button>
+            </div>
+            <button type="button" id="todayAddStudents">Add students</button>
+            <p id="todayNoMatch" hidden>No matches. Try another name or grade.</p>
+            <div id="todayAttendanceList" class="today-attendance-list"></div>
+          </section>
+          <section class="workflow-card"><h3>Guests and notes</h3>
+            <div id="todayGuestEntry"><input id="todayGuestNameInput" maxlength="100" aria-label="Guest name" placeholder="Guest name" /><button id="addTodayGuestBtn" class="secondary" type="button">Add guest</button></div>
+            <div id="todayGuestList" class="list compact-list"></div>
+            <div class="field"><label for="todayNoteInput">Notes for today</label><textarea id="todayNoteInput" rows="3" maxlength="1000" placeholder="Temporary moves or reminders"></textarea></div>
+            <p class="muted">Editing guests, generating seats or printing also saves attendance.</p>
+            <div class="button-row"><button id="restoreMasterFromTodayBtn" class="secondary" type="button">Restore usual seats</button><button id="clearTodayModeBtn" class="danger" type="button">End day</button></div>
+          </section>
+        </div>
+        <div id="todayGenerateHint" class="muted"></div>
+      </div>
+      <div class="button-row today-actions daily-footer">
+        <div id="todayFeedback" class="daily-feedback" role="status"></div>
+        <button id="saveTodayModeBtn" type="button">Save attendance</button>
+        <button id="generateTodayBtn" class="secondary" type="button">Seat present students</button>
+        <button id="printTodayBtn" class="secondary" type="button">Print today’s chart</button>
       </div>
     </div>
   </div>
 
-  <div id="seatingPlansModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="seatingPlansTitle">
+
+  <div id="seatingPlansModal" class="modal-backdrop daily-dialog" role="dialog" aria-modal="true" aria-labelledby="seatingPlansTitle">
     <div class="modal modern-modal seating-plans-modal">
-      <div class="panel-header"><h2 id="seatingPlansTitle">Named Seating Plans</h2><button id="closeSeatingPlansBtn" class="tiny secondary" type="button">Close</button></div>
+      <div class="panel-header"><div><span class="daily-kicker">Daily tasks</span><h2 id="seatingPlansTitle">Seating plans</h2></div><button id="closeSeatingPlansBtn" class="tiny secondary" type="button">Close</button></div>
       <div class="modal-body">
         <div class="settings-grid two-col">
-          <section class="workflow-card"><h3>Save current chart</h3><div class="field"><label for="seatingPlanNameInput">Plan name</label><input id="seatingPlanNameInput" maxlength="80" placeholder="Quarter 1, Testing arrangement..." /></div><div class="field"><label for="seatingPlanReasonInput">Reason</label><input id="seatingPlanReasonInput" maxlength="160" /></div><div class="field"><label for="seatingPlanNotesInput">Notes</label><textarea id="seatingPlanNotesInput" rows="4" maxlength="1200"></textarea></div><button id="saveSeatingPlanBtn" type="button">Save named plan</button></section>
-          <section class="workflow-card"><h3>Compare plans</h3><div class="field"><label for="comparePlanASelect">Plan A</label><select id="comparePlanASelect"></select></div><div class="field"><label for="comparePlanBSelect">Plan B</label><select id="comparePlanBSelect"></select></div><button id="compareSeatingPlansBtn" class="secondary" type="button">Compare</button><div id="seatingPlanComparison" class="plan-comparison muted">Choose two plans to compare assignments and room changes.</div></section>
+          <section class="workflow-card"><h3>Save current chart</h3><div class="field"><label for="seatingPlanNameInput">Plan name</label><input id="seatingPlanNameInput" maxlength="80" placeholder="Quarter 1, Testing arrangement..." /></div><div class="field"><label for="seatingPlanReasonInput">Reason (optional)</label><input id="seatingPlanReasonInput" maxlength="160" /></div><div class="field"><label for="seatingPlanNotesInput">Notes (optional)</label><textarea id="seatingPlanNotesInput" rows="2" maxlength="1200"></textarea></div><button id="saveSeatingPlanBtn" type="button">Save plan</button><div role="status" class="daily-feedback" id="seatingPlanFeedback"></div></section>
+          <section class="workflow-card"><h3>Compare plans</h3><div class="field"><label for="comparePlanASelect">Plan A</label><select id="comparePlanASelect"></select></div><div class="field"><label for="comparePlanBSelect">Plan B</label><select id="comparePlanBSelect"></select></div><button id="compareSeatingPlansBtn" class="secondary" type="button">Compare</button><div id="seatingPlanComparison" aria-live="polite" class="plan-comparison muted">Choose two plans to compare assignments and room changes.</div></section>
         </div>
-        <h3>Saved plans</h3><div id="seatingPlansList" class="settings-list seating-plans-list"></div>
+        <h3>Saved plans <small id="seatingPlanCount"></small></h3><p class="muted">Restore seats only to keep the current room. Restore room and seats to bring back the saved layout too.</p><div id="seatingPlansList" class="settings-list seating-plans-list"></div>
       </div>
     </div>
   </div>
@@ -1094,7 +1118,7 @@
                       </label>
                       <div class="encryption-key-row" style="margin-top:8px;">
                         <label for="settingsEncryptionKey">New / updated encryption password</label>
-                        <input id="settingsEncryptionKey" type="password" autocomplete="off" placeholder="Session key is hidden after entry" />
+                        <input id="settingsEncryptionKey" type="password" autocomplete="new-password" placeholder="At least 8 characters" />
                       </div>
                       <div id="settingsPasswordStrength" class="password-strength-meter" aria-live="polite"></div>
                       <div class="button-row" style="margin-top:8px;"><button id="settingsApplyEncryptionKeyBtn" class="secondary" type="button">Update Session Encryption Password</button></div>
@@ -1201,7 +1225,7 @@
                     </section>
             <section class="section settings-section">
                       <h3>Lock / Presentation PINs</h3>
-                      <div class="hint">PINs are stored as salted PBKDF2-SHA-256 hashes, not plain text. Chart data encryption still uses the encryption key when set, otherwise the lock PIN/password is used as a fallback.</div>
+                      <div class="hint">Use a PIN with 6 or more digits or a password with 8 or more characters. PINs are stored as salted PBKDF2-SHA-256 hashes, not plain text. Chart data encryption still uses the encryption key when set, otherwise the lock PIN/password is used as a fallback.</div>
                       <div class="settings-grid two-col">
                         <div class="security-card">
                           <h4>Lock / Unlock PIN</h4>
@@ -1589,7 +1613,7 @@
             <span class="welcome-required-badge">Required</span>
           </div>
           <div class="settings-grid two-col welcome-password-grid">
-            <div class="field password-reveal-field"><label for="welcomeEncryptionKeyInput">Password</label><input id="welcomeEncryptionKeyInput" type="password" autocomplete="new-password" placeholder="Use 4+ words or 16+ characters" /><button id="welcomeTogglePasswordBtn" class="ghost tiny password-reveal-btn" type="button" aria-pressed="false" aria-label="Show encryption password" title="Show or hide this password">Show</button></div>
+            <div class="field password-reveal-field"><label for="welcomeEncryptionKeyInput">Password</label><input id="welcomeEncryptionKeyInput" type="password" autocomplete="new-password" placeholder="At least 8 characters" /><button id="welcomeTogglePasswordBtn" class="ghost tiny password-reveal-btn" type="button" aria-pressed="false" aria-label="Show encryption password" title="Show or hide this password">Show</button></div>
             <div class="field password-reveal-field"><label for="welcomeEncryptionKeyConfirmInput">Confirm password</label><input id="welcomeEncryptionKeyConfirmInput" type="password" autocomplete="new-password" placeholder="Enter it again" /><button id="welcomeTogglePasswordConfirmBtn" class="ghost tiny password-reveal-btn" type="button" aria-pressed="false" aria-label="Show confirm password" title="Show or hide this password">Show</button></div>
           </div>
           <div id="welcomePasswordStrength" class="password-strength-meter welcome-password-strength" aria-live="polite"></div>
@@ -1740,7 +1764,7 @@
         <button id="pageLockSetupCancelTopBtn" class="tiny secondary" type="button">Close</button>
       </div>
       <div class="modal-body">
-        <div class="hint" style="margin-bottom:10px;">Create the PIN/password that will be required to unlock this page. It will be stored only as a salted cryptographic hash, not as plain text.</div>
+        <div class="hint" style="margin-bottom:10px;">To unlock this page, create a PIN with 6 or more digits or a password with 8 or more characters. It will be stored only as a salted cryptographic hash, not as plain text.</div>
         <div class="field">
           <label for="pageLockSetupInput">PIN/password</label>
           <input id="pageLockSetupInput" type="password" minlength="6" maxlength="256" autocomplete="new-password" />
@@ -1805,7 +1829,7 @@
         <button id="visibilitySetupCancelTopBtn" class="tiny secondary" type="button">Close</button>
       </div>
       <div class="modal-body">
-        <div class="hint" style="margin-bottom:10px;">No Presentation Mode PIN, Lock PIN, or encryption key is currently available. Create a Presentation Mode PIN/password. It is stored only as a salted cryptographic hash.</div>
+        <div class="hint" style="margin-bottom:10px;">Use a PIN with 6 or more digits or a password with 8 or more characters. Create a Presentation Mode PIN/password. It is stored only as a salted cryptographic hash.</div>
         <div class="field"><label for="visibilitySetupInput">Presentation Mode PIN/password</label><input id="visibilitySetupInput" type="password" minlength="6" maxlength="256" autocomplete="new-password" /></div>
         <div class="field"><label for="visibilitySetupConfirmInput">Confirm Presentation Mode PIN/password</label><input id="visibilitySetupConfirmInput" type="password" minlength="6" maxlength="256" autocomplete="new-password" /></div>
         <div id="visibilitySetupError" class="warning" style="display:none; margin-top:8px;"></div>
@@ -1840,9 +1864,9 @@
 
   <div id="keyboardCarryBanner" class="keyboard-carry-banner no-print" role="status" aria-live="polite"><span id="keyboardCarryText">Keyboard placement active.</span><button id="cancelKeyboardCarryBtn" class="tiny secondary" type="button">Cancel</button></div>
 
-  <div id="seatingCandidateModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="seatingCandidateTitle">
-    <div class="modal modern-modal"><div class="panel-header"><h2 id="seatingCandidateTitle">Compare Seating Options</h2><button id="closeSeatingCandidateBtn" class="tiny secondary" type="button">Close</button></div>
-      <div class="modal-body candidate-modal-body"><div id="seatingCandidateIntro" class="hint">Generating options without changing the current chart.</div><div id="seatingProgressWrap" style="margin:10px 0;"><div class="progress-track"><div id="seatingProgressFill" class="progress-fill"></div></div><div id="seatingProgressText" class="muted" style="margin-top:5px;">Preparing generator…</div></div><div id="seatingCandidateGrid" class="candidate-grid"></div><div id="seatingCandidateDetail" class="candidate-detail" aria-live="polite"></div><div class="button-row candidate-actions" style="margin-top:12px;"><button id="acceptSeatingCandidateBtn" type="button" disabled>Use This Seating Option</button><button id="generateMoreCandidatesBtn" class="secondary" type="button">Generate Different Options</button><button id="cancelSeatingWorkerBtn" class="secondary" type="button">Cancel Generation</button></div></div>
+  <div id="seatingCandidateModal" class="modal-backdrop daily-dialog" role="dialog" aria-modal="true" aria-labelledby="seatingCandidateTitle">
+    <div class="modal modern-modal"><div class="panel-header"><div><span class="daily-kicker">Daily tasks</span><h2 id="seatingCandidateTitle">Generate seating</h2></div><button id="closeSeatingCandidateBtn" class="tiny secondary" type="button">Close</button></div>
+      <div class="modal-body candidate-modal-body"><div id="seatingCandidateIntro" class="hint">Generating options without changing the current chart.</div><div id="seatingProgressWrap" style="margin:10px 0;"><div class="progress-track"><div id="seatingProgressFill" class="progress-fill"></div></div><div id="seatingProgressText" class="muted" style="margin-top:5px;">Preparing generator…</div></div><div id="seatingCandidateGrid" class="candidate-grid"></div><div id="seatingCandidateDetail" class="candidate-detail" aria-live="polite"></div></div><div class="button-row candidate-actions daily-footer"><button id="acceptSeatingCandidateBtn" type="button" disabled>Use this option</button><button id="generateMoreCandidatesBtn" class="secondary" type="button">More options</button><button id="cancelSeatingWorkerBtn" class="secondary" type="button">Stop generating</button></div>
     </div>
   </div>
 

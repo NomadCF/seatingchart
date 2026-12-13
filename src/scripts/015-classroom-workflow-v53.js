@@ -74,132 +74,251 @@ const ClassroomWorkflowV53 = (() => {
     });
   }
 
-  function ensureTodayMasterSnapshot() {
-    const today = activeToday();
-    if (!today.masterAssignments) today.masterAssignments = snapshotAssignments();
-    if (!today.startedAt) today.startedAt = new Date().toISOString();
-    return today;
+  function attendanceSummary(message = '') {
+    const modal = el('todayModeModal');
+    const checked = el('todayModeActiveToggle').checked;
+    const roster = [...modal.querySelectorAll('[data-today-absent-id]')];
+    const absent = roster.filter(box => box.checked).length;
+    const guests = state.todaySession.guestStudentIds.length;
+    const present = roster.length - absent + guests;
+    const saved = state.todaySession;
+    el('saveTodayModeBtn').textContent = saved.active && !checked ? 'Pause attendance' : 'Save attendance';
+    const priorDay = saved.active && saved.date !== classroomDay();
+    el('todayModeStatus').textContent = checked
+      ? `${present} present · ${absent} absent · ${guests} guest${guests === 1 ? '' : 's'}`
+      : `${roster.length} on roster · Attendance off`;
+    el('todayDate').textContent = new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+    el('todayEarlier').textContent = priorDay
+      ? `Attendance from ${saved.date} is still active. End that day to start fresh, or save these marks for today.` : '';
+    el('todayFeedback').textContent = message;
+    el('restoreMasterFromTodayBtn').disabled = !saved.active || !saved.masterAssignments;
+    el('clearTodayModeBtn').disabled = !(saved.active || saved.guestStudentIds.length || saved.absentStudentIds.length || saved.note);
+    el('todayAllPresent').disabled = !absent;
+    el('generateTodayBtn').disabled = present === 0;
+    el('todayAddStudents').hidden = roster.length > 0;
+    el('todayFilters').hidden = roster.length === 0;
+    el('todayGenerateHint').textContent = !present ? 'Mark someone present or add a guest to generate seating.' : '';
   }
 
-  function renderTodayModal() {
+  function filterAttendance() {
+    const query = el('todaySearch').value.trim().toLowerCase();
+    const grade = query.match(/^(?:grade\s+(.+)|(\d+))$/);
+    let matches = 0;
+    const rows = el('todayAttendanceList').querySelectorAll('.today-attendance-row');
+    for (const row of rows) {
+      row.hidden = grade ? row.dataset.grade !== (grade[1] || grade[2])
+        : !row.querySelector('.today-person').textContent.toLowerCase().includes(query);
+      if (!row.hidden) matches++;
+    }
+    el('todayNoMatch').hidden = !rows.length || matches > 0;
+  }
+
+  function renderTodayModal(message = '') {
     const today = activeToday();
-    const activeToggle = el('todayModeActiveToggle');
-    if (activeToggle) activeToggle.checked = today.active;
-    if (el('todayModeStatus')) {
-      const present = seatingStudents().length;
-      const absent = today.absentStudentIds.length;
-      el('todayModeStatus').textContent = today.active ? `Today mode active · ${present} present · ${absent} absent` : 'Today mode is off';
-    }
+    el('todayModeActiveToggle').checked = today.active;
+    const guests = new Set(today.guestStudentIds);
+    const absent = new Set(today.absentStudentIds);
+    const roster = state.students.filter(s => !s.archived && !guests.has(String(s.id)))
+      .sort((a,b) => studentDisplay(a).localeCompare(studentDisplay(b)));
     const list = el('todayAttendanceList');
-    if (list) {
-      const guests = new Set(today.guestStudentIds.map(String));
-      const absent = new Set(today.absentStudentIds.map(String));
-      const roster = (state.students || []).filter(student => !student.archived && !guests.has(String(student.id))).sort((a,b)=>studentDisplay(a).localeCompare(studentDisplay(b)));
-      list.innerHTML = roster.length ? roster.map(student => `
-            <label class="today-attendance-row${absent.has(String(student.id)) ? ' absent' : ''}">
-              <span><strong>${escapeHtml(studentDisplay(student))}</strong>${student.grade ? `<small>${escapeHtml(student.grade)}</small>` : ''}</span>
-              <span class="checkline"><input type="checkbox" data-today-absent-id="${escapeHtml(student.id)}" ${absent.has(String(student.id)) ? 'checked' : ''} /> Absent</span>
-            </label>`).join('') : '<div class="restore-empty">Add students before recording attendance.</div>';
-    }
-    const guestList = el('todayGuestList');
-    if (guestList) {
-      const guests = (state.students || []).filter(student => today.guestStudentIds.includes(String(student.id)));
-      guestList.innerHTML = guests.length ? guests.map(student => `<div class="settings-list-row"><span>${escapeHtml(studentDisplay(student))}</span><button class="tiny danger" type="button" data-remove-today-guest="${escapeHtml(student.id)}">Remove</button></div>`).join('') : '<div class="muted">No guests added.</div>';
-    }
-    if (el('todayNoteInput')) el('todayNoteInput').value = today.note || '';
+    const scroll = list.scrollTop;
+    list.innerHTML = roster.map(s => `
+      <label class="today-attendance-row" data-grade="${escapeHtml(String(s.grade || '').toLowerCase())}">
+        <span class="today-person"><strong>${escapeHtml(studentDisplay(s))}</strong>${s.grade ? ` <small>Grade ${escapeHtml(s.grade)}</small>` : ''}</span>
+        <span class="checkline"><input type="checkbox" data-today-absent-id="${escapeHtml(s.id)}" ${absent.has(String(s.id)) ? 'checked' : ''} /> Absent</span>
+      </label>`).join('');
+    filterAttendance();
+    list.scrollTop = scroll;
+    el('todayGuestList').innerHTML = state.students.filter(s => guests.has(String(s.id))).map(s =>
+      `<div class="settings-list-row"><span>${escapeHtml(studentDisplay(s))}</span><button class="tiny danger" type="button" data-remove-today-guest="${escapeHtml(s.id)}" aria-label="Remove ${escapeHtml(studentDisplay(s))}">Remove</button></div>`
+    ).join('');
+    el('todayNoteInput').value = today.note;
+    attendanceSummary(message);
   }
 
   function openTodayMode() {
+    el('todaySearch').value = el('todayGuestNameInput').value = '';
     renderTodayModal();
-    el('todayModeModal')?.classList.add('show');
+    el('todayAttendanceList').scrollTop = 0;
+    const modal = el('todayModeModal');
+    modal.classList.add('show');
+    modal.querySelector('.modal-body').scrollTop = 0;
   }
 
-  function saveTodayMode() {
+  function attendanceChanged() {
+    el('todayModeActiveToggle').checked = true;
+    attendanceSummary('Save attendance to keep these changes.');
+  }
+
+  function saveTodayMode(message = '') {
     const today = activeToday();
-    const wasActive = today.active;
-    today.active = Boolean(el('todayModeActiveToggle')?.checked);
-    if (today.active) ensureTodayMasterSnapshot();
-    today.absentStudentIds = Array.from(document.querySelectorAll('[data-today-absent-id]:checked')).map(input => String(input.dataset.todayAbsentId));
-    today.note = String(el('todayNoteInput')?.value || '').trim().slice(0,1000);
-    today.date = new Date().toISOString().slice(0,10);
+    const enabled = el('todayModeActiveToggle').checked;
+    const previouslyAbsent = new Set(today.absentStudentIds);
+    // Capture once before clearing any seat. activeToday() creates a normalized copy.
+    if (enabled && !today.masterAssignments) {
+      today.masterAssignments = snapshotAssignments();
+      today.startedAt = new Date().toISOString();
+    }
+    today.absentStudentIds = [...el('todayAttendanceList').querySelectorAll('[data-today-absent-id]:checked')].map(box => box.dataset.todayAbsentId);
+    today.note = el('todayNoteInput').value.trim().slice(0,1000);
+    today.date = classroomDay();
     today.updatedAt = new Date().toISOString();
-    if (today.active) today.absentStudentIds.forEach(clearAssignmentsForStudent);
-    if (!today.active && wasActive && today.masterAssignments) restoreAssignments(today.masterAssignments);
+    if (enabled) {
+      today.absentStudentIds.forEach(clearAssignmentsForStudent);
+      // A student who arrives late gets their usual seat if it is still open.
+      const returned = [...previouslyAbsent].filter(id => !today.absentStudentIds.includes(id) && getStudent(id));
+      const refill = (entries, savedSeat) => {
+        const taken = new Set(entries.map(([,seat]) => seat.assignedStudentId));
+        for (const [key, seat] of entries) {
+          const old = savedSeat(key);
+          if (!seat.assignedStudentId && returned.includes(old?.assignedStudentId) && !taken.has(old.assignedStudentId)) {
+            seat.assignedStudentId = old.assignedStudentId;
+            seat.manual = Boolean(old.manual);
+            taken.add(old.assignedStudentId);
+          }
+        }
+      };
+      refill(Object.entries(state.cells).filter(([,cell])=>cell.type==='seat'), key => today.masterAssignments[key]);
+      const oldSeats = new Map((today.masterAssignments.__freeform || []).map(s => [s.id,s]));
+      refill((state.freeformLayout?.objects || []).filter(o=>o.type==='seat').map(o=>[o.id,o]), key => oldSeats.get(key));
+    } else if (today.active && today.masterAssignments) {
+      restoreUsualSeats(today.masterAssignments);
+      today.masterAssignments = null;
+      today.startedAt = '';
+    }
+    today.active = enabled;
     state.todaySession = today;
+    const feedback = message || (enabled ? 'Attendance saved. Absent students are excluded from seating.' : 'Attendance paused. Saved marks are kept until you end the day.');
     renderAll();
-    renderTodayModal();
+    renderTodayModal(feedback);
     scheduleLinkedAutoSave('today-mode');
-    setLiveStatusMessage(today.active ? 'Today mode saved. Absent students are excluded from generation.' : 'Today mode turned off.');
+    setLiveStatusMessage(feedback);
   }
 
   function addTodayGuest() {
-    const name = String(el('todayGuestNameInput')?.value || '').trim();
-    if (!name) return setLiveStatusMessage('Enter a guest name first.');
+    const input = el('todayGuestNameInput');
+    const name = input.value.trim();
+    if (!name) {
+      attendanceSummary('Enter a guest name first.');
+      return input.focus();
+    }
     const parts = name.split(/\s+/);
-    const student = normalizeStudent({ id:uid('guest'), firstName:parts.shift() || name, lastName:parts.join(' '), todayGuest:true });
+    const student = normalizeStudent({ id:uid('guest'), firstName:parts.shift(), lastName:parts.join(' '), todayGuest:true });
     state.students.push(student);
-    const today = ensureTodayMasterSnapshot();
-    today.active = true;
-    today.guestStudentIds.push(String(student.id));
-    today.guestStudentIds = Array.from(new Set(today.guestStudentIds));
-    state.todaySession = today;
-    if (el('todayGuestNameInput')) el('todayGuestNameInput').value = '';
-    renderAll();
-    renderTodayModal();
+    state.todaySession.guestStudentIds.push(String(student.id));
+    el('todayModeActiveToggle').checked = true;
+    input.value = '';
+    saveTodayMode(`${name} added for today. Attendance saved.`);
+  }
+
+  function removeGuests(ids) {
+    ids.forEach(clearAssignmentsForStudent);
+    state.students = state.students.filter(s => !ids.has(String(s.id)));
+    for (const item of [...state.groups, ...state.zones]) {
+      item.studentIds = (item.studentIds || []).filter(id => !ids.has(String(id)));
+    }
+    state.todaySession.guestStudentIds = state.todaySession.guestStudentIds.filter(id => !ids.has(String(id)));
   }
 
   function removeTodayGuest(id) {
-    const today = activeToday();
-    clearAssignmentsForStudent(id);
-    state.students = state.students.filter(student => String(student.id) !== String(id));
-    today.guestStudentIds = today.guestStudentIds.filter(value => String(value) !== String(id));
-    state.groups.forEach(group => group.studentIds = (group.studentIds || []).filter(value => String(value) !== String(id)));
-    state.zones.forEach(zone => zone.studentIds = (zone.studentIds || []).filter(value => String(value) !== String(id)));
-    state.todaySession = today;
-    renderAll();
-    renderTodayModal();
+    if (!state.todaySession.guestStudentIds.includes(String(id))) return;
+    removeGuests(new Set([String(id)]));
+    saveTodayMode('Guest removed. Attendance saved.');
+  }
+
+  function restoreUsualSeats(snapshot) {
+    restoreAssignments(snapshot);
+    if (state.layoutMode !== 'freeform') return;
+    // A teacher can start in a grid, then open a room task during the day.
+    // Grid snapshots predate the newly created furniture IDs.
+    if (!snapshot.__freeform?.length) syncGridAssignmentsToFreeformByPosition();
+    else syncFreeformAssignmentsToGridByPosition();
   }
 
   function restoreTodayMaster() {
-    const today = activeToday();
-    if (!today.masterAssignments) return setLiveStatusMessage('No master seating snapshot is stored for Today mode.');
-    restoreAssignments(today.masterAssignments);
-    renderAll();
-    setLiveStatusMessage('Restored the master seating assignments. Today mode remains active.');
+    const snapshot = state.todaySession.masterAssignments;
+    if (!snapshot) return;
+    restoreUsualSeats(snapshot);
+    saveTodayMode('Usual seats restored for students who are here. Attendance saved.');
   }
 
   function endTodayMode() {
-    const perform = () => {
+    showInAppConfirm('Restore the usual seats and clear temporary guests, absences and notes for this class?', () => {
       const today = activeToday();
-      if (today.masterAssignments) restoreAssignments(today.masterAssignments);
-      const guestIds = new Set(today.guestStudentIds.map(String));
-      state.students = state.students.filter(student => !guestIds.has(String(student.id)));
-      state.groups.forEach(group => group.studentIds = (group.studentIds || []).filter(id => !guestIds.has(String(id))));
-      state.zones.forEach(zone => zone.studentIds = (zone.studentIds || []).filter(id => !guestIds.has(String(id))));
-      state.todaySession = normalizeTodaySession({ active:false, date:new Date().toISOString().slice(0,10) });
+      if (today.masterAssignments) restoreUsualSeats(today.masterAssignments);
+      removeGuests(new Set(today.guestStudentIds));
+      state.todaySession = normalizeTodaySession(null);
+      el('todaySearch').value = el('todayGuestNameInput').value = '';
       renderAll();
-      renderTodayModal();
-      setLiveStatusMessage('Today mode ended and the master seating chart was restored.');
-    };
-    if (typeof showInAppConfirm === 'function') {
-      showInAppConfirm('End Today mode, remove temporary guests, and restore the master seating chart?', perform, { title:'End Today Mode', confirmText:'End Today Mode', cancelText:'Keep Today Mode' });
-    } else perform();
+      renderTodayModal('Day ended. Usual seating restored.');
+      scheduleLinkedAutoSave('today-end');
+      setLiveStatusMessage('Day ended. Usual seating restored.');
+    }, { title:'End attendance for the day?', confirmText:'End day', cancelText:'Keep attendance' });
   }
 
   function generateToday() {
-    const today = activeToday();
-    if (!today.active) {
-      if (el('todayModeActiveToggle')) el('todayModeActiveToggle').checked = true;
-      saveTodayMode();
-    }
-    today.absentStudentIds.forEach(clearAssignmentsForStudent);
-    el('todayModeModal')?.classList.remove('show');
-    ProductExperience?.setWorkflow?.('seating');
-    setTimeout(()=>el('generateBtn')?.click(),50);
+    el('todayModeActiveToggle').checked = true;
+    saveTodayMode();
+    el('todayModeModal').classList.remove('show');
+    if (!window.Classroom?.dailyAction('generate')) el('generateBtn')?.click();
   }
 
+  function installAttendance() {
+    el('todayModeBtn').addEventListener('click',openTodayMode);
+    el('closeTodayModeBtn').addEventListener('click',()=>{
+      const today = state.todaySession;
+      const absent = new Set(today.absentStudentIds);
+      const dirty = el('todayModeActiveToggle').checked !== today.active ||
+        el('todayNoteInput').value.trim() !== today.note ||
+        [...el('todayAttendanceList').querySelectorAll('input')].some(box=>box.checked !== absent.has(box.dataset.todayAbsentId));
+      const close = () => el('todayModeModal').classList.remove('show');
+      if (!dirty) return close();
+      showInAppConfirm('Discard the attendance changes since your last save?',close,
+        {title:'Unsaved attendance',confirmText:'Discard changes',cancelText:'Keep editing'});
+    });
+    el('saveTodayModeBtn').addEventListener('click',()=>{
+      if (!state.todaySession.active) el('todayModeActiveToggle').checked = true;
+      saveTodayMode();
+    });
+    el('todayModeActiveToggle').addEventListener('change',()=>attendanceSummary('Save attendance to apply this change.'));
+    el('todayAttendanceList').addEventListener('change',attendanceChanged);
+    el('todayNoteInput').addEventListener('input',attendanceChanged);
+    el('todaySearch').addEventListener('input',filterAttendance);
+    el('todayAllPresent').addEventListener('click',()=>{
+      el('todayAttendanceList').querySelectorAll('input').forEach(box=>box.checked=false);
+      attendanceChanged();
+    });
+    el('todayAddStudents').addEventListener('click',()=>{
+      el('todayModeModal').classList.remove('show');
+      if (!window.Classroom?.dailyAction('add')) ProductExperience.setWorkflow('setup');
+    });
+    el('addTodayGuestBtn').addEventListener('click',addTodayGuest);
+    el('todayGuestNameInput').addEventListener('keydown',e=>{
+      if (e.key === 'Enter') { e.preventDefault(); addTodayGuest(); }
+    });
+    el('generateTodayBtn').addEventListener('click',generateToday);
+    el('printTodayBtn').addEventListener('click',()=>{
+      el('todayModeActiveToggle').checked = true;
+      saveTodayMode();
+      el('todayModeModal').classList.remove('show');
+      if (!window.Classroom?.dailyAction('printOptions')) el('printBtn').click();
+    });
+    el('restoreMasterFromTodayBtn').addEventListener('click',restoreTodayMaster);
+    el('clearTodayModeBtn').addEventListener('click',endTodayMode);
+    el('todayGuestList').addEventListener('click',event=>{
+      const btn = event.target.closest('[data-remove-today-guest]');
+      if (btn) removeTodayGuest(btn.dataset.removeTodayGuest);
+    });
+  }
+
+
   function saveSeatingPlan() {
-    const name = String(el('seatingPlanNameInput')?.value || '').trim() || `Plan ${new Date().toLocaleDateString()}`;
+    if (state.seatingPlans.length >= 60) return planFeedback('All 60 plan slots are full. Delete an old plan before saving another.');
+    const base = el('seatingPlanNameInput').value.trim() || `Plan ${new Date().toLocaleDateString()}`;
+    let name = base;
+    for (let i=2; state.seatingPlans.some(plan=>plan.name.toLowerCase()===name.toLowerCase()); i++) {
+      name = `${base.slice(0,75)} (${i})`;
+    }
     state.seatingPlans = (state.seatingPlans || []).map(plan => ({...plan,status:plan.status==='current'?'previous':plan.status}));
     const plan = normalizeSeatingPlan({
       id:uid('seating-plan'), name,
@@ -209,81 +328,202 @@ const ClassroomWorkflowV53 = (() => {
       rows:state.rows, cols:state.cols, cells:deepClone(state.cells), freeformLayout:deepClone(state.freeformLayout)
     }, state.seatingPlans.length);
     state.seatingPlans.unshift(plan);
-    if (state.seatingPlans.length > 60) state.seatingPlans.length = 60;
     persistActiveClass();
     scheduleLinkedAutoSave('seating-plan');
     ['seatingPlanNameInput','seatingPlanReasonInput','seatingPlanNotesInput'].forEach(id=>{if(el(id))el(id).value='';});
     renderSeatingPlans();
+    planFeedback(`Saved “${name}”.`);
     setLiveStatusMessage(`Saved named seating plan “${plan.name}”.`);
   }
 
-  function planById(id) { return (state.seatingPlans || []).find(plan => String(plan.id) === String(id)); }
+  function planById(id) { return state.seatingPlans.find(plan => String(plan.id) === String(id)); }
 
-  function planAssignmentSnapshot(plan) {
-    const snapshot = {};
-    Object.entries(plan?.cells || {}).forEach(([key,cell]) => { snapshot[key] = { assignedStudentId:cell.assignedStudentId || null, manual:Boolean(cell.manual) }; });
-    snapshot.__freeform = (plan?.freeformLayout?.objects || []).filter(obj=>obj.type==='seat').map(obj=>({ id:obj.id, cellKey:obj.cellKey || '', assignedStudentId:obj.assignedStudentId || null, manual:Boolean(obj.manual), locked:Boolean(obj.locked) }));
-    return snapshot;
+  function planFeedback(message) {
+    el('seatingPlanFeedback').textContent = message;
+  }
+
+  function planSeats(plan) {
+    if (plan.layoutMode === 'freeform') {
+      return (plan.freeformLayout?.objects || []).filter(o => o.type === 'seat').map((seat,i) =>
+        ({seat, key:seat.cellKey, id:seat.id, name:seat.label || `Seat ${i+1}`}));
+    }
+    return Object.entries(plan.cells).filter(([,cell]) => cell.type === 'seat').map(([key,seat]) =>
+      ({seat, key, id:key, name:`Row ${seat.row}, seat ${seat.col}`}));
+  }
+
+  function finishPlanRestore(message) {
+    renderAll();
+    scheduleLinkedAutoSave('restore-plan');
+    renderSeatingPlans();
+    planFeedback(message);
+    setLiveStatusMessage(message);
+    if (document.body.classList.contains('cp-live')) {
+      el('seatingPlansModal').classList.remove('show');
+      window.Classroom.dailyAction('nav-chart', message);
+    }
   }
 
   function restorePlanAssignments(id) {
     const plan = planById(id);
     if (!plan) return;
+    const saved = planSeats(plan);
+    const byId = new Map(saved.map(row => [row.id,row.seat]));
+    const byCell = new Map(saved.filter(row => row.key).map(row => [row.key,row.seat]));
+    const targets = planSeats(state);
+    const available = new Set(seatingStudents().map(s=>String(s.id)));
+    const matched = new Map();
+    // Prefer physical seat IDs. A changed grid mapping must not place anyone twice.
+    for (const {seat,id} of targets) {
+      if (state.layoutMode === plan.layoutMode && byId.has(id)) matched.set(seat,byId.get(id));
+    }
+    const used = new Set(matched.values());
+    for (const {seat,key} of targets) {
+      const source = byCell.get(key);
+      if (!matched.has(seat) && source && !used.has(source)) {
+        matched.set(seat,source);
+        used.add(source);
+      }
+    }
+    if (!matched.size || (saved.some(({seat})=>seat.assignedStudentId) &&
+        ![...matched.values()].some(seat=>available.has(String(seat.assignedStudentId))))) {
+      planFeedback('No current seats and students match this plan. To bring back its room, choose Restore room and seats.');
+      return;
+    }
     pushUndoSnapshot('Before restoring named plan assignments');
-    const snap = planAssignmentSnapshot(plan);
-    Object.entries(state.cells || {}).forEach(([key,cell])=>{
-      const saved=snap[key];
-      if(saved){cell.assignedStudentId=saved.assignedStudentId;cell.manual=saved.manual;}
-      else if(cell.type==='seat'){cell.assignedStudentId=null;cell.manual=false;}
-    });
-    const byId=new Map((snap.__freeform||[]).map(item=>[String(item.id),item]));
-    const byCell=new Map((snap.__freeform||[]).filter(item=>item.cellKey).map(item=>[String(item.cellKey),item]));
-    (state.freeformLayout?.objects||[]).forEach(obj=>{
-      if(obj.type!=='seat')return;
-      const saved=byId.get(String(obj.id))||byCell.get(String(obj.cellKey||''));
-      obj.assignedStudentId=saved?.assignedStudentId||null;
-      obj.manual=Boolean(saved?.manual);
-      if(saved)obj.locked=Boolean(saved.locked);
-    });
-    renderAll();
-    setLiveStatusMessage(`Restored assignments from “${plan.name}” without replacing the room.`);
+    for (const {seat} of targets) {
+      const source = matched.get(seat);
+      const studentId = source?.assignedStudentId;
+      seat.assignedStudentId = studentId && available.delete(String(studentId)) ? studentId : null;
+      seat.manual = Boolean(seat.assignedStudentId && source.manual);
+    }
+    if (state.layoutMode === 'freeform') syncFreeformAssignmentsToGridByPosition();
+    finishPlanRestore(`Restored seats from “${plan.name}”.${available.size ? ` ${available.size} students waiting.` : ''}`);
   }
 
   function restoreFullPlan(id) {
     const plan = planById(id);
     if (!plan) return;
     pushUndoSnapshot('Before restoring named seating plan');
-    state.rows=plan.rows;state.cols=plan.cols;state.cells=normalizeCellsRecord(plan.cells);state.layoutMode=plan.layoutMode;state.freeformLayout=normalizeFreeformLayout(plan.freeformLayout);
+    state.rows = plan.rows;
+    state.cols = plan.cols;
+    state.cells = normalizeCellsRecord(plan.cells);
+    state.layoutMode = plan.layoutMode;
+    state.freeformLayout = normalizeFreeformLayout(plan.freeformLayout);
+    const available = new Set(seatingStudents().map(s=>String(s.id)));
+    for (const seat of [...Object.values(state.cells), ...state.freeformLayout.objects]) {
+      if (seat.assignedStudentId && !available.has(String(seat.assignedStudentId))) {
+        seat.assignedStudentId = null;
+        seat.manual = false;
+      }
+    }
     resetFreeformGeometryCache();
     rememberFreeformGeometry(state.freeformLayout.objects || []);
-    state.seatingPlans=(state.seatingPlans||[]).map(item=>({...item,status:String(item.id)===String(id)?'current':(item.status==='current'?'previous':item.status)}));
-    renderAll();
-    renderSeatingPlans();
-    setLiveStatusMessage(`Restored the room and assignments from “${plan.name}”.`);
+    state.seatingPlans.forEach(item=>{
+      if (item.id === id) item.status = 'current';
+      else if (item.status === 'current') item.status = 'previous';
+    });
+    finishPlanRestore(`Restored the room and seats from “${plan.name}”.`);
   }
 
   function renderSeatingPlans() {
-    const plans=(state.seatingPlans||[]).map(normalizeSeatingPlan);
-    state.seatingPlans=plans;
-    const list=el('seatingPlansList');
-    if(list) list.innerHTML=plans.length?plans.map(plan=>`<div class="seating-plan-row"><div class="seating-plan-main"><strong>${escapeHtml(plan.name)} <span class="pill">${escapeHtml(plan.status)}</span></strong><span>${escapeHtml(new Date(plan.createdAt).toLocaleString())}${plan.reason?` · ${escapeHtml(plan.reason)}`:''}</span>${plan.notes?`<p>${escapeHtml(plan.notes)}</p>`:''}</div><div class="seating-plan-actions"><button class="tiny secondary" type="button" data-plan-assignments="${escapeHtml(plan.id)}">Assignments only</button><button class="tiny secondary" type="button" data-plan-full="${escapeHtml(plan.id)}">Room + assignments</button><button class="tiny secondary" type="button" data-plan-archive="${escapeHtml(plan.id)}">${plan.status==='archived'?'Unarchive':'Archive'}</button><button class="tiny danger" type="button" data-plan-delete="${escapeHtml(plan.id)}">Delete</button></div></div>`).join(''):'<div class="restore-empty">No named seating plans saved yet.</div>';
-    const options='<option value="">Choose a plan</option>'+plans.map(plan=>`<option value="${escapeHtml(plan.id)}">${escapeHtml(plan.name)}</option>`).join('');
-    ['comparePlanASelect','comparePlanBSelect'].forEach(id=>{if(el(id))el(id).innerHTML=options;});
+    const plans = state.seatingPlans;
+    el('seatingPlansList').innerHTML = plans.map(plan=>{
+      const id = escapeHtml(plan.id);
+      const seats = planSeats(plan);
+      return `<div class="seating-plan-row"><div class="seating-plan-main">
+          <strong>${escapeHtml(plan.name)} <span class="pill">${escapeHtml(plan.status)}</span></strong>
+          <span>${seats.filter(s=>s.seat.assignedStudentId).length} seated · ${seats.length} places · ${escapeHtml(new Date(plan.createdAt).toLocaleString())}</span>
+          ${plan.reason ? `<span>${escapeHtml(plan.reason)}</span>` : ''}${plan.notes ? `<p>${escapeHtml(plan.notes)}</p>` : ''}
+        </div><div class="seating-plan-actions">
+          <button class="tiny secondary" type="button" data-plan-assignments="${id}">Restore seats only</button>
+          <button class="tiny secondary" type="button" data-plan-full="${id}">Restore room and seats</button>
+          <button class="tiny secondary" type="button" data-plan-archive="${id}">${plan.status==='archived'?'Unarchive':'Archive'}</button>
+          <button class="tiny danger" type="button" data-plan-delete="${id}">Delete</button>
+        </div></div>`;
+    }).join('') || '<div class="restore-empty">Save your first plan to return to this room and seating later.</div>';
+    const count = plans.length;
+    el('seatingPlanCount').textContent = `${count} of 60`;
+    const options = plans.map(plan=>`<option value="${escapeHtml(plan.id)}">${escapeHtml(plan.name)}${plan.status==='archived'?' (archived)':''}</option>`).join('');
+    const left = el('comparePlanASelect'), right = el('comparePlanBSelect');
+    left.innerHTML = right.innerHTML = options;
+    if (count > 1) left.selectedIndex = 1;
+    left.disabled = right.disabled = count < 2;
+    resetComparison();
+    window.Classroom?.refresh();
+  }
+
+  function resetComparison() {
+    const a = el('comparePlanASelect').value, b = el('comparePlanBSelect').value;
+    el('compareSeatingPlansBtn').disabled = !a || !b || a===b;
+    el('seatingPlanComparison').textContent = state.seatingPlans.length<2
+      ? 'Save two plans to compare changes.' : a===b ? 'Choose two different plans.' : 'See who moved and how the room changed.';
   }
 
   function comparePlans() {
-    const a=planById(el('comparePlanASelect')?.value);const b=planById(el('comparePlanBSelect')?.value);const out=el('seatingPlanComparison');
-    if(!out)return;
-    if(!a||!b){out.textContent='Choose two plans to compare.';return;}
-    const map=plan=>{
-      const result=new Map();Object.values(plan.cells||{}).forEach(cell=>{if(cell.assignedStudentId)result.set(String(cell.assignedStudentId),`Grid ${cell.row},${cell.col}`);});
-      (plan.freeformLayout?.objects||[]).forEach(obj=>{if(obj.type==='seat'&&obj.assignedStudentId)result.set(String(obj.assignedStudentId),obj.label||`Freeform ${Math.round(obj.x)},${Math.round(obj.y)}`);});return result;
+    const a = planById(el('comparePlanASelect').value), b = planById(el('comparePlanBSelect').value);
+    if (!a || !b || a===b) return resetComparison();
+    const map = plan => new Map(planSeats(plan).filter(row => row.seat.assignedStudentId).map(row => [String(row.seat.assignedStudentId),row]));
+    const before = map(a), after = map(b);
+    const changes = [];
+    for (const id of new Set([...before.keys(),...after.keys()])) {
+      const from = before.get(id), to = after.get(id);
+      if (a.layoutMode===b.layoutMode && from?.id===to?.id) continue;
+      const student = getStudent(id);
+      changes.push(`<li><strong>${escapeHtml(student ? studentDisplay(student) : 'Former student')}</strong> · ${escapeHtml(from?.name || 'Unassigned')} → ${escapeHtml(to?.name || 'Unassigned')}</li>`);
+    }
+    const geometry = plan => {
+      const objects = plan.layoutMode==='grid' ? Object.values(plan.cells) : plan.freeformLayout.objects;
+      const size = plan.layoutMode==='grid' ? [plan.rows,plan.cols] : [plan.freeformLayout.canvas.width,plan.freeformLayout.canvas.height];
+      return JSON.stringify([plan.layoutMode,size,objects.map(o=>JSON.stringify([o.type,o.row,o.col,o.x,o.y,o.width,o.height,o.rotation,o.tableRef,o.surface,o.accessible])).sort()]);
     };
-    const ma=map(a),mb=map(b),ids=new Set([...ma.keys(),...mb.keys()]);let moved=0,added=0,removed=0;
-    ids.forEach(id=>{if(!ma.has(id))added++;else if(!mb.has(id))removed++;else if(ma.get(id)!==mb.get(id))moved++;});
-    const roomChanged=a.layoutMode!==b.layoutMode||a.rows!==b.rows||a.cols!==b.cols||(a.freeformLayout?.objects||[]).length!==(b.freeformLayout?.objects||[]).length;
-    out.innerHTML=`<strong>${escapeHtml(a.name)} vs ${escapeHtml(b.name)}</strong><br>${moved} student(s) moved · ${added} added · ${removed} removed · Room ${roomChanged?'changed':'unchanged'}.`;
+    el('seatingPlanComparison').innerHTML = `<strong>${changes.length} placement${changes.length===1?'':'s'} changed · Room ${geometry(a)===geometry(b)?'unchanged':'changed'}</strong>${changes.length ? `<ul>${changes.join('')}</ul>` : ''}`;
   }
+
+  function openSeatingPlans() {
+    const modal = el('seatingPlansModal');
+    if (modal.dataset.draftClass !== state.activeClassId) {
+      for (const field of modal.querySelectorAll('input,textarea')) field.value = '';
+      modal.dataset.draftClass = state.activeClassId;
+    }
+    renderSeatingPlans();
+    planFeedback('');
+    el('seatingPlansModal').classList.add('show');
+    el('seatingPlansModal').querySelector('.modal-body').scrollTop = 0;
+  }
+
+  function installPlans() {
+    el('openSeatingPlansBtn').addEventListener('click',openSeatingPlans);
+    el('closeSeatingPlansBtn').addEventListener('click',()=>el('seatingPlansModal').classList.remove('show'));
+    el('saveSeatingPlanBtn').addEventListener('click',saveSeatingPlan);
+    el('compareSeatingPlansBtn').addEventListener('click',comparePlans);
+    ['comparePlanASelect','comparePlanBSelect'].forEach(id=>el(id).addEventListener('change',resetComparison));
+    el('seatingPlansList').addEventListener('click',event=>{
+      const button = event.target.closest('button');
+      if (!button) return;
+      const {planAssignments,planFull,planDelete,planArchive} = button.dataset;
+      if (planAssignments) return restorePlanAssignments(planAssignments);
+      if (planFull) return restoreFullPlan(planFull);
+      const plan = planById(planDelete || planArchive);
+      if (!plan) return;
+      const update = message => {
+        persistActiveClass();
+        scheduleLinkedAutoSave('seating-plan');
+        renderSeatingPlans();
+        planFeedback(message);
+      };
+      if (planDelete) {
+        showInAppConfirm(`Delete “${plan.name}” from saved plans? The current chart will stay as it is.`, ()=>{
+          state.seatingPlans = state.seatingPlans.filter(item => item.id!==planDelete);
+          update('Plan deleted.');
+        }, {title:'Delete saved plan?',confirmText:'Delete plan'});
+      } else {
+        const archive = plan.status!=='archived';
+        plan.status = archive?'archived':'previous';
+        update(archive?'Plan archived. You can still compare or restore it.':'Plan unarchived.');
+      }
+    });
+  }
+
 
   function renderPresets() {
     const grid=el('freeformPresetGrid');if(!grid)return;
@@ -498,8 +738,8 @@ const ClassroomWorkflowV53 = (() => {
 
   function installEvents(){
     el('freeformAdvancedTools')?.addEventListener('toggle',syncMoreToolsDisclosure);syncMoreToolsDisclosure();
-    el('todayModeBtn')?.addEventListener('click',openTodayMode);el('closeTodayModeBtn')?.addEventListener('click',()=>el('todayModeModal')?.classList.remove('show'));el('saveTodayModeBtn')?.addEventListener('click',saveTodayMode);el('addTodayGuestBtn')?.addEventListener('click',addTodayGuest);el('generateTodayBtn')?.addEventListener('click',generateToday);el('printTodayBtn')?.addEventListener('click',()=>{el('todayModeModal')?.classList.remove('show');el('printBtn')?.click();});el('restoreMasterFromTodayBtn')?.addEventListener('click',restoreTodayMaster);el('clearTodayModeBtn')?.addEventListener('click',endTodayMode);el('todayGuestList')?.addEventListener('click',event=>{const btn=event.target.closest('[data-remove-today-guest]');if(btn)removeTodayGuest(btn.dataset.removeTodayGuest);});
-    el('openSeatingPlansBtn')?.addEventListener('click',()=>{renderSeatingPlans();el('seatingPlansModal')?.classList.add('show');});el('closeSeatingPlansBtn')?.addEventListener('click',()=>el('seatingPlansModal')?.classList.remove('show'));el('saveSeatingPlanBtn')?.addEventListener('click',saveSeatingPlan);el('compareSeatingPlansBtn')?.addEventListener('click',comparePlans);el('seatingPlansList')?.addEventListener('click',event=>{const a=event.target.closest('[data-plan-assignments]');const f=event.target.closest('[data-plan-full]');const d=event.target.closest('[data-plan-delete]');const ar=event.target.closest('[data-plan-archive]');if(a)restorePlanAssignments(a.dataset.planAssignments);if(f)restoreFullPlan(f.dataset.planFull);if(d){state.seatingPlans=(state.seatingPlans||[]).filter(plan=>String(plan.id)!==String(d.dataset.planDelete));persistActiveClass();renderSeatingPlans();}if(ar){const plan=planById(ar.dataset.planArchive);if(plan){plan.status=plan.status==='archived'?'previous':'archived';persistActiveClass();renderSeatingPlans();}}});
+    installAttendance();
+    installPlans();
     el('openFreeformPresetsBtn')?.addEventListener('click',()=>{renderPresets();el('freeformPresetsModal')?.classList.add('show');});el('closeFreeformPresetsBtn')?.addEventListener('click',()=>el('freeformPresetsModal')?.classList.remove('show'));el('freeformPresetGrid')?.addEventListener('click',event=>{const btn=event.target.closest('[data-insert-freeform-preset]');if(btn)insertPreset(btn.dataset.insertFreeformPreset);});
     el('fitFreeformRoomInlineBtn')?.addEventListener('click',()=>el('fitFreeformRoomBtn')?.click());el('fitFreeformSelectionInlineBtn')?.addEventListener('click',()=>el('fitFreeformSelectionBtn')?.click());el('toggleFreeformMarqueeBtn')?.addEventListener('click',toggleMarqueeMode);el('toggleFreeformPanBtn')?.addEventListener('click',togglePan);el('applyFreeformInspectorBtn')?.addEventListener('click',applyInspector);document.querySelectorAll('[data-freeform-inline-arrange]').forEach(btn=>btn.addEventListener('click',()=>document.querySelector(`[data-freeform-arrange="${cssEscape(btn.dataset.freeformInlineArrange)}"]`)?.click()));
     const setGlobalSearchOpen = open => {
@@ -558,6 +798,6 @@ const ClassroomWorkflowV53 = (() => {
 
   function install(){if(installed)return;installed=true;installEvents();syncMarqueeMode();document.body.dataset.classroomWorkflow=APP_REVISION;}
   function afterReady(){enhanceRenderedWorkspace();renderSeatingPlans();renderImportProfiles();}
-  return Object.freeze({install,afterReady,enhanceRenderedWorkspace,renderInspector,openTodayMode,openSeatingPlans:()=>{renderSeatingPlans();el('seatingPlansModal')?.classList.add('show');},openGlobalSearch:()=>el('globalSearchBtn')?.click(),openPresets:()=>el('openFreeformPresetsBtn')?.click()});
+  return Object.freeze({install,afterReady,enhanceRenderedWorkspace,renderInspector,openTodayMode,openSeatingPlans,openGlobalSearch:()=>el('globalSearchBtn')?.click(),openPresets:()=>el('openFreeformPresetsBtn')?.click()});
 })();
 

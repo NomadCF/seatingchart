@@ -235,8 +235,8 @@ const WorkflowExpansion = (() => {
     return [
       { key:'encryption', title:'Encryption password', done:activeKey, warn:!activeKey, text: activeKey ? 'Active session encryption key is present.' : 'Create or enter the encryption password before continuing.', staticOnly:true },
       { key:'settings', title:'Settings access requirement', done:requestedAccess !== 'none', warn:requestedAccess === 'none', text: requestedAccess === 'none' ? 'Settings will open without a prompt. Save only if this is intentional.' : `Settings will require: ${accessLabels[requestedAccess] || accessLabels.auto}.`, body:'settings' },
-      { key:'lock', title:'Lock PIN/password', done:lockState.done, warn:!lockState.done, text: lockState.valid ? 'Ready to save a valid Lock PIN/password.' : (getLockCredential() ? 'Lock PIN/password is already set.' : `Enter matching Lock PIN/password values with at least ${MIN_LOCAL_CREDENTIAL_LENGTH} characters.`), body:'lock' },
-      { key:'eye', title:'Presentation Mode PIN/password', done:eyeState.done, warn:!eyeState.done, text: eyeState.valid ? 'Ready to save a valid Presentation Mode PIN/password.' : (getVisibilityCredential() ? 'Presentation Mode PIN/password is already set.' : `Enter matching Presentation Mode PIN/password values with at least ${MIN_LOCAL_CREDENTIAL_LENGTH} characters.`), body:'eye' },
+      { key:'lock', title:'Lock PIN/password', done:lockState.done, warn:!lockState.done, text: lockState.valid ? 'Ready to save a valid Lock PIN/password.' : (getLockCredential() ? 'Lock PIN/password is already set.' : `Enter matching Lock PIN/password values. Use 6 or more digits for a PIN or at least 8 characters for a password.`), body:'lock' },
+      { key:'eye', title:'Presentation Mode PIN/password', done:eyeState.done, warn:!eyeState.done, text: eyeState.valid ? 'Ready to save a valid Presentation Mode PIN/password.' : (getVisibilityCredential() ? 'Presentation Mode PIN/password is already set.' : `Enter matching Presentation Mode PIN/password values. Use 6 or more digits for a PIN or at least 8 characters for a password.`), body:'eye' },
       { key:'autolock', title:'Auto-lock rules', done:autoLock, warn:!autoLock, text: autoLock ? 'At least one auto-lock trigger is configured.' : 'No auto-lock triggers are enabled yet.', body:'autolock' },
       { key:'storage', title:'Storage encryption', done:storageEncrypted, warn:!storageEncrypted, text: storageEncrypted ? 'Local browser save and snapshot index are encrypted or empty.' : 'Save once after setup to encrypt current browser storage.', staticOnly:true }
     ];
@@ -745,7 +745,7 @@ const WorkflowExpansion = (() => {
     if (!newKey) { setLiveStatusMessage('Enter a new encryption password before updating the session key.'); input?.focus(); return; }
     const strength = passwordStrengthDetails(newKey);
     updatePasswordStrengthDisplay('settingsEncryptionKey', 'settingsPasswordStrength');
-    if (!strength.acceptable) { setLiveStatusMessage('Use a stronger encryption password before updating. A 4-word passphrase or 16+ mixed characters is recommended.'); input?.focus(); return; }
+    if (!strength.acceptable) { setLiveStatusMessage(PASSWORD_GUIDANCE); input?.focus(); return; }
     const oldKey = currentSessionEncryptionKey();
     const reencryptSnapshots = !!el('settingsReencryptAllSnapshots')?.checked;
     showInAppConfirm('Update the active encryption password? The current browser save and snapshot index will be re-encrypted with the new password. Older downloaded saves/backups still require the old password used when they were created.', async () => {

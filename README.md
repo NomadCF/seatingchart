@@ -28,6 +28,10 @@ Classroom Seating Planner is built for the messy version of the problem: student
 
 The app combines **room design**, **student rules**, **manual placement**, **automatic plan generation**, **Classroom Intelligence**, **conflict review**, **history and fairness analysis**, and **privacy-controlled sharing** in one workflow.
 
+### Daily tasks
+
+[Open the teacher guide](docs/CLASSROOM.md#daily-tasks) to take attendance, compare saved plans, generate seats, change activity layouts, run station rotations and check exam spacing. New planner and viewer passwords require at least **8 characters**. A longer passphrase is recommended.
+
 ### V7.2.3 current production release
 
 V7.2.3 is the active hosted and portable production baseline. It keeps the stable V7.2 seating, room, planning, security, Drive/Classroom, Planner Packs, Testing Mode, Activity Layouts, Station Rotations, Classroom Intelligence, and Guided Help features while cleaning stale release references, obsolete maintenance notes, and outdated regression assertions.

@@ -74,7 +74,7 @@ const StartupRecoveryV45 = (() => {
     if (n.required) n.required.textContent = recovery ? 'Existing password' : 'Required';
     if (n.input) {
       n.input.autocomplete = recovery ? 'current-password' : 'new-password';
-      n.input.placeholder = recovery ? 'Password used for this browser save' : 'Use 4+ words or 16+ characters';
+      n.input.placeholder = recovery ? 'Password used for this browser save' : 'At least 8 characters';
     }
     if (n.confirmField) n.confirmField.hidden = recovery;
     if (n.strength) n.strength.hidden = recovery;

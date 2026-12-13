@@ -53,7 +53,7 @@ const UserWorkflowV44 = (() => {
                       <div class="field"><label for="v44OnboardingLockPin">PIN or password</label><input id="v44OnboardingLockPin" type="password" autocomplete="new-password" minlength="${MIN_LOCAL_CREDENTIAL_LENGTH}" maxlength="${MAX_LOCAL_CREDENTIAL_LENGTH}" /></div>
                       <div class="field"><label for="v44OnboardingLockPinConfirm">Confirm PIN or password</label><input id="v44OnboardingLockPinConfirm" type="password" autocomplete="new-password" minlength="${MIN_LOCAL_CREDENTIAL_LENGTH}" maxlength="${MAX_LOCAL_CREDENTIAL_LENGTH}" /></div>
                     </div>
-                    <div class="muted">Use at least ${MIN_LOCAL_CREDENTIAL_LENGTH} characters. This PIN can unlock the page and can be selected as the Settings credential.</div>
+                    <div class="muted">Use a PIN with 6 or more digits or a password with 8 or more characters. This PIN can unlock the page and can be selected as the Settings credential.</div>
                   </details>
                 </div>
                 <div class="v44-security-choice-actions"><span class="muted">Protection choices save automatically.</span></div>
