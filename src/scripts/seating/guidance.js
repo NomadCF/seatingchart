@@ -24,71 +24,55 @@ window.SeatGuidanceV66 = (() => {
       : [...grid.querySelectorAll('.cell.seat[data-cell-key]')];
   }
 
-  function affectedStudentIds(studentId, seat) {
-    const ids = new Set([String(studentId || '')]);
-    if (seat?.assignedStudentId) ids.add(String(seat.assignedStudentId));
-    return [...ids].filter(Boolean);
-  }
-
-  function findingsForStudents(findings, studentIds) {
-    const ids = new Set(studentIds.map(String));
-    return findings.filter(item => (item.studentIds || []).some(id => ids.has(String(id))));
-  }
-
-  function classifySeat(studentId, target, context = {}) {
-    const student = getStudent(studentId);
-    if (!student || !target) return null;
-    const locked = Boolean(target.locked || target.manual) && String(target.assignedStudentId || '') !== String(studentId);
-    if (locked) {
+  // Score copies of the same descriptors used for generation. No live seat, lock
+  // or legacy cell link should change while the teacher previews alternatives.
+  function calculate(studentId, { allowSwap = false } = {}) {
+    const students = seatingStudents();
+    const byId = new Map(students.map(student => [student.id, student]));
+    const student = byId.get(studentId);
+    if (!student) return [];
+    const seats = currentRuleSeatDescriptors();
+    const freeform = state.layoutMode === 'freeform';
+    const targets = freeform
+      ? freeformSeatObjectsSorted()
+      : seats.map(seat => ({...state.cells[seat.key], key: seat.key}));
+    const source = seats.findIndex(seat => seat.assignedStudentId === studentId);
+    const fixed = i => seats[i].manual || freeform && ClassroomEngine.fixed(state.freeformLayout, targets[i]);
+    const sourceFixed = source >= 0 && fixed(source);
+    const order = NeedPriority.order();
+    const options = seats.map((seat, i) => {
+      const target = {...targets[i]};
+      const key = freeform ? target.id : seat.key;
+      const occupant = seat.assignedStudentId;
+      const swap = occupant && occupant !== studentId;
+      const blocked = message => ({ key, target, status:'blocked', score:10000, messages:[message] });
+      if (sourceFixed) return blocked('Unlock the current seat before moving this student.');
+      if (fixed(i)) return blocked('This seat is locked.');
+      if (swap && (!allowSwap || source < 0 || !byId.has(occupant))) return blocked('This seat is occupied.');
+      const trial = seats.slice();
+      if (source >= 0) trial[source] = {...seats[source], assignedStudentId:occupant || null};
+      trial[i] = {...seat, assignedStudentId:studentId};
+      const affected = evaluateCurrentRuleViolations({ seats:trial, students, includeUnseated:false })
+        .filter(item => item.studentIds.some(id => id === studentId || swap && id === occupant)
+          || item.id === 'room-object:near-teacher' && student.requirements?.nearTeacher
+          || item.id === 'room-object:away-door' && student.requirements?.awayDoor
+          || item.id === 'room-object:away-window' && student.requirements?.awayWindow);
+      const bad = affected.filter(item => item.severity === 'bad');
+      if (!bad.length && (!ClassroomEngine.eligible(student,seat) || swap && !ClassroomEngine.eligible(byId.get(occupant),seats[source]))) {
+        return blocked('This seat conflicts with a required placement or group reservation.');
+      }
       return {
-        key: String(target.id || target.key || ''),
-        status: 'blocked',
-        score: 10000,
-        messages: ['This seat is locked.'],
-        target
+        key, target,
+        status: bad.length ? 'invalid' : affected.length ? 'caution' : 'valid',
+        misses: NeedPriority.forChart(students, trial),
+        score: bad.length * 100 + affected.length * 10 + (swap ? 3 : source === i ? 0 : 1),
+        messages: (bad.length ? bad : affected).map(item => item.message)
       };
-    }
-    const snapshot = context.snapshot || snapshotAssignments();
-    const baselineFindings = context.baselineFindings || evaluateCurrentRuleViolations({ includeUnseated: false });
-    const affected = affectedStudentIds(studentId, target);
-    const before = findingsForStudents(baselineFindings, affected);
-    let after;
-    try {
-      if (state.layoutMode === 'freeform') applyFreeformStudentAssignmentDirect(student, target);
-      else applyMoveOrSwap(studentId, String(target.key), true);
-      after = findingsForStudents(evaluateCurrentRuleViolations({ includeUnseated: false }), affected);
-    } finally {
-      restoreAssignments(snapshot);
-    }
-    const introduced = newRuleFindings(before, after || []);
-    const bad = introduced.filter(item => item.severity === 'bad');
-    const warnings = introduced.filter(item => item.severity !== 'bad');
-    const occupiedPenalty = target.assignedStudentId && String(target.assignedStudentId) !== String(studentId) ? 3 : 0;
-    return {
-      key: String(target.id || target.key || ''),
-      status: bad.length ? 'invalid' : warnings.length ? 'caution' : 'valid',
-      score: bad.length * 100 + warnings.length * 10 + occupiedPenalty,
-      messages: introduced.map(item => item.message),
-      target
-    };
-  }
-
-  function candidateTargets() {
-    if (state.layoutMode === 'freeform') {
-      return (state.freeformLayout?.objects || []).filter(item => item.type === 'seat').map(item => ({ ...item, key: item.id }));
-    }
-    return Object.entries(state.cells || {})
-      .filter(([, cell]) => cell?.type === 'seat')
-      .map(([key, cell]) => ({ ...cell, key, id: key, locked: Boolean(cell.manual) }));
-  }
-
-  function calculate(studentId) {
-    const targets = candidateTargets();
-    const context = {
-      snapshot: snapshotAssignments(),
-      baselineFindings: evaluateCurrentRuleViolations({ includeUnseated: false })
-    };
-    return targets.map(target => classifySeat(studentId, target, context)).filter(Boolean).sort((a, b) => a.score - b.score || a.key.localeCompare(b.key));
+    });
+    const rank = {valid:0, caution:0, invalid:1, blocked:2};
+    return options.sort((a,b) => rank[a.status] - rank[b.status]
+      || NeedPriority.compare(a.misses || [], b.misses || [], order)
+      || a.score - b.score || a.key.localeCompare(b.key));
   }
 
   function statusText(result) {
@@ -144,7 +128,7 @@ window.SeatGuidanceV66 = (() => {
     el('seatGuidanceTitle').textContent = `Valid seats for ${studentName(activeStudentId)}`;
     el('seatGuidanceMessage').textContent = `${valid} valid · ${caution} possible with a preference warning · ${invalid} unavailable or conflicting. Green is best, yellow needs review, and red should be avoided.`;
     const bestButton = el('seatGuidanceBestBtn');
-    if (bestButton) bestButton.disabled = !results.some(item => item.status === 'valid');
+    if (bestButton) bestButton.disabled = !results.some(item => item.status === 'valid' || item.status === 'caution');
   }
 
   function refreshVisualsSoon() {
@@ -181,8 +165,7 @@ window.SeatGuidanceV66 = (() => {
   }
 
   function bestSeatForStudent(studentId) {
-    const calculated = String(studentId) === activeStudentId && results.length ? results : calculate(studentId);
-    return calculated.find(item => item.status === 'valid') || calculated.find(item => item.status === 'caution') || null;
+    return calculate(studentId).find(item => item.status === 'valid' || item.status === 'caution') || null;
   }
 
   function placeBestSeat(studentId) {
@@ -191,11 +174,17 @@ window.SeatGuidanceV66 = (() => {
       setLiveStatusMessage(`No available seat satisfies the configured requirements for ${studentName(studentId)}.`);
       return false;
     }
-    if (state.layoutMode === 'freeform') {if(!assignStudentToFreeformObject(studentId,best.key,true,true))return false;}
-    else assignStudentToCell(studentId, best.key, true, true);
-    clear({ announce: false });
-    setLiveStatusMessage(`${studentName(studentId)} was placed in the best currently available seat.`);
-    return true;
+    if (best.target.assignedStudentId === studentId) {
+      setLiveStatusMessage(`${studentName(studentId)} is already in the best available seat.`);
+      return true;
+    }
+    const placed = success => {
+      if (!success) return;
+      clear({ announce: false });
+      setLiveStatusMessage(`${studentName(studentId)} was placed in the best currently available seat.`);
+    };
+    const assign = state.layoutMode === 'freeform' ? assignStudentToFreeformObject : assignStudentToCell;
+    return assign(studentId, best.key, true, true, {onComplete:placed});
   }
 
   function ignoreFinding(findingId, reason = 'Teacher override') {

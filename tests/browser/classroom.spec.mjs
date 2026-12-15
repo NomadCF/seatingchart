@@ -26,6 +26,8 @@ async function paste(p,names,auto=false){
 test('guest picker runs before login without writing a roster',async({page:p})=>{
   await p.goto('/index.html');
   await act(p,'guest');
+  await expect(p.locator('#cpNames')).toHaveAttribute('placeholder','Avery Chen\nMiles Park\nNora Reed');
+  await expect(p.locator('#cpNames')).toHaveCSS('white-space','pre-wrap');
   await p.fill('#cpNames','Nora Lee\nAvery Chen\nKai Bell\nAvery Chen');
   await act(p,'random');
   await expect(p.locator('#cpResults li')).toHaveCount(4);

@@ -5,7 +5,7 @@
         <button id="closeStudentEditBtn" class="tiny secondary" type="button">Close</button>
       </div>
       <div class="modal-body">
-        <div class="student-overview"><div id="studentOverview"></div><button type="button" id="studentProfileBtn" class="secondary">Profile & enrollment</button><button class="secondary" type="button" id="showStudentDetails">Full student details</button></div>
+        <div class="student-overview"><div id="studentOverview"></div><button type="button" class="secondary" id="recheckSeat">Recheck seat</button><button type="button" id="studentProfileBtn" class="secondary">Profile & enrollment</button><button class="secondary" type="button" id="showStudentDetails">Full student details</button></div>
         <input id="editStudentOriginalId" type="hidden" />
         <div class="row">
           <div class="field"><label for="editFirstName">First Name</label><input id="editFirstName" autocomplete="off" /></div>
@@ -45,10 +45,11 @@
             <div class="field"><label for="editRequirementExcludedZones">Excluded zones</label><select id="editRequirementExcludedZones" multiple size="4"></select></div>
           </div>
           <div class="field"><label for="editRequirementDistanceStudents">Keep distance from students</label><select id="editRequirementDistanceStudents" multiple size="5"></select></div>
-          <div class="hint mini">Requirements are encrypted with the student record and evaluated by the seating generator. “Require” items are reported as hard conflicts when no valid seat is available.</div>
+          <div class="hint mini">Required needs come first. The planner checks the class priorities before moving anyone. Undo restores the edit and seat assignments together.</div>
         </section>
         <div class="hint">If you change the ID, group/rule memberships and seat assignments are updated to the new ID. Categorized notes are included in encrypted saves/exports. Clean/student-facing print modes hide private and substitute notes.</div>
         <div class="button-row" style="margin-top:10px;">
+          <div id="needsPreview" class="need-summary" role="status" hidden></div>
           <button id="saveStudentEditBtn" type="button">Save Student</button>
           <button id="cancelStudentEditBtn" class="secondary" type="button">Cancel</button>
         </div>

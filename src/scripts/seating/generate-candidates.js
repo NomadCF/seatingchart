@@ -1,17 +1,11 @@
   function startCandidateGeneration(mode = 'generate', options = {}) {
     if (eyeModeBlocksSeatEditing()) return blockEyeModeAction('seat');
-    const anotherBatch = Boolean(options.anotherBatch);
-    const usingFreeform = state.layoutMode === 'freeform';
-    if (usingFreeform) {
-      if (!prepareGridMirrorFromFreeformSeats()) {
-        setLiveStatusMessage('Add at least one Freeform seat before generating seating options.');
-        return false;
-      }
-    } else {
-      ensureGrid();
-    }
-    const seats = buildGeneratorSeats();
-    uiState.generatedFor=seatingInputSignature();
+    // The freeform room is authoritative. Rebuilding the legacy grid here
+    // would change cell links, comments and locks before a preview is accepted.
+    if(state.layoutMode!=='freeform')ensureGrid();
+    const seats=buildGeneratorSeats(),signature=seatingInputSignature();
+    const anotherBatch=Boolean(options.anotherBatch&&uiState.generatedFor===signature);
+    uiState.generatedFor=signature;
     uiState.seatingGeneratorSeats = deepClone(seats);
     if (!seatingStudents().length || !seats.length) { setLiveStatusMessage('Add students and usable seats first.'); return false; }
 
@@ -79,6 +73,10 @@
         if (el('seatingProgressText')) el('seatingProgressText').textContent = `Evaluated ${message.completed} of ${message.total} possible charts.`;
       }
       if (message.type === 'result') {
+        if(signature!==seatingInputSignature()){
+          stopSeatingWorker('Classroom or priorities changed. Generate options again.');
+          return;
+        }
         const candidates = Array.isArray(message.candidates) ? message.candidates : [];
         if (anotherBatch && !candidates.length) {
           uiState.seatingCandidates = previousCandidates;
@@ -119,8 +117,8 @@
       students: deepClone(studentsWithEffectiveRuleRequirements()),
       groups: deepClone(state.groups),
       seats,
-      rows: state.rows,
-      cols: state.cols,
+      priority: NeedPriority.order(),
+      labels: Object.fromEntries(NeedPriority.options),
       attempts: pageSettings().generatorAttempts,
       candidateCount: pageSettings().generatorCandidateCount,
       seed: batchSeed,
@@ -141,23 +139,18 @@
     const errors=evaluateCurrentRuleViolations({seats:trial,includeUnseated:false}).filter(f=>f.severity==='bad');
     if(errors.length){showInAppConfirm('This plan cannot be applied. '+errors.slice(0,3).map(f=>f.message).join(' ')+' Review seating instead?',()=>{el('seatingCandidateModal').classList.remove('show');SeatReview.open();});return;}
     try{
-      const copy=ClassroomEngine.fresh();
-      for(const o of ClassroomEngine.seats(copy))if(!o.manual&&!o.locked)o.assignedStudentId=candidate.assignment[o.cellKey]||null;
-      ClassroomTeam.checkItems(copy);
+      if(state.layoutMode==='freeform'){
+        const E=ClassroomEngine,copy=E.fresh();
+        const proposed=new Map(trial.map(s=>[s.id,s.assignedStudentId]));
+        for(const seat of E.seats(copy))if(!E.fixed(copy,seat))seat.assignedStudentId=proposed.get(seat.id)||null;
+        E.commit(copy,'Before applying seating option');
+      }else{
+        if(!SharedDriveCollaborationV64.currentUserCanEdit('seating'))throw Error('Seating permission required.');
+        pushUndoSnapshot('Before applying seating option');
+        for(const seat of trial)if(!seat.manual)state.cells[seat.key].assignedStudentId=seat.assignedStudentId;
+        renderAll();
+      }
     }catch(e){setLiveStatusMessage(e.message);return;}
-    pushUndoSnapshot('Before applying seating option');
-    Object.values(state.cells).forEach(cell => {
-      if (cell.type !== 'seat' || cell.manual) return;
-      cell.assignedStudentId = null;
-    });
-    Object.entries(candidate.assignment || {}).forEach(([key, studentId]) => {
-      const cell = state.cells[key];
-      if (!cell || cell.type !== 'seat' || cell.manual) return;
-      cell.assignedStudentId = studentId || null;
-      cell.manual = false;
-    });
-    if (state.layoutMode === 'freeform') syncGridAssignmentsToFreeformByPosition();
-    renderAll();
     el('seatingCandidateModal')?.classList.remove('show');
     if (document.body.classList.contains('cp-live')) window.Classroom.dailyAction('nav-chart',`Option ${selectedCandidateIndex+1} applied. Use Undo to go back.`);
     setLiveStatusMessage(`Applied Option ${selectedCandidateIndex + 1}: ${candidate.metrics.fit}/100 fit, ${candidate.metrics.groupRules.met}/${candidate.metrics.groupRules.total || 0} group rules met, and ${candidate.metrics.requirements.met}/${candidate.metrics.requirements.total || 0} individual needs met.`);

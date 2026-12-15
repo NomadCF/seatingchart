@@ -743,13 +743,15 @@ const SharedDriveCollaborationV64 = (() => {
     const pupil=cls?.students.find(s=>path.includes('.students[id='+s.id+']'));
     const seat=cls?.freeformLayout?.objects?.find(o=>path.includes('.objects[id='+o.id+']'));
     const field=path.split('.').pop();
-    const key=field.includes('[')||field.includes(']')?'Record':field.replace(/([A-Z])/g,' $1').trim();
+    const priorityLabels=field==='needPriority'?new Map(NeedPriority.options):null;
+    const key=priorityLabels?'Seating priorities':field.includes('[')||field.includes(']')?'Record':field.replace(/([A-Z])/g,' $1').trim();
     const label=[cls?.name,pupil&&studentDisplay(pupil),seat&&(seat.label||seat.type),key].filter(Boolean).join(' · ');
     const sensitive=/notes|password|protected|sourceIdentifiers|accommodationHistory/i.test(path);
     const value=v=>{
       if(v===undefined)return 'Deleted';
       if(v===null||v==='')return 'Empty';
       if(sensitive)return 'Private value hidden';
+      if(priorityLabels)return NeedPriority.normalize(v).map(k=>priorityLabels.get(k)).join(' → ');
       if(typeof v==='object')return Array.isArray(v)?v.length+' entries':'Record present';
       if(field==='assignedStudentId'){
         const s=cls?.students.find(p=>p.id===v);

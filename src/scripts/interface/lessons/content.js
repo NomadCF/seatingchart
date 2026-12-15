@@ -10,7 +10,7 @@
   }
   const tools = (action,title,body) => step('tools',action,title,body);
   const names = step('students','add','Add students','Paste one name per line in First Last or Last, First order. Add only leaves them waiting. Add & seat places them in the current room.');
-  const needs = step('students','[data-cp^="needs-"]|add','Set individual seating needs','Choose Needs beside a student, or add a name first. Choose preferences or requirements, then Save needs. Check Review after changing an existing assignment.');
+  const needs = step('students','[data-cp^="needs-"]|add','Set individual seating needs','Choose Needs beside a student, or add a name first. Check the current assignment and proposed changes. Save & move updates seats. Resolution options explains any unmet needs.');
   const layout = step('design','templates','Start with a layout','Choose Layouts for individual desks, table groups, mixed seating, a circle or an empty room. Replacing a room clears placements. Save a plan first if you want to come back.');
   const furniture = step('design','kit-table','Place a table','Drag a table onto the floor, or tap the table and then its destination. Select it to set 1–16 places, height and access. Apply changes to update the chairs.');
   const seating = step('chart','[data-pupil]|add','Choose a student','If the roster is empty, start with Add students. Choose a name and then an open desk or a table. Dragging a student to the floor works too.');
@@ -39,7 +39,7 @@
     ['manual-seating','Seating chart','Place, swap and lock students','Use the roster and the floor together.',[
       seating,step('chart','#cpFilter|add','Find a suitable place','Filter by name, ID or grade and choose Waiting only. Select a student to see Needs or use the destination list. Choose Seat waiting to fill eligible places.'),
       step('chart','#cpPaper|layout-rows','Move, swap or lock','Choose a layout if needed. Select a seated student, then an empty desk to move or an occupied place to swap. Choose Lock to keep a placement during shuffles, Unlock to move it or Unseat to return it to the list.'),
-      step('chart','seatTools|add','Use seat options','After adding students, open Seat options for attendance, saved plans, generated candidates and individual seating needs.'),review
+      step('chart','seatTools|add','Use seat options','Open Seat options → Seating priorities to rank preferences. Required needs and locks come first. Seat options also includes attendance, plans and individual needs.'),review
     ]],
     ['random-seating','Seating chart','Shuffle the class','Shuffle assignments or fill only empty seats.',[
       plans,step('chart','assign|add','Shuffle seats','Add students first. Lock anyone who must stay in place, then use Shuffle seats. Check for students still waiting.'),

@@ -149,10 +149,10 @@ const ClassroomEngine=(()=>{
   function alerts(l){
     return evaluateCurrentRuleViolations({seats:rules(l),includeUnseated:false});
   }
-  function shuffled(items){
+  function shuffled(items,random=Math.random){
     const list=[...items];
     for(let i=list.length-1;i>0;i--){
-      const j=Math.floor(Math.random()*(i+1));
+      const j=Math.floor(random()*(i+1));
       [list[i],list[j]]=[list[j],list[i]];
     }
     return list;
@@ -166,53 +166,52 @@ const ClassroomEngine=(()=>{
   }
   const fits=eligible;
   function arrange(l,filter=null,repeat=null){
-    const roster=seatingStudents(),pool=new Set(roster.map(s=>s.id));
     const all=freeformObjectsSorted(seats(l)),info=rules(l);
-    const separate=separationIndex(roster);
+    const roster=seatingStudents().map(s=>({id:s.id,requirements:effectiveStudentRequirements(s,{zones:l.zones})}));
+    const result=matchSeats(roster,state.groups,info,NeedPriority.order(),{filter,repeat});
+    for(const [i,id] of result.placements)all[i].assignedStudentId=id;
+    return result.waiting;
+  }
+
+  // Both shuffle and the seeded generator solve against the same descriptors.
+  // Keep this independent of the live document so it can also run in the worker.
+  function matchSeats(roster,rules,info,priority,{filter,repeat,random=Math.random,passes=3}={}){
+    const separate=separationIndex(roster,rules);
     const at=new Map(),assigned=new Map(),open=[];
-    const req=new Map(roster.map(s=>[s.id,effectiveStudentRequirements(s)]));
-    const groups=new Map(roster.map(s=>[s.id,state.groups.filter(g=>g.studentIds.includes(s.id))]));
+    const req=new Map(roster.map(s=>[s.id,s.requirements]));
+    const groups=new Map(roster.map(s=>[s.id,rules.filter(g=>g.studentIds.includes(s.id))]));
     const preferred=new Map(roster.map(s=>[s.id,new Set()]));
     for(const [id,r] of req)for(const other of r.preferredStudentIds||[]){
       if(!preferred.has(other)||separate.get(id)?.has(other))continue;
       preferred.get(id).add(other);preferred.get(other).add(id);
     }
-    all.forEach((s,i)=>{
-      if(fixed(l,s)||(s.assignedStudentId&&!pool.has(s.assignedStudentId))||(filter&&(s.assignedStudentId||!filter.target.has(s.id)))){
+    info.forEach((s,i)=>{
+      if(s.manual||(s.assignedStudentId&&!req.has(s.assignedStudentId))||(filter&&(s.assignedStudentId||!filter.target.has(s.id)))){
         if(s.assignedStudentId)assigned.set(s.assignedStudentId,i);
       }else open.push(i);
     });
     function eligible(id,i){
       return fits(null,info[i],req.get(id),groups.get(id));
     }
+    const seatOf=id=>info[assigned.get(id)];
+    const missed=(id,d)=>missedSeatNeeds(req.get(id),d,preferred.get(id),seatOf);
     function cost(id,i){
-      const r=req.get(id),d=info[i];
-      let v=repeat?3*(repeat.get(JSON.stringify([id,all[i].id]))||0):0;
-      if(filter?.prior?.has(id)&&filter.prior.get(id)!==all[i].id)v+=filter.mode==='stable'?180:35;
-      if(filter?.mode==='view'&&filter.blocked.has(all[i].id))v+=50;
+      const d=info[i];
+      let v=repeat?3*(repeat.get(JSON.stringify([id,d.id]))||0):0;
+      if(filter?.prior?.has(id)&&filter.prior.get(id)!==d.id)v+=filter.mode==='stable'?180:35;
+      if(filter?.mode==='view'&&filter.blocked.has(d.id))v+=50;
       if(filter?.mode==='rotate'){
         const h=filter.past.get(id);
-        v+=Math.min(12,h.seats.get(all[i].id)||0)*8;
+        v+=Math.min(12,h.seats.get(d.id)||0)*8;
         if(d.frontRatio>.65&&h.back>=2&&h.back*2>=h.count)v+=18;
         if(d.tableRef)for(const [other,count] of h.partners){
           if(d.tableRef===info[assigned.get(other)]?.tableRef&&!preferred.get(id).has(other))v+=Math.min(count,3)*7;
         }
       }
-      for(const other of preferred.get(id)){
-        const peer=info[assigned.get(other)];
-        if(peer&&!(d.tableRef&&d.tableRef===peer.tableRef)&&ruleSeatDistance(d,peer)>2.5)v+=12;
-      }
-      if(r.aisle&&!d.edge)v+=8;
-      if(r.front==='prefer'&&d.frontRatio>.45)v+=8;
-      if(r.side==='left'&&d.sideRatio>.5||r.side==='right'&&d.sideRatio<.5)v+=6;
-      if(r.nearTeacher&&d.teacherDistance>2.5)v+=10;
-      if(r.awayDoor&&d.doorDistance<3)v+=9;
-      if(r.awayWindow&&d.windowDistance<3)v+=9;
-      if(r.preferredZoneIds.length&&!d.zoneIds.some(z=>r.preferredZoneIds.includes(z)))v+=14;
       let violation=false;
       for(const [other,limit] of separate.get(id)||[]){
         const j=assigned.get(other);
-        if(j!==undefined&&(ruleSeatDistance(d,info[j])<limit||all[i].tableRef&&all[i].tableRef===all[j].tableRef))violation=true;
+        if(j!==undefined&&(ruleSeatDistance(d,info[j])<limit||d.tableRef&&d.tableRef===info[j].tableRef))violation=true;
       }
       for(const g of groups.get(id)){
         if(g.zoneId&&!d.zoneIds.includes(g.zoneId))v+=45;
@@ -222,16 +221,35 @@ const ClassroomEngine=(()=>{
         for(const other of g.studentIds){
           if(other===id||!assigned.has(other))continue;
           const j=assigned.get(other),dist=ruleSeatDistance(d,info[j]);
-          const shared=all[i].tableRef&&all[i].tableRef===all[j].tableRef;
+          const shared=d.tableRef&&d.tableRef===info[j].tableRef;
           if(g.type==='avoid'||g.type==='spread')v+=shared||dist<2?70:dist<3?12:0;
-          if(g.type==='together'||g.type==='special')v+=shared?0:dist>4?16:4;
+          if(g.type==='together'||g.type==='special'){
+            if(g.priority>=8&&dist>4)violation=true;
+            v+=shared?0:dist>4?16:4;
+          }
         }
       }
-      return (violation?10000:0)+Math.min(v,4900);
+      return {hard:Number(violation),misses:missed(id,d),secondary:v};
     }
-    const waiting=shuffled(roster.map(s=>s.id).filter(id=>!assigned.has(id)&&(!filter||filter.ids.has(id))));
-    const matches=new Map(waiting.map(id=>[id,shuffled(open.filter(i=>eligible(id,i)))]));
-    waiting.sort((a,b)=>matches.get(a).length-matches.get(b).length);
+    function compare(a,b){
+      return a.hard-b.hard||compareMissedNeeds(a.misses,b.misses,priority)||a.secondary-b.secondary;
+    }
+    function pairCost(a,i,b,j){
+      const result=cost(a,i);
+      if(b){
+        const other=cost(b,j);
+        result.hard+=other.hard;
+        result.misses.push(...other.misses);
+        result.secondary+=other.secondary;
+      }
+      return result;
+    }
+    const waiting=shuffled(roster.map(s=>s.id).filter(id=>!assigned.has(id)&&(!filter||filter.ids.has(id))),random);
+    const matches=new Map(waiting.map(id=>[id,shuffled(open.filter(i=>eligible(id,i)),random)]));
+    const requests=new Map(waiting.map(id=>[id,missed(id,null)]));
+    // Protect scarce eligible places, then give first choice to higher priorities.
+    waiting.sort((a,b)=>matches.get(a).length-matches.get(b).length||
+      compareMissedNeeds(requests.get(b),requests.get(a),priority));
     function place(id,seen){
       const ranked=matches.get(id);
       for(const i of ranked)if(!seen.has(i)&&!at.has(i)){at.set(i,id);assigned.set(id,i);return true;}
@@ -242,34 +260,38 @@ const ClassroomEngine=(()=>{
       return false;
     }
     for(const id of waiting){
-      const ranked=matches.get(id).map(i=>[i,cost(id,i)]).sort((a,b)=>a[1]-b[1]);
+      const ranked=matches.get(id).map(i=>[i,cost(id,i)]).sort((a,b)=>compare(a[1],b[1]));
       matches.set(id,ranked.map(pair=>pair[0]));
       place(id,new Set());
     }
-    if(open.length<=150)for(let pass=0;pass<3;pass++){
-      for(const i of shuffled(open)){
+    if(open.length<=150)for(let pass=0;pass<passes;pass++){
+      let changed=false;
+      for(const i of shuffled(open,random)){
         const a=at.get(i);if(!a)continue;
-        for(const j of shuffled(open)){
+        for(const j of shuffled(open,random)){
           const b=at.get(j);
           if(i===j||!eligible(a,j)||(b&&!eligible(b,i)))continue;
-          const before=cost(a,i)+(b?cost(b,j):0);
-          if(!before)continue;
+          const before=pairCost(a,i,b,j);
+          if(!before.hard&&!before.misses.length&&!before.secondary)continue;
           assigned.set(a,j);if(b)assigned.set(b,i);
-          if(cost(a,j)+(b?cost(b,i):0)<before){at.set(j,a);at.set(i,b);break;}
+          if(compare(pairCost(a,j,b,i),before)<0){
+            at.set(j,a);at.set(i,b);changed=true;break;
+          }
           assigned.set(a,i);if(b)assigned.set(b,j);
         }
       }
+      if(!changed)break;
     }
-    // Recheck both sides after swaps. Leave unresolved students waiting rather than forcing an invalid seat.
-    for(const i of open){
-      const id=at.get(i);
-      if(!id||!separate.get(id)?.size||cost(id,i)<10000)continue;
-      const free=open.find(j=>!at.has(j)&&eligible(id,j)&&cost(id,j)<10000);
+    // An augmenting path can change a peer's seat. Recheck pair constraints
+    // against the final locations before allowing any assignment to leave here.
+    for(const id of [...waiting].reverse()){
+      const i=assigned.get(id);
+      if(i===undefined||!cost(id,i).hard)continue;
+      const free=matches.get(id).find(j=>!at.get(j)&&!cost(id,j).hard);
       at.delete(i);assigned.delete(id);
       if(free!==undefined){at.set(free,id);assigned.set(id,free);}
     }
-    for(const i of open)all[i].assignedStudentId=at.get(i)||null;
-    return waiting.filter(id=>!assigned.has(id)).length;
+    return {placements:open.map(i=>[i,at.get(i)||null]),waiting:waiting.filter(id=>!assigned.has(id)).length};
   }
   function commit(l,reason,geometry=false,additions=[]){
     const ss=seats(l),ids=ss.map(o=>o.assignedStudentId).filter(Boolean);
@@ -297,5 +319,5 @@ const ClassroomEngine=(()=>{
     if(geometry)ClassPeriods.publish();
     state.zones=l.zones;renderAll();
   }
-  return {eligible,catalog,center,title,seats,chairs,tableOf,unit,linked,fixed,soft,hits,fresh,make,add,table,resizeAround,template,outfits,rules,alerts,shuffled,arrange,commit};
+  return {eligible,matchSeats,catalog,center,title,seats,chairs,tableOf,unit,linked,fixed,soft,hits,fresh,make,add,table,resizeAround,template,outfits,rules,alerts,shuffled,arrange,commit};
 })();

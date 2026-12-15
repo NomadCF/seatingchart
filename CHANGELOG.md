@@ -1,3 +1,10 @@
+## 13.1.0 - 2026-12-15
+
+- Choose a preference order per class under Seating → Seat options → Seating priorities. Required accommodations and locks still take precedence.
+- Preview a student's current seat, a better desk or a direct swap when editing needs. Save applies the reviewed changes. Undo restores needs and seats together.
+- See why a placement is unavailable and review alternatives. Linked periods keep their own assignments.
+- Add students and Quick shuffle show three example names on three separate lines.
+
 ## 13.0.0 - 2026-12-13
 
 Bring change review, student records, room design, collaboration and recovery together. Require all ten development checks and keep regression cases for the five reported defects.

@@ -11,6 +11,8 @@
     }
     if(!live||!visible())return;
     if(a==='dismiss')return dismiss();
+    if(a==='needResults')return NeedsPlacement.details();
+    if(a==='dismissResults'){NeedsPlacement.clear();return render();}
     if(a==='menu'){
       drawer=!drawer;root.classList.toggle('cp-open',drawer);
       $('DetailMenu').setAttribute('aria-expanded',String(drawer));
@@ -72,7 +74,8 @@
       case 'customize':return designItem(true);
       case 'roomTools':return toolMenu('Room tools',['roomSize','deskSet','studio','twin','zones','savedRooms','presets','audit','activities']);
       case 'seatReview':return SeatReview.open(chosen);
-      case 'seatTools':return toolMenu('Seat options',['today','plans','generate','section-requirements','nav-review','clearSeats']);
+      case 'seatTools':return toolMenu('Seat options',['today','plans','generate','section-requirements','needOrder','nav-review','clearSeats']);
+      case 'needOrder':return NeedOrder.open();
       case 'savedRooms':return el('openRoomTemplatesBtn').click();
       case 'presets':return el('openFreeformPresetsBtn').click();
       case 'clearances':return RoomClearance.open();

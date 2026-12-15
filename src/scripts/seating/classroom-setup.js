@@ -1,6 +1,7 @@
+  const exampleNames=names.slice(0,3).map(esc).join('\n');
   function addNames(){
-    modal('Add students',`<p>Paste one student per line. Use First Last or Last, First.</p>
-      <label>Student names<textarea id="cpPaste" rows="7" placeholder="Avery Chen&#10;Miles Park" autocomplete="off"></textarea></label>
+    modal('Add students',`<p>Enter one student per line. Use First Last or Last, First.</p>
+      <label>Student names<textarea id="cpPaste" rows="7" placeholder="${exampleNames}" autocomplete="off"></textarea></label>
       ${field('Grade','Grade for this list (optional)','','maxlength="30"')}
       <div class="cp-actions">${btn('import','Import file','share')}${btn('append','Add only')}${btn('append-assign','Add & seat','shuffle','primary')}</div>`);
   }

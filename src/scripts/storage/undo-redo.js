@@ -96,7 +96,7 @@ function installHistoryCapture() {
     '#clearStudentsBtn','#addGroupBtn','#clearGroupsBtn',
     '#generateBtn','#randomizeAllBtn','#clearAssignmentsBtn','#clearAnchorsBtn','#saveClassNameBtn','#duplicateClassBtn','#deleteClassBtn',
     '#seatEditAssignStudentBtn','#seatEditClearStudentBtn','#seatEditLockBtn','#seatEditAddGroupBtn','#seatEditClearGroupsBtn','#seatEditApplyTypeBtn',
-    '#saveStudentEditBtn','#settingsSampleBtn','#saveZoneFromSelectionBtn','#applyZoneToSelectionBtn','#clearZonesFromSelectionBtn',
+    '#settingsSampleBtn','#saveZoneFromSelectionBtn','#applyZoneToSelectionBtn','#clearZonesFromSelectionBtn',
     '#saveSnapshotBtn',
     '[data-delete-student]','[data-delete-group]','[data-remove-group-member]','[data-toggle-seat-lock]','[data-clear-seat]',
     '[data-toggle-student-lock]','[data-clear-student-assignment]','[data-block-seat]','[data-make-seat]','[data-clear-anchor-seat]',

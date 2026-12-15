@@ -67,8 +67,13 @@ const RELEASE_HISTORY = [
   {
     version: APP_REVISION,
     date: APP_LAST_UPDATED,
-    title: 'One classroom · Review changes',
+    title: 'One classroom · Seating priorities',
     current: true,
+    changes: ['Rank seating preferences for each class. Required needs and locks still come first.', 'Preview and save seat changes with student needs, see why a request could not be met and review alternatives.', 'Add students and Quick shuffle show one example name per line.']
+  },
+  {
+    version:'13.0.0',
+    title: 'One classroom · Review changes',
     changes: ['Compare seating proposals and review the effects of linked changes, temporary plans and new student needs.', 'Use Today for daily tools and Students for profile history, transfers and duplicate review.', 'Plan measured routes, edit custom furniture and recover individual saved arrangements.']
   },
   {

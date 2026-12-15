@@ -871,31 +871,50 @@ function wireEvents() {
     const oldId = el('editStudentOriginalId').value;
     const editor = el('studentEditModal');
     if (editor.dataset.classId !== String(state.activeClassId)) return closeStudentEditModal();
-    if (editor.classList.contains('needs-only')) {
-      const student = getStudent(oldId);
-      if (!student || eyeModeBlocksStudentEditing()) return closeStudentEditModal();
-      const needs = ModernizationSuite.readStudentRequirements(oldId);
-      pushUndoSnapshot('Edit seating needs');
-      student.requirements = needs;
+    const student=getStudent(oldId);
+    if(!student||eyeModeBlocksStudentEditing())return closeStudentEditModal();
+    const minimal=editor.classList.contains('needs-only');
+    try{
+      ClassroomState.assertCurrent(editor.dataset.version,'setup');
+      const requirements=ModernizationSuite.readStudentRequirements(oldId);
+      const next={...student,requirements};
+      const proposal=NeedsPlacement.plan([{s:student,next}],{recheck:editor.dataset.recheck==='yes'});
+      const preview=el('needsPreview');
+      if(proposal.summary&&proposal.summary!==preview.textContent){
+        preview.textContent=proposal.summary;
+        preview.hidden=false;
+        el('saveStudentEditBtn').textContent=proposal.moved?'Save & move':'Confirm save';
+        return;
+      }
+      if(!minimal){
+        const draft=noteDraftFromFields('editStudentNotes');
+        if(sensitiveNotesNeedEncryptionWarning(draft))warnSensitiveNotesNeedEncryption(draft);
+      }
+      ClassroomState.change(editor.dataset.version,'setup',minimal?'Edit seating needs':'Edit student',()=>{
+        if(minimal){
+          StudentDirectory.recordChange(student,next,'Seating needs');
+          Object.assign(student,next);
+        }else if(!updateStudentRecord(oldId,{
+          firstName: el('editFirstName').value,
+          lastName: el('editLastName').value,
+          nickName: el('editNickName').value,
+          grade: el('editGrade').value,
+          id: el('editStudentId').value.trim() || student.schoolId || oldId,
+          notesPrivate: el('editStudentNotesPrivate').value,
+          notesSubstitute: el('editStudentNotesSubstitute').value,
+          notesPublic: el('editStudentNotesPublic').value,
+          requirements
+        }))throw Error('Check the school ID. Each student must have a unique ID.');
+        NeedsPlacement.apply(proposal);
+      });
       closeStudentEditModal();
-      renderAll();
-      setLiveStatusMessage('Updated seating needs for ' + studentDisplay(student) + '.');
-      return;
+      if(proposal.summary)NeedsPlacement.report(proposal);
+      else setLiveStatusMessage('Updated '+studentDisplay(student)+'.');
+    }catch(error){
+      const preview=el('needsPreview');
+      preview.hidden=false;
+      preview.textContent=error.message;
     }
-    const sensitiveDraft = noteDraftFromFields('editStudentNotes');
-    if (sensitiveNotesNeedEncryptionWarning(sensitiveDraft)) warnSensitiveNotesNeedEncryption(sensitiveDraft);
-    const saved = updateStudentRecord(oldId, {
-      firstName: el('editFirstName').value,
-      lastName: el('editLastName').value,
-      nickName: el('editNickName').value,
-      grade: el('editGrade').value,
-      id: el('editStudentId').value.trim() || getStudent(oldId)?.schoolId || oldId,
-      notesPrivate: el('editStudentNotesPrivate').value,
-      notesSubstitute: el('editStudentNotesSubstitute').value,
-      notesPublic: el('editStudentNotesPublic').value,
-      requirements: ModernizationSuite.readStudentRequirements(oldId)
-    });
-    if (saved) closeStudentEditModal();
   });
 
   el('closeSeatEditBtn').addEventListener('click', closeSeatEditModal);

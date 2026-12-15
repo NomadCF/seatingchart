@@ -3,7 +3,7 @@
       <div class="cp-between"><h2>Quick shuffle</h2>${guest?btn('back','Back','close'):btn('reload','Use class','students')}</div>
       <p class="cp-muted">One name per line. This list stays separate from your saved charts.</p>
       <div class="cp-quick-grid"><div>
-      <label>Names<textarea id="cpNames" rows="9" placeholder="Avery Chen&#10;Miles Park&#10;Nora Reed" autocomplete="off" spellcheck="false">${guest?'':esc(seatingStudents().map(s=>studentDisplay(s)).join('\n'))}</textarea></label>
+      <label>Names<textarea id="cpNames" rows="9" placeholder="${exampleNames}" autocomplete="off" spellcheck="false">${guest?'':esc(seatingStudents().map(s=>studentDisplay(s)).join('\n'))}</textarea></label>
       <div class="cp-actions">${btn('random','Random seats','shuffle','primary')}${btn('one','Pick one','students')}</div>
       <div class="cp-actions">${field('Size','Group size',4,num+' min="1" max="100"')}${btn('teams','Make groups','groups')}</div></div>
       <div id="cpResults" aria-live="polite"><p class="cp-muted">Your results will appear here.</p></div></div>

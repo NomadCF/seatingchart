@@ -39,14 +39,14 @@ const StudentDirectory=(()=>{
   function review(periods=[]){
     const version=ClassroomState.stamp(),original=activeClassRecord(),students=state.students,others=[...new Set(periods.filter(c=>!local(c)))];
     const signature=()=>hashString(stableJsonStringify(others.map(c=>[c.name,c.archived,c.students,c.todaySession,
-      c.groups,c.freeformLayout,c.roomRevision,c.itemHolds,c.teamReservation,c.temporarySeats])));
+      c.groups,c.zones,c.ruleOverrides,c.freeformLayout,c.roomRevision,c.itemHolds,c.teamReservation,c.temporarySeats])));
     const saved=signature();
-    return (label,write)=>{
+    return (label,write,feedback)=>{
       guard();
       if(activeClassRecord()!==original||state.students!==students)throw Error('Reopen the directory after reloading the class.');
       if(others.some(c=>!state.classes.includes(c))||saved!==signature())throw Error('Another period changed. Reopen the directory to review it.');
       ClassroomState.change(version,'setup',label,write);
-      open();
+      open(feedback);
     };
   }
   const names=s=>[s.firstName,s.lastName].map(v=>v.trim().toLowerCase()).join(' ');
@@ -59,7 +59,7 @@ const StudentDirectory=(()=>{
   const options=items=>items.map(([value,title])=>'<option value="'+esc(value)+'">'+esc(title)+'</option>').join('');
   const reasonField='<label>Reason for change (optional)<input id="dirReason" maxlength="120"></label><p>Visible to anyone who unlocks this full planner. Leave out private details.</p>';
   const directoryButton='<button class="secondary" data-hub="directory">Directory</button>';
-  function open(){
+  function open(feedback){
     guard();
     const list=rows(),active=activeClassRecord(),current=enrollment(active);
     const duplicates=new Set(),byNumber=new Map(),byName=new Map();
@@ -71,7 +71,12 @@ const StudentDirectory=(()=>{
       }
     }
     const expiry=list.filter(row=>due(row.s)).length;
-    const panel=ClassroomHome.panel('Student directory',
+    const version=feedback&&ClassroomState.stamp();
+    const saved=feedback?'<article id="dirPlacement"><h3>Seating after save</h3><p role="status">'+esc(feedback.summary)+'</p><div class="hubBar">'+
+      (feedback.placement?'<button data-hub="placement">Review seating in '+esc(active.name)+'</button>':'')+
+      feedback.other.map(({c},i)=>'<button class="secondary" data-hub="reviewPeriod" data-i="'+i+'">Switch to '+esc(c.name)+' and review</button>').join('')+
+      '</div></article>':'';
+    const panel=ClassroomHome.panel('Student directory',saved+
       '<label>Find by name, class or school ID<input type="search" id="dirFind"></label>'+
       '<div class="hubBar"><label>Show<select id="dirFilter">'+options([['all','All periods'],['local',active.name],
         ['due','Expired or ending within 7 days ('+expiry+')'],['duplicates','Possible duplicates here ('+duplicates.size+')']])+'</select></label>'+
@@ -79,6 +84,16 @@ const StudentDirectory=(()=>{
       '<p>Choose an enrollment to review needs, transfer or merge duplicates. Matching names never link automatically.</p>'+
       '<div id="dirList" class="hubCards"></div>',(a,b)=>{
         if(a==='bulkNeeds')return bulk();
+        if(a==='placement'||a==='reviewPeriod'){
+          guard();
+          ClassroomState.assertCurrent(version,'setup');
+          if(a==='placement'){ClassroomHome.close();return NeedsPlacement.report(feedback.placement);}
+          const {c,s}=feedback.other[b.dataset.i];
+          if(!state.classes.includes(c)||c.archived||!enrollment(c).includes(s))throw Error('Reopen the directory to review this period.');
+          ClassroomHome.close();switchClass(c.id);Classroom.navigate('chart');
+          if(!ClassroomState.roster().some(t=>t.id===s.id))return profile(c.id,s.id);
+          return SeatReview.open(s.id);
+        }
         const {c,s}=list[b.dataset.i];profile(c.id,s.id);
       });
     const render=()=>{
@@ -98,8 +113,8 @@ const StudentDirectory=(()=>{
   };
   const choices=k=>options(choice[k]||[['yes','Yes'],['no','No']]);
   const read=(k,input)=>choice[k]?input.value:input.value==='yes';
-  // A needs update must not move an occupant or change someone else's locked seat.
-  function impact(changes){
+  // Merging duplicates and editing other periods leave their assignments in place.
+  function stationaryImpact(changes){
     const periods=new Map(),result=[];
     for(const {c,s,next} of changes){
       if(!periods.has(c))periods.set(c,new Map());
@@ -108,25 +123,43 @@ const StudentDirectory=(()=>{
     for(const [c,updates] of periods){
       const records=local(c)?state:c;
       const students=enrollment(c).map(s=>updates.get(s.id)||s);
-      const findings=evaluateCurrentRuleViolations({students,seats:ClassroomEngine.rules(room(c)),includeUnseated:false,
+      const layout={...room(c),zones:records.zones},assigned=ClassroomEngine.seats(layout);
+      for(const student of updates.values()){
+        const seat=assigned.find(o=>o.assignedStudentId===student.id);
+        result.push(studentDisplay(student)+' in '+c.name+' · '+NeedsPlacement.seatName(layout,seat)+'.');
+      }
+      const findings=evaluateCurrentRuleViolations({students,seats:ClassroomEngine.rules(layout),includeUnseated:false,
         groups:records.groups,zones:records.zones,ruleOverrides:records.ruleOverrides});
       for(const issue of findings){
-        if(issue.severity!=='bad')continue;
-        const changed=issue.studentIds.map(id=>updates.get(id)).find(Boolean);
-        if(changed)result.push(studentDisplay(changed)+' in '+c.name+' · '+issue.message);
+        if(issue.studentIds.some(id=>updates.has(id)))result.push(issue.message);
       }
     }
-    return result.length?'Review seating · '+result.join(' ')+' Assignments stay unchanged.':'Seats stay unchanged. Review placement after saving.';
+    return result.join(' ');
   }
-  function persistChanges(changes){
-    for(const {s,next} of changes){
-      recordChange(s,next,el('dirReason').value);
-      Object.assign(s,next);
-    }
+  function reviewNeeds(changes){
+    const needs=changes.filter(({s,next})=>changeSummary(s,next));
+    if(!needs.length)return null;
+    const current=needs.filter(({c})=>local(c)),other=needs.filter(({c})=>!local(c));
+    const placement=NeedsPlacement.plan(current);
+    const unchanged=current.filter(({s})=>!placement.results.some(r=>r.id===s.id));
+    const summary=[placement.summary,unchanged.length?stationaryImpact(unchanged)+' Today’s needs are unchanged.':'',
+      other.length?stationaryImpact(other)+' Other periods keep their current seats. Switch periods to review them.':'',
+      'Undo restores needs and seats together.'].filter(Boolean).join(' ');
+    return {placement:placement.results.length?placement:null,other,summary};
+  }
+  function saveNeeds(commit,label,changes,feedback){
+    commit(label,()=>{
+      for(const {s,next} of changes){
+        recordChange(s,next,el('dirReason').value);
+        Object.assign(s,next);
+      }
+      if(feedback?.placement)NeedsPlacement.apply(feedback.placement);
+    },feedback);
   }
   function bulk(){
     guard();
     const c=activeClassRecord(),list=enrollment(c),commit=review();
+    let changes,feedback;
     const panel=ClassroomHome.panel('Edit multiple needs',
       '<h3>'+esc(c.name)+'</h3><p>Update one permanent need for selected students in this period. Linked periods stay unchanged.</p>'+
       '<div class="hubBar"><label>Need<select id="bulkField">'+options(general.map(k=>[k,needsLabels[k]]))+'</select></label>'+
@@ -135,9 +168,8 @@ const StudentDirectory=(()=>{
       list.map((s,i)=>'<label><input type="checkbox" data-bulk="'+i+'">'+esc(studentFullName(s)+' · '+s.schoolId)+'</label>').join('')+
       '</div></details>'+reasonField+'<p id="bulkPreview" role="status"></p><div class="hubBar"><button data-hub="saveBulk">Apply changes</button>'+directoryButton+'</div>',a=>{
         if(a==='directory')return open();
-        const changes=plan();
         if(!changes.length)throw Error('Choose students and a new setting first.');
-        commit('Edit multiple needs',()=>persistChanges(changes));
+        saveNeeds(commit,'Edit multiple needs',changes,feedback);
       });
     const plan=()=>{
       const k=el('bulkField').value,val=read(k,el('bulkValue'));
@@ -147,14 +179,15 @@ const StudentDirectory=(()=>{
       }).filter(({s,next})=>s.requirements[k]!==next.requirements[k]);
     };
     const preview=()=>{
-      const changes=plan();
-      el('bulkPreview').textContent=changes.length+' changes. '+changes.map(({s,next})=>studentDisplay(s)+' · '+changeSummary(s,next)).join('. ')+
-        (changes.length?'. '+impact(changes):'');
+      changes=plan();feedback=reviewNeeds(changes);
+      el('bulkPreview').textContent=changes.length+' changes. '+changes.map(({s,next})=>studentDisplay(s)+' in '+c.name+' · '+changeSummary(s,next)).join('. ')+
+        (feedback?'. '+feedback.summary:'');
       panel.querySelector('[data-hub=saveBulk]').disabled=!changes.length;
     };
     panel.oninput=e=>{
       if(e.target.id==='bulkField')el('bulkValue').innerHTML=choices(e.target.value);
-      panel.dataset.dirty='yes';preview();
+      panel.dataset.dirty='yes';
+      if(e.target.id!=='dirReason')preview();
     };
     preview();
   }
@@ -223,7 +256,7 @@ const StudentDirectory=(()=>{
     const req=next.requirements;
     req.preferredStudentIds=req.preferredStudentIds.filter(id=>!req.minDistanceStudentIds.includes(id));
     req.preferredZoneIds=req.preferredZoneIds.filter(id=>!req.excludedZoneIds.includes(id));
-    if(preview)return [changeSummary(keep,next),impact([{c:activeClassRecord(),s:keep,next}])].filter(Boolean).join('. ');
+    if(preview)return [changeSummary(keep,next),stationaryImpact([{c:activeClassRecord(),s:keep,next}])].filter(Boolean).join('. ');
     for(const g of [...state.groups,...state.zones])if(g.studentIds.includes(other.id)&&!g.studentIds.includes(keep.id))g.studentIds.push(keep.id);
     for(const t of state.students)if(t!==other&&t!==keep){
       const r=t.requirements;
@@ -270,6 +303,7 @@ const StudentDirectory=(()=>{
     const targets=here?state.classes.filter(t=>!t.archived&&t!==c):[];
     const peers=enrollment(c).filter(t=>t!==s),candidates=here?peers.filter(t=>duplicate(s,t)):[];
     const commit=review([...targets,...linked.map(x=>x.c)]);
+    let changes,feedback;
     const peerControls=peers.map((peer,i)=>'<label>'+esc(studentFullName(peer)+' · '+peer.schoolId)+
       '<select data-peer="'+i+'"><option value="">No preference</option><option value="prefer">Prefer nearby</option><option value="avoid">Keep apart</option></select></label>').join('');
     const panel=ClassroomHome.panel('Enrollment & needs',
@@ -301,8 +335,7 @@ const StudentDirectory=(()=>{
           const k=el('dirAccess').value,until=el('dirUntil').value,from=el('dirFrom').value;
           if(k&&until<classroomDay()&&!(k===s.temporaryAccess&&from===s.accessFrom&&until===s.accessUntil))throw Error('Choose today or a future end date.');
           if(k&&from>until)throw Error('End date must follow the start date.');
-          const changes=plan();
-          commit('Student profile',()=>persistChanges(changes));
+          saveNeeds(commit,'Student profile',changes,feedback);
           return;
         }
         if(panel.dataset.dirty==='yes')throw Error('Save your profile edits first.');
@@ -342,7 +375,11 @@ const StudentDirectory=(()=>{
     function plan(){
       const unlink=el('dirUnlink')?.checked,sync=!unlink&&el('dirSync')?.checked,needs=!unlink&&el('dirNeeds')?.checked;
       const k=el('dirAccess').value;
-      const selected=value=>Array.from(panel.querySelectorAll('[data-peer]')).filter(x=>x.value===value).map(x=>peers[x.dataset.peer].id);
+      const selected=(value,current)=>{
+        const ids=Array.from(panel.querySelectorAll('[data-peer]')).filter(x=>x.value===value).map(x=>peers[x.dataset.peer].id);
+        // Opening a profile can reorder peer controls. Keep unchanged choices in their original order.
+        return ids.length===current.length&&current.every(id=>ids.includes(id))?current:ids;
+      };
       const req=Object.fromEntries(Array.from(panel.querySelectorAll('[data-general]'),input=>[input.dataset.general,read(input.dataset.general,input)]));
       return linked.filter(x=>x.s===s||needs||sync).map(x=>{
         const next={...x.s,requirements:{...x.s.requirements}};
@@ -351,15 +388,15 @@ const StudentDirectory=(()=>{
         if(x.s===s){
           Object.assign(next,{temporaryAccess:k,accessFrom:k?el('dirFrom').value:'',accessUntil:k?el('dirUntil').value:''});
           if(unlink)next.personKey='';
-          next.requirements.preferredStudentIds=selected('prefer');
-          next.requirements.minDistanceStudentIds=selected('avoid');
+          next.requirements.preferredStudentIds=selected('prefer',s.requirements.preferredStudentIds);
+          next.requirements.minDistanceStudentIds=selected('avoid',s.requirements.minDistanceStudentIds);
         }
         return {...x,next};
       });
     }
     function preview(){
-      const changes=plan();
-      el('dirImpact').textContent='Review · '+changes.map(({c,s,next})=>c.name+' · '+(changeSummary(s,next)||'profile only')).join('. ')+'. '+impact(changes);
+      changes=plan();feedback=reviewNeeds(changes);
+      el('dirImpact').textContent='Review · '+changes.map(({c,s,next})=>c.name+' · '+(changeSummary(s,next)||'profile only')).join('. ')+'. '+(feedback?.summary||'');
     }
     panel.oninput=e=>{
       if(el('mergePreview'))el('mergePreview').textContent='';
@@ -368,7 +405,8 @@ const StudentDirectory=(()=>{
         button.textContent={merge:'Review merge',transfer:'Review transfer',enroll:'Enroll or link in current class'}[button.dataset.hub];
       }
       if(e.target.matches('#dirCarry,#dirTarget,#dirDuplicate,#transferNeeds'))return;
-      panel.dataset.dirty='yes';preview();
+      panel.dataset.dirty='yes';
+      if(e.target.id!=='dirReason')preview();
     };
     preview();
   }

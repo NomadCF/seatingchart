@@ -1,10 +1,13 @@
 const HELP_GUIDE_SECTIONS = [
   {
     id:'designer9',category:'Classroom',title:'Item designer and classroom review',
-    keywords:'furniture custom artwork layers library resize print roll call emergency recovery verify alternatives repairs',
+    keywords:'seating priorities needs order preferences rank teacher left side swap assignment move resolution options furniture custom artwork layers library resize print roll call emergency recovery verify alternatives repairs',
     intro:'Select Room designer → Item designer. Choose a base item, set dimensions and add colored shapes. Use the numeric controls or drag layers.',
     items:[
       {title:'Find a tool',text:'Today opens Teaching tools. Students opens the roster and Directory. Classroom opens Room designer. Seating opens the chart. Share opens print and Drive tools. Settings opens preferences. Use Ctrl+K to search.'},
+      {title:'Seating priorities',text:'Open Seating → Seat options → Seating priorities. Put Near the teacher above Left or right side to favor teacher proximity. Required accommodations and locks always come first. Saving sets the class order for future plans and needs edits.'},
+      {title:'Change a need and move a student',text:'Choose Needs on the chart or in Students. Review the current and proposed assignments before Save & move, including anyone swapping seats. Undo restores both the needs and seating. A linked period keeps its own chart.'},
+      {title:'Resolve an unmet need',text:'Open Resolution options after saving. Choose Review seats for alternatives, Room designer to check furniture or Edit needs to correct an entry. A locked seat must be unlocked before a move. Place a teacher desk to measure proximity. Reopen Needs and choose Recheck seat after fixing the room.'},
       {title:'Compare seating proposals',text:'In Review choose Preview repairs & alternatives. Compare moves, waiting students, repeated partners and visibility. Simulate an unavailable seat and inspect the preview before applying.'},
       {title:'Transfers and duplicates',text:'Open Students → Directory. Review linked periods and school IDs. A transfer archives the original enrollment and puts the student on the new waiting list. Check seat locks first.'},
       {title:'Privacy & retention',text:'Under Data & recovery, choose an interval and select old local copies before confirming deletion. Pending uploads and the active file stay out of bulk cleanup. Use Recover individual items to restore an inactive plan.'},

@@ -71,6 +71,7 @@ function normalizeClassRecord(record, index = 0) {
       groupsPromoted: Math.max(0, Number(item?.groupsPromoted) || 0)
     })) : [],
     requirementPresets: Array.isArray(cls.requirementPresets) ? cls.requirementPresets.map(normalizeRequirementPreset) : [],
+    needPriority: NeedPriority.normalize(cls.needPriority),
     ruleOverrides: Array.isArray(cls.ruleOverrides) ? cls.ruleOverrides.map(normalizeRuleOverride).filter(item => item.id) : [],
     retiredKeys:Array.from(new Set((Array.isArray(cls.retiredKeys)?cls.retiredKeys:[]).map(String))),
     lessons:LessonPlans.normalize(cls.lessons),

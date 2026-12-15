@@ -6,7 +6,7 @@ export default {
   ...base,
   retries:0,
   timeout:90000,
-  grep:/12\.0\.1 temporary seating|12\.7 six primary|12\.8 |12\.9 deterministic|13\.0 ten independently/,
+  grep:/12\.0\.1 temporary seating|12\.7 six primary|12\.8 |12\.9 deterministic|13\.0 ten independently|Seating priorities preview a class-only|review a swap, save|name lists stack examples|recheck places a waiting student/,
   projects:[
     {name:'firefox',use:{...devices['Desktop Firefox']}},
     {name:'webkit-tablet',use:{...devices['iPad (gen 7)'],browserName:'webkit'}},

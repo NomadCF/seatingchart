@@ -1,78 +1,45 @@
   function generatorWorkerSource() {
     return `
+          ${ruleSeatDistance}
+          ${separationIndex}
+          ${missedSeatNeeds}
+          ${compareMissedNeeds}
+          ${ClassroomEngine.shuffled}
+          const fits=${ClassroomEngine.eligible};
+          ${ClassroomEngine.matchSeats}
           const hashSeed = value => { let h=2166136261>>>0; for(const ch of String(value)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);} return h>>>0; };
           const rngFor = value => { let a=hashSeed(value)||1; return () => { a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; };
-          const shuffle = (items,rng) => { const out=[...items]; for(let i=out.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[out[i],out[j]]=[out[j],out[i]];} return out; };
-          const dist=(a,b)=>Math.hypot((Number.isFinite(a.ruleY)?a.ruleY:(a.row||0))-(Number.isFinite(b.ruleY)?b.ruleY:(b.row||0)),(Number.isFinite(a.ruleX)?a.ruleX:(a.col||0))-(Number.isFinite(b.ruleX)?b.ruleX:(b.col||0)));
+          const dist=ruleSeatDistance;
           const ratio=(value,fallback)=>Number.isFinite(Number(value))?Math.max(0,Math.min(1,Number(value))):fallback;
           const pairs=items=>{const out=[];for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++)out.push([items[i],items[j]]);return out;};
           function solve(payload){
-            const {students,groups,seats,rows,cols,attempts,candidateCount,seed,mode,currentAssignments,excludedSignatures=[]}=payload;
+            const {students,groups,seats,priority,labels,attempts,candidateCount,seed,mode,currentAssignments,excludedSignatures=[]}=payload;
             const studentById=new Map(students.map(s=>[String(s.id),s]));
             const seatByKey=new Map(seats.map(s=>[String(s.key),s]));
-            const memberships=new Map(students.map(s=>[String(s.id),groups.filter(b=>(b.studentIds||[]).map(String).includes(String(s.id)))]));
+            const separate=separationIndex(students,groups);
+            const peers=new Map(students.map(s=>[s.id,(s.requirements.preferredStudentIds||[]).filter(id=>
+              studentById.has(id)&&!separate.get(s.id)?.has(id))]));
             const currentByStudent=new Map(Object.entries(currentAssignments||{}).map(([seat,id])=>[String(id||''),String(seat)]));
-            const fixed=new Map(); seats.forEach(seat=>{if(seat.manual&&seat.assignedStudentId)fixed.set(String(seat.key),String(seat.assignedStudentId));});
             const results=[]; const signatures=new Set((excludedSignatures||[]).map(String));
-            const scoreSeat=(student,seat,assigned,rng)=>{
-              const r=student.requirements||{}; let penalty=0;
-              const frontRatio=ratio(seat.frontRatio,(seat.row-1)/Math.max(1,rows-1));
-              const sideRatio=ratio(seat.sideRatio,(seat.col-1)/Math.max(1,cols-1));
-              if(r.front==='prefer')penalty+=frontRatio*180;
-              if(r.front==='require'&&frontRatio>.42)penalty+=6000;
-              if(r.side==='left')penalty+=sideRatio*90;
-              if(r.side==='right')penalty+=(1-sideRatio)*90;
-              if(r.nearTeacher)penalty+=Math.min(20,seat.teacherDistance)*85;
-              if(r.aisle&&!seat.edge)penalty+=180;
-              if(r.surface && r.surface!=='any' && r.surface!==seat.surface)penalty+=7000;
-              if(r.ada&&!seat.nearAda)penalty+=7000;
-              if(r.awayDoor&&seat.doorDistance<3)penalty+=(3-seat.doorDistance)*180;
-              if(r.awayWindow&&seat.windowDistance<3)penalty+=(3-seat.windowDistance)*150;
-              const zones=new Set((seat.zoneIds||[]).map(String));
-              const memberGroupIds=new Set((memberships.get(String(student.id))||[]).map(group=>String(group.id)));
-              if((seat.anchorGroupIds||[]).length&&!(seat.anchorGroupIds||[]).some(id=>memberGroupIds.has(String(id))))penalty+=9000;
-              if((r.preferredZoneIds||[]).length&&!(r.preferredZoneIds||[]).some(id=>zones.has(String(id))))penalty+=220;
-              if((r.excludedZoneIds||[]).some(id=>zones.has(String(id))))penalty+=6500;
-              for(const otherId of r.minDistanceStudentIds||[]){const other=seatByKey.get(String(assigned.get(String(otherId))||''));if(other){const d=dist(seat,other);if(d<3)penalty+=(3-d)*1800;}}
-              for(const group of memberships.get(String(student.id))||[]){
-                const priority=Number(group.priority||1);
-                const assignedMembers=(group.studentIds||[]).map(String).filter(id=>id!==String(student.id)&&assigned.has(id)).map(id=>seatByKey.get(String(assigned.get(id)))).filter(Boolean);
-                if((group.type==='together'||group.type==='special')&&assignedMembers.length)penalty+=Math.min(...assignedMembers.map(other=>dist(seat,other)))*priority*24;
-                if((group.type==='avoid'||group.type==='spread')&&assignedMembers.length){const d=Math.min(...assignedMembers.map(other=>dist(seat,other)));if(d<3)penalty+=(3-d)*priority*180;}
-                if(group.type==='front')penalty+=frontRatio*priority*24;
-                if(group.type==='back')penalty+=(1-frontRatio)*priority*24;
-                if(group.type==='nearTeacher')penalty+=Math.min(20,seat.teacherDistance)*priority*18;
-                if(group.type==='nearBoard')penalty+=Math.min(20,seat.boardDistance)*priority*18;
-                if(group.type==='awayDoor'&&seat.doorDistance<3)penalty+=(3-seat.doorDistance)*priority*70;
-                if(group.type==='awayWindow'&&seat.windowDistance<3)penalty+=(3-seat.windowDistance)*priority*60;
-                if(group.zoneId&&!zones.has(String(group.zoneId)))penalty+=priority*120;
-                if((group.anchorSeats||[]).length&&!(group.anchorSeats||[]).map(String).includes(String(seat.key)))penalty+=priority*90;
-                if((seat.anchorGroupIds||[]).length&&!(seat.anchorGroupIds||[]).map(String).includes(String(group.id)))penalty+=priority*130;
-              }
-              return penalty+rng()*3;
-            };
             const requirementMetrics=assigned=>{
-              let total=0,met=0,hard=0;const issues=[];
+              let total=0,met=0,hard=0;const issues=[],misses=[];
               const check=(student,label,ok,isHard=false)=>{total++;if(ok)met++;else{if(isHard)hard++;issues.push({studentId:String(student.id),studentName:[student.firstName,student.lastName].filter(Boolean).join(' ')||String(student.id),label,hard:isHard});}};
               for(const student of students){
                 const seat=seatByKey.get(String(assigned.get(String(student.id))||''));
+                const r=student.requirements;
+                const active=missedSeatNeeds(r,null,peers.get(student.id));
+                const unmet=missedSeatNeeds(r,seat,peers.get(student.id),id=>seatByKey.get(assigned.get(id)));
+                misses.push(...unmet);
                 if(!seat){check(student,'Student is not assigned to a seat.',false,true);continue;}
-                const r=student.requirements||{};const front=ratio(seat.frontRatio,(seat.row-1)/Math.max(1,rows-1));const side=ratio(seat.sideRatio,(seat.col-1)/Math.max(1,cols-1));const zones=new Set((seat.zoneIds||[]).map(String));
-                if(r.front==='prefer')check(student,'Preferred front area',front<=.35,false);
-                if(r.front==='require')check(student,'Required front area',front<=.42,true);
-                if(r.side==='left')check(student,'Preferred left side',side<=.45,false);
-                if(r.side==='right')check(student,'Preferred right side',side>=.55,false);
-                if(r.nearTeacher)check(student,'Near teacher area',seat.teacherDistance<=2.5,false);
-                if(r.aisle)check(student,'Aisle or room-edge seat',Boolean(seat.edge),false);
+                const zones=new Set((seat.zoneIds||[]).map(String));
+                if(r.front==='require')check(student,'Required front area',seat.frontRatio<=.42,true);
+                for(const key of priority)if(active.includes(key))check(student,labels[key],!unmet.includes(key));
                 if(r.surface&&r.surface!=='any')check(student,'Desk height',r.surface===seat.surface,true);
                 if(r.ada)check(student,'ADA/accessibility area',Boolean(seat.nearAda),true);
-                if(r.awayDoor)check(student,'Away from door',seat.doorDistance>=3,false);
-                if(r.awayWindow)check(student,'Away from window',seat.windowDistance>=3,false);
-                if((r.preferredZoneIds||[]).length)check(student,'Preferred zone',(r.preferredZoneIds||[]).some(id=>zones.has(String(id))),false);
                 if((r.excludedZoneIds||[]).length)check(student,'Outside excluded zones',!(r.excludedZoneIds||[]).some(id=>zones.has(String(id))),true);
-                for(const otherId of r.minDistanceStudentIds||[]){const other=seatByKey.get(String(assigned.get(String(otherId))||''));if(other)check(student,'Distance from '+([studentById.get(String(otherId))?.firstName,studentById.get(String(otherId))?.lastName].filter(Boolean).join(' ')||String(otherId)),dist(seat,other)>=3,true);}
+                for(const otherId of r.minDistanceStudentIds||[]){const other=seatByKey.get(String(assigned.get(String(otherId))||''));if(other)check(student,'Distance from '+([studentById.get(String(otherId))?.firstName,studentById.get(String(otherId))?.lastName].filter(Boolean).join(' ')||String(otherId)),dist(seat,other)>=3&&!(seat.tableRef&&seat.tableRef===other.tableRef),true);}
               }
-              return {total,met,hard,issues};
+              return {total,met,hard,issues,misses};
             };
             const groupMetrics=assigned=>{
               let total=0,met=0;const details=[];
@@ -101,10 +68,9 @@
             };
             const fullMetrics=assignment=>{
               const assigned=new Map();Object.entries(assignment).forEach(([key,id])=>{if(id)assigned.set(String(id),String(key));});
-              let penalty=0;for(const student of students){const seat=seatByKey.get(String(assigned.get(String(student.id))||''));if(!seat){penalty+=10000;continue;}penalty+=scoreSeat(student,seat,assigned,()=>0);}
               const requirements=requirementMetrics(assigned);const groupRules=groupMetrics(assigned);
               let moved=0;for(const [studentId,key] of assigned){if(currentByStudent.get(studentId)!==key)moved++;}
-              const unassigned=Math.max(0,students.length-assigned.size);
+              const unassigned=students.filter(s=>!assigned.has(s.id)).length;
               const softIssues=(requirements.total-requirements.met)+(groupRules.total-groupRules.met);
               const hard=requirements.hard;
               const warnings=Math.max(0,softIssues-requirements.hard);
@@ -112,17 +78,24 @@
               const metChecks=requirements.met+groupRules.met;
               const baseFit=totalChecks?Math.round(metChecks/totalChecks*100):100;
               const fit=Math.max(0,Math.min(100,baseFit-hard*18-unassigned*12));
-              return {penalty:Math.round(penalty),fit,hard,warnings,moved,unassigned,requirements,groupRules};
+              return {fit,hard,warnings,moved,unassigned,requirements,groupRules};
             };
             for(let attempt=0;attempt<attempts;attempt++){
-              const rng=rngFor(seed+'|'+mode+'|'+attempt);const assignment={};const assignedByStudent=new Map();
-              fixed.forEach((id,key)=>{assignment[key]=id;assignedByStudent.set(id,key);});
-              const freeSeats=seats.filter(seat=>!fixed.has(String(seat.key)));const remaining=students.filter(s=>!assignedByStudent.has(String(s.id)));
-              const ordered=shuffle(remaining,rng).sort((a,b)=>{const ar=a.requirements||{},br=b.requirements||{};const aw=(ar.front==='require'?5:0)+(ar.ada?5:0)+(ar.minDistanceStudentIds||[]).length+(memberships.get(String(a.id))||[]).length;const bw=(br.front==='require'?5:0)+(br.ada?5:0)+(br.minDistanceStudentIds||[]).length+(memberships.get(String(b.id))||[]).length;return bw-aw+(mode==='randomize'?(rng()-.5):0);});
-              const available=[...freeSeats];
-              for(const student of ordered){if(!available.length)break;let bestIndex=0,bestPenalty=Infinity;for(let i=0;i<available.length;i++){const value=scoreSeat(student,available[i],assignedByStudent,rng);if(value<bestPenalty){bestPenalty=value;bestIndex=i;}}const [chosen]=available.splice(bestIndex,1);assignment[String(chosen.key)]=String(student.id);assignedByStudent.set(String(student.id),String(chosen.key));}
+              const random=rngFor(seed+'|'+mode+'|'+attempt);
+              const plan=matchSeats(students,groups,seats,priority,{random,passes:attempt===0?3:0});
+              const assignment=Object.fromEntries(seats.filter(s=>s.assignedStudentId&&
+                (s.manual||!studentById.has(s.assignedStudentId))).map(s=>[s.key,s.assignedStudentId]));
+              for(const [i,id] of plan.placements)if(id)assignment[seats[i].key]=id;
               const signature=Object.keys(assignment).sort().map(key=>key+':'+assignment[key]).join('|');
-              if(!signatures.has(signature)){signatures.add(signature);const metrics=fullMetrics(assignment);results.push({assignment,metrics,seed:seed+'-'+(attempt+1)});results.sort((a,b)=>a.metrics.hard-b.metrics.hard||b.metrics.groupRules.met-a.metrics.groupRules.met||b.metrics.requirements.met-a.metrics.requirements.met||b.metrics.fit-a.metrics.fit||a.metrics.penalty-b.metrics.penalty||a.metrics.moved-b.metrics.moved);if(results.length>candidateCount)results.length=candidateCount;}
+              if(!signatures.has(signature)){
+                signatures.add(signature);
+                const metrics=fullMetrics(assignment);
+                results.push({assignment,metrics,seed:seed+'-'+(attempt+1)});
+                results.sort(({metrics:a},{metrics:b})=>a.hard-b.hard||a.unassigned-b.unassigned||
+                  compareMissedNeeds(a.requirements.misses,b.requirements.misses,priority)||
+                  b.groupRules.met-a.groupRules.met||b.fit-a.fit||a.moved-b.moved);
+                if(results.length>candidateCount)results.length=candidateCount;
+              }
               if(attempt%10===0)postMessage({type:'progress',completed:attempt+1,total:attempts});
             }
             return results;

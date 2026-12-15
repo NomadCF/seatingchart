@@ -1,7 +1,6 @@
   function currentAssignmentMap() {
-    const map = {};
-    Object.entries(state.cells || {}).forEach(([key, cell]) => { if (cell.assignedStudentId) map[key] = String(cell.assignedStudentId); });
-    return map;
+    return Object.fromEntries((uiState.seatingGeneratorSeats||[])
+      .filter(seat=>seat.assignedStudentId).map(seat=>[seat.key,seat.assignedStudentId]));
   }
 
   function stopSeatingWorker(message = '') {

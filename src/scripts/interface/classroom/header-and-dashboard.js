@@ -68,6 +68,6 @@
         <b></b>${ib('minus','minus','Zoom out',zoom<=1)}${btn('fit',Math.round(zoom*100)+'%',null,'cp-pct','title="Fit room"')}${ib('plus','plus','Zoom in',zoom>=4)}${ib('focus','fit',focus?'Restore panels':'Expand room')}
       </div>
       <div id="cpViewport"><div id="cpPaper" style="width:${zoom*100}%;height:${zoom*100}%">
-        ${F.plan(room,{people,selected,selectedStudent:chosen,names:showNames,hits,design:page==='design'})}</div></div>
+        ${F.plan(room,{people,selected,selectedStudent:chosen||(page==='chart'?NeedsPlacement.highlight():''),names:showNames,hits,design:page==='design'})}</div></div>
       <div class="cp-foot"><span>${esc(message)}</span>${page==='chart'?btn('nav-review','Review','review'):btn('clear','Deselect','close')}</div></div>`;
   }

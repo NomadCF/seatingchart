@@ -101,10 +101,17 @@ window.ClassroomIntelligenceV68 = (() => {
     const config = scenario();
     const moved = movedStudents(baseline);
     const fairnessMisses = [...fairnessIds].filter(id => !moved.includes(String(id))).length;
-    return hardFindings(findings).length * 100000
-      + warningFindings(findings).length * config.warningWeight
-      + moved.length * config.movementWeight
-      + fairnessMisses * config.fairnessWeight;
+    return {
+      hard: hardFindings(findings).length,
+      misses: NeedPriority.forChart(activeStudents(), currentRuleSeatDescriptors()),
+      cost: warningFindings(findings).length * config.warningWeight
+        + moved.length * config.movementWeight
+        + fairnessMisses * config.fairnessWeight
+    };
+  }
+
+  function compareScores(a, b) {
+    return a.hard - b.hard || NeedPriority.compare(a.misses, b.misses) || a.cost - b.cost;
   }
 
   function fairnessPriorityIds() {
@@ -142,8 +149,19 @@ window.ClassroomIntelligenceV68 = (() => {
     const student = typeof getStudent === 'function' ? getStudent(studentId) : null;
     if (!student || !result?.target) return false;
     if (state.layoutMode === 'freeform') {
-      if (typeof applyFreeformStudentAssignmentDirect !== 'function') return false;
-      applyFreeformStudentAssignmentDirect(student, result.target);
+      const room = state.freeformLayout;
+      const seats = ClassroomEngine.seats(room);
+      const source = seats.find(seat => seat.assignedStudentId === studentId);
+      const target = seats.find(seat => seat.id === result.key);
+      if (!target || target === source || ClassroomEngine.fixed(room,target)
+        || source && ClassroomEngine.fixed(room,source) || target.assignedStudentId && !source) return false;
+      // Simulate a complete swap without changing locks or creating new cell links.
+      if (source) source.assignedStudentId = target.assignedStudentId || null;
+      target.assignedStudentId = studentId;
+      for (const seat of [source, target]) {
+        const cell = state.cells[seat?.cellKey];
+        if (seat && cell?.type === 'seat') cell.assignedStudentId = seat.assignedStudentId;
+      }
       return true;
     }
     if (typeof applyMoveOrSwap !== 'function') return false;
@@ -154,12 +172,8 @@ window.ClassroomIntelligenceV68 = (() => {
   function candidateResults(studentId) {
     if (typeof window.SeatGuidanceV66?.calculate !== 'function') return [];
     try {
-      return window.SeatGuidanceV66.calculate(studentId)
-        .filter(item => item && item.status !== 'blocked')
-        .sort((a, b) => {
-          const rank = { valid: 0, caution: 1, invalid: 2, blocked: 3 };
-          return (rank[a.status] ?? 9) - (rank[b.status] ?? 9) || Number(a.score || 0) - Number(b.score || 0);
-        });
+      return window.SeatGuidanceV66.calculate(studentId, {allowSwap:true})
+        .filter(item => item && item.status !== 'blocked');
     } catch (_) {
       return [];
     }
@@ -259,11 +273,11 @@ window.ClassroomIntelligenceV68 = (() => {
           for (const option of options) {
             restoreAssignments(bestSnapshot);
             const beforeSeat = assignmentMap().get(String(studentId)) || 'unseated';
-            if (!applyTargetDirect(studentId, option)) continue;
+            if (!applyTargetDirect(studentId, option) || movedStudents(baselineMap).length > moveLimit) continue;
             const findings = currentFindings();
             const score = scoreState(findings, baselineMap, fairnessIds);
             const afterSeat = assignmentMap().get(String(studentId)) || 'unseated';
-            if (!stepWinner || score < stepWinner.score) {
+            if (!stepWinner || compareScores(score, stepWinner.score) < 0) {
               stepWinner = {
                 studentId: String(studentId),
                 beforeSeat,
@@ -277,7 +291,7 @@ window.ClassroomIntelligenceV68 = (() => {
           }
         }
 
-        if (!stepWinner || stepWinner.score >= bestScore) break;
+        if (!stepWinner || compareScores(stepWinner.score, bestScore) >= 0) break;
         bestSnapshot = stepWinner.snapshot;
         bestFindings = stepWinner.findings;
         bestScore = stepWinner.score;
@@ -319,7 +333,7 @@ window.ClassroomIntelligenceV68 = (() => {
       ClassroomState.assertCurrent(repairPreview.version,'seating');
       const E=ClassroomEngine,room=E.fresh();
       const proposed=new Map(repairPreview.proposedSnapshot.__freeform.map(p=>[p.id,p.assignedStudentId]));
-      // Preserve today's actual locks. The search marks trial assignments as fixed.
+      // Apply only assignments. Keep manual, individual and group locks intact.
       for(const seat of E.seats(room))if(proposed.has(seat.id))seat.assignedStudentId=proposed.get(seat.id);
       if(ClassroomState.compare(state.freeformLayout,room).waiting)throw Error('Repair would leave a student without a seat.');
       E.commit(room,scenario().name+' repair');
@@ -365,7 +379,7 @@ window.ClassroomIntelligenceV68 = (() => {
           <div><strong>${repairPreview.moved.length}</strong><span>students moved</span></div>
         </div>
         <div class="table-wrap"><table><thead><tr><th>Student</th><th>Current</th><th>Proposed</th></tr></thead><tbody>${movedMarkup}</tbody></table></div>
-        <div class="button-row"><button id="applyIntelligenceRepairBtn" type="button" ${repairPreview.finalScore >= repairPreview.startingScore ? 'disabled' : ''}>Apply this repair</button><button id="discardIntelligenceRepairBtn" class="secondary" type="button">Discard preview</button></div>
+        <div class="button-row"><button id="applyIntelligenceRepairBtn" type="button" ${compareScores(repairPreview.finalScore, repairPreview.startingScore) >= 0 ? 'disabled' : ''}>Apply this repair</button><button id="discardIntelligenceRepairBtn" class="secondary" type="button">Discard preview</button></div>
       </section>`;
   }
 
@@ -401,7 +415,7 @@ window.ClassroomIntelligenceV68 = (() => {
         <div><span class="v44-modal-eyebrow">V6.8 Classroom Intelligence</span><h3>Plan for what you are doing today</h3><p class="muted">Choose an objective. The planner keeps required rules explicit, previews the smallest useful change, and explains when the room or rule set cannot work as configured.</p></div>
         <div class="intelligence-health ${health.grade}"><strong>${escapeHtml(healthTitle)}</strong><span>${escapeHtml(healthText)}</span></div>
       </section>
-      <section class="section"><h3>Planning objective</h3><div class="intelligence-scenario-grid">${scenarioCards()}</div><div class="hint">Objectives change how proposed repairs balance movement, preferences, and fairness. They do not silently add student rules or change saved requirements.</div></section>
+      <section class="section"><h3>Planning objective</h3><div class="intelligence-scenario-grid">${scenarioCards()}</div><div class="hint">Repairs respect required placements and the class preference order first. Your objective breaks ties using movement, rule warnings and fairness.</div></section>
       <section class="section"><div class="intelligence-section-heading"><div><h3>Smart repair</h3><p class="muted">Search for a better arrangement while preserving as much of the current chart as the selected objective allows.</p></div></div><div class="button-row"><button id="previewIntelligenceRepairBtn" type="button">Preview smallest repair</button><button id="refreshIntelligenceHealthBtn" class="secondary" type="button">Recheck plan</button></div></section>
       ${renderPreview()}
       <section class="section"><h3>Why a perfect plan may be impossible</h3><p class="muted">These are concrete blockers from the current room and explicit rules, not mystery scores.</p>${renderBlockers(health.blockers)}</section>`;

@@ -18,7 +18,7 @@
     root.className=(drawer?'cp-open ':'')+(focus?'cp-focus ':'')+'cp-page-'+page;
     const main=page==='chart'&&start?dashboard():page==='chart'||page==='design'?
       stats()+`<div class="cp-work">${diagram()}<div class="cp-panel cp-side">${page==='design'?palette():rosterPanel()}</div></div>`:other();
-    root.innerHTML=nav()+`<section class="cp-main">${header()}${main}</section>`;
+    root.innerHTML=nav()+`<section class="cp-main">${header()}${NeedsPlacement.banner(page)}${main}</section>`;
     if(fields && previous===JSON.stringify(get(inspected))) {
       root.querySelector('.cp-fields')?.replaceWith(fields);
       if(input && fields.contains(input))input.focus({preventScroll:true});

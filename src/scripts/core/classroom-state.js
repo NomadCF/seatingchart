@@ -27,7 +27,7 @@ const ClassroomState=(()=>{
   }
   function stamp(room=state.freeformLayout){
     const cls=activeClassRecord();
-    return hashString(stableJsonStringify([classroomDay(),state.activeClassId,cls?.roomRevision,cls?.itemHolds,
+    return hashString(stableJsonStringify([classroomDay(),state.activeClassId,cls?.roomRevision,cls?.needPriority,cls?.itemHolds,
       cls?.teamReservation,cls?.rotationHistory,cls?.lessons,cls?.daily,cls?.temporarySeats,state.seatingPlans,state.ruleOverrides,state.customObjects,state.students,state.todaySession,state.groups,state.zones,room]));
   }
   function assertCurrent(version,permission){

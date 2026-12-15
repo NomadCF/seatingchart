@@ -117,7 +117,7 @@ const SeatReview=(()=>{
         for(const peer of tables.get(d.tableRef)||[])if(id<peer&&previous.partners.has(peer))pairs++;
       }
       const score=Math.max(0,Math.round((100*met-10*warnings-5*(repeat+pairs+back+sight))/Math.max(1,roster.length)));
-      return {title,room,score,moves,displaced,waiting:roster.length-now.size,conflicts:hard.length,warnings,repeat,pairs,back,sight};
+      return {title,room,score,missed:NeedPriority.forChart(roster,E.rules(room)),moves,displaced,waiting:roster.length-now.size,conflicts:hard.length,warnings,repeat,pairs,back,sight};
     }
     function candidate(mode,title){
       const room=deepClone(original),target=new Set();
@@ -134,7 +134,13 @@ const SeatReview=(()=>{
       const trials=roster.length<=60&&before.length<=90?3:1;
       return Array.from({length:trials},()=>candidate(mode,title)).sort((a,b)=>{
         const x=rank(a),y=rank(b);
-        for(let i=0;i<x.length;i++)if(x[i]!==y[i])return x[i]-y[i];
+        for(let i=0;i<x.length;i++){
+          if(i===3){
+            const preference=NeedPriority.compare(a.missed,b.missed);
+            if(preference)return preference;
+          }
+          if(x[i]!==y[i])return x[i]-y[i];
+        }
         return 0;
       })[0];
     });
@@ -245,12 +251,13 @@ const SeatReview=(()=>{
         const index=info.indexOf(descriptors.get(s.id));
         trials[index].assignedStudentId=id;
         const problems=evaluateCurrentRuleViolations({seats:trials,includeUnseated:false}).filter(a=>a.studentIds.includes(id));
+        const missed=NeedPriority.forChart(roster,trials);
         trials[index].assignedStudentId=null;
         if(problems.some(a=>a.severity==='bad'))continue;
         const repeats=history.filter(r=>r.places.some(p=>p.student===id&&p.id===s.id)).length;
-        choices.push({i,problems,repeats});
+        choices.push({i,problems,repeats,missed});
       }
-      choices.sort((a,b)=>a.problems.length-b.problems.length||a.repeats-b.repeats);
+      choices.sort((a,b)=>NeedPriority.compare(a.missed,b.missed)||a.problems.length-b.problems.length||a.repeats-b.repeats);
       region.innerHTML+=choices.length?'<h3>Open alternatives</h3>'+choices.slice(0,3).map(({i,problems,repeats},j)=>
         '<article class="seatChoice"><button class="secondary" data-hub="candidate" data-i="'+j+'">Preview seat '+number(i)+'</button><small>'+esc(problems.map(p=>p.message).join(' ')||'No rule warnings')+' · '+repeats+' prior rotations here</small></article>').join(''):'<p>No eligible open alternative. Review locks, capacity and required seating needs.</p>';
     }

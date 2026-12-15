@@ -134,10 +134,12 @@ test('12.9 randomized seat operations, stale drafts and undo preserve locked and
   })).toBe(true);
 });
 
-test('13.0 previous encrypted release migrates offline through another save without losing links',async({page,context},info)=>{
-  // Produce synthetic input at runtime from the public 12.0.0 release. No classroom
+for(const [version,previous] of [
+  ['12.0.0','a556d615eca07373ca28edbdca9022263741029a'],
+  ['13.0.0','610f62ead4bb2a231c5cd5b2070e50fcb5e51100']
+])test('13.0 previous encrypted release '+version+' migrates offline through another save without losing links',async({page,context},info)=>{
+  // Produce synthetic input at runtime from a previous public release. No classroom
   // file, encryption envelope or test roster needs to be stored in the repository.
-  const previous='a556d615eca07373ca28edbdca9022263741029a';
   const html=execFileSync('git',['show',previous+':dist/Classroom-Seating-Planner.html'],{maxBuffer:8*1024*1024});
   const file=info.outputPath('previous-release.html');
   writeFileSync(file,html);
@@ -165,9 +167,9 @@ test('13.0 previous encrypted release migrates offline through another save with
     importStateCore(JSON.stringify(old));
     const {parsed}=await parseSupportedPayloadText(await exportPayload('all'));
     const [a,b]=parsed.classes;
-    return [old.version,parsed.version,a.students[0].firstName,a.students[0].requirements.aisle,
+    return [old.version,parsed.version,NeedPriority.normalize(a.needPriority)[0],a.students[0].firstName,a.students[0].requirements.aisle,
       ClassroomEngine.seats(a.freeformLayout)[0].assignedStudentId,!!a.roomLink&&a.roomLink===b.roomLink];
-  },payload)).toEqual(['12.0.0',releaseVersion,'Fictional',true,'one',true]);
+  },payload)).toEqual([version,releaseVersion,'nearTeacher','Fictional',true,'one',true]);
 });
 
 test('13.0 ten independently edited copies preserve distinct changes and flag overlapping fields',async({page})=>{

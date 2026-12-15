@@ -60,6 +60,7 @@
       ['import','Import roster','Map columns and reconcile changes.','share','csv upload student file'],
       ['section-students','Roster tools','Search by grade, edit or archive students.','students','pupil names filters'],
       ['section-requirements','Student needs','Review individual seating requirements.','review','ada height accessible accommodation preferences'],
+      ['needOrder','Seating priorities','Choose which student preferences come first in this class.','list','rank needs priority order teacher side'],
       ['section-rules','Groups & rules','Keep students together or apart.','groups','separate proximity'],
       ['section-manager','Groups & zones','Drag students into groups and areas.','move','membership'],
       ['split','Split into groups','Create teams and subgroups.','shuffle','divide'],

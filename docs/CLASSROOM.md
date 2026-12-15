@@ -1,4 +1,15 @@
-# Classroom Seating Planner · 13.0.0
+# Classroom Seating Planner · 13.1.0
+
+## Rank needs and review a move
+
+1. Open **Seating → Seat options → Seating priorities**. Move a preference up or down and choose **Save priorities**. For example, put **Near the teacher** above **Left or right side** to give the closest qualifying desk to the student who needs it. Required accommodations and locks take precedence over the list. The order belongs to this class, including its co-editors. Saving the order leaves current seats in place.
+2. Select **Needs** next to a name on the chart or in **Students**. Check the current assignment, change the need and review the proposed seat changes. The preview includes any other student who would move. **Cancel** leaves everyone in place.
+3. Choose **Save & move** to apply a move or **Save needs** to keep an unchanged seat. The planner checks attendance, locks, desk height, accessibility, required areas, reservations and separation rules. It looks for an eligible open place or a change involving one other occupant. If the edit needs a wider rearrangement, review proposals for the whole class.
+4. Read the result on the chart. **Resolution options** explains unmet needs and offers **Review seats**, **Edit needs**, **Room designer** and **Seating priorities**. For example, place the teacher desk to measure distance, or check which desks are actually accessible. The need remains recorded even if a locked seat or missing furniture prevents a move. After fixing the room, reopen **Needs** and choose **Recheck seat** to preview a move without reentering the need. **Undo** restores the previous needs and assignments together.
+
+**Students → Directory** previews changes for multiple students. Changes that take effect in the current class use the same checks. Other periods retain their own assignments and can be opened for review. Future temporary needs take effect on their dates. Recheck seating when attendance or a temporary need changes.
+
+In **Add students** and **Quick shuffle**, enter one student per line, as shown in the examples. Quick shuffle works on names alone and leaves the saved classroom untouched.
 
 ## Review a change
 
@@ -214,7 +225,7 @@ In **Room designer**, use Rotate for a 15° step or enter a specific angle on th
 ## Seat the class
 
 - Select a student, then a desk, a chair or a table with a free place. You can also use the destination list. On desktop, drag from the roster or move a seated student between places. Select two occupied seats to swap them. Select a student and **Lock** to keep that placement on future shuffles.
-- Select **Needs** next to a student in the chart or **Students**. Set access, desk height, distance, zones and location preferences, then choose **Save needs**. Check **Review** for conflicts. Use **Edit** for grade, student ID or notes. Search by name, ID or grade. For example, `grade:5` also finds grade 05. Combine a grade with a surname to narrow the results.
+- Select **Needs** next to a student in the chart or **Students**. Set access, desk height, distance, zones and location preferences, then check the proposed assignments before saving. Open **Resolution options** for unmet needs. Use **Edit** for grade, student ID or notes. Search by name, ID or grade. For example, `grade:5` also finds grade 05. Combine a grade with a surname to narrow the results.
 - **Groups & rules → Split into groups** starts from the class or an existing group. Filter by grade or seating need and select the matches. Adjust the resulting teams before creating them. The original group stays intact.
 - **Seat waiting** uses the current roster filters. Pick the whole room, one table or a zone. Existing assignments stay in place. **Shuffle seats** uses the entire active roster. Check **Teaching tools → Attendance** for absences and guests.
 - The main shuffle matches students to eligible places first, including required front placement, height, access, excluded zones and seat reservations. An accessible place can be a teacher-marked desk or table, a seat in an accessible zone, or one near a designated access area. An unmatched student stays on the waiting list. Aisle, side, distance, location and group preferences are best effort. A teacher can confirm a manual placement that conflicts with a requirement. Review the result before using it.

@@ -58,6 +58,7 @@ window.Classroom=(()=>{
   }
   function conceal(){
     if(!installed)return;
+    NeedsPlacement.clear();
     window.GuidedLearning?.closeLesson();
     resumeTask=uiState.visibilityMode&&!uiState.pageLocked?(detail||resumeTask):'';
     leaveDetail();root.hidden=true;root.replaceChildren();room=null;reset();$('Return').hidden=true;$('Notice').hidden=true;

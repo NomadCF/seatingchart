@@ -400,7 +400,7 @@ window.PlanningToolsV66 = (() => {
     const body = el('planningToolsBody');
     if (!body) return;
     const presets = [...builtInPresets(), ...(state.requirementPresets || []).map(normalizeRequirementPreset)];
-    const studentRows = (state.students || []).map(student => `<label class="bulk-student-row"><input type="checkbox" data-bulk-student-id="${escapeHtml(student.id)}"><span>${escapeHtml(studentDisplay(student))}</span></label>`).join('');
+    const studentRows = ClassroomState.roster('enrolled').map(student => `<label class="bulk-student-row"><input type="checkbox" data-bulk-student-id="${escapeHtml(student.id)}"><span>${escapeHtml(studentDisplay(student))}</span></label>`).join('');
     body.innerHTML = `
       <section class="section"><h3>Choose students</h3><label class="checkline"><input type="checkbox" data-bulk-student-toggle="all"> Select all active students</label><div class="bulk-student-list">${studentRows}</div></section>
       <section class="section"><h3>Apply a requirement preset</h3><div class="planning-preset-grid">${presets.map(preset => `<article class="planning-preset-card"><strong>${escapeHtml(preset.name)}</strong><span>${escapeHtml(requirementSummary(preset.requirements))}</span><div class="button-row"><button class="tiny secondary" type="button" data-apply-requirement-preset="${escapeHtml(preset.id)}">Apply</button>${preset.id.startsWith('builtin-') ? '' : `<button class="tiny danger" type="button" data-delete-requirement-preset="${escapeHtml(preset.id)}">Delete</button>`}</div></article>`).join('')}</div></section>
@@ -456,22 +456,32 @@ window.PlanningToolsV66 = (() => {
   function applyBulkRequirements(requirements) {
     const ids = new Set(selectedBulkStudentIds());
     if (!ids.size) return setLiveStatusMessage('Select at least one student first.');
-    pushUndoSnapshot('Before bulk student needs update');
-    const requested = deepClone(requirements);
-    const separateSelected = Boolean(requested.separateSelected);
-    delete requested.separateSelected;
-    state.students.forEach(student => {
-      if (!ids.has(String(student.id))) return;
-      const existing = effectiveStudentRequirements(student);
-      student.requirements = { ...existing, ...deepClone(requested) };
-      if (separateSelected) {
-        student.requirements.minDistanceStudentIds = [...new Set([...(existing.minDistanceStudentIds || []), ...[...ids].filter(id => id !== String(student.id))])];
+    const version=ClassroomState.stamp();
+    const changes=ClassroomState.roster('enrolled').filter(s=>ids.has(s.id)).map(s=>{
+      const {separateSelected,minDistanceStudentIds,preferredStudentIds,...fields}=deepClone(requirements);
+      const next={...s,requirements:{...s.requirements,...fields}};
+      if(separateSelected){
+        next.requirements.minDistanceStudentIds=[...new Set([...s.requirements.minDistanceStudentIds,...ids])].filter(id=>id!==s.id);
+        next.requirements.preferredStudentIds=s.requirements.preferredStudentIds.filter(id=>!ids.has(id));
       }
+      return {s,next};
     });
-    persistActiveClass();
-    renderTargeted(['roster', 'rules', 'status'], { reason: 'bulk-requirements' });
-    scheduleLinkedAutoSave('bulk-requirements');
-    setLiveStatusMessage(`Updated seating needs for ${ids.size} student${ids.size === 1 ? '' : 's'}.`);
+    const proposal=NeedsPlacement.plan(changes);
+    const text='Replace general needs for '+changes.map(({s})=>studentDisplay(s)).join(', ')+
+      ' with '+requirementSummary(requirements)+'. '+proposal.summary+' Undo restores needs and seats together.';
+    showInAppConfirm(text,()=>{
+      try{
+        ClassroomState.change(version,'setup','Apply seating preset',()=>{
+          for(const {s,next} of changes){
+            StudentDirectory.recordChange(s,next,'Bulk seating preset');
+            Object.assign(s,next);
+          }
+          NeedsPlacement.apply(proposal);
+        });
+        close();
+        NeedsPlacement.report(proposal);
+      }catch(error){setLiveStatusMessage(error.message);}
+    },{title:'Review seating changes',confirmText:proposal.moved?'Save & move':'Save needs'});
   }
 
   function saveRequirementPreset() {

@@ -1,9 +1,3 @@
-  function nearestObjectDistance(cell, type) {
-    const targets = Object.values(state.cells || {}).filter(item => item.type === type);
-    if (!targets.length) return 999;
-    return Math.min(...targets.map(target => distance(cell, target)));
-  }
-
   function cellAt(row, col) {
     return state.cells[keyOf(row, col)] || null;
   }
@@ -14,51 +8,48 @@
     return [[-1,0],[1,0],[0,-1],[0,1]].some(([dr,dc]) => ['walkway','empty'].includes(cellAt(Number(cell.row)+dr, Number(cell.col)+dc)?.type));
   }
 
-  function nearAda(cell) {
-    return !!cell.accessible || nearestObjectDistance(cell, 'ada') <= 1.5 || (cell.zoneIds || []).some(id => /ada|access/i.test(zoneById(id)?.name || ''));
-  }
-
   function requirementScore(studentId, cell, details = null) {
     const student = getStudent(studentId);
     if (!student || !cell) return 0;
-    const r = normalizeStudent(student).requirements;
-    const rowRatio = (Number(cell.row) - 1) / Math.max(1, Number(state.rows) - 1);
-    const colRatio = (Number(cell.col) - 1) / Math.max(1, Number(state.cols) - 1);
+    const seats = currentRuleSeatDescriptors();
+    const cellKey = Object.keys(state.cells).find(key=>state.cells[key]===cell);
+    const seat = seats.find(item => item.key === cellKey);
+    if (!seat) return 0;
+    const seatsByStudent = new Map(seats.filter(s => s.assignedStudentId).map(s => [s.assignedStudentId,s]));
+    const r = effectiveStudentRequirements(student);
+    const context = {requirements:r, seatsByStudent};
+    const order = NeedPriority.order();
+    const active = new Set(NeedPriority.misses(student, null, context));
+    const missed = new Set(NeedPriority.misses(student, seat, context));
+    const labels = new Map(NeedPriority.options);
+    labels.set('side', r.side === 'left' ? 'Left side' : 'Right side');
     let score = 0;
-    const add = (value, text, kind = 'neutral') => { score += value; if (details) details.push({ value, text, kind }); };
-    if (r.front === 'prefer') add(rowRatio * 180, rowRatio <= .35 ? 'Matches the preferred front area.' : 'Farther from the front than preferred.', rowRatio <= .35 ? 'good' : 'warn');
-    if (r.front === 'require') add(rowRatio <= .42 ? -220 : 6000, rowRatio <= .42 ? 'Meets the required front-area placement.' : 'Does not meet the required front-area placement.', rowRatio <= .42 ? 'good' : 'bad');
-    if (r.side === 'left') add(colRatio * 90, colRatio <= .45 ? 'Matches the preferred left side.' : 'Farther right than preferred.', colRatio <= .45 ? 'good' : 'warn');
-    if (r.side === 'right') add((1 - colRatio) * 90, colRatio >= .55 ? 'Matches the preferred right side.' : 'Farther left than preferred.', colRatio >= .55 ? 'good' : 'warn');
-    if (r.nearTeacher) {
-      const d = nearestObjectDistance(cell, 'teacher');
-      add(d * 85, d <= 2 ? 'Near the teacher area.' : 'Not especially close to the teacher area.', d <= 2 ? 'good' : 'warn');
+    const add = (value, text, kind) => {
+      score += value;
+      if (details) details.push({value, text, kind});
+    };
+    // For this single-seat display, one bit per preference keeps the numeric
+    // score in priority order. Required placements always outweigh all bits.
+    const required = (ok, label) => add(ok ? 0 : 2 ** order.length,
+      label + (ok ? ' requirement met.' : ' requirement unmet.'), ok ? 'good' : 'bad');
+    if (r.front === 'require') required(seat.frontRatio <= .42, 'Front area');
+    if (r.surface && r.surface !== 'any') required(seat.surface === r.surface, 'Desk height');
+    if (r.ada) required(seat.nearAda, 'Accessible seating');
+    if (r.excludedZoneIds.length) required(!r.excludedZoneIds.some(id => seat.zoneIds.includes(id)), 'Excluded zone');
+    for (const id of r.minDistanceStudentIds) {
+      const other = seatsByStudent.get(id);
+      if (!other) continue;
+      required(ruleSeatDistance(seat,other) >= 3 && !(seat.tableRef && seat.tableRef === other.tableRef),
+        'Separation from ' + studentDisplay(getStudent(id)));
     }
-    if (r.aisle) add(isAisleSeat(cell) ? -120 : 180, isAisleSeat(cell) ? 'Located on an aisle or room edge.' : 'Not located on an aisle or room edge.', isAisleSeat(cell) ? 'good' : 'warn');
-    if (r.surface && r.surface!=='any') add((cell.surface||'standard')===r.surface?-260:7000, 'Desk height '+((cell.surface||'standard')===r.surface?'matches':'does not match')+' the requirement.',(cell.surface||'standard')===r.surface?'good':'bad');
-    if (r.ada) add(nearAda(cell) ? -260 : 7000, nearAda(cell) ? 'Meets the ADA/accessibility area requirement.' : 'Does not meet the ADA/accessibility area requirement.', nearAda(cell) ? 'good' : 'bad');
-    if (r.awayDoor) {
-      const d = nearestObjectDistance(cell, 'door');
-      add(d < 3 ? (3 - d) * 180 : -40, d >= 3 ? 'Away from the door as requested.' : 'Closer to the door than requested.', d >= 3 ? 'good' : 'warn');
-    }
-    if (r.awayWindow) {
-      const d = nearestObjectDistance(cell, 'window');
-      add(d < 3 ? (3 - d) * 150 : -30, d >= 3 ? 'Away from windows as requested.' : 'Closer to a window than requested.', d >= 3 ? 'good' : 'warn');
-    }
-    const zoneIds = new Set((cell.zoneIds || []).map(String));
-    if (r.preferredZoneIds.length) {
-      const matched = r.preferredZoneIds.some(id => zoneIds.has(String(id)));
-      add(matched ? -180 : 220, matched ? 'Inside a preferred zone.' : 'Outside the preferred zones.', matched ? 'good' : 'warn');
-    }
-    if (r.excludedZoneIds.length) {
-      const excluded = r.excludedZoneIds.some(id => zoneIds.has(String(id)));
-      add(excluded ? 6500 : -80, excluded ? 'Inside an excluded zone.' : 'Outside all excluded zones.', excluded ? 'bad' : 'good');
-    }
-    r.minDistanceStudentIds.forEach(otherId => {
-      const otherSeat = assignedSeatForStudent(otherId);
-      if (!otherSeat) return;
-      const d = distance(cell, otherSeat);
-      add(d < 3 ? (3 - d) * 1800 : -60, d >= 3 ? `Maintains distance from ${studentDisplay(getStudent(otherId))}.` : `Too close to ${studentDisplay(getStudent(otherId))}.`, d >= 3 ? 'good' : 'bad');
+    order.forEach((key, index) => {
+      if (!active.has(key)) return;
+      const label = 'Priority ' + (index + 1) + ' · ' + labels.get(key);
+      const unmet = missed.has(key);
+      const distance = {nearTeacher:seat.teacherDistance,awayDoor:seat.doorDistance,awayWindow:seat.windowDistance}[key];
+      const unknown = distance === 999 || key === 'preferredStudentIds' && !r.preferredStudentIds.some(id => seatsByStudent.has(id));
+      const outcome = unknown ? 'cannot be checked' : unmet ? 'unmet' : 'met';
+      add(unmet ? 2 ** (order.length - index - 1) : 0, label + ' · ' + outcome, unmet || unknown ? 'warn' : 'good');
     });
     return score;
   }
@@ -101,7 +92,7 @@
         if (frontSide === 'right') { frontRatio = 1 - xRatio; sideRatio = yRatio; }
         const walkwayDistance = distanceToType(center, 'walkway');
         return {
-          key: String(obj.cellKey || `freeform-seat-${index + 1}`),
+          id: obj.id, key: String(obj.cellKey || `freeform-seat-${index + 1}`),
           label: String(obj.label || `Seat ${index + 1}`),
           row: Number(obj.cellKey && state.cells[obj.cellKey]?.row) || index + 1,
           col: Number(obj.cellKey && state.cells[obj.cellKey]?.col) || 1,
@@ -114,7 +105,7 @@
           zoneIds: [...(obj.zoneIds || [])],
           anchorGroupIds: [...(obj.anchorGroupIds || [])],
           assignedStudentId: obj.assignedStudentId || null,
-          manual: Boolean(obj.manual || obj.locked),
+          manual: ClassroomEngine.fixed(layout,obj),
           edge: sideRatio <= .12 || sideRatio >= .88 || frontRatio <= .12 || frontRatio >= .88 || walkwayDistance <= 1.5,
           teacherDistance: distanceToType(center, 'teacher'),
           boardDistance: Math.min(distanceToType(center, 'board'), distanceToType(center, 'projector')),

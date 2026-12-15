@@ -245,10 +245,10 @@ function evaluateCurrentRuleViolations(options = {}) {
 
 
 function seatingInputSignature(){
-  return hashString(stableJsonStringify([state.activeClassId,state.groups,state.zones,seatingStudents(),currentRuleSeatDescriptors(),classroomDay()]));
+  return hashString(stableJsonStringify([state.activeClassId,NeedPriority.order(),state.groups,state.zones,seatingStudents(),currentRuleSeatDescriptors(),classroomDay()]));
 }
 
-function separationIndex(people){
+function separationIndex(people,groups=state.groups){
   const graph=new Map(people.map(s=>[s.id,new Map()]));
   function pair(a,b,distance){
     if(a===b||!graph.has(a)||!graph.has(b))return;
@@ -256,7 +256,7 @@ function separationIndex(people){
     graph.get(a).set(b,limit);graph.get(b).set(a,limit);
   }
   for(const s of people)for(const id of s.requirements?.minDistanceStudentIds||[])pair(s.id,id,3);
-  for(const g of state.groups)if(g.type==='avoid'||g.type==='spread'){
+  for(const g of groups)if(g.type==='avoid'||g.type==='spread'){
     const ids=g.studentIds.filter(id=>graph.has(id));
     for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)pair(ids[i],ids[j],2);
   }

@@ -74,7 +74,7 @@ const CONTROL_TOOLTIPS = {
   cancelClassNameBtn: 'Close the class name window without saving.',
   closeSettingsBtn: 'Close the Settings window.',
   closeStudentEditBtn: 'Close the student edit window without saving changes.',
-  saveStudentEditBtn: 'Save changes to this student and update any group memberships or seat assignments if the ID changed.',
+  saveStudentEditBtn: 'Save the student and any seat changes shown in the preview.',
   cancelStudentEditBtn: 'Close the student edit window without saving changes.',
   closeSeatEditBtn: 'Close the seat edit window.',
   seatEditAssignStudentBtn: 'Assign the selected student to this cell. If the cell is not a seat, it becomes a seat first.',
