@@ -45,11 +45,12 @@
             <div class="field"><label for="editRequirementExcludedZones">Excluded zones</label><select id="editRequirementExcludedZones" multiple size="4"></select></div>
           </div>
           <div class="field"><label for="editRequirementDistanceStudents">Keep distance from students</label><select id="editRequirementDistanceStudents" multiple size="5"></select></div>
-          <div class="hint mini">Required needs come first. The planner checks the class priorities before moving anyone. Undo restores the edit and seat assignments together.</div>
+          <div class="hint mini">Saving checks your class priorities again, even when the needs stay the same. Review any moves before saving. Undo restores the edit and seats together.</div>
         </section>
         <div class="hint">If you change the ID, group/rule memberships and seat assignments are updated to the new ID. Categorized notes are included in encrypted saves/exports. Clean/student-facing print modes hide private and substitute notes.</div>
         <div class="button-row" style="margin-top:10px;">
           <div id="needsPreview" class="need-summary" role="status" hidden></div>
+          <button id="needsOptions" type="button" class="secondary" hidden>Compare options</button>
           <button id="saveStudentEditBtn" type="button">Save Student</button>
           <button id="cancelStudentEditBtn" class="secondary" type="button">Cancel</button>
         </div>

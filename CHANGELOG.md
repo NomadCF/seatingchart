@@ -1,3 +1,9 @@
+## 13.2.0 - 2026-12-15
+
+- Saving or resaving seating needs checks the current room and can move several students together. Preview every affected seat and undo the change in one step.
+- Near-teacher placements compare actual desk distances after class priorities. The closest available desk outside the nearby area remains clearly marked as a partial match.
+- Compare seating options, including arrangements that leave a desk between students when the room allows.
+
 ## 13.1.0 - 2026-12-15
 
 - Choose a preference order per class under Seating → Seat options → Seating priorities. Required accommodations and locks still take precedence.

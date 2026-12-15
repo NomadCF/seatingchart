@@ -117,7 +117,7 @@ const SeatReview=(()=>{
         for(const peer of tables.get(d.tableRef)||[])if(id<peer&&previous.partners.has(peer))pairs++;
       }
       const score=Math.max(0,Math.round((100*met-10*warnings-5*(repeat+pairs+back+sight))/Math.max(1,roster.length)));
-      return {title,room,score,missed:NeedPriority.forChart(roster,E.rules(room)),moves,displaced,waiting:roster.length-now.size,conflicts:hard.length,warnings,repeat,pairs,back,sight};
+      return {title,room,score,...NeedPriority.chartScore(roster,E.rules(room)),moves,displaced,waiting:roster.length-now.size,conflicts:hard.length,warnings,repeat,pairs,back,sight};
     }
     function candidate(mode,title){
       const room=deepClone(original),target=new Set();
@@ -136,7 +136,7 @@ const SeatReview=(()=>{
         const x=rank(a),y=rank(b);
         for(let i=0;i<x.length;i++){
           if(i===3){
-            const preference=NeedPriority.compare(a.missed,b.missed);
+            const preference=NeedPriority.compareChart(a,b);
             if(preference)return preference;
           }
           if(x[i]!==y[i])return x[i]-y[i];
@@ -174,8 +174,14 @@ const SeatReview=(()=>{
       const needed=needs.filter(test).length,available=info.filter(match).length;
       return needed>available?'<p role="alert">'+needed+' need '+label+' seating · '+available+' qualifying places. '+tip+'</p>':'';
     }).join('');
+    const requested=needs.filter(r=>r.nearTeacher).length;
+    const nearby=info.filter(d=>d.teacherDistance<=2.5).length;
+    const teacherAdvice=info.some(d=>d.teacherDistance<999)
+      ?'Compare proposals for the next closest eligible desks, or move a desk closer.'
+      :'Place a teacher desk in Classroom to measure proximity.';
     const node=ClassroomHome.panel('Review seating',`
       ${capacity}
+      ${requested>nearby?'<p>Near the teacher · '+requested+' requested · '+nearby+(nearby===1?' desk':' desks')+' within 2.5 seat widths. '+teacherAdvice+'</p>':''}
       <p>${roster.length-waiting.length}/${roster.length} seated · ${alerts.filter(a=>a.severity==='bad').length} conflicts · ${alerts.filter(a=>a.severity!=='bad').length} warnings · ${repeats} repeated seats</p>
       ${noSeats.length?'<p role="alert">No suitable desk in this room for '+noSeats.join(', ')+'. Review height, front, access and reserved places.</p>':''}
       ${before.length<roster.length?'<p>Short by '+(roster.length-before.length)+' places.</p>':''}
@@ -226,15 +232,19 @@ const SeatReview=(()=>{
       if(!student){region.textContent='Add students first.';return;}
       const id=student.id,from=assigned.get(id),current=before[from],d=current&&descriptors.get(current.id);
       const reasons=alerts.filter(a=>a.studentIds.includes(id)).map(a=>a.message);
+      const r=effectiveStudentRequirements(student);
+      const proximity=seat=>r.nearTeacher&&seat?NeedPriority.teacherLabel(seat,info):'';
       const facts=d?[d.frontRatio<=.42?'Front':d.frontRatio>.65?'Back':'Middle',d.edge?'Aisle or edge':'Interior',d.surface+' height',d.nearAda?'Accessible area':''].filter(Boolean):[];
       region.innerHTML='<strong>'+number(from)+' · '+esc(facts.join(' · '))+'</strong><p>'+esc(reasons.join(' ')||(current?'No current rule warnings for this student.':'Choose a suitable open seat.'))+'</p>';
+      if(r.nearTeacher){
+        region.innerHTML+='<p>'+esc(NeedPriority.teacherLabel(d,info))+'</p><p>Nearby means within 2.5 seat widths. When priorities are equally satisfied, closer desks come first.</p>';
+      }
       const h=historyByStudent.get(id);
       if(h?.count){
         const peers=[...h.partners].sort((a,b)=>b[1]-a[1]).map(([peer,count])=>name(peer)+' · '+count);
         region.innerHTML+='<details><summary>Recent seat and partner history</summary><p>'+h.count+' recorded placements · '+h.seats.size+' different places · '+h.back+' in the back</p><p>Table partners in this room</p>'+(peers.length?peers.map(p=>'<p>'+p+'</p>').join(''):'<p>No shared tables recorded with students present.</p>')+'</details>';
       }
       if(d){
-        const r=effectiveStudentRequirements(student);
         const notes=[r.front==='require'&&'Required front · '+(d.frontRatio<=.42?'met':'review'),
           r.ada&&'Accessible area · '+(d.nearAda?'met':'review'),r.aisle&&'Aisle preference · '+(d.edge?'met':'review'),
           r.surface!=='any'&&'Surface · '+(r.surface===d.surface?'met':'review'),
@@ -251,15 +261,15 @@ const SeatReview=(()=>{
         const index=info.indexOf(descriptors.get(s.id));
         trials[index].assignedStudentId=id;
         const problems=evaluateCurrentRuleViolations({seats:trials,includeUnseated:false}).filter(a=>a.studentIds.includes(id));
-        const missed=NeedPriority.forChart(roster,trials);
+        const score=NeedPriority.chartScore(roster,trials);
         trials[index].assignedStudentId=null;
         if(problems.some(a=>a.severity==='bad'))continue;
         const repeats=history.filter(r=>r.places.some(p=>p.student===id&&p.id===s.id)).length;
-        choices.push({i,problems,repeats,missed});
+        choices.push({i,problems,repeats,...score,proximity:proximity(descriptors.get(s.id))});
       }
-      choices.sort((a,b)=>NeedPriority.compare(a.missed,b.missed)||a.problems.length-b.problems.length||a.repeats-b.repeats);
-      region.innerHTML+=choices.length?'<h3>Open alternatives</h3>'+choices.slice(0,3).map(({i,problems,repeats},j)=>
-        '<article class="seatChoice"><button class="secondary" data-hub="candidate" data-i="'+j+'">Preview seat '+number(i)+'</button><small>'+esc(problems.map(p=>p.message).join(' ')||'No rule warnings')+' · '+repeats+' prior rotations here</small></article>').join(''):'<p>No eligible open alternative. Review locks, capacity and required seating needs.</p>';
+      choices.sort((a,b)=>NeedPriority.compareChart(a,b)||a.problems.length-b.problems.length||a.repeats-b.repeats);
+      region.innerHTML+=choices.length?'<h3>Open alternatives</h3>'+choices.slice(0,3).map(({i,problems,repeats,proximity},j)=>
+        '<article class="seatChoice"><button class="secondary" data-hub="candidate" data-i="'+j+'">Preview seat '+number(i)+'</button><small>'+(proximity?esc(proximity)+' · ':'')+esc(problems.map(p=>p.message).join(' ')||'No rule warnings')+' · '+repeats+' prior rotations here</small></article>').join(''):'<p>No eligible open alternative. Review locks, capacity and required seating needs.</p>';
     }
     function preview(room,proposal=false){
       recordRound=proposal&&!activeClassRecord().temporarySeats&&!todaySessionActive();
@@ -268,7 +278,12 @@ const SeatReview=(()=>{
       const unsafe=proposal&&result.some(f=>f.severity==='bad')||moved.some(([,a,b])=>b<0||fixed(after[b])||a!==undefined&&fixed(before[a]))||
         newRuleFindings(alerts,result).some(f=>f.severity==='bad');
       const pending=roster.filter(s=>!after.some(o=>o.assignedStudentId===s.id));
+      const proximity=roster.filter(student=>student.requirements.nearTeacher).map(student=>{
+        const seat=after.find(s=>s.assignedStudentId===student.id);
+        return '<div>'+name(student.id)+' · '+esc(NeedPriority.teacherLabel(descriptors.get(seat?.id),info))+'</div>';
+      }).join('');
       output.innerHTML='<h3>Preview · '+moved.length+(moved.length===1?' change':' changes')+'</h3>'+moved.map(([id,a,b])=>'<div>'+name(id)+' · '+number(a)+' → '+(b<0?'Waiting':number(b))+'</div>').join('')+
+        (proximity?'<h4>Distance to the teacher</h4>'+proximity:'')+
         '<p>Waiting · '+pending.length+' · Checks · '+alerts.length+' → '+result.length+'</p>'+result.map(f=>'<p>'+esc(f.message)+'</p>').join('')+
         (proposal&&el('seatUnavailable').value!==''?'<p>The excluded seat stays empty for this arrangement only.</p>':'')+
         (recordRound?'<p>The previous assignments will enter this class’s rotation history.</p>':'')+

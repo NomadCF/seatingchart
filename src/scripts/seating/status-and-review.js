@@ -83,6 +83,7 @@ function seatingNeedCount(student) {
     r.ada, r.surface !== "any", r.awayDoor, r.awayWindow,
     Array.isArray(r.preferredZoneIds) && r.preferredZoneIds.length,
     Array.isArray(r.excludedZoneIds) && r.excludedZoneIds.length,
+    Array.isArray(r.preferredStudentIds) && r.preferredStudentIds.length,
     Array.isArray(r.minDistanceStudentIds) && r.minDistanceStudentIds.length
   ].reduce((sum, value) => sum + (value ? 1 : 0), 0);
 }

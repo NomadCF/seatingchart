@@ -136,11 +136,14 @@ const StudentDirectory=(()=>{
     }
     return result.join(' ');
   }
-  function reviewNeeds(changes){
-    const needs=changes.filter(({s,next})=>changeSummary(s,next));
+  function reviewNeeds(changes,recheck){
+    const needs=changes.filter(({s,next,c})=>changeSummary(s,next)||recheck&&local(c)&&seatingNeedCount(s));
     if(!needs.length)return null;
     const current=needs.filter(({c})=>local(c)),other=needs.filter(({c})=>!local(c));
-    const placement=NeedsPlacement.plan(current);
+    // Future-only edits don't move today's seats. A deliberate re-save of an
+    // active need does re-evaluate it, even if there is no history entry.
+    const now=current.filter(({s,next})=>NeedsPlacement.changed(s,next)||!changeSummary(s,next));
+    const placement=NeedsPlacement.plan(now,{recheck:true});
     const unchanged=current.filter(({s})=>!placement.results.some(r=>r.id===s.id));
     const summary=[placement.summary,unchanged.length?stationaryImpact(unchanged)+' Today’s needs are unchanged.':'',
       other.length?stationaryImpact(other)+' Other periods keep their current seats. Switch periods to review them.':'',
@@ -168,7 +171,7 @@ const StudentDirectory=(()=>{
       list.map((s,i)=>'<label><input type="checkbox" data-bulk="'+i+'">'+esc(studentFullName(s)+' · '+s.schoolId)+'</label>').join('')+
       '</div></details>'+reasonField+'<p id="bulkPreview" role="status"></p><div class="hubBar"><button data-hub="saveBulk">Apply changes</button>'+directoryButton+'</div>',a=>{
         if(a==='directory')return open();
-        if(!changes.length)throw Error('Choose students and a new setting first.');
+        if(!changes.length)throw Error('Choose students with needs to update or recheck.');
         saveNeeds(commit,'Edit multiple needs',changes,feedback);
       });
     const plan=()=>{
@@ -176,13 +179,17 @@ const StudentDirectory=(()=>{
       return Array.from(panel.querySelectorAll('[data-bulk]:checked'),input=>{
         const s=list[input.dataset.bulk];
         return {s,c,next:{...s,requirements:{...s.requirements,[k]:val}}};
-      }).filter(({s,next})=>s.requirements[k]!==next.requirements[k]);
+      }).filter(({s,next})=>s.requirements[k]!==next.requirements[k]||seatingNeedCount(s));
     };
     const preview=()=>{
-      changes=plan();feedback=reviewNeeds(changes);
-      el('bulkPreview').textContent=changes.length+' changes. '+changes.map(({s,next})=>studentDisplay(s)+' in '+c.name+' · '+changeSummary(s,next)).join('. ')+
+      changes=plan();feedback=reviewNeeds(changes,true);
+      const count=changes.filter(({s,next})=>changeSummary(s,next)).length;
+      el('bulkPreview').textContent=count+(count===1?' change. ':' changes. ')+changes.map(({s,next})=>
+        studentDisplay(s)+' in '+c.name+' · '+(changeSummary(s,next)||'Recheck existing needs')).join('. ')+
         (feedback?'. '+feedback.summary:'');
-      panel.querySelector('[data-hub=saveBulk]').disabled=!changes.length;
+      const save=panel.querySelector('[data-hub=saveBulk]');
+      save.disabled=!changes.length;
+      save.textContent=feedback?.placement?.moved?'Save & move':changes.length&&!count?'Recheck seats':'Apply changes';
     };
     panel.oninput=e=>{
       if(e.target.id==='bulkField')el('bulkValue').innerHTML=choices(e.target.value);
@@ -377,7 +384,10 @@ const StudentDirectory=(()=>{
       const k=el('dirAccess').value;
       const selected=(value,current)=>{
         const ids=Array.from(panel.querySelectorAll('[data-peer]')).filter(x=>x.value===value).map(x=>peers[x.dataset.peer].id);
-        // Opening a profile can reorder peer controls. Keep unchanged choices in their original order.
+        // Peers omitted from this view (for example, a guest) must not lose a
+        // stored rule. Preserve the existing order if no choice was changed.
+        const available=new Set(peers.map(peer=>peer.id));
+        ids.push(...current.filter(id=>!available.has(id)));
         return ids.length===current.length&&current.every(id=>ids.includes(id))?current:ids;
       };
       const req=Object.fromEntries(Array.from(panel.querySelectorAll('[data-general]'),input=>[input.dataset.general,read(input.dataset.general,input)]));
@@ -395,8 +405,14 @@ const StudentDirectory=(()=>{
       });
     }
     function preview(){
-      changes=plan();feedback=reviewNeeds(changes);
-      el('dirImpact').textContent='Review · '+changes.map(({c,s,next})=>c.name+' · '+(changeSummary(s,next)||'profile only')).join('. ')+'. '+(feedback?.summary||'');
+      changes=plan();
+      const profileOnly=el('dirUnlink')?.checked||el('dirSync')?.checked||
+        el('dirNickname').value.trim()!==s.nickName||el('dirSay').value.trim()!==s.pronunciation;
+      const recheck=el('dirNeeds')?.checked||here&&!profileOnly;
+      feedback=reviewNeeds(changes,recheck);
+      el('dirImpact').textContent='Review · '+changes.map(({c,s,next})=>c.name+' · '+
+        (changeSummary(s,next)||(recheck&&local(c)&&seatingNeedCount(s)?'Recheck existing needs':'Profile only'))).join('. ')+'. '+(feedback?.summary||'');
+      panel.querySelector('[data-hub=saveProfile]').textContent=feedback?.placement?.moved?'Save & move':'Save profile';
     }
     panel.oninput=e=>{
       if(el('mergePreview'))el('mergePreview').textContent='';

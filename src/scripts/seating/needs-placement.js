@@ -1,5 +1,4 @@
-// A needs edit works on a copy of this period. A move may use a vacant place
-// or a direct swap. Only the reviewed assignments are written on Save.
+// Apply the reviewed solution as one undoable operation with the needs edit.
 const NeedsPlacement=(()=>{
   const labels=new Map(NeedPriority.options);
   const changed=(s,next)=>stableJsonStringify(effectiveStudentRequirements(s))!==stableJsonStringify(effectiveStudentRequirements(next));
@@ -10,165 +9,195 @@ const NeedsPlacement=(()=>{
     return ['Seat '+number,seat.label,table?.label].filter(Boolean).join(' · ');
   }
   function plan(changes,{recheck=false}={}){
-    const E=ClassroomEngine;
+    const E=ClassroomEngine,P=NeedPriority;
     const updates=new Map(changes.filter(({s,next,c})=>(!c||c.id===state.activeClassId)&&(recheck||changed(s,next))).map(({s,next})=>[s.id,next]));
-    if(!updates.size)return {summary:'',results:[],moved:false,room:null};
+    if(!updates.size)return {summary:'',results:[],alternatives:[],moved:false,room:null};
     const room=deepClone(state.freeformLayout);
     room.zones=deepClone(state.zones);
     const seats=E.seats(room),info=E.rules(room);
     const roster=ClassroomState.roster().map(s=>updates.get(s.id)||s),people=new Map(roster.map(s=>[s.id,s]));
-    const separate=separationIndex(roster),order=NeedPriority.order(),compare=(a,b)=>NeedPriority.compare(a,b,order);
+    const separate=separationIndex(roster),order=P.order();
     const objects=new Map(seats.map(o=>[o.id,o]));
-    const at=new Map(info.filter(d=>d.assignedStudentId).map(d=>[d.assignedStudentId,d])),original=new Map(at);
+    const original=new Map(info.filter(d=>d.assignedStudentId).map(d=>[d.assignedStudentId,d]));
     const requirements=new Map(roster.map(s=>[s.id,effectiveStudentRequirements(s)]));
-    const eligible=(id,d)=>E.eligible(people.get(id),d,requirements.get(id));
-    const issues=()=>evaluateCurrentRuleViolations({students:roster,seats:info,includeUnseated:false,ruleOverrides:[]}).filter(f=>f.severity==='bad');
-    const misses=id=>NeedPriority.misses(people.get(id),at.get(id),{requirements:requirements.get(id),seatsByStudent:at,separate});
-    const affectedPeers=roster.filter(s=>requirements.get(s.id).preferredStudentIds.length);
-    const blocked=new Map(),tradeoffs=new Map();
-    let hard=issues();
-    function place(id,from,to,peer,returnTo,undo=false){
-      if(returnTo&&returnTo!==from){
-        if(from)from.assignedStudentId=objects.get(from.id).assignedStudentId=undo?id:null;
-        to.assignedStudentId=objects.get(to.id).assignedStudentId=undo?peer:id;
-        returnTo.assignedStudentId=objects.get(returnTo.id).assignedStudentId=undo?null:peer;
-        if(undo&&!from)at.delete(id);else at.set(id,undo?from:to);
-        at.set(peer,undo?to:returnTo);
-        return;
-      }
-      if(undo)[from,to]=[to,from];
-      if(from)from.assignedStudentId=objects.get(from.id).assignedStudentId=peer||null;
-      if(peer)at.set(peer,from);
-      if(to){
-        to.assignedStudentId=objects.get(to.id).assignedStudentId=id;
-        at.set(id,to);
-      }else at.delete(id);
+    const held=new Set(ClassroomTeam.heldByOthers().map(h=>h.id));
+    const {baseline,choices,cohort,obstacle,limited}=SeatOptimizer.solve({roster,info,updates,requirements,original,separate,order,held});
+    const ids=[...updates.keys()];
+    const name=id=>studentDisplay(updates.get(id)||people.get(id));
+    const place=d=>seatName(room,objects.get(d?.id));
+    const near=ids.find(id=>cohort.includes(id));
+    const label=(key,r)=>key==='side'?r.side+' side':labels.get(key);
+    function reason(id,r,d,missed){
+      if(!r)return 'Not present today. Check attendance before assigning a seat.';
+      if(!SharedDriveCollaborationV64.currentUserCanEdit('seating'))return 'Seating access is required to move students.';
+      if(!info.length)return 'There are no seats. Add a desk in Classroom.';
+      if(d?.manual)return 'The current seat is locked. Unlock it in Seating before moving this student.';
+      if(held.has(d?.id))return 'A co-editor has reserved the current seat. Try again after release.';
+      if(r.ada&&!info.some(s=>s.nearAda))return 'No accessible seat is marked. Mark an accessible desk in Classroom.';
+      if(r.surface!=='any'&&!info.some(s=>s.surface===r.surface))return 'No desk matches the required height. Change a desk height in Classroom.';
+      const eligible=info.filter(s=>E.eligible(people.get(id),s,r));
+      if(!eligible.length)return 'No desk fits all the required areas, height, accessibility and reservations. Check the room and group rules.';
+      const better=eligible.filter(s=>s!==d&&(!d||!E.eligible(people.get(id),d,r)||
+        P.compare(P.misses(people.get(id),s,{requirements:r,seatsByStudent:original,separate}),missed,order)<0||
+        r.nearTeacher&&s.teacherDistance<d.teacherDistance));
+      if(better.length&&better.every(s=>s.manual||held.has(s.id)))return 'The better desks are locked or reserved. Review the locks and team reservations.';
+      if(!d&&!info.some(s=>!s.assignedStudentId&&!s.manual&&!held.has(s.id)))return 'No open desk. Add a place or check attendance. Everyone already seated keeps a place.';
+      if(obstacle)return 'A different placement would break a rule. '+obstacle;
+      return better.length?'A move would displace a student or sacrifice an equal or higher preference.':
+        'No eligible desk is a closer match. Review the room layout or priorities.';
     }
-    function improve(id){
-      if(!people.has(id))return blocked.set(id,'Not present today. Check attendance before assigning a seat.');
-      const from=at.get(id),required=!from||!eligible(id,from)||hard.some(f=>f.studentIds.includes(id));
-      const before=misses(id);
-      if(!required&&!before.length)return;
-      if(!SharedDriveCollaborationV64.currentUserCanEdit('seating'))return blocked.set(id,'Seating access is required to move students.');
-      if(from?.manual)return blocked.set(id,'The current seat is locked. Unlock it in Seating before moving this student.');
-      if(!info.length)return blocked.set(id,'There are no seats. Add a desk in Classroom.');
-      const prior=new Set(hard.map(f=>f.id)),candidates=[];
-      let locked=0,taken=0,fit=0,priority=0,obstacle='';
-      const vacant=info.filter(d=>!d.manual&&!d.assignedStudentId);
-      for(const to of info){
-        if(to===from||!eligible(id,to))continue;
-        const peer=to.assignedStudentId;
-        const affected=new Set([id]);
-        if(peer&&people.has(peer))affected.add(peer);
-        for(const s of affectedPeers)if(requirements.get(s.id).preferredStudentIds.some(p=>p===id||p===peer))affected.add(s.id);
-        const total=()=>[...affected].flatMap(misses);
-        const old=total();
-        const own=NeedPriority.misses(people.get(id),to,{requirements:requirements.get(id),seatsByStudent:at,separate});
-        if(!required&&compare(own,before)>=0)continue;
-        fit++;
-        if(to.manual){locked++;continue;}
-        if(peer&&!people.has(peer)){taken++;continue;}
-        // Prefer an empty place or a direct swap. A waiting student can
-        // also take an occupied desk if the occupant can use an open one.
-        const returns=!peer?[null]:from&&eligible(peer,from)?[from]:vacant.filter(d=>eligible(peer,d));
-        if(!returns.length){taken++;continue;}
-        for(const returnTo of returns){
-          place(id,from,to,peer,returnTo);
-          const own=misses(id),after=total();
-          place(id,from,to,peer,returnTo,true);
-          if(!required&&(compare(own,before)>=0||compare(after,old)>=0)){priority++;continue;}
-          candidates.push({to,peer,own,after,old,returnTo});
-        }
-      }
-      candidates.sort((a,b)=>compare([...a.after,...b.old],[...b.after,...a.old])||
-        compare(a.own,b.own)||Number(!!a.peer)-Number(!!b.peer)||
-        (from?ruleSeatDistance(from,a.to)-ruleSeatDistance(from,b.to):0));
-      for(const {to,peer,returnTo} of candidates){
-        place(id,from,to,peer,returnTo);
-        const next=issues();
-        const conflict=next.find(f=>!prior.has(f.id)||f.studentIds.includes(id)||peer&&f.studentIds.includes(peer));
-        if(!conflict){
-          try{
-            ClassroomTeam.checkItems(room);
-            hard=next;
-            const gained=order.find(k=>before.includes(k)&&!misses(id).includes(k));
-            const reason=required?'A required placement or waiting student took precedence.':
-              gained?labels.get(gained)+' ranked higher in this class.':'The move improved a higher priority.';
-            if(peer)tradeoffs.set(peer,reason);
-            if(gained)tradeoffs.set(id,reason);
-            return;
+    function describe(solution,rank){
+      const {at,moves,hard,byId}=solution;
+      const gained=order.find(k=>baseline.misses.filter(t=>t===k).length>solution.misses.filter(t=>t===k).length);
+      const related=cohort.filter(id=>at.has(id)&&id!==near).sort((a,b)=>at.get(a).teacherDistance-at.get(b).teacherDistance);
+      const gap=related.find(id=>SeatOptimizer.between(at.get(near),at.get(id),info));
+      const other=gap||related[0];
+      const pair=near&&other&&at.get(near)?.teacherDistance<999;
+      const linked=roster.filter(s=>baseline.byId.get(s.id)?.join('|')!==byId.get(s.id)?.join('|')).map(s=>s.id);
+      const affected=[...new Set([...ids,...moves,...linked,...(pair?[other]:[])])];
+      const results=affected.map(id=>{
+        const d=at.get(id),from=place(original.get(id)),to=place(d),r=requirements.get(id);
+        const missed=byId.get(id)||[],reasons=hard.filter(f=>f.studentIds.includes(id)).map(f=>f.message);
+        const details=[];
+        if(r){
+          if(r.nearTeacher&&d&&d.teacherDistance<999){
+            details.push(P.teacherLabel(d,info)+(d.teacherDistance<=2.5?' · within the nearby area.':' · outside the nearby area.'));
           }
-          catch(error){obstacle=error.message;}
-        }else obstacle=conflict.message;
-        place(id,from,to,peer,returnTo,true);
+          if(r.preferredStudentIds.some(p=>!at.has(p)))reasons.push('A preferred classmate has no current seat. Check attendance and waiting students.');
+          if(r.preferredStudentIds.some(p=>separate.get(id)?.has(p)))reasons.push('A separation rule takes precedence over sitting together.');
+          for(const [key,field,fixture] of [['nearTeacher','teacherDistance','teacher desk'],['awayWindow','windowDistance','window'],['awayDoor','doorDistance','door']]){
+            if(r[key]&&!info.some(s=>s[field]<999))reasons.push('Add a '+fixture+' in Classroom to check this distance.');
+          }
+          if(missed.length){
+            reasons.push('Unmet preference — '+order.filter(k=>missed.includes(k)).map(k=>label(k,r)).join(', ')+'.');
+            if(moves.includes(id)&&gained&&!missed.includes(gained))reasons.push(labels.get(gained)+' ranked higher in this class.');
+            else if(moves.includes(id)&&missed.includes('nearTeacher')&&d.teacherDistance<999)
+              reasons.push('Closer desks could not be used without affecting another need. Move a desk closer or review alternatives.');
+            else if(moves.includes(id))reasons.push('This arrangement protects required placements and class priorities.');
+          }
+        }
+        if(!r||!d||reasons.length&&!moves.includes(id)||d&&!E.eligible(people.get(id),d,r))
+          reasons.push(reason(id,r,d,missed));
+        if(reasons.length&&updates.has(id)&&!moves.includes(id))reasons.push('The need stays on file.');
+        const explanation=[...details,...reasons].join(' ');
+        const summary=name(id)+' · '+from+(moves.includes(id)?' → '+to:d?' (unchanged)':'')+'. '+explanation;
+        return {id,from,to,seatId:d?.id,summary:summary.trim(),explanation,unmet:!!reasons.length};
+      });
+      const notes=[];
+      if(pair){
+        const amount=cohort.filter(id=>at.get(id)?.teacherDistance<=2.5).length;
+        notes.push(amount+' of '+cohort.length+' near-teacher requests are inside the nearby area.');
+        if(gap)notes.push(name(near)+' and '+name(gap)+' have one desk between them ('+place(SeatOptimizer.between(at.get(near),at.get(gap),info))+').');
+        if(amount<cohort.length){
+          const count=info.filter(s=>s.teacherDistance<=2.5).length;
+          notes.push(count===1?'Only one desk is inside that area.':count<cohort.length?'There are '+count+' desks inside that area.':'Check desk eligibility, locks, separation and higher priorities.');
+        }
       }
-      const r=requirements.get(id);
-      const reason=!fit&&r.ada&&!info.some(d=>d.nearAda)?'No accessible seat is marked. Mark an accessible desk in Classroom.':
-        !fit&&r.surface!=='any'&&!info.some(d=>d.surface===r.surface)?'No desk matches the required height. Change a desk height in Classroom.':
-        !fit&&!required?'No eligible desk is a closer match for these preferences. Review the room layout or priorities.':
-        !fit?'No other desk fits the required area, height, accessibility and reservations. Review the room or group rules.':
-        [obstacle,locked?'Matching seats are locked.':'',taken?'The occupants have no eligible place to move.':'',
-          priority?'No move improves the class priorities without sacrificing an equal or higher preference.':''].filter(Boolean).join(' ');
-      blocked.set(id,reason);
+      if(!solution.violations&&!solution.misses.length&&results.every(r=>!r.unmet))notes.push('All checked needs are met.');
+      if(limited)notes.push('Large room. The search covered up to 96 movable students at a time.');
+      const assignments=new Map([...at].map(([id,d])=>[d.id,id]));
+      const moved=!!moves.length,layout=moved?deepClone(room):null;
+      if(moved)for(const s of E.seats(layout))s.assignedStudentId=assignments.get(s.id)||null;
+      const title=!moved?'Current seats':!rank?'Recommended placement':gap?'One desk between students':
+        moves.length<choices[0].moves.length?'Fewer moves':'Another placement';
+      const message=notes.join(' ');
+      return {room:layout,originalRoom:!moved&&choices.length>1?room:null,moved,results,rank,title,message,count:moves.length,
+        summary:[...results.map(r=>r.summary),message].filter(Boolean).join('\n')};
     }
-    // Give required conflicts and then higher-ranked preferences first choice.
-    const outstanding=id=>people.has(id)?misses(id):[];
-    const must=id=>hard.some(f=>f.studentIds.includes(id));
-    const ids=[...updates.keys()].sort((a,b)=>Number(must(b))-Number(must(a))||compare(outstanding(b),outstanding(a)));
-    for(const id of ids)improve(id);
-    const movedIds=roster.map(s=>s.id).filter(id=>original.get(id)!==at.get(id));
-    const results=[...new Set([...ids,...movedIds])].map(id=>{
-      const student=updates.get(id)||people.get(id),before=original.get(id),after=at.get(id);
-      const from=seatName(room,objects.get(before?.id)),to=seatName(room,objects.get(after?.id));
-      const r=requirements.get(id),reasons=hard.filter(f=>f.studentIds.includes(id)).map(f=>f.message);
-      if(r){
-        const missed=outstanding(id);
-        if(r.preferredStudentIds.some(p=>!at.has(p)))reasons.push('A preferred classmate has no current seat. Check attendance and waiting students.');
-        if(r.preferredStudentIds.some(p=>separate.get(id)?.has(p)))reasons.push('A separation rule takes precedence over sitting together.');
-        for(const [key,field,label] of [['nearTeacher','teacherDistance','teacher desk'],['awayWindow','windowDistance','window'],['awayDoor','doorDistance','door']]){
-          if(r[key]&&!info.some(d=>d[field]<999))reasons.push('Add a '+label+' in Classroom to check this distance.');
-        }
-        if(missed.length){
-          const what=order.filter(k=>missed.includes(k)).map(k=>k==='side'?r.side+' side':labels.get(k));
-          reasons.push('Unmet preference — '+what.join(', ')+'.');
-          if(after&&!blocked.has(id))reasons.push(tradeoffs.get(id)||'No eligible alternative improved this preference without affecting another need.');
-        }
-      }
-      if(blocked.has(id)&&(!after||!r||reasons.length||!eligible(id,after)))reasons.push(blocked.get(id));
-      if(reasons.length&&updates.has(id)&&after===before)reasons.push('The need stays on file.');
-      const summary=studentDisplay(student)+' · '+from+(after!==before?' → '+to:after?' (unchanged)':'')+'. '+reasons.join(' ');
-      return {id,from,to,seatId:after?.id,summary:summary.trim(),unmet:!!reasons.length};
-    });
-    const moved=!!movedIds.length;
-    return {room:moved?room:null,moved,results,summary:results.map(r=>r.summary).join('\n')};
+    const proposals=(choices.length?choices:[baseline]).map(describe);
+    return select(proposals,proposals[0]);
+  }
+  function select(options,choice){
+    return {...choice,alternatives:options.filter(o=>o!==choice)};
   }
   // Called inside ClassroomState.change after installing the reviewed needs.
   function apply(proposal){
     if(!proposal?.moved)return;
+    if(ClassroomState.compare(state.freeformLayout,proposal.room).waiting)
+      throw Error('This option would leave an occupant without a seat. Recheck seating.');
     const paused=uiState.historyPaused;
     try{
       uiState.historyPaused=true;
       ClassroomEngine.commit(proposal.room,'Update seating needs');
     }finally{uiState.historyPaused=paused;}
   }
+
+  const esc=escapeHtml;
+  function card(p,i,action){
+    return '<article><h3>'+esc(p.title)+' · '+p.count+(p.count===1?' move':' moves')+'</h3>'+
+      '<p>'+esc(p.summary)+'</p>'+(action?'<button data-hub="placementOption" data-index="'+i+'">'+action+'</button>':'<strong>Selected</strong>')+'</article>';
+  }
+  function choose(proposal,onSelect){
+    const version=ClassroomState.stamp();
+    const {alternatives,...current}=proposal;
+    const options=[current,...alternatives].sort((a,b)=>a.rank-b.rank);
+    ClassroomHome.panel('Compare seating options',
+      '<p>These options respect the same required rules and class priorities. Choose an option to preview it. Save in the student editor to move the class.</p>'+
+      '<div class="placementChoices">'+options.map((o,i)=>card(o,i,o===current?'':'Preview this option')).join('')+'</div>',(action,b)=>{
+        ClassroomState.assertCurrent(version,'seating');
+        const choice=options[b.dataset.index];
+        onSelect(select(options,choice));
+        ClassroomHome.close();
+      });
+  }
+  // After Save the starting chart has changed. Show the actual next set of
+  // moves, including occupants returning to a seat they held before the edit.
+  function relativeToCurrent(option){
+    const E=ClassroomEngine,room=deepClone(state.freeformLayout),places=E.seats(room);
+    const old=new Map(places.filter(d=>d.assignedStudentId).map(d=>[d.assignedStudentId,d]));
+    const target=new Map(E.seats(option.room||option.originalRoom).map(d=>[d.id,d.assignedStudentId]));
+    for(const s of places)s.assignedStudentId=target.get(s.id)||null;
+    const results=[],messages=new Map(option.results.map(r=>[r.id,r]));
+    let count=0;
+    for(const d of places){
+      const id=d.assignedStudentId;
+      if(!id)continue;
+      const prior=old.get(id),existing=messages.get(id);
+      if(prior?.id===d.id&&!existing)continue;
+      const from=seatName(room,prior),to=seatName(room,d);
+      if(prior?.id!==d.id)count++;
+      const student=getStudent(id);
+      if(!student)continue;
+      const summary=studentDisplay(student)+' · '+from+(prior?.id!==d.id?' → '+to:' (unchanged)')+'. '+(existing?.explanation||'');
+      results.push({...existing,id,seatId:d.id,from,to,summary:summary.trim()});
+    }
+    // Retain any unresolved waiting students in a bulk review.
+    for(const entry of option.results)if(!entry.seatId)results.push(entry);
+    return {...option,title:option.originalRoom?'Return to previous seats':option.title,room,moved:count>0,results,count,summary:[...results.map(r=>r.summary),option.message].filter(Boolean).join('\n')};
+  }
   let notice;
   function report(proposal){
     if(!proposal?.results.length)return;
     const {results,moved,summary}=proposal;
     setLiveStatusMessage(summary);
-    if(!Classroom.available())return showDetails(results);
+    if(!Classroom.available())return showDetails(proposal);
     const dest=!moved&&Classroom.currentPage()==='students'?'students':'chart';
-    notice={results,stamp:ClassroomState.stamp()};
+    notice={proposal,stamp:ClassroomState.stamp()};
     Classroom.navigate(dest);
     el('seatUpdate')?.focus({preventScroll:true});
   }
-  function showDetails(results){
-    const rows=results.map((r,i)=>'<article><p>'+escapeHtml(r.summary)+'</p><div class="hubBar">'+
+  function showDetails(proposal){
+    const {results,alternatives=[],message}=proposal;
+    const rows=results.map((r,i)=>'<article><p>'+esc(r.summary)+'</p><div class="hubBar">'+
       '<button data-hub="review" data-index="'+i+'">Review seats</button>'+
       '<button class="secondary" data-hub="edit" data-index="'+i+'">Edit needs</button></div></article>').join('');
     const version=ClassroomState.stamp();
-    ClassroomHome.panel('Seating results','<div class="hubCards">'+rows+'</div>'+'<div class="hubBar"><button data-hub="design">Room designer</button><button data-hub="order">Seating priorities</button></div>',(a,b)=>{
+    // A different choice of waiting student was possible before the edit.
+    // Once seated, that student cannot be displaced by another option.
+    const other=alternatives.filter(o=>!ClassroomState.compare(state.freeformLayout,o.room||o.originalRoom).waiting)
+      .map(relativeToCurrent).filter(o=>o.moved);
+    const options=other.length?'<h3>Other seating options</h3><p>Review all moves from the current chart. Undo returns to this placement and keeps the saved needs.</p>'+
+      '<div class="placementChoices">'+other.map((p,i)=>card(p,i,'Apply this placement')).join('')+'</div>':'';
+    ClassroomHome.panel('Seating results','<p>'+esc(message||'')+'</p><div class="hubCards">'+rows+'</div>'+options+
+      '<div class="hubBar"><button data-hub="design">Room designer</button><button data-hub="order">Seating priorities</button></div>',(a,b)=>{
       ClassroomState.assertCurrent(version,'setup');
+      if(a==='placementOption'){
+        const choice=other[b.dataset.index];
+        ClassroomState.validateRoom(choice.room,false);
+        ClassroomState.change(version,'seating','Choose another seating option',()=>apply(choice));
+        ClassroomHome.close();
+        return report({...choice,alternatives:[proposal,...alternatives.filter(o=>o.rank!==choice.rank)].map(({alternatives,...option})=>option)});
+      }
       ClassroomHome.close();
       const id=results[b.dataset.index]?.id;
       if(a==='review')SeatReview.open(id);
@@ -179,25 +208,22 @@ const NeedsPlacement=(()=>{
   }
   function current(){
     if(notice&&(uiState.visibilityMode||uiState.pageLocked||notice.stamp!==ClassroomState.stamp()))notice=null;
-    return notice?.results;
+    return notice?.proposal;
   }
   function banner(page){
-    const rows=current();
+    const proposal=current(),rows=proposal?.results;
     if(!rows||!['chart','students'].includes(page))return '';
     const issue=rows.find(r=>r.unmet);
     const shown=rows.length<=2?rows:[...new Set([rows[0],issue].filter(Boolean))];
     return '<section id="seatUpdate" class="need-summary no-print" tabindex="-1" role="status"><div><strong>'+
-      (issue?'Needs saved · Review seating':'Needs saved')+'</strong> '+shown.map(r=>escapeHtml(r.summary)).join('<br>')+
+      (issue?'Needs saved · Review seating':'Needs saved')+'</strong> '+shown.map(r=>esc(r.summary)).join('<br>')+
       (rows.length>shown.length?' '+(rows.length-shown.length)+' more affected.':'')+'</div><div class="cp-actions">'+
-      '<button data-cp="needResults">'+(issue?'Resolution options':'See details')+'</button>'+
+      '<button data-cp="needResults">'+(issue||proposal.alternatives?.length?'Resolution options':'See details')+'</button>'+
       (page!=='chart'&&rows[0].seatId?'<button data-cp="nav-chart">Show seat</button>':'')+
       '<button data-cp="dismissResults">Dismiss</button></div></section>';
   }
-  function highlight(){
-    const row=current()?.[0];
-    return row?.seatId?row.id:'';
-  }
-  function details(){const rows=current();if(rows)showDetails(rows);}
+  function highlight(){const row=current()?.results[0];return row?.seatId?row.id:'';}
+  function details(){const proposal=current();if(proposal)showDetails(proposal);}
   function clear(){notice=null;}
-  return {seatName,changed,plan,apply,report,banner,highlight,details,clear};
+  return {seatName,changed,plan,apply,report,banner,highlight,details,clear,choose};
 })();

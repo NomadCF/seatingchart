@@ -136,7 +136,8 @@ test('12.9 randomized seat operations, stale drafts and undo preserve locked and
 
 for(const [version,previous] of [
   ['12.0.0','a556d615eca07373ca28edbdca9022263741029a'],
-  ['13.0.0','610f62ead4bb2a231c5cd5b2070e50fcb5e51100']
+  ['13.0.0','610f62ead4bb2a231c5cd5b2070e50fcb5e51100'],
+  ['13.1.0','c1f109c0ec51323b19844f53ffb2bf9ff5173756']
 ])test('13.0 previous encrypted release '+version+' migrates offline through another save without losing links',async({page,context},info)=>{
   // Produce synthetic input at runtime from a previous public release. No classroom
   // file, encryption envelope or test roster needs to be stored in the repository.

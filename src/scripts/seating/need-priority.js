@@ -30,6 +30,13 @@ function missedSeatNeeds(r,seat,peers=r.preferredStudentIds,seatOf=null){
   return result;
 }
 
+// Compare proximity only after comparing every configured preference. Squaring
+// the distances favors two close seats over one very close and one far away.
+// Rounding first makes symmetric desks tie despite rotation noise.
+function teacherSeatCost(requirements,seat){
+  return requirements.nearTeacher&&seat?.teacherDistance<999?Math.round(seat.teacherDistance*100)**2:0;
+}
+
 const NeedPriority=(()=>{
   const options=[
     ['nearTeacher','Near the teacher'],['front','Prefer the front'],
@@ -53,10 +60,32 @@ const NeedPriority=(()=>{
     }
     return missedSeatNeeds(r,seat,peers,id=>seatsByStudent?.get(id));
   }
-  function forChart(students,descriptors){
+  function teacherRank(seat,descriptors){
+    if(!(seat?.teacherDistance<999))return 0;
+    const distance=Math.round(seat.teacherDistance*100);
+    return 1+descriptors.filter(s=>Math.round(s.teacherDistance*100)<distance).length;
+  }
+  function teacherLabel(seat,descriptors){
+    if(!seat)return 'No seat assigned';
+    const rank=teacherRank(seat,descriptors);
+    if(!rank)return 'Add a teacher desk to measure distance.';
+    const suffix=rank%100>=11&&rank%100<=13?'th':({1:'st',2:'nd',3:'rd'}[rank%10]||'th');
+    const position=rank===1?'Closest':rank===2?'Second closest':rank+suffix+' closest';
+    return position+' desk to the teacher · '+seat.teacherDistance.toFixed(1)+' seat widths';
+  }
+  function chartScore(students,descriptors){
     const seatsByStudent=new Map(descriptors.filter(s=>s.assignedStudentId).map(s=>[s.assignedStudentId,s]));
     const separate=separationIndex(students);
-    return students.flatMap(s=>misses(s,seatsByStudent.get(s.id),{seatsByStudent,separate}));
+    const result={misses:[],teacherCost:0};
+    for(const s of students){
+      const seat=seatsByStudent.get(s.id),requirements=effectiveStudentRequirements(s);
+      result.misses.push(...misses(s,seat,{requirements,seatsByStudent,separate}));
+      result.teacherCost+=teacherSeatCost(requirements,seat);
+    }
+    return result;
   }
-  return {options,normalize,order,misses,compare,forChart};
+  const forChart=(students,descriptors)=>chartScore(students,descriptors).misses;
+  const compareChart=(a,b,priority=order())=>compare(a.misses,b.misses,priority)||a.teacherCost-b.teacherCost;
+  return {options,normalize,order,misses,compare,forChart,chartScore,compareChart,
+    teacherCost:teacherSeatCost,teacherRank,teacherLabel};
 })();

@@ -1,12 +1,12 @@
 # Classroom Seating Planner
 
-**Classroom edition 13.1.0** · [Open the planner](https://nomadcf.github.io/seatingchart/) · [Teacher guide](docs/CLASSROOM.md) · [Offline file](dist/Classroom-Seating-Planner.html) · [What changed](CHANGELOG.md)
+**Classroom edition 13.2.0** · [Open the planner](https://nomadcf.github.io/seatingchart/) · [Teacher guide](docs/CLASSROOM.md) · [Offline file](dist/Classroom-Seating-Planner.html) · [What changed](CHANGELOG.md)
 
 Pick a student at random, make groups for a lesson, or build a seating chart that matches your classroom. The planner runs in your browser. You can try it without a Google account or a student roster.
 
 ![Sample seating chart with 24 fictional students at six tables, a central aisle, a reading area and a searchable roster](docs/classroom/Seating-chart.webp)
 
-Before upgrading, keep an encrypted backup. Ask co-teachers to open version 13.1 or later before editing a shared file. Older copies may discard new fields. Use a fresh limited export for recipients who only need a chart. Earlier downloads remain unchanged.
+Before upgrading, keep an encrypted backup. Ask co-teachers to open version 13.2 or later before editing a shared file. Older copies may discard new fields. Use a fresh limited export for recipients who only need a chart. Earlier downloads remain unchanged.
 
 ## Find your way around
 
@@ -19,7 +19,7 @@ Open **Review → Preview repairs & alternatives** to compare three proposals be
 | I want to… | Start here |
 | --- | --- |
 | Set which needs take priority | Open **Seating → Seat options → Seating priorities**. Use the arrows to rank preferences for this class. |
-| Change a student’s seat based on a need | Choose **Needs** beside the student. Review the current and proposed seats, then choose **Save & move**. [See how conflicts are handled](docs/CLASSROOM.md#rank-needs-and-review-a-move). |
+| Change a student’s seat based on a need | Choose **Needs** beside the student. Even an unchanged need gets rechecked. Use **Compare options** to inspect multi-student moves and teacher distances, then choose **Save & move**. [See how conflicts are handled](docs/CLASSROOM.md#rank-needs-and-review-a-move). |
 | Reuse a lesson arrangement | Open **Today → Lesson setups** before taking attendance. [See what carries over](docs/CLASSROOM.md#reuse-a-lesson). |
 | Find a student across periods | Open **Students → Directory**. |
 | Project a chart or prepare a substitute file | Open **Share → Project & substitute**. |

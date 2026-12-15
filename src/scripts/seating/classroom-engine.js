@@ -229,10 +229,10 @@ const ClassroomEngine=(()=>{
           }
         }
       }
-      return {hard:Number(violation),misses:missed(id,d),secondary:v};
+      return {hard:Number(violation),misses:missed(id,d),teacherCost:teacherSeatCost(req.get(id),d),secondary:v};
     }
     function compare(a,b){
-      return a.hard-b.hard||compareMissedNeeds(a.misses,b.misses,priority)||a.secondary-b.secondary;
+      return a.hard-b.hard||compareMissedNeeds(a.misses,b.misses,priority)||a.teacherCost-b.teacherCost||a.secondary-b.secondary;
     }
     function pairCost(a,i,b,j){
       const result=cost(a,i);
@@ -240,6 +240,7 @@ const ClassroomEngine=(()=>{
         const other=cost(b,j);
         result.hard+=other.hard;
         result.misses.push(...other.misses);
+        result.teacherCost+=other.teacherCost;
         result.secondary+=other.secondary;
       }
       return result;
@@ -272,7 +273,7 @@ const ClassroomEngine=(()=>{
           const b=at.get(j);
           if(i===j||!eligible(a,j)||(b&&!eligible(b,i)))continue;
           const before=pairCost(a,i,b,j);
-          if(!before.hard&&!before.misses.length&&!before.secondary)continue;
+          if(!before.hard&&!before.misses.length&&!before.teacherCost&&!before.secondary)continue;
           assigned.set(a,j);if(b)assigned.set(b,i);
           if(compare(pairCost(a,j,b,i),before)<0){
             at.set(j,a);at.set(i,b);changed=true;break;

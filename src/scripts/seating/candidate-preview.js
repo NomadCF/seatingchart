@@ -99,6 +99,13 @@
     const moved = candidateMovedStudents(candidate);
     const groupDetails = metrics.groupRules?.details || [];
     const failedNeeds = metrics.requirements?.issues || [];
+    const seats=uiState.seatingGeneratorSeats||[];
+    const near=seatingStudents().filter(student=>student.requirements.nearTeacher);
+    const proximity=near.map(student=>{
+      const seat=seats.find(d=>candidate.assignment[d.key]===student.id);
+      const label=NeedPriority.teacherLabel(seat,seats);
+      return '<li>'+escapeHtml(studentDisplay(student)+' · '+label)+'</li>';
+    }).join('');
     const differenceFromBest = selectedCandidateIndex ? candidateDifferenceCount(candidate, uiState.seatingCandidates[0]) : 0;
     detail.innerHTML = `
           <section class="candidate-detail-summary">
@@ -109,6 +116,7 @@
             <section><h4>Visual room preview</h4>${renderCandidateRoomPreview(candidate)}<div class="candidate-preview-legend"><span><i class="moved"></i>Changed from current chart</span><span><i class="locked"></i>Locked seat</span></div></section>
             <section><h4>What changes</h4>${moved.length ? `<ul class="candidate-change-list">${moved.slice(0, 10).map(item => `<li><strong>${escapeHtml(studentDisplay(item.student))}</strong><span>${escapeHtml(candidateSeatLabel(item.from))} → ${escapeHtml(candidateSeatLabel(item.to))}</span></li>`).join('')}</ul>${moved.length > 10 ? `<p class="muted">And ${moved.length - 10} more student changes.</p>` : ''}` : '<div class="successbox">This option keeps every current student placement.</div>'}</section>
           </div>
+          ${proximity?'<details><summary>Distance to the teacher</summary><p>Nearby means within 2.5 seat widths. The planner favors closer desks when the same priorities are met.</p><ul>'+proximity+'</ul></details>':''}
           <div class="candidate-rule-columns">
             <section><h4>Group rules <span>${metrics.groupRules.met}/${metrics.groupRules.total || 0} met</span></h4>${groupDetails.length ? `<ul class="candidate-rule-list">${groupDetails.map(rule => `<li class="${rule.met ? 'met' : 'missed'}"><b>${rule.met ? '✓' : '!'}</b><div><strong>${escapeHtml(rule.name)}</strong><span>${escapeHtml(rule.summary)}</span></div></li>`).join('')}</ul>` : '<div class="hint">No applicable group rules are configured.</div>'}</section>
             <section><h4>Individual needs <span>${metrics.requirements.met}/${metrics.requirements.total || 0} met</span></h4>${!metrics.requirements.total ? '<div class="hint">No individual seating requirements are configured.</div>' : failedNeeds.length ? `<ul class="candidate-rule-list">${failedNeeds.slice(0, 12).map(issue => `<li class="${issue.hard ? 'missed hard' : 'missed'}"><b>!</b><div><strong>${escapeHtml(issue.studentName)}</strong><span>${escapeHtml(issue.label)}</span></div></li>`).join('')}</ul>` : '<div class="successbox">Every configured individual requirement is met.</div>'}</section>

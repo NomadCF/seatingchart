@@ -67,8 +67,13 @@ const RELEASE_HISTORY = [
   {
     version: APP_REVISION,
     date: APP_LAST_UPDATED,
-    title: 'One classroom · Seating priorities',
+    title: 'One classroom · Recheck seating',
     current: true,
+    changes: ['Review seating even when saving the same needs again. Compare alternatives that move several students together.', 'See which desks are closest to the teacher and whether a seat is inside the nearby area. When possible, compare a layout with a desk between students.']
+  },
+  {
+    version:'13.1.0',
+    title: 'One classroom · Seating priorities',
     changes: ['Rank seating preferences for each class. Required needs and locks still come first.', 'Preview and save seat changes with student needs, see why a request could not be met and review alternatives.', 'Add students and Quick shuffle show one example name per line.']
   },
   {

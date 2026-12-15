@@ -49,7 +49,8 @@
       const distance = {nearTeacher:seat.teacherDistance,awayDoor:seat.doorDistance,awayWindow:seat.windowDistance}[key];
       const unknown = distance === 999 || key === 'preferredStudentIds' && !r.preferredStudentIds.some(id => seatsByStudent.has(id));
       const outcome = unknown ? 'cannot be checked' : unmet ? 'unmet' : 'met';
-      add(unmet ? 2 ** (order.length - index - 1) : 0, label + ' · ' + outcome, unmet || unknown ? 'warn' : 'good');
+      const proximity=key==='nearTeacher'&&!unknown?' · '+NeedPriority.teacherLabel(seat,seats):'';
+      add(unmet ? 2 ** (order.length - index - 1) : 0, label + ' · ' + outcome + proximity, unmet || unknown ? 'warn' : 'good');
     });
     return score;
   }

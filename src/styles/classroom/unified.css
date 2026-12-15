@@ -161,3 +161,20 @@ body.cp-detail .v4-workflow-shell {display:none!important}
 #classroom #seatUpdate {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 #classroom #seatUpdate>div:first-child {flex:1 1 290px}
 #classroom #seatUpdate strong {display:block}
+
+/* Keep the preview readable and leave room to scroll through needs on phones. */
+#studentEditModal #studentOverview {flex:1 0 100%;min-width:0;overflow-wrap:anywhere}
+@media(max-width:600px){
+  #studentEditModal .button-row:has(#needsPreview) {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #studentEditModal :is(#needsPreview,#needsOptions) {grid-column:1/-1}
+  #studentEditModal .student-overview button {flex:1 1 auto}
+}
+@media(max-height:700px){
+  #studentEditModal.needs-only .button-row {position:static}
+}
+
+#classroomHub .placementChoices {display:grid;gap:14px;margin-block:12px}
+#classroomHub .placementChoices article {min-width:0;padding:15px;border:1px solid #b4cedf;border-radius:12px;background:#fff;color:#183b57}
+#classroomHub .placementChoices h3 {margin:0;line-height:1.4;font-size:16px}
+#classroomHub .placementChoices p {white-space:pre-line;line-height:1.55;overflow-wrap:anywhere}
+#studentEditModal #needsOptions[hidden] {display:none!important}

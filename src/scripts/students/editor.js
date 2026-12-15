@@ -66,37 +66,90 @@ function openStudentEditModal(studentId, {needsOnly = false} = {}) {
   details.onclick=()=>{
     modal.classList.remove('needs-only');details.hidden=true;
     el('studentEditTitle').textContent='Edit '+studentDisplay(student);
-    if(el('saveStudentEditBtn').textContent!=='Save & move')el('saveStudentEditBtn').textContent='Save student';
+    modal.reviewSeat();
     el('editFirstName').focus();
   };
   el('studentEditTitle').textContent = (needsOnly ? 'Seating needs · ' : 'Edit ') + studentDisplay(student);
-  el('saveStudentEditBtn').textContent = needsOnly ? 'Save needs' : 'Save student';
   modal.dataset.version=ClassroomState.stamp();
-  const preview=el('needsPreview');
-  preview.hidden=true;
-  preview.textContent='';
-  delete modal.dataset.recheck;
-  const refreshPlacement=()=>{
-    const next={...student,requirements:ModernizationSuite.readStudentRequirements(studentId)};
-    const proposal=NeedsPlacement.plan([{s:student,next}],{recheck:modal.dataset.recheck==='yes'});
-    preview.textContent=proposal.summary;
-    preview.hidden=!proposal.summary;
-    el('saveStudentEditBtn').textContent=proposal.moved?'Save & move':modal.classList.contains('needs-only')?'Save needs':'Save student';
-  };
-  el('recheckSeat').hidden=!seatingNeedCount(student)&&!student.temporaryAccess;
-  el('recheckSeat').onclick=()=>{
-    modal.dataset.recheck='yes';
-    refreshPlacement();
-    preview.scrollIntoView({block:'nearest'});
-  };
-  modal.oninput=event=>{if(event.target.id.startsWith('editRequirement'))refreshPlacement();};
+  prepareStudentSeatReview(student,modal);
   modal.classList.add('show');
   modal.querySelector('.modal-body').scrollTop = 0;
   if (needsOnly) el('editRequirementFront').focus({preventScroll:true});
 }
 
-function closeStudentEditModal() {
-  el('studentEditModal').oninput=null;
-  el('studentEditModal').classList.remove('show');
+// Keep the exact reviewed arrangement while the edit is open. In particular,
+// choosing an alternative must not silently revert to the default on Save.
+function prepareStudentSeatReview(student,modal){
+  const preview=el('needsPreview'),options=el('needsOptions'),save=el('saveStudentEditBtn');
+  const identityFields=['editFirstName','editLastName','editNickName','editGrade','editStudentId',
+    'editStudentNotesPrivate','editStudentNotesSubstitute','editStudentNotesPublic'];
+  const identity=()=>identityFields.map(key=>el(key).value);
+  const original=identity(),existing=!!seatingNeedCount(student);
+  const read=()=>ModernizationSuite.readStudentRequirements(student.id);
+  const initial=read();
+  let key,proposal,explicit=false;
+  function display(){
+    preview.textContent=proposal.summary;
+    preview.hidden=!proposal.summary;
+    options.hidden=!proposal.alternatives?.length;
+    save.textContent=proposal.moved?'Save & move':modal.classList.contains('needs-only')?'Save needs':'Save student';
+  }
+  function review({saving=false,force=false}={}){
+    if(saving&&getStudent(student.id)!==student)throw Error('Reopen this student after the classroom reload.');
+    const requirements=read();
+    // Select controls list peers and zones alphabetically. Preserve the stored
+    // order and keys not offered by the control until that selection is edited.
+    for(const field of ['preferredZoneIds','excludedZoneIds','minDistanceStudentIds','preferredStudentIds']){
+      if(JSON.stringify(requirements[field])===JSON.stringify(initial[field]))
+        requirements[field]=[...(student.requirements[field]||[])];
+    }
+    const next={...student,requirements};
+    // A plain re-save checks the seat again. A change to only the student's
+    // name, ID, grade or notes must not move the class.
+    const recheck=existing&&(explicit||!identity().some((value,i)=>value!==original[i]));
+    const nextKey=stableJsonStringify([requirements,recheck]);
+    if(force||key!==nextKey){
+      proposal=NeedsPlacement.plan([{s:student,next}],{recheck});
+      key=nextKey;
+      display();
+      if(saving&&proposal.summary)return null;
+    }else if(!saving)display();
+    return {next,proposal};
+  }
+  modal.reviewSeat=review;
+  const retry=el('recheckSeat');
+  retry.hidden=!existing;
+  retry.onclick=()=>{
+    explicit=true;
+    review({force:true});
+    preview.scrollIntoView({block:'nearest'});
+  };
+  options.onclick=()=>{
+    try{
+      ClassroomState.assertCurrent(modal.dataset.version,'setup');
+      const current=proposal;
+      NeedsPlacement.choose(current,selected=>{
+        if(modal.reviewSeat!==review||proposal!==current)throw Error('Review the student again.');
+        ClassroomState.assertCurrent(modal.dataset.version,'setup');
+        explicit=true;
+        proposal=selected;
+        display();
+        preview.scrollIntoView({block:'nearest'});
+      });
+    }catch(error){
+      preview.hidden=false;preview.textContent=error.message;
+    }
+  };
+  modal.oninput=event=>{
+    if(event.target.id.startsWith('editRequirement'))explicit=true;
+    review();
+  };
+  review();
 }
 
+function closeStudentEditModal() {
+  const modal=el('studentEditModal');
+  modal.oninput=modal.reviewSeat=null;
+  for(const id of ['needsOptions','recheckSeat','showStudentDetails','studentProfileBtn'])el(id).onclick=null;
+  modal.classList.remove('show');
+}

@@ -845,7 +845,10 @@ function wireEvents() {
   el('openEditStudentNotesBtn')?.addEventListener('click', () => openStudentNotesModal({ mode: 'edit' }));
   el('closeStudentNotesBtn')?.addEventListener('click', closeStudentNotesModal);
   el('cancelStudentNotesBtn')?.addEventListener('click', closeStudentNotesModal);
-  el('saveStudentNotesBtn')?.addEventListener('click', saveStudentNotesModal);
+  el('saveStudentNotesBtn')?.addEventListener('click', ()=>{
+    saveStudentNotesModal();
+    el('studentEditModal')?.reviewSeat?.();
+  });
   el('addStudentNoteLineBtn')?.addEventListener('click', addNoteLineToEditor);
   el('studentNotesModal')?.addEventListener('click', event => {
     if (event.target.id === 'studentNotesModal') closeStudentNotesModal();
@@ -876,16 +879,10 @@ function wireEvents() {
     const minimal=editor.classList.contains('needs-only');
     try{
       ClassroomState.assertCurrent(editor.dataset.version,'setup');
-      const requirements=ModernizationSuite.readStudentRequirements(oldId);
-      const next={...student,requirements};
-      const proposal=NeedsPlacement.plan([{s:student,next}],{recheck:editor.dataset.recheck==='yes'});
-      const preview=el('needsPreview');
-      if(proposal.summary&&proposal.summary!==preview.textContent){
-        preview.textContent=proposal.summary;
-        preview.hidden=false;
-        el('saveStudentEditBtn').textContent=proposal.moved?'Save & move':'Confirm save';
-        return;
-      }
+      const review=editor.reviewSeat?.({saving:true});
+      if(!review)return;
+      const {next,proposal}=review;
+      const {requirements}=next;
       if(!minimal){
         const draft=noteDraftFromFields('editStudentNotes');
         if(sensitiveNotesNeedEncryptionWarning(draft))warnSensitiveNotesNeedEncryption(draft);

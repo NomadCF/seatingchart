@@ -1,11 +1,20 @@
-# Classroom Seating Planner · 13.1.0
+# Classroom Seating Planner · 13.2.0
 
 ## Rank needs and review a move
 
 1. Open **Seating → Seat options → Seating priorities**. Move a preference up or down and choose **Save priorities**. For example, put **Near the teacher** above **Left or right side** to give the closest qualifying desk to the student who needs it. Required accommodations and locks take precedence over the list. The order belongs to this class, including its co-editors. Saving the order leaves current seats in place.
-2. Select **Needs** next to a name on the chart or in **Students**. Check the current assignment, change the need and review the proposed seat changes. The preview includes any other student who would move. **Cancel** leaves everyone in place.
-3. Choose **Save & move** to apply a move or **Save needs** to keep an unchanged seat. The planner checks attendance, locks, desk height, accessibility, required areas, reservations and separation rules. It looks for an eligible open place or a change involving one other occupant. If the edit needs a wider rearrangement, review proposals for the whole class.
-4. Read the result on the chart. **Resolution options** explains unmet needs and offers **Review seats**, **Edit needs**, **Room designer** and **Seating priorities**. For example, place the teacher desk to measure distance, or check which desks are actually accessible. The need remains recorded even if a locked seat or missing furniture prevents a move. After fixing the room, reopen **Needs** and choose **Recheck seat** to preview a move without reentering the need. **Undo** restores the previous needs and assignments together.
+2. Select **Needs** next to a student in **Seating** or **Students**. The planner checks the current room even when you save the same needs again. It can move several occupants together if a single move or swap cannot solve the problem. Editing only a name, grade or note keeps the chart unchanged.
+3. When more than one arrangement fits, choose **Compare options**. Review each student’s old and new seat, the number of moves and any unmet needs. **Preview this option** selects an arrangement without changing the room.
+4. Choose **Save & move** to apply the preview, or **Save needs** when everyone can stay in place. **Cancel** leaves the class unchanged. **Undo** restores the previous seats and needs together.
+5. After saving, open **Resolution options** to review remaining issues and other arrangements. Applying a different option shows the moves from the current chart and has its own Undo. **Review seats**, **Edit needs**, **Room designer** and **Seating priorities** help resolve conflicts. After correcting the room, reopen **Needs** and use **Recheck seat**.
+
+### When two students need to sit near the teacher
+
+The planner measures each seat from the nearest teacher desk. It first protects required placements, attendance, locks and separation rules. It then compares how many preferences are met in the class priority order. For equally good matches, it favors shorter teacher distances and avoids unnecessary moves.
+
+For example, two students may both fit inside the nearby area, with a desk between them. Compare that option with seating them at the two closest desks. If only one desk is within 2.5 seat widths of the teacher, the other student can receive the next closest suitable place. The review shows the distance and keeps the unmet preference visible. Ranks count all desks, including locked or occupied ones. A gap describes the layout. Use **Keep distance from students** for a required separation.
+
+The planner compares up to three arrangements for a needs edit. It checks a limited set of combinations for interacting rules and considers up to 96 movable students together in very large rooms. If a wider change is needed, open **Review → Preview repairs & alternatives**. A student who already has a place keeps a place in every proposed arrangement.
 
 **Students → Directory** previews changes for multiple students. Changes that take effect in the current class use the same checks. Other periods retain their own assignments and can be opened for review. Future temporary needs take effect on their dates. Recheck seating when attendance or a temporary need changes.
 

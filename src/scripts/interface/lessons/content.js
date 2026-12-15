@@ -10,7 +10,7 @@
   }
   const tools = (action,title,body) => step('tools',action,title,body);
   const names = step('students','add','Add students','Paste one name per line in First Last or Last, First order. Add only leaves them waiting. Add & seat places them in the current room.');
-  const needs = step('students','[data-cp^="needs-"]|add','Set individual seating needs','Choose Needs beside a student, or add a name first. Check the current assignment and proposed changes. Save & move updates seats. Resolution options explains any unmet needs.');
+  const needs = step('students','[data-cp^="needs-"]|add','Set individual seating needs','Choose Needs beside a student, or add a name first. Reopening saved needs rechecks the room. Compare options shows possible moves. Review everyone affected, then choose Save & move.');
   const layout = step('design','templates','Start with a layout','Choose Layouts for individual desks, table groups, mixed seating, a circle or an empty room. Replacing a room clears placements. Save a plan first if you want to come back.');
   const furniture = step('design','kit-table','Place a table','Drag a table onto the floor, or tap the table and then its destination. Select it to set 1–16 places, height and access. Apply changes to update the chairs.');
   const seating = step('chart','[data-pupil]|add','Choose a student','If the roster is empty, start with Add students. Choose a name and then an open desk or a table. Dragging a student to the floor works too.');

@@ -103,7 +103,7 @@ window.ClassroomIntelligenceV68 = (() => {
     const fairnessMisses = [...fairnessIds].filter(id => !moved.includes(String(id))).length;
     return {
       hard: hardFindings(findings).length,
-      misses: NeedPriority.forChart(activeStudents(), currentRuleSeatDescriptors()),
+      ...NeedPriority.chartScore(activeStudents(), currentRuleSeatDescriptors()),
       cost: warningFindings(findings).length * config.warningWeight
         + moved.length * config.movementWeight
         + fairnessMisses * config.fairnessWeight
@@ -111,7 +111,7 @@ window.ClassroomIntelligenceV68 = (() => {
   }
 
   function compareScores(a, b) {
-    return a.hard - b.hard || NeedPriority.compare(a.misses, b.misses) || a.cost - b.cost;
+    return a.hard - b.hard || NeedPriority.compareChart(a, b) || a.cost - b.cost;
   }
 
   function fairnessPriorityIds() {
@@ -128,7 +128,7 @@ window.ClassroomIntelligenceV68 = (() => {
     }
   }
 
-  function implicatedStudentIds(findings) {
+  function implicatedStudentIds(findings, checkProximity = false) {
     const ids = [];
     safeArray(findings).forEach(item => safeArray(item?.studentIds).forEach(id => {
       const value = String(id || '');
@@ -139,6 +139,13 @@ window.ClassroomIntelligenceV68 = (() => {
       const id = String(student.id);
       if (!assigned.has(id) && !ids.includes(id)) ids.push(id);
     });
+    // Two different desks can both be in the nearby area. Include students
+    // already inside it when a closer place could improve a repair.
+    if (checkProximity) {
+      for (const student of activeStudents()) {
+        if (student.requirements.nearTeacher && !ids.includes(student.id)) ids.push(student.id);
+      }
+    }
     if (activeScenario === 'rotation') {
       fairnessPriorityIds().forEach(id => { if (!ids.includes(id)) ids.push(id); });
     }
@@ -263,7 +270,7 @@ window.ClassroomIntelligenceV68 = (() => {
       const moveLimit=maxMovesOverride>0?Math.min(maxMovesOverride,scenario().maxMoves):scenario().maxMoves;
       for (let step = 0; step < moveLimit; step += 1) {
         restoreAssignments(bestSnapshot);
-        const ids = implicatedStudentIds(bestFindings).slice(0, 14);
+        const ids = implicatedStudentIds(bestFindings, true).slice(0, 14);
         if (!ids.length) break;
         let stepWinner = null;
 
@@ -296,7 +303,7 @@ window.ClassroomIntelligenceV68 = (() => {
         bestFindings = stepWinner.findings;
         bestScore = stepWinner.score;
         changes.push(stepWinner);
-        if (!hardFindings(bestFindings).length && !warningFindings(bestFindings).length && activeScenario !== 'rotation') break;
+        if (!bestFindings.length && !bestScore.teacherCost && activeScenario !== 'rotation') break;
       }
 
       restoreAssignments(bestSnapshot);

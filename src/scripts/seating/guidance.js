@@ -64,21 +64,22 @@ window.SeatGuidanceV66 = (() => {
       return {
         key, target,
         status: bad.length ? 'invalid' : affected.length ? 'caution' : 'valid',
-        misses: NeedPriority.forChart(students, trial),
+        ...NeedPriority.chartScore(students, trial),
         score: bad.length * 100 + affected.length * 10 + (swap ? 3 : source === i ? 0 : 1),
+        proximity: student.requirements.nearTeacher ? NeedPriority.teacherLabel(seat, seats) : '',
         messages: (bad.length ? bad : affected).map(item => item.message)
       };
     });
     const rank = {valid:0, caution:0, invalid:1, blocked:2};
     return options.sort((a,b) => rank[a.status] - rank[b.status]
-      || NeedPriority.compare(a.misses || [], b.misses || [], order)
+      || (a.status === 'blocked' ? 0 : NeedPriority.compareChart(a, b, order))
       || a.score - b.score || a.key.localeCompare(b.key));
   }
 
   function statusText(result) {
     if (!result) return '';
-    if (result.status === 'valid') return 'Meets the configured rules and needs.';
-    if (result.status === 'caution') return result.messages[0] || 'This seat breaks a preference.';
+    if (result.status === 'valid') return result.proximity || 'Meets the configured rules and needs.';
+    if (result.status === 'caution') return [result.messages[0] || 'This seat breaks a preference.', result.proximity].filter(Boolean).join(' ');
     if (result.status === 'invalid') return result.messages[0] || 'This seat breaks a required rule.';
     return result.messages[0] || 'This seat is unavailable.';
   }

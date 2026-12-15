@@ -15,8 +15,9 @@ const ClassroomTeam=(()=>{
     if(lock?.until>Date.now()&&lock.by!==token())throw Error('Room reserved by '+lock.author+' until '+new Date(lock.until).toLocaleTimeString());
   }
   const held=cls=>(cls?.itemHolds||[]).filter(h=>h.until>Date.now());
+  const heldByOthers=(cls=activeClassRecord())=>held(cls).filter(h=>h.by!==token());
   function checkItems(layout,cls=activeClassRecord(),geometryOnly=false){
-    const locks=held(cls).filter(h=>h.by!==token());
+    const locks=heldByOthers(cls);
     if(!locks.length)return;
     const old=cls===activeClassRecord()?state.freeformLayout:cls.freeformLayout;
     const index=new Map(layout.objects.map(o=>[o.id,o]));
@@ -192,5 +193,5 @@ const ClassroomTeam=(()=>{
       });
     }));
   }
-  return {open,checkItems,record,revert,highlight,assertFree,color};
+  return {open,checkItems,heldByOthers,record,revert,highlight,assertFree,color};
 })();

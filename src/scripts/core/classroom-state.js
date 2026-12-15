@@ -27,6 +27,12 @@ const ClassroomState=(()=>{
   }
   function stamp(room=state.freeformLayout){
     const cls=activeClassRecord();
+    // The first background render populates these two empty stores. Reading a
+    // classroom before or after that render must yield the same review stamp.
+    if(room&&(!room.stationRotations||!room.testingMode))room={...room,
+      stationRotations:room.stationRotations??window.StationRotationsV702.normalizeStore(room),
+      testingMode:room.testingMode??window.TestingModeV703.normalizeStore(room)};
+
     return hashString(stableJsonStringify([classroomDay(),state.activeClassId,cls?.roomRevision,cls?.needPriority,cls?.itemHolds,
       cls?.teamReservation,cls?.rotationHistory,cls?.lessons,cls?.daily,cls?.temporarySeats,state.seatingPlans,state.ruleOverrides,state.customObjects,state.students,state.todaySession,state.groups,state.zones,room]));
   }

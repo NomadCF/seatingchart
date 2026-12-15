@@ -149,6 +149,7 @@
     "teaching/bells.js",
     "printing/roll-call.js",
     "seating/need-priority.js",
+    "seating/seat-optimizer.js",
     "seating/needs-placement.js",
     "interface/need-order.js",
     "seating/seat-review.js",

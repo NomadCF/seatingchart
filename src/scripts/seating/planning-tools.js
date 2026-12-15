@@ -466,11 +466,13 @@ window.PlanningToolsV66 = (() => {
       }
       return {s,next};
     });
-    const proposal=NeedsPlacement.plan(changes);
+    const now=changes.filter(({s,next})=>seatingNeedCount(s)||NeedsPlacement.changed(s,next));
+    const proposal=NeedsPlacement.plan(now,{recheck:true});
     const text='Replace general needs for '+changes.map(({s})=>studentDisplay(s)).join(', ')+
       ' with '+requirementSummary(requirements)+'. '+proposal.summary+' Undo restores needs and seats together.';
     showInAppConfirm(text,()=>{
       try{
+        if(changes.some(({s})=>getStudent(s.id)!==s))throw Error('Reopen the seating preset after reloading the class.');
         ClassroomState.change(version,'setup','Apply seating preset',()=>{
           for(const {s,next} of changes){
             StudentDirectory.recordChange(s,next,'Bulk seating preset');
