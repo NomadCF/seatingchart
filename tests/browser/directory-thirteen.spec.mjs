@@ -71,7 +71,9 @@ test('12.2 transfer rejects a locked seat, archives the source and undo restores
     state.classes.push(createClassRecord('New class'));
     getStudent('first').requirements.aisle=true;
     getStudent('first').requirements.preferredStudentIds=['peer-key'];
-    ClassroomEngine.seats(state.freeformLayout).at(-1).locked=true;
+    const room=ClassroomEngine.fresh();
+    ClassroomEngine.seats(room).at(-1).locked=true;
+    ClassroomEngine.commit(room,'Lock',true);
     StudentDirectory.profile(state.activeClassId,'first');
   });
   const show=()=>page.getByText('Transfer to another period',{exact:true}).click();
@@ -79,7 +81,9 @@ test('12.2 transfer rejects a locked seat, archives the source and undo restores
   await page.click('[data-hub=transfer]');
   await expect(page.locator('#hubStatus')).toContainText('Unlock');
   await page.evaluate(()=>{
-    ClassroomEngine.seats(state.freeformLayout).at(-1).locked=false;
+    const room=ClassroomEngine.fresh();
+    ClassroomEngine.seats(room).at(-1).locked=false;
+    ClassroomEngine.commit(room,'Unlock',true);
     StudentDirectory.profile(state.activeClassId,'first');
   });
   await show();

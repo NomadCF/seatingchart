@@ -1,3 +1,7 @@
+## 13.4.1 - 2026-12-15
+
+- Reduced the space between names in Prefer to sit near and Keep apart from in the student editor and Directory. The full row remains selectable and longer names wrap.
+
 ## 13.4.0 - 2026-12-15
 
 - Fixed a group rule that incorrectly forced students with reserved seats to stay together, including Mia Patel and Ethan Kim in the sample. Students show group rules alongside their individual needs.

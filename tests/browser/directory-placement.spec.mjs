@@ -73,7 +73,9 @@ test('Directory rejects a stale placement and leaves the profile unchanged',asyn
 
 test('Directory honors the dates of temporary needs and explains a locked placement',async({page})=>{
   const today=await page.evaluate(()=>{
-    ClassroomEngine.seats(state.freeformLayout).at(-1).locked=true;
+    const room=ClassroomEngine.fresh();
+    ClassroomEngine.seats(room).at(-1).locked=true;
+    ClassroomEngine.commit(room,'Lock',true);
     StudentDirectory.profile(state.activeClassId,'a');
     return classroomDay();
   });

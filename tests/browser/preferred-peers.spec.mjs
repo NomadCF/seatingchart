@@ -98,3 +98,39 @@ test('nearby requests preserve older hidden IDs and reject a stale peer edit',as
   await expect(page.locator('#needsPreview')).toContainText('Classroom changed');
   expect(await read(page)).toEqual([[['older-peer','b'],['another-unlisted-person']],[['a'],[]],[[],[]]]);
 });
+
+test('both classmate lists fit six names and keep the whole row clickable in both editors',async({page})=>{
+  await page.evaluate(()=>{
+    for(const firstName of ['Dia','Eli','Fran','Gabe','Hana','Ivan','Jae'])
+      addStudent({id:firstName,firstName});
+  });
+  async function checkLists(selector){
+    const lists=page.locator(selector+' fieldset > div');
+    await expect(lists).toHaveCount(2);
+    for(const list of await lists.all()){
+      await expect(list).toBeVisible();
+      const layout=await list.evaluate(box=>{
+        const rows=box.querySelectorAll('label');
+        const row=rows[0].getBoundingClientRect();
+        return {height:row.height,pitch:rows[1].getBoundingClientRect().top-row.top,
+          sixFit:rows[5].getBoundingClientRect().bottom<=box.getBoundingClientRect().bottom+1,
+          overflow:box.scrollWidth>box.clientWidth};
+      });
+      expect(layout.height).toBeGreaterThanOrEqual(24);
+      expect(layout.pitch).toBeLessThanOrEqual(30);
+      expect(layout.sixFit).toBe(true);
+      expect(layout.overflow).toBe(false);
+      const first=list.locator('label').first(),choice=first.getByRole('checkbox');
+      await first.locator('span').click();
+      await expect(choice).toBeChecked();
+      await first.locator('span').click();
+      await expect(choice).not.toBeChecked();
+    }
+  }
+  await open(page,'a');
+  await checkLists('#editRequirementPeers');
+  await page.click('#cancelStudentEditBtn');
+  await page.evaluate(()=>StudentDirectory.profile(state.activeClassId,'a'));
+  await checkLists('#dirPeers');
+  expect(await page.evaluate(()=>getStudent('a').requirements.preferredStudentIds)).toEqual([]);
+});

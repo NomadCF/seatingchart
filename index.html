@@ -6,11 +6,11 @@
   <meta name="license" content="MIT License" />
   <meta name="spdx-license-identifier" content="MIT" />
   <meta name="copyright" content="Copyright (c) 2026 Chris L. Franklin" />
-  <meta name="app-version" content="13.4.0" />
+  <meta name="app-version" content="13.4.1" />
   <meta name="description" content="Create a seating chart, design your classroom, assign students to desks and tables, and plan groups and daily activities." />
   <meta name="build-channel" content="Classroom edition" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-VU9iYIY8AT+r5QtYwaTEh+dnUxlFsz3Tj97Yd2P5cpg=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MHKI8K4sPAvqQ0bnc9sS/0boTxl2DRxO7NSgDrtDoVE=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
   <meta name="application-name" content="Classroom Seating Planner" />
   <meta name="theme-color" content="#1e3a8a" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -6220,14 +6220,18 @@ body.cp-detail .v4-workflow-shell {display:none!important}
 .peerChoices fieldset {min-width:0;margin:0;padding:4px;border:1px solid #b6cede;border-radius:9px;background:#fff;color:#193b59}
 .peerChoices legend {font-size:14px;font-weight:700;margin-inline:6px;padding:0 5px;max-width:95%}
 .peerChoices legend span {color:#155e75}
-.peerChoices fieldset>div {max-height:175px;overflow:auto;scrollbar-gutter:stable}
+.peerChoices fieldset>div {max-height:182px;overflow:auto;scrollbar-gutter:stable}
 :is(#studentEditModal,#classroomHub) .peerChoices fieldset label {
-  display:flex;flex-wrap:nowrap;align-items:center;gap:9px;cursor:pointer;
-  min-height:42px;padding:6px 9px;margin:0;line-height:1.3;font-size:14px;text-transform:none;letter-spacing:normal;
+  display:flex;flex-wrap:nowrap;align-items:center;gap:7px;cursor:pointer;box-sizing:border-box;
+  min-height:26px;padding:3px 7px;margin:0;line-height:1.3;font-size:14px;text-transform:none;letter-spacing:normal;
   font-weight:500;color:#183650;overflow-wrap:anywhere;border-radius:6px
 }
 :is(#studentEditModal,#classroomHub) .peerChoices fieldset label[hidden] {display:none!important}
-:is(#studentEditModal,#classroomHub) .peerChoices input[type=checkbox] {width:17px;height:17px;flex:none;margin:0;accent-color:#116783}
+@media (pointer:coarse) {
+  :is(#studentEditModal,#classroomHub) .peerChoices fieldset label {min-height:30px}
+}
+/* The label provides the click target. Text-field minimums would stretch each checkbox row. */
+:is(#studentEditModal,#classroomHub) .peerChoices input[type=checkbox] {width:17px;height:17px;min-width:0;min-height:0;flex:none;margin:0;accent-color:#116783}
 .peerChoices fieldset label:has(input:checked) {background:#ddf2f8}
 :is(#studentEditModal,#classroomHub) .peerChoices fieldset label:has(input:disabled) {cursor:default;color:#526880}
 .peerChoices fieldset label:focus-within {outline:2px solid #15628d;outline-offset:-2px}
@@ -8064,12 +8068,12 @@ const DISTRICT_DEFAULTS=Object.freeze({
 const APP_CONFIG = Object.freeze({
   name: 'Classroom Seating Planner',
   shortName: 'Seating Planner',
-  version: '13.4.0',
+  version: '13.4.1',
   copyrightHolder: 'Chris L. Franklin',
   copyrightYear: '2026',
   releaseDate: '2026-12-15',
   releaseDateDisplay: 'December 15, 2026',
-  buildDate: '2026-12-16T01:07:00Z',
+  buildDate: '2026-12-16T02:01:00Z',
   district: DISTRICT_DEFAULTS,
   commit: 'local',
   environment: 'production',
@@ -8372,8 +8376,13 @@ const RELEASE_HISTORY = [
   {
     version: APP_REVISION,
     date: APP_LAST_UPDATED,
-    title: 'One classroom · Zigzag and nearby classmates',
+    title: 'One classroom · Compact classmate lists',
     current: true,
+    changes: ['See more names at once in Prefer to sit near and Keep apart from. Select a classmate anywhere on the row.']
+  },
+  {
+    version:'13.4.0',
+    title: 'One classroom · Zigzag and nearby classmates',
     changes: ['Every other seat keeps gaps open. Zigzag shifts the starting desk in alternate rows. Review who would wait before using skipped desks.', 'Find classmates under Prefer to sit near and Keep apart from. Changes update both lists.', 'Reserved desks no longer force a group to sit together. Check group rules in Needs.']
   },
   {

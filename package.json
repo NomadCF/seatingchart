@@ -1,6 +1,6 @@
 {
   "name": "classroom-seating-planner",
-  "version": "13.4.0",
+  "version": "13.4.1",
   "description": "Design a classroom, assign students to seats and plan daily activities.",
   "homepage": "https://nomadcf.github.io/seatingchart/",
   "repository": "github:NomadCF/seatingchart",

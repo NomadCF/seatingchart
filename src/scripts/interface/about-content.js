@@ -67,8 +67,13 @@ const RELEASE_HISTORY = [
   {
     version: APP_REVISION,
     date: APP_LAST_UPDATED,
-    title: 'One classroom · Zigzag and nearby classmates',
+    title: 'One classroom · Compact classmate lists',
     current: true,
+    changes: ['See more names at once in Prefer to sit near and Keep apart from. Select a classmate anywhere on the row.']
+  },
+  {
+    version:'13.4.0',
+    title: 'One classroom · Zigzag and nearby classmates',
     changes: ['Every other seat keeps gaps open. Zigzag shifts the starting desk in alternate rows. Review who would wait before using skipped desks.', 'Find classmates under Prefer to sit near and Keep apart from. Changes update both lists.', 'Reserved desks no longer force a group to sit together. Check group rules in Needs.']
   },
   {

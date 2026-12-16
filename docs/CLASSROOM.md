@@ -1,4 +1,4 @@
-# Classroom Seating Planner · 13.4.0
+# Classroom Seating Planner · 13.4.1
 
 ## Rank needs and review a move
 
