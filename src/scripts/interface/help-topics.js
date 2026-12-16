@@ -312,7 +312,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "How the recipient opens the shared save",
-        "text": "The recipient opens the hosted planner with the Google account that received access. In Share → Drive classrooms, choose Browse Google Drive if the file is not listed. Select it from My Drive, Shared with me, or Shared drives. Back in the planner, check the access label, enable Work together if desired, and choose Open classroom. Enter the classroom password."
+        "text": "The recipient opens the hosted planner with the Google account that received access. In Share → Drive classrooms, choose Browse Google Drive if the file is not listed. Select it from My Drive, Shared with me, or Shared drives. If the browser fails to appear, use Stop opening and retry. Back in the planner, check the access label, enable Work together if desired, and choose Open classroom. Enter the classroom password."
       },
       {
         "title": "Reloading the planner",
@@ -332,7 +332,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "Copy link, change access, or revoke access",
-        "text": "Copy Drive link copies Google's link for the active file. Use the permission list to change a role or remove access. Removing Drive access does not recall copies the recipient already downloaded or printed."
+        "text": "Click the file link or Copy Drive link below the invitation result, then paste it into your email. If copying is blocked, copy the selected link manually. Only people with Drive access can open it. Use the permission list to change a role or remove access. Removing Drive access does not recall copies the recipient already downloaded or printed."
       }
     ],
     "tips": [

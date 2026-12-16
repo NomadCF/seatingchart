@@ -93,6 +93,8 @@ body.visibility-mode :is(#driveTeamStatus,#remoteDriveChangeBanner,#driveTeamDet
 @keyframes teamFlash{0%,65%{filter:drop-shadow(0 0 15px #00856e) brightness(1.15)}100%{filter:none}}
 
 /* Google Picker uses provider-managed body-level surfaces. */
-.picker-dialog-bg.dialog-auxiliary-surface { z-index:69999 !important; z-index:var(--auxiliary-stack-z, 69999) !important; }
-.picker-dialog.dialog-auxiliary-surface { z-index:calc(var(--auxiliary-stack-z, 69999) + 5) !important; max-width:100vw; max-height:100dvh; }
-.picker-dialog.dialog-auxiliary-covered, .picker-dialog-bg.dialog-auxiliary-covered { visibility:hidden; pointer-events:none; }
+.picker-dialog-bg[data-auxiliary-stack-z] { z-index:69999 !important; z-index:var(--auxiliary-stack-z, 69999) !important; }
+.picker-dialog[data-auxiliary-stack-z] { z-index:calc(var(--auxiliary-stack-z, 69999) + 5) !important; max-width:100vw; max-height:100dvh; }
+body > :is(.picker-dialog,.picker-dialog-bg)[data-auxiliary-stack-z][inert] { visibility:hidden; pointer-events:none; }
+#googleDriveFileModal :is(#drivePickerShared,#drivePickerStop)[hidden],
+#sharedDriveModal #driveLinkRow[hidden] {display:none!important}

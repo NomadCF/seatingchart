@@ -11,7 +11,7 @@ async function openSharing(page,shared=true){
     updateGoogleDriveSettings({preferredStorage:'googleDrive',googleDriveFileId:'main',googleDriveFileName:'Class.json',googleDriveRemoteMd5:'abc'},{persist:false});
     Object.assign(uiState,{googleDriveAccessToken:'simulated',googleDriveTokenExpiresAt:Date.now()+3600000,googleDriveUser:{permissionId:'owner',displayName:'Alex'}});
     const rows=[{id:'owner',type:'user',role:'owner',emailAddress:'teacher@example.org'}];
-    const meta={id:'main',name:'Class.json',md5Checksum:'abc',version:'1',appProperties:{},capabilities:{canEdit:true,canShare:true},...(shared?{driveId:'team'}:{permissions:rows})};
+    const meta={id:'main',webViewLink:'https://drive.google.com/file/d/main/view?resourcekey=example',name:'Class.json',md5Checksum:'abc',version:'1',appProperties:{},capabilities:{canEdit:true,canShare:true},...(shared?{driveId:'team'}:{permissions:rows})};
     window.invite={rows,meta,requests:[],uploads:0};
     window.googleDriveFetch=async(url,opts={})=>{
       const u=new URL(url);
@@ -145,4 +145,22 @@ test('custom invitation aborts on changed metadata, weak validators and rejected
     const plain=await decryptTextEnvelope(JSON.parse(recovery.payload),currentSessionEncryptionKey());
     return !!JSON.parse(plain).collaborationAccess?.policies?.guest;
   })).toBe(false);
+});
+
+test('active Drive link copies with its resource key and manual fallback without granting access',async({page})=>{
+  await openSharing(page);
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+    writeText:async text=>{if(window.blockCopy)throw Error('blocked');window.copied=text;}
+  }}));
+  const field=page.locator('#sharedDriveLink');
+  await field.click();
+  await expect(page.locator('#driveLinkResult')).toContainText('link copied');
+  expect(await page.evaluate(()=>window.copied)).toBe('https://drive.google.com/file/d/main/view?resourcekey=example');
+  await page.evaluate(()=>window.blockCopy=true);
+  await page.click('#copySharedDriveLinkBtn');
+  await expect(page.locator('#driveLinkResult')).toContainText('blocked');
+  expect(await field.evaluate(f=>f.selectionStart===0 && f.selectionEnd===f.value.length)).toBe(true);
+  await page.evaluate(()=>{window.blockCopy=false;window.copied='';pageSettings().googleDriveFileId='different';});
+  await page.click('#copySharedDriveLinkBtn');
+  expect(await page.evaluate(()=>[window.copied,invite.requests.length,invite.uploads])).toEqual(['',0,0]);
 });

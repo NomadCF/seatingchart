@@ -1,4 +1,4 @@
-# Classroom Seating Planner · 13.4.8
+# Classroom Seating Planner · 13.4.9
 Select the cloud in the sidebar to see the complete Drive filename, classroom group and editor activity. The sidebar shows save and reconnect messages.
 
 ## Start or reopen a class
@@ -160,7 +160,7 @@ Open **Print & share → Team activity** to post a comment or suggestion, resolv
 
 Filter **Team activity** by keyword or unresolved discussions. **Compare** shows the before and after assignments of recorded, reversible moves. On copies created with separately protected notes, choose **Protected notes** and enter the separate password. Editors with roster and save access can save changes here. The window closes after one minute. Ordinary notes remain readable with the classroom password.
 
-In **Share and collaborate**, enter the Google account email and choose Viewer or Editor. Review the planner access profile and select **Add person to Drive file**. Check the result below the button and confirm their role in **Current Drive permissions**. With **Send Google notification** unchecked, share the link yourself. Send the password separately. If verification fails, select **Refresh access** before retrying. Manage inherited access in Google Drive.
+In **Share and collaborate**, enter the Google account email and choose Viewer or Editor. Review the planner access profile and select **Add person to Drive file**. Check the result below the button and confirm their role in **Current Drive permissions**. Click the file link or **Copy Drive link** below the invitation result and paste it into your message. If copying is blocked, use Copy on the selected link. The link alone does not grant access. With **Send Google notification** unchecked, share the link yourself. Send the password separately. If verification fails, select **Refresh access** before retrying. Manage inherited access in Google Drive.
 
 Standard roles can use the existing Drive file without a new upload when its contents match the planner’s saved version. Custom access requires a verified save. If Drive reports a changed revision, download a backup of unsaved work first. Reopen the latest Drive classroom, review any changes and check **Current Drive permissions** before retrying an invitation.
 
@@ -201,7 +201,7 @@ If **Create a Safer Save File?** appears, you can check **Don’t remind me agai
 3. Back in the planner, verify the file name and Editor or View only access. Check **Work together** for collaboration, then click **Open classroom** and enter the classroom password.
 4. If the browser does not open, use the hosted planner in a normal browser tab, not an embedded preview. **Missing a shared classroom?** also checks a Drive link, but a link alone cannot grant new per-file access.
 
-Keep the original shared file for editing. A downloaded copy has its own history. Teachers do not need to enter API credentials. For deployment troubleshooting, see [Google OAuth and Picker](OAUTH_DEPLOYMENT.md).
+To find a save elsewhere, select **Browse Google Drive** and navigate to its folder. If the browser does not appear, select **Stop opening** and retry. Selecting a file returns you to the planner for review before **Open classroom**. Keep the original shared file for editing. A downloaded copy has its own history. Teachers do not need to enter API credentials. For deployment troubleshooting, see [Google OAuth and Picker](OAUTH_DEPLOYMENT.md).
 
 
 ## Daily classroom
