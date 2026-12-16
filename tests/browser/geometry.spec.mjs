@@ -88,6 +88,15 @@ test('Screen and dialog geometry',async({browser,baseURL},info)=>{
   };
   for(const [name,open] of Object.entries(launch)){
    await open();
+   if(name==='packs'){
+    const api=PlannerPacksV720;
+    const pack={...api.builtinPacks()[0],id:'geometry-long-pack',name:'VeryLongClassroomPlannerPackNameWithoutSpaces'.repeat(2),publisher:'LongPublisherNameWithoutSpaces'.repeat(2)};
+    await api.installPack(pack);
+    api.open();
+    const card=document.querySelector('[data-v720-select-pack="geometry-long-pack"]');
+    if(!card)throw Error('Long Planner Pack not rendered');
+    scan('packs-long-label',card.parentElement);
+   }
    for(const box of document.querySelectorAll('.modal-backdrop.show,dialog[open]')){
     if(visible(box))scan(name+'-'+box.id,box);
     box.classList.remove('show');
