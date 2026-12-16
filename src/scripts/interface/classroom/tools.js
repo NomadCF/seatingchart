@@ -100,14 +100,14 @@
   ];
   // Menus, Teaching tools and the help index use one action directory.
   const entries=new Map(directories.flatMap(([,tools])=>tools).map(entry=>[entry[0],entry]));
-  function toolMenu(title,actions){
+  function toolMenu(title,actions,intro=''){
     const local={
       roomSize:['Room settings','Change room size and the front of the classroom.','settings'],
       deskSet:['Add a set of desks','Choose a pattern and place it on the floor.','plus'],
       'nav-review':['Review','Check seating needs, conflicts and students still waiting.','review'],
       clearSeats:['Clear assignments','Return students to the waiting list.','close']
     };
-    modal(title,'<div class="cp-menu-tools">'+cards(actions.map(id=>entries.get(id)||[id,...local[id]]))+'</div>');
+    modal(title,'<div class="cp-menu-tools">'+intro+cards(actions.map(id=>entries.get(id)||[id,...local[id]]))+'</div>');
   }
   function toolResults(){
     const words=toolQuery.toLowerCase().trim().split(/\s+/);

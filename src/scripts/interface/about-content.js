@@ -67,8 +67,13 @@ const RELEASE_HISTORY = [
   {
     version: APP_REVISION,
     date: APP_LAST_UPDATED,
-    title: 'One classroom · Recheck seating',
+    title: 'One classroom · Keep apart and fill order',
     current: true,
+    changes: ['Edit Keep apart from on either student’s record. Both lists update together.', 'Keep a suitable desk for the student who needs it while moving classmates to maintain separation.', 'Choose Random, Front to back, Back to front or Every other seat for each class.']
+  },
+  {
+    version:'13.2.0',
+    title: 'One classroom · Recheck seating',
     changes: ['Review seating even when saving the same needs again. Compare alternatives that move several students together.', 'See which desks are closest to the teacher and whether a seat is inside the nearby area. When possible, compare a layout with a desk between students.']
   },
   {

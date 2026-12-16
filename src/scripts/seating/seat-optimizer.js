@@ -57,10 +57,13 @@ const SeatOptimizer=(()=>{
     const P=NeedPriority,people=new Map(roster.map(s=>[s.id,s]));
     const fixed=d=>d.manual||held.has(d.id)||d.assignedStudentId&&!people.has(d.assignedStudentId);
     const focus=[...updates.keys()].filter(id=>people.has(id));
-    const teacherFocus=focus.find(id=>requirements.get(id).nearTeacher);
+    const {ranks,protect}=P.placementRanks(requirements,separate,order);
+    const partners=new Set(focus.flatMap(id=>[...separate.get(id).keys()].filter(peer=>original.has(peer))));
+    const relevant=[...new Set([...focus,...partners])];
+    const teacherFocus=relevant.find(id=>requirements.get(id).nearTeacher);
     const cohort=teacherFocus?roster.filter(s=>requirements.get(s.id).nearTeacher&&
       (original.has(s.id)||updates.has(s.id))).map(s=>s.id):[];
-    const related=new Set([...focus,...cohort]);
+    const related=new Set([...relevant,...cohort]);
     const active=roster.filter(s=>original.has(s.id)?!fixed(original.get(s.id)):updates.has(s.id));
     // Bound repeated interactive searches in very large halls. The remaining
     // occupants keep their places and still participate in the rule checks.
@@ -75,6 +78,13 @@ const SeatOptimizer=(()=>{
     const fits=(id,d)=>ClassroomEngine.eligible(people.get(id),d,requirements.get(id),groups.get(id));
     const missed=(id,d,at)=>P.misses(people.get(id),d,{requirements:requirements.get(id),seatsByStudent:at,separate});
     const assessments=new Map();
+    const fillRanks=FillOrder.ranks(info);
+    const fill=new Map(info.map((d,i)=>[d,fillRanks[i]||0]));
+    function conflicts(id,a,peer,b,limit){
+      if(!a||!b)return false;
+      return ruleSeatDistance(a,b)<limit||a.tableRef&&a.tableRef===b.tableRef&&
+        (limit>=3||groups.get(id).some(g=>g.type==='avoid'&&g.studentIds.includes(peer)));
+    }
     function assess(at){
       const bySeat=new Map([...at].map(([id,d])=>[d.id,id]));
       const seats=info.map(d=>({...d,assignedStudentId:bySeat.get(d.id)||null}));
@@ -93,21 +103,26 @@ const SeatOptimizer=(()=>{
         teacherCost+=P.teacherCost(requirements.get(id),d);
       }
       return {at,hard,moves,byId,misses,teacherCost,unseated,
+        protectedMoves:moves.filter(id=>protect.has(id)).length,
+        fillCost:[...at.values()].reduce((n,d)=>n+fill.get(d),0),
         violations:hard.length+reservations,warnings:issues.filter(f=>f.severity==='warn'&&f.category==='group').length};
     }
     const baseline=assess(original);
     const prior=new Set(baseline.hard.map(f=>f.id));
     const compareNeeds=(a,b)=>a.violations-b.violations||a.unseated-b.unseated||P.compare(a.misses,b.misses,order);
-    const compare=(a,b)=>compareNeeds(a,b)||a.teacherCost-b.teacherCost||a.warnings-b.warnings||a.moves.length-b.moves.length;
+    const compare=(a,b)=>compareNeeds(a,b)||a.teacherCost-b.teacherCost||a.protectedMoves-b.protectedMoves||
+      a.warnings-b.warnings||a.moves.length-b.moves.length||a.fillCost-b.fillCost;
     const output={baseline,choices:[],cohort,limited:active.length>rows.length,obstacle:''};
     if(!focus.length||!width||!rows.length||!SharedDriveCollaborationV64.currentUserCanEdit('seating'))return output;
-    if(!focus.some(id=>index.has(id))&&cohort.length<2)return output;
+    if(!relevant.some(id=>index.has(id))&&cohort.length<2)return output;
 
     // Mixed radix keeps a single higher preference worth more than every
     // lower one combined. BigInt avoids losing the last few tie breakers.
     const maxDistance=Math.max(0,...places.map(d=>P.teacherCost({nearTeacher:true},d)));
     const distanceBase=BigInt(maxDistance*rows.length+1);
-    const moveBase=BigInt(rows.length+1);
+    const fillBase=BigInt(1+rows.length*fillRanks.length);
+    const protectedCost=BigInt(rows.length+1);
+    const moveBase=protectedCost*protectedCost*fillBase;
     const weights=new Map();
     let weight=distanceBase*moveBase;
     for(const key of [...order].reverse()){
@@ -123,7 +138,9 @@ const SeatOptimizer=(()=>{
           if(d&&!eligible&&d!==before)return null;
           let v=!d?waitCost:eligible?0n:invalidCost;
           for(const key of missed(id,d,ref))v+=weights.get(key);
-          const distance=BigInt(P.teacherCost(r,d)),move=d===before?0n:1n;
+          const distance=BigInt(P.teacherCost(r,d));
+          const movement=d===before?0n:protect.has(id)?protectedCost:1n;
+          const move=movement*fillBase+BigInt(fill.get(d)||0);
           return v+(compact?move*distanceBase+distance:distance*moveBase+move);
         }
         const row=places.map(price);
@@ -136,12 +153,33 @@ const SeatOptimizer=(()=>{
     const tries=rows.length>60||width>150?8:32;
     let remaining=tries;
     function search(cost,force=new Map(),exclude=new Set(),budget=6){
-      const pending=[exclude],seen=new Set();
+      const pending=[{bans:exclude,pins:force}],seen=new Set();
+      // Fix one endpoint at its best desk and rule out *every* nearby
+      // desk for all its peers at once. The matching can then free a
+      // distant occupied desk, even through a cycle in a full classroom.
+      function anchor(id,d,pins,bans,first){
+        const next=new Map(pins),restricted=new Set(bans);
+        if(index.has(id))next.set(index.get(id),columns.get(d.id));
+        for(const [peer,limit] of separate.get(id)){
+          const i=index.get(peer);
+          if(i===undefined||next.has(i)){
+            const other=i===undefined?original.get(peer):places[next.get(i)];
+            if(conflicts(id,d,peer,other,limit))return;
+          }else{
+            places.forEach((seat,j)=>{
+              if(conflicts(id,d,peer,seat,limit))restricted.add(i*width+j);
+            });
+          }
+        }
+        const branch={bans:restricted,pins:next};
+        if(first)pending.unshift(branch);
+        else pending.push(branch);
+      }
       let best=null;
       while(pending.length&&budget-->0&&remaining>0){
-        const bans=pending.shift();
+        const {bans,pins}=pending.shift();
         remaining--;
-        const solution=assign(cost,width,bans,force);
+        const solution=assign(cost,width,bans,pins);
         if(!solution)continue;
         const key=solution.join(',');
         let candidate=assessments.get(key);
@@ -155,23 +193,38 @@ const SeatOptimizer=(()=>{
           assessments.set(key,candidate);
         }
         const conflict=candidate.hard.find(f=>!prior.has(f.id)||f.studentIds.some(id=>candidate.moves.includes(id)));
-        const unresolved=conflict||candidate.hard.find(f=>f.studentIds.some(id=>related.has(id)));
+        // A locked or otherwise unfixable single-student need must not
+        // hide a separation we can resolve by moving a different person.
+        const pinned=id=>!index.has(id)||pins.has(index.get(id));
+        const unresolved=conflict||candidate.hard.find(f=>f.studentIds.length===2&&
+          f.studentIds.some(id=>related.has(id))&&f.studentIds.some(id=>!pinned(id)))||
+          candidate.hard.find(f=>f.studentIds.some(id=>related.has(id)&&!pinned(id)));
         if(unresolved){
           output.obstacle=unresolved.message;
-          // A conflicting pair must change at least one endpoint. Explore
-          // both ways out instead of permanently pinning either student.
-          for(const id of unresolved.studentIds){
-            const i=index.get(id);
-            if(i===undefined||force.has(i))continue;
-            const edge=i*width+solution[i],branch=new Set(bans).add(edge);
-            const signature=Array.from(branch).sort((a,b)=>a-b).join(',');
-            if(!seen.has(signature)){pending.push(branch);seen.add(signature);}
+          const ids=unresolved.studentIds;
+          const [a,b]=ids;
+          const pair=ids.length===2&&separate.get(a)?.has(b);
+          if(pair){
+            const preferred=[...ids].sort((x,y)=>Number(pinned(y))-Number(pinned(x))||
+              ranks.get(x)-ranks.get(y)||Number(updates.has(y))-Number(updates.has(x)));
+            for(const id of preferred){
+              anchor(id,candidate.at.get(id),pins,bans,id===preferred[0]);
+              if(pinned(id))break;
+            }
+          }
+          // Also allow the anchor to change. An apparently ideal desk
+          // may be surrounded by locked occupants or have no safe partner.
+          for(const id of ids){
+            if(pinned(id))continue;
+            const i=index.get(id),edge=i*width+solution[i],branch=new Set(bans).add(edge);
+            const signature=[...pins].join('/')+'|'+Array.from(branch).sort((a,b)=>a-b).join(',');
+            if(!seen.has(signature)){pending.push({bans:branch,pins});seen.add(signature);}
           }
         }
         if(conflict)continue;
         if(!best||compare(candidate,best)<0)best=candidate;
         if(candidate.moves.length&&compareNeeds(candidate,baseline)<=0){
-          const helps=focus.some(id=>{
+          const helps=relevant.some(id=>{
             const d=candidate.at.get(id),old=original.get(id);
             if(!d)return false;
             if(!old||!fits(id,old)&&fits(id,d))return true;
@@ -187,7 +240,8 @@ const SeatOptimizer=(()=>{
             compareNeeds(candidate,baseline)===0;
           if(helps||closer||sameFit)allowed.set(key,candidate);
         }
-        if(!unresolved)break;
+        // When a fix costs a preference, compare the other endpoint too.
+        if(!unresolved&&(!pending.length||P.compare(candidate.misses,baseline.misses,order)<=0))break;
       }
       return best;
     }
@@ -214,7 +268,8 @@ const SeatOptimizer=(()=>{
     }
     // Generate alternatives by asking for a different assignment for the
     // edited student. A blocked occupied place can require an entire cycle.
-    const target=focus.find(id=>index.has(id));
+    const target=relevant.find(id=>index.has(id)&&first.moves.includes(id)&&!protect.has(id))||
+      relevant.find(id=>index.has(id));
     if(target){
       const i=index.get(target),bans=new Set();
       let at=first.at;
@@ -231,7 +286,7 @@ const SeatOptimizer=(()=>{
     if(!ranked.length)return output;
     const best=compare(ranked[0],baseline)<0?ranked[0]:baseline;
     // Never present a way around a requirement or a higher ranked preference.
-    const options=ranked.filter(c=>compareNeeds(c,best)===0&&
+    const options=ranked.filter(c=>compareNeeds(c,best)===0&&c.protectedMoves<=best.protectedMoves&&
       (best!==baseline||c.teacherCost>=baseline.teacherCost&&c.moves.some(id=>related.has(id))));
     if(!options.length)return output;
     const gap=options.find(c=>teacherFocus&&cohort.some(id=>between(c.at.get(teacherFocus),c.at.get(id),info)));

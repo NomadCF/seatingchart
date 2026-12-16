@@ -31,7 +31,7 @@ function normalizeClassRecord(record, index = 0) {
   return {
     id: cls.id || uid('class'),
     name: String(cls.name || cls.className || fallbackName).trim().slice(0, 80) || fallbackName,
-    students: Array.isArray(cls.students) ? cls.students.map(normalizeStudent) : [],
+    students: Array.isArray(cls.students) ? PeerRules.normalize(cls.students.map(normalizeStudent)) : [],
     groups: (Array.isArray(cls.groups) ? cls.groups : Array.isArray(cls[LEGACY_SCHEMA_12_GROUP_FIELDS.collection]) ? cls[LEGACY_SCHEMA_12_GROUP_FIELDS.collection] : []).map(normalizeGroupRecord),
     rows: Math.max(1, Math.min(30, Number(cls.rows) || 5)),
     cols: Math.max(1, Math.min(30, Number(cls.cols) || 6)),
@@ -72,6 +72,7 @@ function normalizeClassRecord(record, index = 0) {
     })) : [],
     requirementPresets: Array.isArray(cls.requirementPresets) ? cls.requirementPresets.map(normalizeRequirementPreset) : [],
     needPriority: NeedPriority.normalize(cls.needPriority),
+    fillOrder: FillOrder.normalize(cls.fillOrder),
     ruleOverrides: Array.isArray(cls.ruleOverrides) ? cls.ruleOverrides.map(normalizeRuleOverride).filter(item => item.id) : [],
     retiredKeys:Array.from(new Set((Array.isArray(cls.retiredKeys)?cls.retiredKeys:[]).map(String))),
     lessons:LessonPlans.normalize(cls.lessons),

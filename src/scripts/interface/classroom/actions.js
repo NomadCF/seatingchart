@@ -74,7 +74,7 @@
       case 'customize':return designItem(true);
       case 'roomTools':return toolMenu('Room tools',['roomSize','deskSet','studio','twin','zones','savedRooms','presets','audit','activities']);
       case 'seatReview':return SeatReview.open(chosen);
-      case 'seatTools':return toolMenu('Seat options',['today','plans','generate','section-requirements','needOrder','nav-review','clearSeats']);
+      case 'seatTools':return seatOptions();
       case 'needOrder':return NeedOrder.open();
       case 'savedRooms':return el('openRoomTemplatesBtn').click();
       case 'presets':return el('openFreeformPresetsBtn').click();

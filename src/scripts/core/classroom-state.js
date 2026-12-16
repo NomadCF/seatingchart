@@ -33,7 +33,7 @@ const ClassroomState=(()=>{
       stationRotations:room.stationRotations??window.StationRotationsV702.normalizeStore(room),
       testingMode:room.testingMode??window.TestingModeV703.normalizeStore(room)};
 
-    return hashString(stableJsonStringify([classroomDay(),state.activeClassId,cls?.roomRevision,cls?.needPriority,cls?.itemHolds,
+    return hashString(stableJsonStringify([classroomDay(),state.activeClassId,cls?.roomRevision,cls?.needPriority,cls?.fillOrder,cls?.itemHolds,
       cls?.teamReservation,cls?.rotationHistory,cls?.lessons,cls?.daily,cls?.temporarySeats,state.seatingPlans,state.ruleOverrides,state.customObjects,state.students,state.todaySession,state.groups,state.zones,room]));
   }
   function assertCurrent(version,permission){

@@ -64,6 +64,10 @@ test('table capacity, grade search, locked swaps and protected occupied seats',a
   await expect(p.locator('#cpRows')).toContainText('Rory Baker');
 });
 test('new needs survive assignment, shuffle, encrypted save and reload',async({page:p})=>{
+  // Slow runs can complete eight separate autosaves before the second shuffle.
+  await p.addLocatorHandler(p.getByRole('dialog',{name:'Create a Safer Save File?',exact:true}),async dialog=>{
+    await dialog.locator('#confirmCancelBtn').click();
+  });
   await open(p);await act(p,'layout-mixed');await paste(p,'Avery Chen\nSasha Hill');
   await nav(p,'students');await act(p,'edit-0');
   await p.selectOption('#editRequirementSurface','high',{timeout:5000});

@@ -8,6 +8,10 @@ const StudentDirectory=(()=>{
     for(const [key,label] of Object.entries(needsLabels)){
       const old=before.requirements?.[key],next=after.requirements?.[key];
       if(JSON.stringify(old??null)===JSON.stringify(next??null))continue;
+      if(Array.isArray(old)&&Array.isArray(next)&&old.length===next.length){
+        changes.push(label+' · '+old.filter(id=>!next.includes(id)).length+' replaced');
+        continue;
+      }
       const describe=value=>Array.isArray(value)?value.length:typeof value==='boolean'?(value?'on':'off'):value||'none';
       changes.push(label+' '+describe(old)+' → '+describe(next));
     }
@@ -144,18 +148,15 @@ const StudentDirectory=(()=>{
     // active need does re-evaluate it, even if there is no history entry.
     const now=current.filter(({s,next})=>NeedsPlacement.changed(s,next)||!changeSummary(s,next));
     const placement=NeedsPlacement.plan(now,{recheck:true});
-    const unchanged=current.filter(({s})=>!placement.results.some(r=>r.id===s.id));
-    const summary=[placement.summary,unchanged.length?stationaryImpact(unchanged)+' Today’s needs are unchanged.':'',
+    const unchanged=current.filter(({s,reciprocal})=>!reciprocal&&!placement.results.some(r=>r.id===s.id));
+    const summary=[PeerRules.summary(changes),placement.summary,unchanged.length?stationaryImpact(unchanged)+' Today’s needs are unchanged.':'',
       other.length?stationaryImpact(other)+' Other periods keep their current seats. Switch periods to review them.':'',
       'Undo restores needs and seats together.'].filter(Boolean).join(' ');
-    return {placement:placement.results.length?placement:null,other,summary};
+    return {placement:placement.results.length?placement:null,other:other.filter(row=>!row.reciprocal),summary};
   }
   function saveNeeds(commit,label,changes,feedback){
     commit(label,()=>{
-      for(const {s,next} of changes){
-        recordChange(s,next,el('dirReason').value);
-        Object.assign(s,next);
-      }
+      PeerRules.apply(changes,el('dirReason').value);
       if(feedback?.placement)NeedsPlacement.apply(feedback.placement);
     },feedback);
   }
@@ -182,7 +183,7 @@ const StudentDirectory=(()=>{
       }).filter(({s,next})=>s.requirements[k]!==next.requirements[k]||seatingNeedCount(s));
     };
     const preview=()=>{
-      changes=plan();feedback=reviewNeeds(changes,true);
+      changes=PeerRules.expand(plan());feedback=reviewNeeds(changes,true);
       const count=changes.filter(({s,next})=>changeSummary(s,next)).length;
       el('bulkPreview').textContent=count+(count===1?' change. ':' changes. ')+changes.map(({s,next})=>
         studentDisplay(s)+' in '+c.name+' · '+(changeSummary(s,next)||'Recheck existing needs')).join('. ')+
@@ -257,8 +258,9 @@ const StudentDirectory=(()=>{
         throw Error('Review conflicting temporary needs before merging.');
       for(const k of ['temporaryAccess','accessUntil','accessFrom'])next[k]=other[k];
     }
+    const first=PeerRules.current(keep),second=PeerRules.current(other);
     for(const k of ['excludedZoneIds','preferredZoneIds','minDistanceStudentIds','preferredStudentIds'])
-      next.requirements[k]=[...new Set([...keep.requirements[k],...other.requirements[k]])]
+      next.requirements[k]=[...new Set([...first[k],...second[k]])]
         .filter(id=>k.endsWith('ZoneIds')||id!==keep.id&&id!==other.id);
     const req=next.requirements;
     req.preferredStudentIds=req.preferredStudentIds.filter(id=>!req.minDistanceStudentIds.includes(id));
@@ -324,7 +326,7 @@ const StudentDirectory=(()=>{
       '<label>From (blank for today)<input type="date" id="dirFrom" value="'+esc(s.accessFrom)+'"></label>'+
       '<label>Through<input type="date" id="dirUntil" value="'+esc(s.accessUntil)+'"></label><p>'+esc(due(s))+'</p></article>'+
       '<article><h3>Permanent needs</h3>'+general.map(k=>'<label>'+needsLabels[k]+'<select data-general="'+k+'">'+choices(k)+'</select></label>').join('')+'</article></div>'+
-      (peers.length?'<details><summary>Preferred and avoided peers</summary><p>Applies to this period only. Separation rules take priority. Each student controls their own requests.</p><div class="hubCards">'+peerControls+'</div></details>':'')+
+      (peers.length?'<details><summary>Preferred and avoided peers</summary><p>Changing Keep apart updates both students’ lists in this period. Prefer nearby applies only to this student. Group rules still apply.</p><div class="hubCards">'+peerControls+'</div></details>':'')+
       reasonField+
       (linked.length>1?'<label><input type="checkbox" id="dirSync"> Copy pronunciation and preferred name to linked periods</label>'+
       '<label><input type="checkbox" id="dirNeeds"> Replace general permanent needs in linked periods. Keep zones, peer rules and notes.</label>'+
@@ -375,9 +377,10 @@ const StudentDirectory=(()=>{
       const k=input.dataset.general;
       input.value=choice[k]?s.requirements[k]:s.requirements[k]?'yes':'no';
     }
+    const stored=PeerRules.current(s,c);
     for(const input of panel.querySelectorAll('[data-peer]')){
       const key=peers[input.dataset.peer].id;
-      input.value=s.requirements.minDistanceStudentIds.includes(key)?'avoid':s.requirements.preferredStudentIds?.includes(key)?'prefer':'';
+      input.value=stored.minDistanceStudentIds.includes(key)?'avoid':stored.preferredStudentIds.includes(key)?'prefer':'';
     }
     function plan(){
       const unlink=el('dirUnlink')?.checked,sync=!unlink&&el('dirSync')?.checked,needs=!unlink&&el('dirNeeds')?.checked;
@@ -398,19 +401,19 @@ const StudentDirectory=(()=>{
         if(x.s===s){
           Object.assign(next,{temporaryAccess:k,accessFrom:k?el('dirFrom').value:'',accessUntil:k?el('dirUntil').value:''});
           if(unlink)next.personKey='';
-          next.requirements.preferredStudentIds=selected('prefer',s.requirements.preferredStudentIds);
-          next.requirements.minDistanceStudentIds=selected('avoid',s.requirements.minDistanceStudentIds);
+          next.requirements.preferredStudentIds=selected('prefer',stored.preferredStudentIds);
+          next.requirements.minDistanceStudentIds=selected('avoid',stored.minDistanceStudentIds);
         }
-        return {...x,next};
+        return {...x,next,editsPeers:x.s===s};
       });
     }
     function preview(){
-      changes=plan();
+      changes=PeerRules.expand(plan());
       const profileOnly=el('dirUnlink')?.checked||el('dirSync')?.checked||
         el('dirNickname').value.trim()!==s.nickName||el('dirSay').value.trim()!==s.pronunciation;
       const recheck=el('dirNeeds')?.checked||here&&!profileOnly;
       feedback=reviewNeeds(changes,recheck);
-      el('dirImpact').textContent='Review · '+changes.map(({c,s,next})=>c.name+' · '+
+      el('dirImpact').textContent='Review · '+changes.filter(x=>!x.reciprocal).map(({c,s,next})=>c.name+' · '+
         (changeSummary(s,next)||(recheck&&local(c)&&seatingNeedCount(s)?'Recheck existing needs':'Profile only'))).join('. ')+'. '+(feedback?.summary||'');
       panel.querySelector('[data-hub=saveProfile]').textContent=feedback?.placement?.moved?'Save & move':'Save profile';
     }

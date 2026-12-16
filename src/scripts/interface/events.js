@@ -881,17 +881,15 @@ function wireEvents() {
       ClassroomState.assertCurrent(editor.dataset.version,'setup');
       const review=editor.reviewSeat?.({saving:true});
       if(!review)return;
-      const {next,proposal}=review;
-      const {requirements}=next;
+      const {changes,proposal}=review;
+      const {requirements}=changes[0].next;
       if(!minimal){
         const draft=noteDraftFromFields('editStudentNotes');
         if(sensitiveNotesNeedEncryptionWarning(draft))warnSensitiveNotesNeedEncryption(draft);
       }
       ClassroomState.change(editor.dataset.version,'setup',minimal?'Edit seating needs':'Edit student',()=>{
-        if(minimal){
-          StudentDirectory.recordChange(student,next,'Seating needs');
-          Object.assign(student,next);
-        }else if(!updateStudentRecord(oldId,{
+        PeerRules.apply(minimal?changes:changes.slice(1),'Seating needs');
+        if(!minimal&&!updateStudentRecord(oldId,{
           firstName: el('editFirstName').value,
           lastName: el('editLastName').value,
           nickName: el('editNickName').value,

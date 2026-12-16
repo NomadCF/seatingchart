@@ -85,7 +85,7 @@ test('Stale or read-only priority drafts cannot overwrite the classroom',async({
   expect(await page.evaluate(()=>NeedPriority.order()[0])).toBe('side');
 });
 
-test('Drive describes changed priorities and shows the two competing orders during conflict review',async({page})=>{
+test('Drive describes changed priorities and fill order and shows both alternatives during conflict review',async({page})=>{
   await page.evaluate(async()=>{
     const file={id:'orders',name:'Room',ownedByMe:false,capabilities:{canEdit:true},version:'2',md5Checksum:'updated',appProperties:{}};
     uiState.googleDriveAccessToken='simulated';
@@ -93,8 +93,10 @@ test('Drive describes changed priorities and shows the two competing orders duri
     updateGoogleDriveSettings({googleDriveFileId:file.id,googleDriveRemoteMd5:'original'},{persist:false});
     SharedDriveCollaborationV64.captureBaseDocument(exportState('all'),file.id);
     activeClassRecord().needPriority=NeedPriority.normalize(['side']);
+    activeClassRecord().fillOrder='alternate';
     const payload=await exportPayload('all');
     activeClassRecord().needPriority=NeedPriority.normalize(['front']);
+    activeClassRecord().fillOrder='front';
     window.googleDriveFetch=async url=>{
       if(url.includes('/about?'))return Response.json({user:{displayName:'Taylor',permissionId:'111'}});
       if(url.includes('alt=media'))return new Response(payload);
@@ -103,10 +105,16 @@ test('Drive describes changed priorities and shows the two competing orders duri
     await DrivePollingV66.checkNow();
   });
   await expect(page.locator('#remoteDriveChangeText')).toContainText('seating priorities');
+  await expect(page.locator('#remoteDriveChangeText')).toContainText('seat fill order');
   await page.evaluate(()=>SharedDriveCollaborationV64.mergeRemoteDriveChanges());
   const conflict=page.locator('.drive-merge-conflict').filter({hasText:'Seating priorities'});
   await expect(conflict).toContainText('Original · Near the teacher → Prefer the front');
   await expect(conflict).toContainText('Mine · Prefer the front → Near the teacher');
   await expect(conflict).toContainText('Drive · Left or right side → Near the teacher');
+  const fill=page.locator('.drive-merge-conflict').filter({hasText:'Seat fill order'});
+  await expect(fill).toContainText('Original · Random');
+  await expect(fill).toContainText('Mine · Front to back');
+  await expect(fill).toContainText('Drive · Every other seat');
+  expect(await page.evaluate(()=>FillOrder.current())).toBe('front');
   expect(await page.evaluate(()=>NeedPriority.order()[0])).toBe('front');
 });

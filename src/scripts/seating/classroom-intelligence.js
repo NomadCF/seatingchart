@@ -97,12 +97,13 @@ window.ClassroomIntelligenceV68 = (() => {
     }
   }
 
-  function scoreState(findings, baseline, fairnessIds = new Set()) {
+  function scoreState(findings, baseline, fairnessIds, protect) {
     const config = scenario();
     const moved = movedStudents(baseline);
     const fairnessMisses = [...fairnessIds].filter(id => !moved.includes(String(id))).length;
     return {
       hard: hardFindings(findings).length,
+      protectedMoves: moved.filter(id=>protect.has(id)).length,
       ...NeedPriority.chartScore(activeStudents(), currentRuleSeatDescriptors()),
       cost: warningFindings(findings).length * config.warningWeight
         + moved.length * config.movementWeight
@@ -111,7 +112,7 @@ window.ClassroomIntelligenceV68 = (() => {
   }
 
   function compareScores(a, b) {
-    return a.hard - b.hard || NeedPriority.compareChart(a, b) || a.cost - b.cost;
+    return a.hard - b.hard || NeedPriority.compareChart(a, b) || a.protectedMoves - b.protectedMoves || a.cost - b.cost;
   }
 
   function fairnessPriorityIds() {
@@ -260,7 +261,9 @@ window.ClassroomIntelligenceV68 = (() => {
     const baselineMap = assignmentMap();
     const fairnessIds = activeScenario === 'rotation' ? fairnessPriorityIds() : new Set();
     const startingFindings = currentFindings();
-    const startingScore = scoreState(startingFindings, baselineMap, fairnessIds);
+    const roster=activeStudents(),separate=separationIndex(roster);
+    const {protect}=NeedPriority.placementRanks(new Map(roster.map(s=>[s.id,effectiveStudentRequirements(s)])),separate);
+    const startingScore = scoreState(startingFindings, baselineMap, fairnessIds, protect);
     let bestSnapshot = snapshotAssignments();
     let bestFindings = startingFindings;
     let bestScore = startingScore;
@@ -268,6 +271,24 @@ window.ClassroomIntelligenceV68 = (() => {
 
     try {
       const moveLimit=maxMovesOverride>0?Math.min(maxMovesOverride,scenario().maxMoves):scenario().maxMoves;
+      // A single move or swap may never be valid on its own. Start with
+      // the same multi-student preview used by the Needs editor.
+      const pairs=hardFindings(startingFindings).filter(({studentIds:[a,b]})=>separate.get(a)?.has(b));
+      if(pairs.length&&state.layoutMode==='freeform'){
+        const ids=new Set(pairs.flatMap(f=>f.studentIds));
+        const edits=roster.filter(s=>ids.has(s.id)).map(s=>({s,next:s}));
+        const plan=NeedsPlacement.plan(edits,{recheck:true});
+        if(plan.moved&&plan.count<=moveLimit){
+          const proposed=snapshotAssignments();
+          const assignments=new Map(ClassroomEngine.seats(plan.room).map(d=>[d.id,d.assignedStudentId]));
+          for(const d of proposed.__freeform)d.assignedStudentId=assignments.get(d.id)||null;
+          restoreAssignments(proposed);
+          const findings=currentFindings(),score=scoreState(findings,baselineMap,fairnessIds,protect);
+          if(compareScores(score,bestScore)<0){
+            bestSnapshot=proposed;bestScore=score;bestFindings=findings;
+          }
+        }
+      }
       for (let step = 0; step < moveLimit; step += 1) {
         restoreAssignments(bestSnapshot);
         const ids = implicatedStudentIds(bestFindings, true).slice(0, 14);
@@ -282,7 +303,7 @@ window.ClassroomIntelligenceV68 = (() => {
             const beforeSeat = assignmentMap().get(String(studentId)) || 'unseated';
             if (!applyTargetDirect(studentId, option) || movedStudents(baselineMap).length > moveLimit) continue;
             const findings = currentFindings();
-            const score = scoreState(findings, baselineMap, fairnessIds);
+            const score = scoreState(findings, baselineMap, fairnessIds, protect);
             const afterSeat = assignmentMap().get(String(studentId)) || 'unseated';
             if (!stepWinner || compareScores(score, stepWinner.score) < 0) {
               stepWinner = {

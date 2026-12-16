@@ -14,7 +14,8 @@
     const titles={chart:count?'Choose a student, then a desk or table.':'Add your class, then assign seats or shuffle.',design:'Drag furniture into place. Select a piece to customize it.',students:'Manage your roster, grades and individual seating needs.',groups:'Organize students and define where they can sit.',shuffle:'Randomize seats, make groups or pick one name.',review:'Check placements against the class rules.',tools:'Teaching tools for attendance, lessons and planning.',share:'Choose what to include and who will see it.'};
     let commands='';
     if(start&&page==='chart')commands=btn('add','Add students','plus','primary');
-    else if(page==='chart')commands=btn('seatTools','Seat options','list')+ib('undo','undo','Undo',!uiState.undoStack.length)+ib('redo','redo','Redo',!uiState.redoStack.length)+ib('print','print','Print chart')+btn(count?'assign':'add',count?'Shuffle seats':'Add students',count?'shuffle':'plus','primary');
+    else if(page==='chart')commands=btn('seatTools','Seat options','list')+ib('undo','undo','Undo',!uiState.undoStack.length)+ib('redo','redo','Redo',!uiState.redoStack.length)+ib('print','print','Print chart')+
+      '<div class="cp-seat-controls">'+fillControl('FillOrder')+btn(count?'assign':'add',count?'Shuffle seats':'Add students',count?'shuffle':'plus','primary')+'</div>';
     else if(page==='design')commands=btn('roomTools','Room tools','tools')+ib('undo','undo','Undo',!uiState.undoStack.length)+ib('redo','redo','Redo',!uiState.redoStack.length)+btn('templates','Layouts','logo')+btn('nav-chart','Done','check','primary');
     else if(page==='students')commands=btn('directory','Directory','search')+btn('section-students','Roster tools','list')+btn('import','Import','share')+btn('add','Add students','plus','primary');
     else if(page==='groups')commands=btn('section-manager','Manage zones','move')+btn('section-requirements','Student needs','list')+btn('split','Split into groups','groups','primary');

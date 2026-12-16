@@ -1,4 +1,4 @@
-# Classroom Seating Planner · 13.2.0
+# Classroom Seating Planner · 13.3.0
 
 ## Rank needs and review a move
 
@@ -8,17 +8,38 @@
 4. Choose **Save & move** to apply the preview, or **Save needs** when everyone can stay in place. **Cancel** leaves the class unchanged. **Undo** restores the previous seats and needs together.
 5. After saving, open **Resolution options** to review remaining issues and other arrangements. Applying a different option shows the moves from the current chart and has its own Undo. **Review seats**, **Edit needs**, **Room designer** and **Seating priorities** help resolve conflicts. After correcting the room, reopen **Needs** and use **Recheck seat**.
 
+### Keep students apart
+
+Select one or more names under **Needs → Keep apart from**. Saving adds each pair to both lists in this class and clears conflicting nearby preferences. Removing the pair from either record removes it from both. Other classes keep their own rules. Older one-sided rules appear on both lists when the file opens.
+
+For example, if Ari needs the accessible desk and Bea cannot sit near Ari, the planner first tries Ari at the accessible desk. It looks for a place for Bea at least three seat widths away and off the same table. This can involve moving another occupant or several classmates together. If Ari’s desk is locked, Bea can still move. If both students need specific seats, the class priorities decide between otherwise suitable options.
+
+A locked seat, an editor’s hold or a lack of suitable desks can prevent a move. Review **Resolution options**, check the locks or move a desk in **Classroom**, then **Recheck seat**. Adding a student to a classmate’s list leaves that classmate on the waiting list if they had no seat.
+
 ### When two students need to sit near the teacher
 
 The planner measures each seat from the nearest teacher desk. It first protects required placements, attendance, locks and separation rules. It then compares how many preferences are met in the class priority order. For equally good matches, it favors shorter teacher distances and avoids unnecessary moves.
 
-For example, two students may both fit inside the nearby area, with a desk between them. Compare that option with seating them at the two closest desks. If only one desk is within 2.5 seat widths of the teacher, the other student can receive the next closest suitable place. The review shows the distance and keeps the unmet preference visible. Ranks count all desks, including locked or occupied ones. A gap describes the layout. Use **Keep distance from students** for a required separation.
+For example, two students may both fit inside the nearby area, with a desk between them. Compare that option with seating them at the two closest desks. If only one desk is within 2.5 seat widths of the teacher, the other student can receive the next closest suitable place. The review shows the distance and keeps the unmet preference visible. Ranks count all desks, including locked or occupied ones. A gap describes the layout. Use **Keep apart from** for a required separation.
 
 The planner compares up to three arrangements for a needs edit. It checks a limited set of combinations for interacting rules and considers up to 96 movable students together in very large rooms. If a wider change is needed, open **Review → Preview repairs & alternatives**. A student who already has a place keeps a place in every proposed arrangement.
 
 **Students → Directory** previews changes for multiple students. Changes that take effect in the current class use the same checks. Other periods retain their own assignments and can be opened for review. Future temporary needs take effect on their dates. Recheck seating when attendance or a temporary need changes.
 
 In **Add students** and **Quick shuffle**, enter one student per line, as shown in the examples. Quick shuffle works on names alone and leaves the saved classroom untouched.
+
+## Choose a fill order
+
+On **Seating**, set **Fill order** next to **Shuffle seats** or in **Seat options**. This saves a preference for the class. Choose **Shuffle seats** to rearrange the class. **Seat waiting** and **Add & seat** let you choose a different pattern for one placement.
+
+| Fill order | How desks are used |
+| --- | --- |
+| Random | The default. Desks are shuffled without a preferred row order. |
+| Front to back | Start at the classroom front and fill each row before the next, avoiding gaps. |
+| Back to front | Start at the back and work toward the front. |
+| Every other seat | Use the first, third and subsequent odd positions in each row first. Use skipped desks as needed so more students can sit. |
+
+The front follows the room’s orientation. Check the result for gaps or students still waiting. Accommodations, class priorities, required separation, locks and reserved seats can change the pattern. Every other seat is a preference for spacing. Use **Keep apart from** when two specific students must be separated.
 
 ## Review a change
 

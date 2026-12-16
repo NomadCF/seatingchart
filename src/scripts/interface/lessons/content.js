@@ -39,10 +39,10 @@
     ['manual-seating','Seating chart','Place, swap and lock students','Use the roster and the floor together.',[
       seating,step('chart','#cpFilter|add','Find a suitable place','Filter by name, ID or grade and choose Waiting only. Select a student to see Needs or use the destination list. Choose Seat waiting to fill eligible places.'),
       step('chart','#cpPaper|layout-rows','Move, swap or lock','Choose a layout if needed. Select a seated student, then an empty desk to move or an occupied place to swap. Choose Lock to keep a placement during shuffles, Unlock to move it or Unseat to return it to the list.'),
-      step('chart','seatTools|add','Use seat options','Open Seat options → Seating priorities to rank preferences. Required needs and locks come first. Seat options also includes attendance, plans and individual needs.'),review
+      step('chart','seatTools|add','Use seat options','Open Seat options → Seating priorities to rank preferences. Required needs and locks come first. In Needs, Keep apart from updates both students’ lists.'),review
     ]],
     ['random-seating','Seating chart','Shuffle the class','Shuffle assignments or fill only empty seats.',[
-      plans,step('chart','assign|add','Shuffle seats','Add students first. Lock anyone who must stay in place, then use Shuffle seats. Check for students still waiting.'),
+      plans,step('chart','assign|add','Shuffle seats','Choose a Fill order and lock students who must stay put. Shuffle seats follows your pattern where needs and restrictions allow. Check for students still waiting.'),
       step('chart','fill|add','Fill remaining places','Use Seat waiting for students without a seat. Filter by grade or group and check the count before placing them. Existing placements stay put.'),review
     ]],
     ['quick-shuffle','Quick shuffle','Pick names and teams','Work with a temporary list without changing the roster.',[

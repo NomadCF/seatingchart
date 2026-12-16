@@ -13,6 +13,29 @@
 }
 
 #classroom .cp-heading .cp-guide { color:#153c60; }
+#classroom .cp-heading .cp-actions:has(.cp-seat-controls) { flex-shrink:1; justify-content:end; }
+#classroom .cp-seat-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; max-width:100%; }
+#classroom .cp-seat-controls .cp-fill-order {
+  flex-direction:row; align-items:center; max-width:100%; padding-inline-start:10px; gap:5px;
+  color:var(--cp-ink); background:var(--cp-sheet); border:1px solid var(--cp-line); border-radius:8px;
+  text-shadow:none; white-space:nowrap;
+}
+#classroom .cp-fill-order select { width:auto; min-height:38px; padding-inline:7px; border:none; box-shadow:none; }
+#cpPopover .cp-menu-tools .cp-fill-order { margin-bottom:10px; }
+#cpPopover .cp-menu-tools p+small { margin-top:5px; }
+@media(min-width:811px) and (max-width:1360px) {
+  #classroom .cp-heading .cp-actions:has(.cp-seat-controls) { gap:5px; }
+  #classroom .cp-heading:has(.cp-seat-controls) button:not(.cp-square) { padding-inline:9px; }
+}
+@media(max-width:810px) {
+  #classroom .cp-heading .cp-actions:has(.cp-seat-controls) { justify-content:start; }
+}
+@media(max-width:374px) {
+  #classroom .cp-heading:has(.cp-seat-controls) button:not(.cp-square) { padding-inline:4px; }
+  #classroom .cp-heading:has(.cp-seat-controls) button:not(.cp-square) svg { display:none; }
+  #classroom .cp-seat-controls .cp-fill-order { padding-inline-start:5px; }
+  #classroom .cp-seat-controls .cp-fill-order select { padding-inline:3px; }
+}
 #cpPopover:has(.cp-menu-tools) .cp-dialog { max-width:min(830px,94vw); width:100%; }
 #cpPopover .cp-menu-tools .cp-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(218px,100%),1fr)); gap:10px; margin-top:12px; }
 #cpPopover .cp-menu-tools .cp-tile { display:flex; align-items:flex-start; text-align:left; padding:14px; height:100%; gap:10px; }
@@ -23,6 +46,9 @@ body.cp-detail .v4-workflow-shell {display:none!important}
 #cpDetailGuide { flex-shrink:0; }
 @media(max-width:600px) {
   #classroom .cp-heading .cp-actions { gap:5px; }
+  #classroom .cp-seat-controls { gap:5px; }
+  #classroom .cp-seat-controls .cp-fill-order { flex:1 1 auto; }
+  #classroom .cp-seat-controls select { flex:1 1 auto; }
   #classroom .cp-heading .cp-guide { padding:8px; }
   #classroom .cp-heading .cp-guide svg { display:none; }
 }

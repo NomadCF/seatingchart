@@ -86,11 +86,11 @@ function prepareStudentSeatReview(student,modal){
   const identity=()=>identityFields.map(key=>el(key).value);
   const original=identity(),existing=!!seatingNeedCount(student);
   const read=()=>ModernizationSuite.readStudentRequirements(student.id);
-  const initial=read();
-  let key,proposal,explicit=false;
+  const initial=read(),stored=PeerRules.current(student);
+  let key,proposal,changes,explicit=false;
   function display(){
-    preview.textContent=proposal.summary;
-    preview.hidden=!proposal.summary;
+    preview.textContent=[PeerRules.summary(changes),proposal.summary].filter(Boolean).join('\n');
+    preview.hidden=!preview.textContent;
     options.hidden=!proposal.alternatives?.length;
     save.textContent=proposal.moved?'Save & move':modal.classList.contains('needs-only')?'Save needs':'Save student';
   }
@@ -101,7 +101,7 @@ function prepareStudentSeatReview(student,modal){
     // order and keys not offered by the control until that selection is edited.
     for(const field of ['preferredZoneIds','excludedZoneIds','minDistanceStudentIds','preferredStudentIds']){
       if(JSON.stringify(requirements[field])===JSON.stringify(initial[field]))
-        requirements[field]=[...(student.requirements[field]||[])];
+        requirements[field]=[...(stored[field]||[])];
     }
     const next={...student,requirements};
     // A plain re-save checks the seat again. A change to only the student's
@@ -109,12 +109,13 @@ function prepareStudentSeatReview(student,modal){
     const recheck=existing&&(explicit||!identity().some((value,i)=>value!==original[i]));
     const nextKey=stableJsonStringify([requirements,recheck]);
     if(force||key!==nextKey){
-      proposal=NeedsPlacement.plan([{s:student,next}],{recheck});
+      changes=PeerRules.expand([{s:student,next,editsPeers:true}]);
+      proposal=NeedsPlacement.plan(changes,{recheck});
       key=nextKey;
       display();
-      if(saving&&proposal.summary)return null;
+      if(saving&&!preview.hidden)return null;
     }else if(!saving)display();
-    return {next,proposal};
+    return {changes,proposal};
   }
   modal.reviewSeat=review;
   const retry=el('recheckSeat');

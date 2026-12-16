@@ -60,6 +60,21 @@ const NeedPriority=(()=>{
     }
     return missedSeatNeeds(r,seat,peers,id=>seatsByStudent?.get(id));
   }
+  // A separation belongs to both students. It does not make the student
+  // whose record was opened first more entitled to a particular desk.
+  function placementRanks(requirements,separate,priority=order()){
+    const ranks=new Map(),protect=new Set();
+    for(const [id,r] of requirements){
+      const required=r.ada||r.front==='require'||r.surface!=='any'||r.excludedZoneIds.length;
+      const needs=missedSeatNeeds(r,null,r.preferredStudentIds.filter(peer=>!separate.get(id)?.has(peer)));
+      const rank=priority.findIndex(key=>needs.includes(key));
+      ranks.set(id,required?-1:rank<0?priority.length:rank);
+    }
+    for(const [id,peers] of separate){
+      if([...peers.keys()].some(peer=>ranks.get(id)<ranks.get(peer)))protect.add(id);
+    }
+    return {ranks,protect};
+  }
   function teacherRank(seat,descriptors){
     if(!(seat?.teacherDistance<999))return 0;
     const distance=Math.round(seat.teacherDistance*100);
@@ -86,6 +101,6 @@ const NeedPriority=(()=>{
   }
   const forChart=(students,descriptors)=>chartScore(students,descriptors).misses;
   const compareChart=(a,b,priority=order())=>compare(a.misses,b.misses,priority)||a.teacherCost-b.teacherCost;
-  return {options,normalize,order,misses,compare,forChart,chartScore,compareChart,
+  return {options,normalize,order,placementRanks,misses,compare,forChart,chartScore,compareChart,
     teacherCost:teacherSeatCost,teacherRank,teacherLabel};
 })();

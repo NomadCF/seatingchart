@@ -1,6 +1,6 @@
   function requirementOptions(studentId = '') {
     const zoneOptions = [...(state.zones || [])].sort((a,b) => a.name.localeCompare(b.name));
-    const studentOptions = [...(state.students || [])].filter(student => String(student.id) !== String(studentId)).sort((a,b) => studentDisplay(a).localeCompare(studentDisplay(b)));
+    const studentOptions = ClassroomState.roster('roll').filter(student => String(student.id) !== String(studentId)).sort((a,b) => studentDisplay(a).localeCompare(studentDisplay(b)));
     return { zoneOptions, studentOptions };
   }
 
@@ -10,7 +10,7 @@
   }
 
   function populateStudentRequirements(student) {
-    const requirements = normalizeStudent(student || {}).requirements;
+    const requirements = PeerRules.current(normalizeStudent(student || {}));
     const { zoneOptions, studentOptions } = requirementOptions(student?.id || '');
     const preferred = el('editRequirementPreferredZones');
     const excluded = el('editRequirementExcludedZones');

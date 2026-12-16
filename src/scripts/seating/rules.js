@@ -245,7 +245,8 @@ function evaluateCurrentRuleViolations(options = {}) {
 
 
 function seatingInputSignature(){
-  return hashString(stableJsonStringify([state.activeClassId,NeedPriority.order(),state.groups,state.zones,seatingStudents(),currentRuleSeatDescriptors(),classroomDay()]));
+  return hashString(stableJsonStringify([state.activeClassId,NeedPriority.order(),FillOrder.current(),state.groups,state.zones,
+    seatingStudents(),FillOrder.protect(currentRuleSeatDescriptors()),classroomDay()]));
 }
 
 function separationIndex(people,groups=state.groups){

@@ -3,7 +3,7 @@
     // The freeform room is authoritative. Rebuilding the legacy grid here
     // would change cell links, comments and locks before a preview is accepted.
     if(state.layoutMode!=='freeform')ensureGrid();
-    const seats=buildGeneratorSeats(),signature=seatingInputSignature();
+    const seats=FillOrder.protect(buildGeneratorSeats()),signature=seatingInputSignature();
     const anotherBatch=Boolean(options.anotherBatch&&uiState.generatedFor===signature);
     uiState.generatedFor=signature;
     uiState.seatingGeneratorSeats = deepClone(seats);
@@ -45,6 +45,8 @@
     if (el('seatingCandidateIntro')) el('seatingCandidateIntro').textContent = anotherBatch
       ? 'A new batch is being generated. Previously shown arrangements are excluded so the options genuinely change.'
       : 'Your current chart is unchanged. Compare rule matches, student moves, and the room preview before choosing an option.';
+    if (el('seatingCandidateIntro')) el('seatingCandidateIntro').textContent +=
+      ' Fill order · '+FillOrder.label()+'. Needs, restrictions and locked seats take priority.';
     if (el('seatingProgressFill')) el('seatingProgressFill').style.width = '0%';
     if (el('seatingProgressText')) el('seatingProgressText').textContent = anotherBatch ? `Starting new option batch ${uiState.seatingCandidateBatch + 1}…` : 'Starting background generator…';
     const moreButton = el('generateMoreCandidatesBtn');
@@ -74,7 +76,7 @@
       }
       if (message.type === 'result') {
         if(signature!==seatingInputSignature()){
-          stopSeatingWorker('Classroom or priorities changed. Generate options again.');
+          stopSeatingWorker('Classroom, priorities or fill order changed. Generate options again.');
           return;
         }
         const candidates = Array.isArray(message.candidates) ? message.candidates : [];
@@ -118,6 +120,7 @@
       groups: deepClone(state.groups),
       seats,
       priority: NeedPriority.order(),
+      fillRanks: FillOrder.ranks(seats),
       labels: Object.fromEntries(NeedPriority.options),
       attempts: pageSettings().generatorAttempts,
       candidateCount: pageSettings().generatorCandidateCount,
@@ -133,9 +136,9 @@
     const candidate = uiState.seatingCandidates[selectedCandidateIndex];
     if (!candidate) return;
     if(uiState.generatedFor!==seatingInputSignature()){
-      showInAppConfirm('Attendance, room or rules changed. Generate new options?',()=>startCandidateGeneration());return;
+      showInAppConfirm('Attendance, room, rules or fill order changed. Generate new options?',()=>startCandidateGeneration());return;
     }
-    const trial=buildGeneratorSeats().map(s=>s.manual?s:{...s,assignedStudentId:candidate.assignment[s.key]||null});
+    const trial=FillOrder.protect(buildGeneratorSeats()).map(s=>s.manual?s:{...s,assignedStudentId:candidate.assignment[s.key]||null});
     const errors=evaluateCurrentRuleViolations({seats:trial,includeUnseated:false}).filter(f=>f.severity==='bad');
     if(errors.length){showInAppConfirm('This plan cannot be applied. '+errors.slice(0,3).map(f=>f.message).join(' ')+' Review seating instead?',()=>{el('seatingCandidateModal').classList.remove('show');SeatReview.open();});return;}
     try{

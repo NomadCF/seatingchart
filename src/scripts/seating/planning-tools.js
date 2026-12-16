@@ -457,7 +457,7 @@ window.PlanningToolsV66 = (() => {
     const ids = new Set(selectedBulkStudentIds());
     if (!ids.size) return setLiveStatusMessage('Select at least one student first.');
     const version=ClassroomState.stamp();
-    const changes=ClassroomState.roster('enrolled').filter(s=>ids.has(s.id)).map(s=>{
+    const changes=PeerRules.expand(ClassroomState.roster('enrolled').filter(s=>ids.has(s.id)).map(s=>{
       const {separateSelected,minDistanceStudentIds,preferredStudentIds,...fields}=deepClone(requirements);
       const next={...s,requirements:{...s.requirements,...fields}};
       if(separateSelected){
@@ -465,19 +465,16 @@ window.PlanningToolsV66 = (() => {
         next.requirements.preferredStudentIds=s.requirements.preferredStudentIds.filter(id=>!ids.has(id));
       }
       return {s,next};
-    });
+    }));
     const now=changes.filter(({s,next})=>seatingNeedCount(s)||NeedsPlacement.changed(s,next));
     const proposal=NeedsPlacement.plan(now,{recheck:true});
-    const text='Replace general needs for '+changes.map(({s})=>studentDisplay(s)).join(', ')+
-      ' with '+requirementSummary(requirements)+'. '+proposal.summary+' Undo restores needs and seats together.';
+    const text='Replace general needs for '+changes.filter(x=>!x.reciprocal).map(({s})=>studentDisplay(s)).join(', ')+
+      ' with '+requirementSummary(requirements)+'. '+PeerRules.summary(changes)+' '+proposal.summary+' Undo restores needs and seats together.';
     showInAppConfirm(text,()=>{
       try{
         if(changes.some(({s})=>getStudent(s.id)!==s))throw Error('Reopen the seating preset after reloading the class.');
         ClassroomState.change(version,'setup','Apply seating preset',()=>{
-          for(const {s,next} of changes){
-            StudentDirectory.recordChange(s,next,'Bulk seating preset');
-            Object.assign(s,next);
-          }
+          PeerRules.apply(changes,'Bulk seating preset');
           NeedsPlacement.apply(proposal);
         });
         close();

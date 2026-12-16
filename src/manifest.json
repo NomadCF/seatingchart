@@ -43,6 +43,8 @@
     "students/normalize.js",
     "storage/record-migrations.js",
     "teaching/session-records.js",
+    "students/peer-rules.js",
+    "seating/fill-order.js",
     "students/classes.js",
     "students/roster-and-groups.js",
     "students/zones.js",

@@ -44,7 +44,9 @@
             <div class="field"><label for="editRequirementPreferredZones">Preferred zones</label><select id="editRequirementPreferredZones" multiple size="4"></select></div>
             <div class="field"><label for="editRequirementExcludedZones">Excluded zones</label><select id="editRequirementExcludedZones" multiple size="4"></select></div>
           </div>
-          <div class="field"><label for="editRequirementDistanceStudents">Keep distance from students</label><select id="editRequirementDistanceStudents" multiple size="5"></select></div>
+          <div class="field"><label for="editRequirementDistanceStudents">Keep apart from</label>
+            <select id="editRequirementDistanceStudents" multiple size="5" aria-describedby="editDistanceHint"></select>
+            <div id="editDistanceHint" class="hint mini">Selecting or clearing a name updates both students’ lists in this class. On a keyboard, hold Ctrl or ⌘ while clicking to toggle individual names.</div></div>
           <div class="hint mini">Saving checks your class priorities again, even when the needs stay the same. Review any moves before saving. Undo restores the edit and seats together.</div>
         </section>
         <div class="hint">If you change the ID, group/rule memberships and seat assignments are updated to the new ID. Categorized notes are included in encrypted saves/exports. Clean/student-facing print modes hide private and substitute notes.</div>

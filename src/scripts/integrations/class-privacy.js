@@ -29,6 +29,7 @@ const ClassPrivacy=(()=>{
     }
     const clean=createClassRecord(source.name);
     clean.needPriority=source.needPriority;
+    clean.fillOrder=source.fillOrder;
     clean.students=people.map(s=>normalizeStudent({
       id:keys.get(s.id),schoolId:options.school===true&&s.schoolId?s.schoolId:keys.get(s.id),firstName:s.firstName,lastName:s.lastName,
       nickName:s.nickName,grade:s.grade,todayGuest:s.todayGuest,temporaryAccess:s.temporaryAccess,

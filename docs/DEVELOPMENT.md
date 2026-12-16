@@ -2,6 +2,15 @@
 
 ## Release evidence
 
+For changes to seating and peer rules, run the following checks on both desktop and mobile. The numbers refer to [the permanent requirements](../AGENTS.md).
+
+| Checks | Evidence to verify |
+| --- | --- |
+| 1, 2, 6 | [Fill order](../tests/browser/fill-order.spec.mjs) exercises all four room orientations, absent students, holds, full-room cycles, the generator and stale options. [Separation](../tests/browser/priority-separation.spec.mjs) checks required desks, priority changes and immovable students in both the editor and repairs. |
+| 3, 7, 8 | [Reciprocal needs](../tests/browser/reciprocal-needs.spec.mjs) checks preview, cancel, save, undo, archive restoration and stale edits. [Fill settings](../tests/browser/fill-settings.spec.mjs) verifies read-only and stale controls. |
+| 4, 9 | Fill settings checks a reduced copy with synthetic markers. [Priority settings](../tests/browser/priority-settings.spec.mjs) simulates Drive conflict resolution. Reciprocal needs migrates one-sided rules. The encrypted release cases include 13.2.0. |
+| 5, 10 | Rebuild both outputs and run the commands below. Keep the cases for the crowded accessible desk, a locked endpoint, two movable classmates and a full room requiring a chain of moves. |
+
 The [change review tests](../tests/browser/change-review.spec.mjs) and [Drive tests](../tests/browser/drive-thirteen.spec.mjs) cover the five defects found after 12.0. Run the [release scenarios](../tests/browser/release-thirteen.spec.mjs) against both layouts. They check keyboard focus, visual stability after changing pages, randomized swaps and undo, recovery transaction races, a ten-copy merge simulation and offline migration of a synthetic encrypted 12.0.0 classroom. Run from a Git checkout with full history. The migration test opens the pinned public 12.0.0 portable release offline to create a fictional encrypted save in memory. No classroom file is checked in.
 
 Use `npx playwright install --with-deps firefox webkit msedge` and `npx playwright test -c playwright.compat.mjs` for the additional compatibility checks. These run on pushes and pull requests to main. Tablet emulation does not certify a physical iPad. Record tests with real accounts and hardware separately, including a full-day session, dropped connectivity, session expiry and screen reader navigation.

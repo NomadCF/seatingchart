@@ -165,20 +165,22 @@ const ClassroomEngine=(()=>{
       &&(!d.anchorGroupIds.length||groups.some(g=>d.anchorGroupIds.includes(g.id)));
   }
   const fits=eligible;
-  function arrange(l,filter=null,repeat=null){
-    const all=freeformObjectsSorted(seats(l)),info=rules(l);
+  function arrange(l,filter=null,repeat=null,fillOrder=FillOrder.current()){
+    const all=freeformObjectsSorted(seats(l)),info=FillOrder.protect(rules(l));
+    const fillRanks=FillOrder.ranks(info,fillOrder,l.canvas?.frontSide);
     const roster=seatingStudents().map(s=>({id:s.id,requirements:effectiveStudentRequirements(s,{zones:l.zones})}));
-    const result=matchSeats(roster,state.groups,info,NeedPriority.order(),{filter,repeat});
+    const result=matchSeats(roster,state.groups,info,NeedPriority.order(),{filter,repeat,fillRanks});
     for(const [i,id] of result.placements)all[i].assignedStudentId=id;
     return result.waiting;
   }
 
   // Both shuffle and the seeded generator solve against the same descriptors.
   // Keep this independent of the live document so it can also run in the worker.
-  function matchSeats(roster,rules,info,priority,{filter,repeat,random=Math.random,passes=3}={}){
+  function matchSeats(roster,rules,info,priority,{filter,repeat,fillRanks=[],random=Math.random,passes=3}={}){
     const separate=separationIndex(roster,rules);
     const at=new Map(),assigned=new Map(),open=[];
-    const req=new Map(roster.map(s=>[s.id,s.requirements]));
+    const req=new Map(roster.map(s=>[s.id,{surface:'any',excludedZoneIds:[],preferredStudentIds:[],...s.requirements}]));
+    const {ranks}=NeedPriority.placementRanks(req,separate,priority);
     const groups=new Map(roster.map(s=>[s.id,rules.filter(g=>g.studentIds.includes(s.id))]));
     const preferred=new Map(roster.map(s=>[s.id,new Set()]));
     for(const [id,r] of req)for(const other of r.preferredStudentIds||[]){
@@ -197,7 +199,8 @@ const ClassroomEngine=(()=>{
     const missed=(id,d)=>missedSeatNeeds(req.get(id),d,preferred.get(id),seatOf);
     function cost(id,i){
       const d=info[i];
-      let v=repeat?3*(repeat.get(JSON.stringify([id,d.id]))||0):0;
+      let v=0;
+      const rotation=repeat?repeat.get(JSON.stringify([id,d.id]))||0:0;
       if(filter?.prior?.has(id)&&filter.prior.get(id)!==d.id)v+=filter.mode==='stable'?180:35;
       if(filter?.mode==='view'&&filter.blocked.has(d.id))v+=50;
       if(filter?.mode==='rotate'){
@@ -211,7 +214,9 @@ const ClassroomEngine=(()=>{
       let violation=false;
       for(const [other,limit] of separate.get(id)||[]){
         const j=assigned.get(other);
-        if(j!==undefined&&(ruleSeatDistance(d,info[j])<limit||d.tableRef&&d.tableRef===info[j].tableRef))violation=true;
+        if(j===undefined)continue;
+        const sameTable=d.tableRef&&d.tableRef===info[j].tableRef;
+        if(ruleSeatDistance(d,info[j])<limit||sameTable&&limit>=3)violation=true;
       }
       for(const g of groups.get(id)){
         if(g.zoneId&&!d.zoneIds.includes(g.zoneId))v+=45;
@@ -222,17 +227,21 @@ const ClassroomEngine=(()=>{
           if(other===id||!assigned.has(other))continue;
           const j=assigned.get(other),dist=ruleSeatDistance(d,info[j]);
           const shared=d.tableRef&&d.tableRef===info[j].tableRef;
-          if(g.type==='avoid'||g.type==='spread')v+=shared||dist<2?70:dist<3?12:0;
+          if(g.type==='avoid'&&shared)violation=true;
+          if(g.type==='avoid'||g.type==='spread')v+=dist<2?70:dist<3?12:0;
           if(g.type==='together'||g.type==='special'){
             if(g.priority>=8&&dist>4)violation=true;
             v+=shared?0:dist>4?16:4;
           }
         }
       }
-      return {hard:Number(violation),misses:missed(id,d),teacherCost:teacherSeatCost(req.get(id),d),secondary:v};
+      return {hard:Number(violation),misses:missed(id,d),teacherCost:teacherSeatCost(req.get(id),d),secondary:v,fill:fillRanks[i]||0,rotation};
+    }
+    function compareNeeds(a,b){
+      return compareMissedNeeds(a.misses,b.misses,priority)||a.teacherCost-b.teacherCost;
     }
     function compare(a,b){
-      return a.hard-b.hard||compareMissedNeeds(a.misses,b.misses,priority)||a.teacherCost-b.teacherCost||a.secondary-b.secondary;
+      return a.hard-b.hard||compareNeeds(a,b)||a.secondary-b.secondary||a.fill-b.fill||a.rotation-b.rotation;
     }
     function pairCost(a,i,b,j){
       const result=cost(a,i);
@@ -242,6 +251,8 @@ const ClassroomEngine=(()=>{
         result.misses.push(...other.misses);
         result.teacherCost+=other.teacherCost;
         result.secondary+=other.secondary;
+        result.fill+=other.fill;
+        result.rotation+=other.rotation;
       }
       return result;
     }
@@ -249,8 +260,8 @@ const ClassroomEngine=(()=>{
     const matches=new Map(waiting.map(id=>[id,shuffled(open.filter(i=>eligible(id,i)),random)]));
     const requests=new Map(waiting.map(id=>[id,missed(id,null)]));
     // Protect scarce eligible places, then give first choice to higher priorities.
-    waiting.sort((a,b)=>matches.get(a).length-matches.get(b).length||
-      compareMissedNeeds(requests.get(b),requests.get(a),priority));
+    waiting.sort((a,b)=>matches.get(a).length-matches.get(b).length||ranks.get(a)-ranks.get(b)||
+      compareMissedNeeds(requests.get(b),requests.get(a),priority)||separate.get(b).size-separate.get(a).size);
     function place(id,seen){
       const ranked=matches.get(id);
       for(const i of ranked)if(!seen.has(i)&&!at.has(i)){at.set(i,id);assigned.set(id,i);return true;}
@@ -265,32 +276,93 @@ const ClassroomEngine=(()=>{
       matches.set(id,ranked.map(pair=>pair[0]));
       place(id,new Set());
     }
+    function tryMove(i,j,repair=false,protectNeeds=false){
+      const a=at.get(i),b=at.get(j);
+      if(i===j||!eligible(a,j)||(b&&!eligible(b,i)))return false;
+      const before=pairCost(a,i,b,j);
+      if(!before.hard&&!before.misses.length&&!before.teacherCost&&!before.secondary&&!before.rotation&&
+         (b||!(fillRanks[j]<fillRanks[i])))return false;
+      assigned.set(a,j);if(b)assigned.set(b,i);
+      const after=pairCost(a,j,b,i);
+      if(!after.hard&&(repair?(!protectNeeds||compareNeeds(after,before)<=0):compare(after,before)<0)){
+        at.set(j,a);at.set(i,b);return true;
+      }
+      assigned.set(a,i);if(b)assigned.set(b,j);
+      return false;
+    }
+    // A full room may need a cycle: the distant seat belongs to a student
+    // needing access, and the other accessible place may also be occupied.
+    // Explore short chains on the draft map and commit only a complete path.
+    function repairChain(first,protectNeeds){
+      const path=[],used=new Set();
+      let budget=4*open.length+120;
+      const before=new Map();
+      if(protectNeeds)for(const [i,id] of at)if(id)before.set(id,cost(id,i));
+      function safe(){
+        const previous={misses:[],teacherCost:0},next={misses:[],teacherCost:0};
+        for(const [id,j] of path){
+          const score=cost(id,j);
+          if(score.hard)return false;
+          if(!protectNeeds)continue;
+          previous.misses.push(...before.get(id).misses);
+          previous.teacherCost+=before.get(id).teacherCost;
+          next.misses.push(...score.misses);
+          next.teacherCost+=score.teacherCost;
+        }
+        return compareNeeds(next,previous)<=0;
+      }
+      function extend(id,from){
+        if(path.length>=8)return false;
+        for(const j of matches.get(id)){
+          if(used.has(j)||j===from)continue;
+          if(--budget<0)return false;
+          const occupant=j===first?null:at.get(j);
+          if(occupant)assigned.delete(occupant);
+          assigned.set(id,j);used.add(j);path.push([id,j]);
+          if(!cost(id,j).hard&&(occupant?extend(occupant,j):safe()))return true;
+          path.pop();used.delete(j);assigned.set(id,from);
+          if(occupant)assigned.set(occupant,j);
+        }
+        return false;
+      }
+      if(!extend(at.get(first),first))return;
+      at.delete(first);
+      for(const [id,j] of path)at.set(j,id);
+    }
+    // An occupied safe desk can be better than an empty but forbidden one.
+    // Give the more flexible classmate the first chance to move or exchange
+    // places, preserving fulfilled needs before considering any compromise.
+    const flexibleFirst=[...waiting].reverse();
+    for(const protectNeeds of [true,false])for(const id of flexibleFirst){
+      const i=assigned.get(id);
+      if(i===undefined||!cost(id,i).hard)continue;
+      const moved=matches.get(id).some(j=>tryMove(i,j,true,protectNeeds));
+      if(!moved&&passes)repairChain(i,protectNeeds);
+    }
     if(open.length<=150)for(let pass=0;pass<passes;pass++){
       let changed=false;
       for(const i of shuffled(open,random)){
-        const a=at.get(i);if(!a)continue;
-        for(const j of shuffled(open,random)){
-          const b=at.get(j);
-          if(i===j||!eligible(a,j)||(b&&!eligible(b,i)))continue;
-          const before=pairCost(a,i,b,j);
-          if(!before.hard&&!before.misses.length&&!before.teacherCost&&!before.secondary)continue;
-          assigned.set(a,j);if(b)assigned.set(b,i);
-          if(compare(pairCost(a,j,b,i),before)<0){
-            at.set(j,a);at.set(i,b);changed=true;break;
-          }
-          assigned.set(a,i);if(b)assigned.set(b,j);
-        }
+        if(!at.get(i))continue;
+        const targets=fillRanks.length?matches.get(at.get(i)):shuffled(open,random);
+        for(const j of targets)if(tryMove(i,j)){changed=true;break;}
       }
       if(!changed)break;
     }
     // An augmenting path can change a peer's seat. Recheck pair constraints
     // against the final locations before allowing any assignment to leave here.
-    for(const id of [...waiting].reverse()){
+    let released=false;
+    for(const id of flexibleFirst){
       const i=assigned.get(id);
       if(i===undefined||!cost(id,i).hard)continue;
-      const free=matches.get(id).find(j=>!at.get(j)&&!cost(id,j).hard);
-      at.delete(i);assigned.delete(id);
-      if(free!==undefined){at.set(free,id);assigned.set(id,free);}
+      at.delete(i);assigned.delete(id);released=true;
+    }
+    // If a required conflict releases a desk, offer it to the next eligible
+    // person. An incompatible pair should not keep a third student waiting.
+    if(released)for(const id of waiting)if(!assigned.has(id)){
+      const choices=matches.get(id).filter(j=>!at.get(j)).map(j=>[j,cost(id,j)])
+        .filter(([,score])=>!score.hard).sort((a,b)=>compare(a[1],b[1]));
+      if(!choices.length)continue;
+      const j=choices[0][0];at.set(j,id);assigned.set(id,j);
     }
     return {placements:open.map(i=>[i,at.get(i)||null]),waiting:waiting.filter(id=>!assigned.has(id)).length};
   }

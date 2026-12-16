@@ -1,3 +1,9 @@
+## 13.3.0 - 2026-12-15
+
+- Keep a student at a suitable desk or move them to one while finding safe places for classmates who must sit apart. The planner can move several classmates even when the student with the accommodation is locked.
+- Add or remove a separation from either student’s list. Review and undo the related needs and seat changes together. Existing one-sided rules carry over.
+- Choose Random, Front to back, Back to front or Every other seat per class. Needs and restrictions take priority. Choose a one-time pattern when adding or seating waiting students.
+
 ## 13.2.0 - 2026-12-15
 
 - Saving or resaving seating needs checks the current room and can move several students together. Preview every affected seat and undo the change in one step.

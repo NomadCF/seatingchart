@@ -162,6 +162,7 @@ window.Classroom=(()=>{
     });
     root.addEventListener('change',e=>run(()=>{
       if(e.target===$('Class')){switchClass(e.target.value);enter();}
+      if(e.target===$('FillOrder'))saveFillOrder(e.target);
       if(e.target===$('Group')){groupFilter=e.target.value;$('List').innerHTML=studentList();}
       if(e.target===$('Waiting')){onlyWaiting=e.target.checked;$('List').innerHTML=studentList();}
       if(e.target===$('Target')&&e.target.value!=='')assignTo(room.objects[Number(e.target.value)]);

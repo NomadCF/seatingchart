@@ -6,11 +6,11 @@
   <meta name="license" content="MIT License" />
   <meta name="spdx-license-identifier" content="MIT" />
   <meta name="copyright" content="Copyright (c) 2026 Chris L. Franklin" />
-  <meta name="app-version" content="13.2.0" />
+  <meta name="app-version" content="13.3.0" />
   <meta name="description" content="Create a seating chart, design your classroom, assign students to desks and tables, and plan groups and daily activities." />
   <meta name="build-channel" content="Classroom edition" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-D3OA3kA8Mu+PpqxaXhNKS4Nu+GtTFCdynjgPMfsNGmk=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-q+6B4KGuw2dR22rdrEZjs++7n0g2G57fCO9oiMtOaNk=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
   <meta name="application-name" content="Classroom Seating Planner" />
   <meta name="theme-color" content="#1e3a8a" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -6008,6 +6008,29 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
 }
 
 #classroom .cp-heading .cp-guide { color:#153c60; }
+#classroom .cp-heading .cp-actions:has(.cp-seat-controls) { flex-shrink:1; justify-content:end; }
+#classroom .cp-seat-controls { display:flex; align-items:center; flex-wrap:wrap; gap:8px; max-width:100%; }
+#classroom .cp-seat-controls .cp-fill-order {
+  flex-direction:row; align-items:center; max-width:100%; padding-inline-start:10px; gap:5px;
+  color:var(--cp-ink); background:var(--cp-sheet); border:1px solid var(--cp-line); border-radius:8px;
+  text-shadow:none; white-space:nowrap;
+}
+#classroom .cp-fill-order select { width:auto; min-height:38px; padding-inline:7px; border:none; box-shadow:none; }
+#cpPopover .cp-menu-tools .cp-fill-order { margin-bottom:10px; }
+#cpPopover .cp-menu-tools p+small { margin-top:5px; }
+@media(min-width:811px) and (max-width:1360px) {
+  #classroom .cp-heading .cp-actions:has(.cp-seat-controls) { gap:5px; }
+  #classroom .cp-heading:has(.cp-seat-controls) button:not(.cp-square) { padding-inline:9px; }
+}
+@media(max-width:810px) {
+  #classroom .cp-heading .cp-actions:has(.cp-seat-controls) { justify-content:start; }
+}
+@media(max-width:374px) {
+  #classroom .cp-heading:has(.cp-seat-controls) button:not(.cp-square) { padding-inline:4px; }
+  #classroom .cp-heading:has(.cp-seat-controls) button:not(.cp-square) svg { display:none; }
+  #classroom .cp-seat-controls .cp-fill-order { padding-inline-start:5px; }
+  #classroom .cp-seat-controls .cp-fill-order select { padding-inline:3px; }
+}
 #cpPopover:has(.cp-menu-tools) .cp-dialog { max-width:min(830px,94vw); width:100%; }
 #cpPopover .cp-menu-tools .cp-cards { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(218px,100%),1fr)); gap:10px; margin-top:12px; }
 #cpPopover .cp-menu-tools .cp-tile { display:flex; align-items:flex-start; text-align:left; padding:14px; height:100%; gap:10px; }
@@ -6018,6 +6041,9 @@ body.cp-detail .v4-workflow-shell {display:none!important}
 #cpDetailGuide { flex-shrink:0; }
 @media(max-width:600px) {
   #classroom .cp-heading .cp-actions { gap:5px; }
+  #classroom .cp-seat-controls { gap:5px; }
+  #classroom .cp-seat-controls .cp-fill-order { flex:1 1 auto; }
+  #classroom .cp-seat-controls select { flex:1 1 auto; }
   #classroom .cp-heading .cp-guide { padding:8px; }
   #classroom .cp-heading .cp-guide svg { display:none; }
 }
@@ -7435,7 +7461,9 @@ body.cp-detail .v4-workflow-shell {display:none!important}
             <div class="field"><label for="editRequirementPreferredZones">Preferred zones</label><select id="editRequirementPreferredZones" multiple size="4"></select></div>
             <div class="field"><label for="editRequirementExcludedZones">Excluded zones</label><select id="editRequirementExcludedZones" multiple size="4"></select></div>
           </div>
-          <div class="field"><label for="editRequirementDistanceStudents">Keep distance from students</label><select id="editRequirementDistanceStudents" multiple size="5"></select></div>
+          <div class="field"><label for="editRequirementDistanceStudents">Keep apart from</label>
+            <select id="editRequirementDistanceStudents" multiple size="5" aria-describedby="editDistanceHint"></select>
+            <div id="editDistanceHint" class="hint mini">Selecting or clearing a name updates both students’ lists in this class. On a keyboard, hold Ctrl or ⌘ while clicking to toggle individual names.</div></div>
           <div class="hint mini">Saving checks your class priorities again, even when the needs stay the same. Review any moves before saving. Undo restores the edit and seats together.</div>
         </section>
         <div class="hint">If you change the ID, group/rule memberships and seat assignments are updated to the new ID. Categorized notes are included in encrypted saves/exports. Clean/student-facing print modes hide private and substitute notes.</div>
@@ -8003,12 +8031,12 @@ const DISTRICT_DEFAULTS=Object.freeze({
 const APP_CONFIG = Object.freeze({
   name: 'Classroom Seating Planner',
   shortName: 'Seating Planner',
-  version: '13.2.0',
+  version: '13.3.0',
   copyrightHolder: 'Chris L. Franklin',
   copyrightYear: '2026',
   releaseDate: '2026-12-15',
   releaseDateDisplay: 'December 15, 2026',
-  buildDate: '2026-12-15T20:40:00Z',
+  buildDate: '2026-12-16T00:20:00Z',
   district: DISTRICT_DEFAULTS,
   commit: 'local',
   environment: 'production',
@@ -8311,8 +8339,13 @@ const RELEASE_HISTORY = [
   {
     version: APP_REVISION,
     date: APP_LAST_UPDATED,
-    title: 'One classroom · Recheck seating',
+    title: 'One classroom · Keep apart and fill order',
     current: true,
+    changes: ['Edit Keep apart from on either student’s record. Both lists update together.', 'Keep a suitable desk for the student who needs it while moving classmates to maintain separation.', 'Choose Random, Front to back, Back to front or Every other seat for each class.']
+  },
+  {
+    version:'13.2.0',
+    title: 'One classroom · Recheck seating',
     changes: ['Review seating even when saving the same needs again. Compare alternatives that move several students together.', 'See which desks are closest to the teacher and whether a seat is inside the nearby area. When possible, compare a layout with a desk between students.']
   },
   {
@@ -13680,7 +13713,8 @@ function evaluateCurrentRuleViolations(options = {}) {
 
 
 function seatingInputSignature(){
-  return hashString(stableJsonStringify([state.activeClassId,NeedPriority.order(),state.groups,state.zones,seatingStudents(),currentRuleSeatDescriptors(),classroomDay()]));
+  return hashString(stableJsonStringify([state.activeClassId,NeedPriority.order(),FillOrder.current(),state.groups,state.zones,
+    seatingStudents(),FillOrder.protect(currentRuleSeatDescriptors()),classroomDay()]));
 }
 
 function separationIndex(people,groups=state.groups){
@@ -14318,6 +14352,158 @@ function todaySessionActive() {
 }
 
 function seatingStudents() {return ClassroomState.roster();}
+// A keep-apart rule belongs to one unordered pair in one period. Old saves
+// stored just the requesting student's side. Never follow a school ID or link
+// to another enrollment when resolving the other end.
+const PeerRules=(()=>{
+  const roll=c=>!c||c.id===state.activeClassId?ClassroomState.roster('roll'):c.students.filter(s=>!s.archived);
+  function index(students){
+    const links=new Map(students.map(s=>[s.id,new Set(s.requirements.minDistanceStudentIds)]));
+    for(const [id,others] of links){
+      others.delete(id);
+      for(const other of others)links.get(other)?.add(id);
+    }
+    return links;
+  }
+  function requirements(s,apart){
+    return {...s.requirements,minDistanceStudentIds:[...apart],
+      preferredStudentIds:s.requirements.preferredStudentIds.filter(id=>!apart.has(id))};
+  }
+  // Called only on fresh records during load. Keep unknown IDs for older
+  // files and preserve the existing list order on either side.
+  function normalize(students){
+    const links=index(students);
+    for(const s of students)s.requirements=requirements(s,links.get(s.id));
+    return students;
+  }
+  function current(s,c){
+    const apart=index(roll(c)).get(s.id);
+    return apart?requirements(s,apart):s.requirements;
+  }
+  // Expand the preview, not the live roster. A deselection in either editor
+  // must remove both directions before the solver evaluates the draft.
+  function expand(changes){
+    if(!changes.length||changes.some(change=>change.reciprocal))return changes;
+    const result=[],periods=new Map();
+    for(const change of changes){
+      const c=change.c||activeClassRecord();
+      if(!periods.has(c))periods.set(c,[]);
+      periods.get(c).push(change);
+    }
+    for(const [c,edits] of periods){
+      const roster=roll(c),students=new Map(roster.map(s=>[s.id,s])),links=index(roster);
+      const drafts=new Map();
+      for(const change of edits){
+        const {s,next,editsPeers}=change;
+        const before=links.get(s.id)||new Set(),after=new Set(next.requirements.minDistanceStudentIds);
+        after.delete(s.id);
+        // General presets do not remove incoming links in one-sided data.
+        if(!editsPeers)for(const id of before)if(!s.requirements.minDistanceStudentIds.includes(id))after.add(id);
+        drafts.set(s.id,{...change,next:{...next,requirements:requirements(next,after)}});
+      }
+      for(const {s} of edits){
+        const before=links.get(s.id)||new Set(),after=new Set(drafts.get(s.id).next.requirements.minDistanceStudentIds);
+        for(const id of new Set([...before,...after])){
+          const peer=students.get(id);
+          if(!peer)continue;
+          const draft=drafts.get(id)||{c,s:peer,next:{...peer},reciprocal:true};
+          const r=draft.next.requirements,apart=after.has(id);
+          if(r.minDistanceStudentIds.includes(s.id)===apart&&!(apart&&r.preferredStudentIds.includes(s.id)))continue;
+          const others=new Set(r.minDistanceStudentIds);
+          if(apart)others.add(s.id);
+          else others.delete(s.id);
+          draft.next.requirements=requirements(draft.next,others);
+          drafts.set(id,draft);
+        }
+      }
+      result.push(...drafts.values());
+    }
+    return result;
+  }
+  function summary(changes){
+    const added=[],removed=[];
+    let replaced=false;
+    for(const {s,next,reciprocal} of changes){
+      const before=s.requirements,after=next.requirements;
+      if(reciprocal){
+        if(after.minDistanceStudentIds.length>before.minDistanceStudentIds.length)added.push(studentDisplay(s));
+        if(after.minDistanceStudentIds.length<before.minDistanceStudentIds.length)removed.push(studentDisplay(s));
+      }
+      if(before.preferredStudentIds.some(id=>after.minDistanceStudentIds.includes(id)))replaced=true;
+    }
+    return [added.length?'Keep apart will also be added for '+added.join(', ')+'.':'',
+      removed.length?'Keep apart will also be removed for '+removed.join(', ')+'.':'',
+      replaced?'Conflicting nearby preferences will be cleared on both lists.':''].filter(Boolean).join(' ');
+  }
+  // Called inside the same ClassroomState.change as the seating proposal.
+  // Never copy a student's free-text reason to somebody else's history.
+  function apply(changes,reason){
+    for(const {c,s,next,reciprocal} of changes){
+      const current=!c||c.id===state.activeClassId?getStudent(s.id)===s:c.students.includes(s);
+      if(!current)throw Error('Reopen the student after reloading the class.');
+      StudentDirectory.recordChange(s,next,reciprocal?'Keep apart':reason);
+      Object.assign(s,next);
+    }
+  }
+  return {normalize,current,expand,summary,apply};
+})();
+// Rank the physical desks once, before excluding fixed or occupied places.
+// A locked second desk must not flip the alternating pattern in its row.
+const FillOrder=(()=>{
+  const options=[
+    ['random','Random'],['front','Front to back'],
+    ['back','Back to front'],['alternate','Every other seat']
+  ];
+  const normalize=value=>options.some(([key])=>key===value)?value:'random';
+  const current=()=>normalize(activeClassRecord()?.fillOrder);
+  const label=(value=current())=>options.find(([key])=>key===normalize(value))[1];
+  function pattern(info,mode,frontSide){
+    mode=normalize(mode);
+    if(mode==='random')return {ranks:[],firstCount:0};
+    const horizontal=frontSide==='left'||frontSide==='right';
+    const depth=s=>s.freeform&&horizontal?s.ruleX:s.ruleY;
+    const direction=mode==='back'?-1:1;
+    const ordered=info.map((_,i)=>i).sort((a,b)=>direction*(info[a].frontRatio-info[b].frontRatio));
+    // Allow for hand-aligned rows. Measure from the first desk so a long
+    // staircase of slightly offset desks cannot merge into a single row.
+    const rows=[];
+    for(const i of ordered){
+      const row=rows.at(-1);
+      if(!row||Math.abs(depth(info[i])-depth(info[row[0]]))>.4)rows.push([i]);
+      else row.push(i);
+    }
+    const first=[],remaining=[];
+    for(const row of rows){
+      row.sort((a,b)=>info[a].sideRatio-info[b].sideRatio);
+      row.forEach((i,col)=>(mode==='alternate'&&col%2?remaining:first).push(i));
+    }
+    const result=[];
+    first.concat(remaining).forEach((i,rank)=>result[i]=rank);
+    return {ranks:result,firstCount:first.length};
+  }
+  function ranks(info,mode=current(),frontSide=state.freeformLayout?.canvas?.frontSide){
+    return pattern(info,mode,frontSide).ranks;
+  }
+  function exceptions(room,mode=current()){
+    const result={gaps:0,overflow:0};
+    if(normalize(mode)==='random')return result;
+    const info=protect(ClassroomEngine.rules(room));
+    const order=pattern(info,mode,room.canvas?.frontSide);
+    const occupied=info.map((s,i)=>s.assignedStudentId?order.ranks[i]:-1);
+    if(mode==='alternate')result.overflow=occupied.filter(rank=>rank>=order.firstCount).length;
+    else{
+      const last=Math.max(...occupied);
+      result.gaps=info.filter((s,i)=>!s.manual&&!s.assignedStudentId&&order.ranks[i]<last).length;
+    }
+    return result;
+  }
+  const heldIds=()=>new Set(ClassroomTeam.heldByOthers().map(h=>h.id));
+  function protect(info){
+    const held=heldIds();
+    return held.size?info.map(s=>held.has(s.id)?{...s,manual:true}:s):info;
+  }
+  return {options,normalize,current,label,ranks,exceptions,heldIds,protect};
+})();
 function createClassRecord(name = 'Class 1') {
   return normalizeClassRecord({
     id: uid('class'),
@@ -14351,7 +14537,7 @@ function normalizeClassRecord(record, index = 0) {
   return {
     id: cls.id || uid('class'),
     name: String(cls.name || cls.className || fallbackName).trim().slice(0, 80) || fallbackName,
-    students: Array.isArray(cls.students) ? cls.students.map(normalizeStudent) : [],
+    students: Array.isArray(cls.students) ? PeerRules.normalize(cls.students.map(normalizeStudent)) : [],
     groups: (Array.isArray(cls.groups) ? cls.groups : Array.isArray(cls[LEGACY_SCHEMA_12_GROUP_FIELDS.collection]) ? cls[LEGACY_SCHEMA_12_GROUP_FIELDS.collection] : []).map(normalizeGroupRecord),
     rows: Math.max(1, Math.min(30, Number(cls.rows) || 5)),
     cols: Math.max(1, Math.min(30, Number(cls.cols) || 6)),
@@ -14392,6 +14578,7 @@ function normalizeClassRecord(record, index = 0) {
     })) : [],
     requirementPresets: Array.isArray(cls.requirementPresets) ? cls.requirementPresets.map(normalizeRequirementPreset) : [],
     needPriority: NeedPriority.normalize(cls.needPriority),
+    fillOrder: FillOrder.normalize(cls.fillOrder),
     ruleOverrides: Array.isArray(cls.ruleOverrides) ? cls.ruleOverrides.map(normalizeRuleOverride).filter(item => item.id) : [],
     retiredKeys:Array.from(new Set((Array.isArray(cls.retiredKeys)?cls.retiredKeys:[]).map(String))),
     lessons:LessonPlans.normalize(cls.lessons),
@@ -20759,11 +20946,11 @@ function prepareStudentSeatReview(student,modal){
   const identity=()=>identityFields.map(key=>el(key).value);
   const original=identity(),existing=!!seatingNeedCount(student);
   const read=()=>ModernizationSuite.readStudentRequirements(student.id);
-  const initial=read();
-  let key,proposal,explicit=false;
+  const initial=read(),stored=PeerRules.current(student);
+  let key,proposal,changes,explicit=false;
   function display(){
-    preview.textContent=proposal.summary;
-    preview.hidden=!proposal.summary;
+    preview.textContent=[PeerRules.summary(changes),proposal.summary].filter(Boolean).join('\n');
+    preview.hidden=!preview.textContent;
     options.hidden=!proposal.alternatives?.length;
     save.textContent=proposal.moved?'Save & move':modal.classList.contains('needs-only')?'Save needs':'Save student';
   }
@@ -20774,7 +20961,7 @@ function prepareStudentSeatReview(student,modal){
     // order and keys not offered by the control until that selection is edited.
     for(const field of ['preferredZoneIds','excludedZoneIds','minDistanceStudentIds','preferredStudentIds']){
       if(JSON.stringify(requirements[field])===JSON.stringify(initial[field]))
-        requirements[field]=[...(student.requirements[field]||[])];
+        requirements[field]=[...(stored[field]||[])];
     }
     const next={...student,requirements};
     // A plain re-save checks the seat again. A change to only the student's
@@ -20782,12 +20969,13 @@ function prepareStudentSeatReview(student,modal){
     const recheck=existing&&(explicit||!identity().some((value,i)=>value!==original[i]));
     const nextKey=stableJsonStringify([requirements,recheck]);
     if(force||key!==nextKey){
-      proposal=NeedsPlacement.plan([{s:student,next}],{recheck});
+      changes=PeerRules.expand([{s:student,next,editsPeers:true}]);
+      proposal=NeedsPlacement.plan(changes,{recheck});
       key=nextKey;
       display();
-      if(saving&&proposal.summary)return null;
+      if(saving&&!preview.hidden)return null;
     }else if(!saving)display();
-    return {next,proposal};
+    return {changes,proposal};
   }
   modal.reviewSeat=review;
   const retry=el('recheckSeat');
@@ -20932,10 +21120,12 @@ function refreshSeatEditModal() {
 const HELP_GUIDE_SECTIONS = [
   {
     id:'designer9',category:'Classroom',title:'Item designer and classroom review',
-    keywords:'seating priorities needs order preferences rank teacher left side swap assignment move resolution options furniture custom artwork layers library resize print roll call emergency recovery verify alternatives repairs',
+    keywords:'fill order every other seat skip random front to back keep apart distance separation seating priorities needs order preferences rank teacher left side swap assignment move resolution options furniture custom artwork layers library resize print roll call emergency recovery verify alternatives repairs',
     intro:'Select Room designer → Item designer. Choose a base item, set dimensions and add colored shapes. Use the numeric controls or drag layers.',
     items:[
       {title:'Find a tool',text:'Today opens Teaching tools. Students opens the roster and Directory. Classroom opens Room designer. Seating opens the chart. Share opens print and Drive tools. Settings opens preferences. Use Ctrl+K to search.'},
+      {title:'Choose a fill order',text:'In Seating, set Fill order and choose Shuffle seats. Front to back and Back to front fill rows in order. Every other seat starts with alternate places in each row and uses skipped seats as needed. Random is the default. Needs, separation and locks can leave gaps. Seat waiting and Add & seat can use a different order once.'},
+      {title:'Keep students apart',text:'In Needs, select names under Keep apart from. Saving changes both lists in this class and removes conflicting nearby requests. Remove the pair from either list. The planner tries to keep the student with a suitable desk there and moves classmates at least three seat widths away, off the same table. If necessary, review locks or add a desk, then choose Recheck seat.'},
       {title:'Seating priorities',text:'Open Seating → Seat options → Seating priorities. Put Near the teacher above Left or right side to favor teacher proximity. Required accommodations and locks always come first. Saving sets the class order for future plans and needs edits.'},
       {title:'Change a need and move a student',text:'Choose Needs on the chart or in Students. Even if you make no changes, the planner rechecks the current chart. Choose Compare options when available to review everyone who would move. Save & move applies only the selected option. Undo restores both the needs and seating. A linked period keeps its own chart.'},
       {title:'Two students near the teacher',text:'The planner tries to seat both inside the nearby area, within 2.5 seat widths of a teacher desk. If only one place qualifies, the second student can take the next closest suitable place. This still appears as an unmet preference. Compare options can show an arrangement with a desk between them. Required separation, access and locks always apply.'},
@@ -24975,17 +25165,15 @@ function wireEvents() {
       ClassroomState.assertCurrent(editor.dataset.version,'setup');
       const review=editor.reviewSeat?.({saving:true});
       if(!review)return;
-      const {next,proposal}=review;
-      const {requirements}=next;
+      const {changes,proposal}=review;
+      const {requirements}=changes[0].next;
       if(!minimal){
         const draft=noteDraftFromFields('editStudentNotes');
         if(sensitiveNotesNeedEncryptionWarning(draft))warnSensitiveNotesNeedEncryption(draft);
       }
       ClassroomState.change(editor.dataset.version,'setup',minimal?'Edit seating needs':'Edit student',()=>{
-        if(minimal){
-          StudentDirectory.recordChange(student,next,'Seating needs');
-          Object.assign(student,next);
-        }else if(!updateStudentRecord(oldId,{
+        PeerRules.apply(minimal?changes:changes.slice(1),'Seating needs');
+        if(!minimal&&!updateStudentRecord(oldId,{
           firstName: el('editFirstName').value,
           lastName: el('editLastName').value,
           nickName: el('editNickName').value,
@@ -27216,7 +27404,7 @@ const ModernizationSuite = (() => {
 
   function requirementOptions(studentId = '') {
     const zoneOptions = [...(state.zones || [])].sort((a,b) => a.name.localeCompare(b.name));
-    const studentOptions = [...(state.students || [])].filter(student => String(student.id) !== String(studentId)).sort((a,b) => studentDisplay(a).localeCompare(studentDisplay(b)));
+    const studentOptions = ClassroomState.roster('roll').filter(student => String(student.id) !== String(studentId)).sort((a,b) => studentDisplay(a).localeCompare(studentDisplay(b)));
     return { zoneOptions, studentOptions };
   }
 
@@ -27226,7 +27414,7 @@ const ModernizationSuite = (() => {
   }
 
   function populateStudentRequirements(student) {
-    const requirements = normalizeStudent(student || {}).requirements;
+    const requirements = PeerRules.current(normalizeStudent(student || {}));
     const { zoneOptions, studentOptions } = requirementOptions(student?.id || '');
     const preferred = el('editRequirementPreferredZones');
     const excluded = el('editRequirementExcludedZones');
@@ -27346,7 +27534,11 @@ const ModernizationSuite = (() => {
       if (!preview) ensureFreeformLayout();
       const layout = preview || state.freeformLayout;
       const canvas = layout.canvas || {};
-      const seatObjects = freeformObjectsSorted(layout.objects.filter(obj => obj.type === 'seat'));
+      // Preserve the chart's seat numbers in warnings even when the matching
+      // algorithm visits the desks in a different physical order.
+      const chartSeats=ClassroomEngine.seats(layout);
+      const numbers=new Map(chartSeats.map((seat,i)=>[seat.id,i+1]));
+      const seatObjects = freeformObjectsSorted(chartSeats);
       const referenceScale = Math.max(60, median(seatObjects.map(obj => ((Number(obj.width) || DEFAULT_FREEFORM_SEAT_WIDTH) + (Number(obj.height) || DEFAULT_FREEFORM_SEAT_HEIGHT)) / 2)));
       const roomObjects = (layout.objects || []).filter(obj => obj.type !== 'seat').map(obj => ({
         ...obj,
@@ -27372,7 +27564,7 @@ const ModernizationSuite = (() => {
         const walkwayDistance = distanceToType(center, 'walkway');
         return {
           id: obj.id, key: String(obj.cellKey || `freeform-seat-${index + 1}`),
-          label: String(obj.label || `Seat ${index + 1}`),
+          label: String(obj.label || `Seat ${numbers.get(obj.id)}`),
           row: Number(obj.cellKey && state.cells[obj.cellKey]?.row) || index + 1,
           col: Number(obj.cellKey && state.cells[obj.cellKey]?.col) || 1,
           ruleX: center.x / referenceScale,
@@ -27435,6 +27627,7 @@ const ModernizationSuite = (() => {
           ${missedSeatNeeds}
           ${compareMissedNeeds}
           ${teacherSeatCost}
+          const NeedPriority={placementRanks:${NeedPriority.placementRanks}};
           ${ClassroomEngine.shuffled}
           const fits=${ClassroomEngine.eligible};
           ${ClassroomEngine.matchSeats}
@@ -27444,11 +27637,11 @@ const ModernizationSuite = (() => {
           const ratio=(value,fallback)=>Number.isFinite(Number(value))?Math.max(0,Math.min(1,Number(value))):fallback;
           const pairs=items=>{const out=[];for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++)out.push([items[i],items[j]]);return out;};
           function solve(payload){
-            const {students,groups,seats,priority,labels,attempts,candidateCount,seed,mode,currentAssignments,excludedSignatures=[]}=payload;
+            const {students,groups,seats,priority,fillRanks=[],labels,attempts,candidateCount,seed,mode,currentAssignments,excludedSignatures=[]}=payload;
             const studentById=new Map(students.map(s=>[String(s.id),s]));
             const seatByKey=new Map(seats.map(s=>[String(s.key),s]));
             const separate=separationIndex(students,groups);
-            const peers=new Map(students.map(s=>[s.id,(s.requirements.preferredStudentIds||[]).filter(id=>
+            const peers=new Map(students.map(s=>[s.id,(s.requirements?.preferredStudentIds||[]).filter(id=>
               studentById.has(id)&&!separate.get(s.id)?.has(id))]));
             const currentByStudent=new Map(Object.entries(currentAssignments||{}).map(([seat,id])=>[String(id||''),String(seat)]));
             const results=[]; const signatures=new Set((excludedSignatures||[]).map(String));
@@ -27457,7 +27650,7 @@ const ModernizationSuite = (() => {
               const check=(student,label,ok,isHard=false)=>{total++;if(ok)met++;else{if(isHard)hard++;issues.push({studentId:String(student.id),studentName:[student.firstName,student.lastName].filter(Boolean).join(' ')||String(student.id),label,hard:isHard});}};
               for(const student of students){
                 const seat=seatByKey.get(String(assigned.get(String(student.id))||''));
-                const r=student.requirements;
+                const r=student.requirements||{};
                 const active=missedSeatNeeds(r,null,peers.get(student.id));
                 const unmet=missedSeatNeeds(r,seat,peers.get(student.id),id=>seatByKey.get(assigned.get(id)));
                 misses.push(...unmet);
@@ -27469,7 +27662,14 @@ const ModernizationSuite = (() => {
                 if(r.surface&&r.surface!=='any')check(student,'Desk height',r.surface===seat.surface,true);
                 if(r.ada)check(student,'ADA/accessibility area',Boolean(seat.nearAda),true);
                 if((r.excludedZoneIds||[]).length)check(student,'Outside excluded zones',!(r.excludedZoneIds||[]).some(id=>zones.has(String(id))),true);
-                for(const otherId of r.minDistanceStudentIds||[]){const other=seatByKey.get(String(assigned.get(String(otherId))||''));if(other)check(student,'Distance from '+([studentById.get(String(otherId))?.firstName,studentById.get(String(otherId))?.lastName].filter(Boolean).join(' ')||String(otherId)),dist(seat,other)>=3&&!(seat.tableRef&&seat.tableRef===other.tableRef),true);}
+                // The distance graph is symmetric, including old one-sided saves.
+                // Count each individual restriction once, in sorted ID order.
+                for(const [otherId,limit] of separate.get(student.id)){
+                  if(limit!==3||student.id>=otherId)continue;
+                  const other=seatByKey.get(assigned.get(otherId)),peer=studentById.get(otherId);
+                  if(other)check(student,'Distance from '+([peer.firstName,peer.lastName].filter(Boolean).join(' ')||otherId),
+                    dist(seat,other)>=limit&&!(seat.tableRef&&seat.tableRef===other.tableRef),true);
+                }
               }
               return {total,met,hard,issues,misses,teacherCost};
             };
@@ -27483,7 +27683,7 @@ const ModernizationSuite = (() => {
                 const priority=Number(group.priority||1);const seatPairs=pairs(memberSeats);const distances=seatPairs.map(([a,b])=>dist(a,b));const zonesFor=seat=>new Set((seat.zoneIds||[]).map(String));
                 if(memberSeats.length!==memberIds.length){ok=false;summary=String(memberIds.length-memberSeats.length)+' member(s) are not seated.';}
                 else if((group.type==='together'||group.type==='special')&&memberSeats.length>=2){const max=Math.max(...distances);ok=max<=4;summary=ok?'Members stay within the nearby target.':'Farthest members are '+max.toFixed(1)+' seat widths apart.';}
-                else if((group.type==='avoid'||group.type==='spread')&&memberSeats.length>=2){const min=Math.min(...distances);ok=min>=3;summary=ok?'Members maintain the separation target.':'Closest members are '+min.toFixed(1)+' seat widths apart.';}
+                else if((group.type==='avoid'||group.type==='spread')&&memberSeats.length>=2){const min=Math.min(...distances);ok=min>=3&&!(group.type==='avoid'&&seatPairs.some(([a,b])=>a.tableRef&&a.tableRef===b.tableRef));summary=ok?'Members maintain the separation target.':'Closest members are '+min.toFixed(1)+' seat widths apart.';}
                 else if(group.type==='front'){const avg=memberSeats.reduce((sum,s)=>sum+ratio(s.frontRatio,0),0)/memberSeats.length;ok=avg<=.4;summary=ok?'Members are concentrated toward the front.':'Members average outside the front target.';}
                 else if(group.type==='back'){const avg=memberSeats.reduce((sum,s)=>sum+ratio(s.frontRatio,0),0)/memberSeats.length;ok=avg>=.6;summary=ok?'Members are concentrated toward the back.':'Members average outside the back target.';}
                 else if(group.type==='nearTeacher'){const avg=memberSeats.reduce((sum,s)=>sum+s.teacherDistance,0)/memberSeats.length;ok=avg<=2.5;summary=ok?'Members are near the teacher area.':'Average teacher distance is '+avg.toFixed(1)+' seat widths.';}
@@ -27510,11 +27710,12 @@ const ModernizationSuite = (() => {
               const metChecks=requirements.met+groupRules.met;
               const baseFit=totalChecks?Math.round(metChecks/totalChecks*100):100;
               const fit=Math.max(0,Math.min(100,baseFit-hard*18-unassigned*12));
-              return {fit,hard,warnings,moved,unassigned,requirements,groupRules};
+              const fill=fillRanks.reduce((sum,rank,i)=>sum+(assignment[seats[i].key]?rank:0),0);
+              return {fit,hard,warnings,moved,unassigned,requirements,groupRules,fill};
             };
             for(let attempt=0;attempt<attempts;attempt++){
               const random=rngFor(seed+'|'+mode+'|'+attempt);
-              const plan=matchSeats(students,groups,seats,priority,{random,passes:attempt===0?3:0});
+              const plan=matchSeats(students,groups,seats,priority,{random,fillRanks,passes:attempt===0?3:0});
               const assignment=Object.fromEntries(seats.filter(s=>s.assignedStudentId&&
                 (s.manual||!studentById.has(s.assignedStudentId))).map(s=>[s.key,s.assignedStudentId]));
               for(const [i,id] of plan.placements)if(id)assignment[seats[i].key]=id;
@@ -27525,7 +27726,7 @@ const ModernizationSuite = (() => {
                 results.push({assignment,metrics,seed:seed+'-'+(attempt+1)});
                 results.sort(({metrics:a},{metrics:b})=>a.hard-b.hard||a.unassigned-b.unassigned||
                   compareMissedNeeds(a.requirements.misses,b.requirements.misses,priority)||
-                  a.requirements.teacherCost-b.requirements.teacherCost||b.groupRules.met-a.groupRules.met||b.fit-a.fit||a.moved-b.moved);
+                  a.requirements.teacherCost-b.requirements.teacherCost||b.groupRules.met-a.groupRules.met||b.fit-a.fit||a.fill-b.fill||a.moved-b.moved);
                 if(results.length>candidateCount)results.length=candidateCount;
               }
               if(attempt%10===0)postMessage({type:'progress',completed:attempt+1,total:attempts});
@@ -27705,7 +27906,7 @@ const ModernizationSuite = (() => {
     // The freeform room is authoritative. Rebuilding the legacy grid here
     // would change cell links, comments and locks before a preview is accepted.
     if(state.layoutMode!=='freeform')ensureGrid();
-    const seats=buildGeneratorSeats(),signature=seatingInputSignature();
+    const seats=FillOrder.protect(buildGeneratorSeats()),signature=seatingInputSignature();
     const anotherBatch=Boolean(options.anotherBatch&&uiState.generatedFor===signature);
     uiState.generatedFor=signature;
     uiState.seatingGeneratorSeats = deepClone(seats);
@@ -27747,6 +27948,8 @@ const ModernizationSuite = (() => {
     if (el('seatingCandidateIntro')) el('seatingCandidateIntro').textContent = anotherBatch
       ? 'A new batch is being generated. Previously shown arrangements are excluded so the options genuinely change.'
       : 'Your current chart is unchanged. Compare rule matches, student moves, and the room preview before choosing an option.';
+    if (el('seatingCandidateIntro')) el('seatingCandidateIntro').textContent +=
+      ' Fill order · '+FillOrder.label()+'. Needs, restrictions and locked seats take priority.';
     if (el('seatingProgressFill')) el('seatingProgressFill').style.width = '0%';
     if (el('seatingProgressText')) el('seatingProgressText').textContent = anotherBatch ? `Starting new option batch ${uiState.seatingCandidateBatch + 1}…` : 'Starting background generator…';
     const moreButton = el('generateMoreCandidatesBtn');
@@ -27776,7 +27979,7 @@ const ModernizationSuite = (() => {
       }
       if (message.type === 'result') {
         if(signature!==seatingInputSignature()){
-          stopSeatingWorker('Classroom or priorities changed. Generate options again.');
+          stopSeatingWorker('Classroom, priorities or fill order changed. Generate options again.');
           return;
         }
         const candidates = Array.isArray(message.candidates) ? message.candidates : [];
@@ -27820,6 +28023,7 @@ const ModernizationSuite = (() => {
       groups: deepClone(state.groups),
       seats,
       priority: NeedPriority.order(),
+      fillRanks: FillOrder.ranks(seats),
       labels: Object.fromEntries(NeedPriority.options),
       attempts: pageSettings().generatorAttempts,
       candidateCount: pageSettings().generatorCandidateCount,
@@ -27835,9 +28039,9 @@ const ModernizationSuite = (() => {
     const candidate = uiState.seatingCandidates[selectedCandidateIndex];
     if (!candidate) return;
     if(uiState.generatedFor!==seatingInputSignature()){
-      showInAppConfirm('Attendance, room or rules changed. Generate new options?',()=>startCandidateGeneration());return;
+      showInAppConfirm('Attendance, room, rules or fill order changed. Generate new options?',()=>startCandidateGeneration());return;
     }
-    const trial=buildGeneratorSeats().map(s=>s.manual?s:{...s,assignedStudentId:candidate.assignment[s.key]||null});
+    const trial=FillOrder.protect(buildGeneratorSeats()).map(s=>s.manual?s:{...s,assignedStudentId:candidate.assignment[s.key]||null});
     const errors=evaluateCurrentRuleViolations({seats:trial,includeUnseated:false}).filter(f=>f.severity==='bad');
     if(errors.length){showInAppConfirm('This plan cannot be applied. '+errors.slice(0,3).map(f=>f.message).join(' ')+' Review seating instead?',()=>{el('seatingCandidateModal').classList.remove('show');SeatReview.open();});return;}
     try{
@@ -37821,7 +38025,7 @@ const SharedDriveCollaborationV64 = (() => {
     const seat=cls?.freeformLayout?.objects?.find(o=>path.includes('.objects[id='+o.id+']'));
     const field=path.split('.').pop();
     const priorityLabels=field==='needPriority'?new Map(NeedPriority.options):null;
-    const key=priorityLabels?'Seating priorities':field.includes('[')||field.includes(']')?'Record':field.replace(/([A-Z])/g,' $1').trim();
+    const key=priorityLabels?'Seating priorities':field==='fillOrder'?'Seat fill order':field.includes('[')||field.includes(']')?'Record':field.replace(/([A-Z])/g,' $1').trim();
     const label=[cls?.name,pupil&&studentDisplay(pupil),seat&&(seat.label||seat.type),key].filter(Boolean).join(' · ');
     const sensitive=/notes|password|protected|sourceIdentifiers|accommodationHistory/i.test(path);
     const value=v=>{
@@ -37829,6 +38033,7 @@ const SharedDriveCollaborationV64 = (() => {
       if(v===null||v==='')return 'Empty';
       if(sensitive)return 'Private value hidden';
       if(priorityLabels)return NeedPriority.normalize(v).map(k=>priorityLabels.get(k)).join(' → ');
+      if(field==='fillOrder')return FillOrder.label(v);
       if(typeof v==='object')return Array.isArray(v)?v.length+' entries':'Record present';
       if(field==='assignedStudentId'){
         const s=cls?.students.find(p=>p.id===v);
@@ -38970,7 +39175,7 @@ window.PlanningToolsV66 = (() => {
     const ids = new Set(selectedBulkStudentIds());
     if (!ids.size) return setLiveStatusMessage('Select at least one student first.');
     const version=ClassroomState.stamp();
-    const changes=ClassroomState.roster('enrolled').filter(s=>ids.has(s.id)).map(s=>{
+    const changes=PeerRules.expand(ClassroomState.roster('enrolled').filter(s=>ids.has(s.id)).map(s=>{
       const {separateSelected,minDistanceStudentIds,preferredStudentIds,...fields}=deepClone(requirements);
       const next={...s,requirements:{...s.requirements,...fields}};
       if(separateSelected){
@@ -38978,19 +39183,16 @@ window.PlanningToolsV66 = (() => {
         next.requirements.preferredStudentIds=s.requirements.preferredStudentIds.filter(id=>!ids.has(id));
       }
       return {s,next};
-    });
+    }));
     const now=changes.filter(({s,next})=>seatingNeedCount(s)||NeedsPlacement.changed(s,next));
     const proposal=NeedsPlacement.plan(now,{recheck:true});
-    const text='Replace general needs for '+changes.map(({s})=>studentDisplay(s)).join(', ')+
-      ' with '+requirementSummary(requirements)+'. '+proposal.summary+' Undo restores needs and seats together.';
+    const text='Replace general needs for '+changes.filter(x=>!x.reciprocal).map(({s})=>studentDisplay(s)).join(', ')+
+      ' with '+requirementSummary(requirements)+'. '+PeerRules.summary(changes)+' '+proposal.summary+' Undo restores needs and seats together.';
     showInAppConfirm(text,()=>{
       try{
         if(changes.some(({s})=>getStudent(s.id)!==s))throw Error('Reopen the seating preset after reloading the class.');
         ClassroomState.change(version,'setup','Apply seating preset',()=>{
-          for(const {s,next} of changes){
-            StudentDirectory.recordChange(s,next,'Bulk seating preset');
-            Object.assign(s,next);
-          }
+          PeerRules.apply(changes,'Bulk seating preset');
           NeedsPlacement.apply(proposal);
         });
         close();
@@ -39948,7 +40150,7 @@ window.DrivePollingV66 = (() => {
       const known=new Set((old.teamLog||[]).map(e=>e.id));
       const discussions=(cls.teamLog||[]).filter(e=>e.target&&!known.has(e.id));
       if(discussions.length)sections.add(discussions.some(e=>e.text.startsWith('Suggestion'))?'new suggestion in Team activity':'new team comment');
-      for (const [key, label] of Object.entries({ daily:'jobs and participation',itemHolds:'item reservations',bell:'schedule',roomRevision:'room revision',students:'student details', groups:'groups', cells:'seats', freeformLayout:'room layout', todaySession:'attendance', name:'class name', seatingPlans:'plans',needPriority:'seating priorities',lessons:'lesson setups',temporarySeats:'temporary seating',zones:'zones',protectedNotes:'protected notes',customObjects:'designs' })) {
+      for (const [key, label] of Object.entries({ daily:'jobs and participation',itemHolds:'item reservations',bell:'schedule',roomRevision:'room revision',students:'student details', groups:'groups', cells:'seats', freeformLayout:'room layout', todaySession:'attendance', name:'class name', seatingPlans:'plans',needPriority:'seating priorities',fillOrder:'seat fill order',lessons:'lesson setups',temporarySeats:'temporary seating',zones:'zones',protectedNotes:'protected notes',customObjects:'designs' })) {
         if (stableJsonStringify(old[key] ?? null) !== stableJsonStringify(cls[key] ?? null)) sections.add(label);
       }
     }
@@ -40642,7 +40844,7 @@ const ClassroomState=(()=>{
       stationRotations:room.stationRotations??window.StationRotationsV702.normalizeStore(room),
       testingMode:room.testingMode??window.TestingModeV703.normalizeStore(room)};
 
-    return hashString(stableJsonStringify([classroomDay(),state.activeClassId,cls?.roomRevision,cls?.needPriority,cls?.itemHolds,
+    return hashString(stableJsonStringify([classroomDay(),state.activeClassId,cls?.roomRevision,cls?.needPriority,cls?.fillOrder,cls?.itemHolds,
       cls?.teamReservation,cls?.rotationHistory,cls?.lessons,cls?.daily,cls?.temporarySeats,state.seatingPlans,state.ruleOverrides,state.customObjects,state.students,state.todaySession,state.groups,state.zones,room]));
   }
   function assertCurrent(version,permission){
@@ -40920,6 +41122,10 @@ const StudentDirectory=(()=>{
     for(const [key,label] of Object.entries(needsLabels)){
       const old=before.requirements?.[key],next=after.requirements?.[key];
       if(JSON.stringify(old??null)===JSON.stringify(next??null))continue;
+      if(Array.isArray(old)&&Array.isArray(next)&&old.length===next.length){
+        changes.push(label+' · '+old.filter(id=>!next.includes(id)).length+' replaced');
+        continue;
+      }
       const describe=value=>Array.isArray(value)?value.length:typeof value==='boolean'?(value?'on':'off'):value||'none';
       changes.push(label+' '+describe(old)+' → '+describe(next));
     }
@@ -41056,18 +41262,15 @@ const StudentDirectory=(()=>{
     // active need does re-evaluate it, even if there is no history entry.
     const now=current.filter(({s,next})=>NeedsPlacement.changed(s,next)||!changeSummary(s,next));
     const placement=NeedsPlacement.plan(now,{recheck:true});
-    const unchanged=current.filter(({s})=>!placement.results.some(r=>r.id===s.id));
-    const summary=[placement.summary,unchanged.length?stationaryImpact(unchanged)+' Today’s needs are unchanged.':'',
+    const unchanged=current.filter(({s,reciprocal})=>!reciprocal&&!placement.results.some(r=>r.id===s.id));
+    const summary=[PeerRules.summary(changes),placement.summary,unchanged.length?stationaryImpact(unchanged)+' Today’s needs are unchanged.':'',
       other.length?stationaryImpact(other)+' Other periods keep their current seats. Switch periods to review them.':'',
       'Undo restores needs and seats together.'].filter(Boolean).join(' ');
-    return {placement:placement.results.length?placement:null,other,summary};
+    return {placement:placement.results.length?placement:null,other:other.filter(row=>!row.reciprocal),summary};
   }
   function saveNeeds(commit,label,changes,feedback){
     commit(label,()=>{
-      for(const {s,next} of changes){
-        recordChange(s,next,el('dirReason').value);
-        Object.assign(s,next);
-      }
+      PeerRules.apply(changes,el('dirReason').value);
       if(feedback?.placement)NeedsPlacement.apply(feedback.placement);
     },feedback);
   }
@@ -41094,7 +41297,7 @@ const StudentDirectory=(()=>{
       }).filter(({s,next})=>s.requirements[k]!==next.requirements[k]||seatingNeedCount(s));
     };
     const preview=()=>{
-      changes=plan();feedback=reviewNeeds(changes,true);
+      changes=PeerRules.expand(plan());feedback=reviewNeeds(changes,true);
       const count=changes.filter(({s,next})=>changeSummary(s,next)).length;
       el('bulkPreview').textContent=count+(count===1?' change. ':' changes. ')+changes.map(({s,next})=>
         studentDisplay(s)+' in '+c.name+' · '+(changeSummary(s,next)||'Recheck existing needs')).join('. ')+
@@ -41169,8 +41372,9 @@ const StudentDirectory=(()=>{
         throw Error('Review conflicting temporary needs before merging.');
       for(const k of ['temporaryAccess','accessUntil','accessFrom'])next[k]=other[k];
     }
+    const first=PeerRules.current(keep),second=PeerRules.current(other);
     for(const k of ['excludedZoneIds','preferredZoneIds','minDistanceStudentIds','preferredStudentIds'])
-      next.requirements[k]=[...new Set([...keep.requirements[k],...other.requirements[k]])]
+      next.requirements[k]=[...new Set([...first[k],...second[k]])]
         .filter(id=>k.endsWith('ZoneIds')||id!==keep.id&&id!==other.id);
     const req=next.requirements;
     req.preferredStudentIds=req.preferredStudentIds.filter(id=>!req.minDistanceStudentIds.includes(id));
@@ -41236,7 +41440,7 @@ const StudentDirectory=(()=>{
       '<label>From (blank for today)<input type="date" id="dirFrom" value="'+esc(s.accessFrom)+'"></label>'+
       '<label>Through<input type="date" id="dirUntil" value="'+esc(s.accessUntil)+'"></label><p>'+esc(due(s))+'</p></article>'+
       '<article><h3>Permanent needs</h3>'+general.map(k=>'<label>'+needsLabels[k]+'<select data-general="'+k+'">'+choices(k)+'</select></label>').join('')+'</article></div>'+
-      (peers.length?'<details><summary>Preferred and avoided peers</summary><p>Applies to this period only. Separation rules take priority. Each student controls their own requests.</p><div class="hubCards">'+peerControls+'</div></details>':'')+
+      (peers.length?'<details><summary>Preferred and avoided peers</summary><p>Changing Keep apart updates both students’ lists in this period. Prefer nearby applies only to this student. Group rules still apply.</p><div class="hubCards">'+peerControls+'</div></details>':'')+
       reasonField+
       (linked.length>1?'<label><input type="checkbox" id="dirSync"> Copy pronunciation and preferred name to linked periods</label>'+
       '<label><input type="checkbox" id="dirNeeds"> Replace general permanent needs in linked periods. Keep zones, peer rules and notes.</label>'+
@@ -41287,9 +41491,10 @@ const StudentDirectory=(()=>{
       const k=input.dataset.general;
       input.value=choice[k]?s.requirements[k]:s.requirements[k]?'yes':'no';
     }
+    const stored=PeerRules.current(s,c);
     for(const input of panel.querySelectorAll('[data-peer]')){
       const key=peers[input.dataset.peer].id;
-      input.value=s.requirements.minDistanceStudentIds.includes(key)?'avoid':s.requirements.preferredStudentIds?.includes(key)?'prefer':'';
+      input.value=stored.minDistanceStudentIds.includes(key)?'avoid':stored.preferredStudentIds.includes(key)?'prefer':'';
     }
     function plan(){
       const unlink=el('dirUnlink')?.checked,sync=!unlink&&el('dirSync')?.checked,needs=!unlink&&el('dirNeeds')?.checked;
@@ -41310,19 +41515,19 @@ const StudentDirectory=(()=>{
         if(x.s===s){
           Object.assign(next,{temporaryAccess:k,accessFrom:k?el('dirFrom').value:'',accessUntil:k?el('dirUntil').value:''});
           if(unlink)next.personKey='';
-          next.requirements.preferredStudentIds=selected('prefer',s.requirements.preferredStudentIds);
-          next.requirements.minDistanceStudentIds=selected('avoid',s.requirements.minDistanceStudentIds);
+          next.requirements.preferredStudentIds=selected('prefer',stored.preferredStudentIds);
+          next.requirements.minDistanceStudentIds=selected('avoid',stored.minDistanceStudentIds);
         }
-        return {...x,next};
+        return {...x,next,editsPeers:x.s===s};
       });
     }
     function preview(){
-      changes=plan();
+      changes=PeerRules.expand(plan());
       const profileOnly=el('dirUnlink')?.checked||el('dirSync')?.checked||
         el('dirNickname').value.trim()!==s.nickName||el('dirSay').value.trim()!==s.pronunciation;
       const recheck=el('dirNeeds')?.checked||here&&!profileOnly;
       feedback=reviewNeeds(changes,recheck);
-      el('dirImpact').textContent='Review · '+changes.map(({c,s,next})=>c.name+' · '+
+      el('dirImpact').textContent='Review · '+changes.filter(x=>!x.reciprocal).map(({c,s,next})=>c.name+' · '+
         (changeSummary(s,next)||(recheck&&local(c)&&seatingNeedCount(s)?'Recheck existing needs':'Profile only'))).join('. ')+'. '+(feedback?.summary||'');
       panel.querySelector('[data-hub=saveProfile]').textContent=feedback?.placement?.moved?'Save & move':'Save profile';
     }
@@ -41460,6 +41665,8 @@ const Enrollment=(()=>{
   function open(id){
     const cls=activeClassRecord(),student=id&&getStudent(id),esc=escapeHtml;
     const archived=state.rosterArchive||[],teams=state.groups.filter(g=>g.studentIds.includes(id));
+    const version=!student&&ClassroomState.stamp();
+    const restores=!student&&archived.map(s=>PeerRules.expand([{s,next:{...s,archived:false}}]));
     const panel=ClassroomHome.panel(student?'Student profile':'Withdrawn students',student?
       `<h3>${esc(studentFullName(student))}</h3><p>School ID · ${esc(student.schoolId)} · Grade ${esc(student.grade||'—')}</p>
       <p>Groups · ${teams.map(g=>esc(g.name)).join(', ')||'None'}</p>
@@ -41468,14 +41675,20 @@ const Enrollment=(()=>{
       <div class="hubBar"><button data-hub="edit">Edit details & needs</button><button data-hub="directory">Other periods & temporary needs</button></div>
       <p>Withdrawal saves this record in the class archive and clears seating, group membership, current attendance and distance links. Removal skips the archive and keeps an encrypted recovery snapshot. Earlier saves, history and separately protected notes may retain data.</p>
       <div class="hubBar"><button data-hub="withdraw">Withdraw</button><button class="danger" data-hub="remove">Remove from roster</button></div>`:
-      '<p>Restore a record to the waiting list. Review needs and groups before reseating.</p>'+ (archived.map((s,i)=>'<p>'+esc(studentFullName(s))+' <button data-hub="restore" data-i="'+i+'">Restore</button></p>').join('')||'No withdrawn students.'),async(a,b)=>{
+      '<p>Restore a record to the waiting list. Review needs and groups before reseating. Undo restores the archive and peer lists together.</p>'+ (archived.map((s,i)=>'<p>'+esc(studentFullName(s))+' '+esc(PeerRules.summary(restores[i]))+' <button data-hub="restore" data-i="'+i+'">Restore</button></p>').join('')||'No withdrawn students.'),async(a,b)=>{
       if(uiState.pageLocked||uiState.visibilityMode||cls!==activeClassRecord()||eyeModeBlocksStudentEditing()||!SharedDriveCollaborationV64.currentUserCanEdit('setup'))throw Error('Reopen with roster access.');
       if(a==='directory')return StudentDirectory.profile(cls.id,id);
       if(a==='edit'){ClassroomHome.close();openStudentEditModal(id);return;}
       if(a==='restore'){
         const s=archived[b.dataset.i];
         if(!s||archived!==state.rosterArchive||state.students.some(x=>x.id===s.id||x.schoolId===s.schoolId))throw Error('Review duplicate IDs before restoring.');
-        pushUndoSnapshot('Restore student');archived.splice(+b.dataset.i,1);state.students.push({...s,archived:false});renderAll();
+        const [restored,...peers]=restores[b.dataset.i];
+        if(restored.s!==s)throw Error('Reopen the withdrawn student list.');
+        ClassroomState.change(version,'setup','Restore student',()=>{
+          PeerRules.apply(peers,'Restore student');
+          archived.splice(+b.dataset.i,1);
+          state.students.push(restored.next);
+        });
       }else{
         if(!student||student!==getStudent(id))throw Error('Reopen this record.');
         if(!b.dataset.confirm){b.dataset.confirm='yes';b.textContent=a==='remove'?'Confirm removal':'Confirm withdrawal';return;}
@@ -41671,6 +41884,21 @@ const NeedPriority=(()=>{
     }
     return missedSeatNeeds(r,seat,peers,id=>seatsByStudent?.get(id));
   }
+  // A separation belongs to both students. It does not make the student
+  // whose record was opened first more entitled to a particular desk.
+  function placementRanks(requirements,separate,priority=order()){
+    const ranks=new Map(),protect=new Set();
+    for(const [id,r] of requirements){
+      const required=r.ada||r.front==='require'||r.surface!=='any'||r.excludedZoneIds.length;
+      const needs=missedSeatNeeds(r,null,r.preferredStudentIds.filter(peer=>!separate.get(id)?.has(peer)));
+      const rank=priority.findIndex(key=>needs.includes(key));
+      ranks.set(id,required?-1:rank<0?priority.length:rank);
+    }
+    for(const [id,peers] of separate){
+      if([...peers.keys()].some(peer=>ranks.get(id)<ranks.get(peer)))protect.add(id);
+    }
+    return {ranks,protect};
+  }
   function teacherRank(seat,descriptors){
     if(!(seat?.teacherDistance<999))return 0;
     const distance=Math.round(seat.teacherDistance*100);
@@ -41697,7 +41925,7 @@ const NeedPriority=(()=>{
   }
   const forChart=(students,descriptors)=>chartScore(students,descriptors).misses;
   const compareChart=(a,b,priority=order())=>compare(a.misses,b.misses,priority)||a.teacherCost-b.teacherCost;
-  return {options,normalize,order,misses,compare,forChart,chartScore,compareChart,
+  return {options,normalize,order,placementRanks,misses,compare,forChart,chartScore,compareChart,
     teacherCost:teacherSeatCost,teacherRank,teacherLabel};
 })();
 // Minimum-cost assignment with rectangular tables and forbidden places.
@@ -41759,10 +41987,13 @@ const SeatOptimizer=(()=>{
     const P=NeedPriority,people=new Map(roster.map(s=>[s.id,s]));
     const fixed=d=>d.manual||held.has(d.id)||d.assignedStudentId&&!people.has(d.assignedStudentId);
     const focus=[...updates.keys()].filter(id=>people.has(id));
-    const teacherFocus=focus.find(id=>requirements.get(id).nearTeacher);
+    const {ranks,protect}=P.placementRanks(requirements,separate,order);
+    const partners=new Set(focus.flatMap(id=>[...separate.get(id).keys()].filter(peer=>original.has(peer))));
+    const relevant=[...new Set([...focus,...partners])];
+    const teacherFocus=relevant.find(id=>requirements.get(id).nearTeacher);
     const cohort=teacherFocus?roster.filter(s=>requirements.get(s.id).nearTeacher&&
       (original.has(s.id)||updates.has(s.id))).map(s=>s.id):[];
-    const related=new Set([...focus,...cohort]);
+    const related=new Set([...relevant,...cohort]);
     const active=roster.filter(s=>original.has(s.id)?!fixed(original.get(s.id)):updates.has(s.id));
     // Bound repeated interactive searches in very large halls. The remaining
     // occupants keep their places and still participate in the rule checks.
@@ -41777,6 +42008,13 @@ const SeatOptimizer=(()=>{
     const fits=(id,d)=>ClassroomEngine.eligible(people.get(id),d,requirements.get(id),groups.get(id));
     const missed=(id,d,at)=>P.misses(people.get(id),d,{requirements:requirements.get(id),seatsByStudent:at,separate});
     const assessments=new Map();
+    const fillRanks=FillOrder.ranks(info);
+    const fill=new Map(info.map((d,i)=>[d,fillRanks[i]||0]));
+    function conflicts(id,a,peer,b,limit){
+      if(!a||!b)return false;
+      return ruleSeatDistance(a,b)<limit||a.tableRef&&a.tableRef===b.tableRef&&
+        (limit>=3||groups.get(id).some(g=>g.type==='avoid'&&g.studentIds.includes(peer)));
+    }
     function assess(at){
       const bySeat=new Map([...at].map(([id,d])=>[d.id,id]));
       const seats=info.map(d=>({...d,assignedStudentId:bySeat.get(d.id)||null}));
@@ -41795,21 +42033,26 @@ const SeatOptimizer=(()=>{
         teacherCost+=P.teacherCost(requirements.get(id),d);
       }
       return {at,hard,moves,byId,misses,teacherCost,unseated,
+        protectedMoves:moves.filter(id=>protect.has(id)).length,
+        fillCost:[...at.values()].reduce((n,d)=>n+fill.get(d),0),
         violations:hard.length+reservations,warnings:issues.filter(f=>f.severity==='warn'&&f.category==='group').length};
     }
     const baseline=assess(original);
     const prior=new Set(baseline.hard.map(f=>f.id));
     const compareNeeds=(a,b)=>a.violations-b.violations||a.unseated-b.unseated||P.compare(a.misses,b.misses,order);
-    const compare=(a,b)=>compareNeeds(a,b)||a.teacherCost-b.teacherCost||a.warnings-b.warnings||a.moves.length-b.moves.length;
+    const compare=(a,b)=>compareNeeds(a,b)||a.teacherCost-b.teacherCost||a.protectedMoves-b.protectedMoves||
+      a.warnings-b.warnings||a.moves.length-b.moves.length||a.fillCost-b.fillCost;
     const output={baseline,choices:[],cohort,limited:active.length>rows.length,obstacle:''};
     if(!focus.length||!width||!rows.length||!SharedDriveCollaborationV64.currentUserCanEdit('seating'))return output;
-    if(!focus.some(id=>index.has(id))&&cohort.length<2)return output;
+    if(!relevant.some(id=>index.has(id))&&cohort.length<2)return output;
 
     // Mixed radix keeps a single higher preference worth more than every
     // lower one combined. BigInt avoids losing the last few tie breakers.
     const maxDistance=Math.max(0,...places.map(d=>P.teacherCost({nearTeacher:true},d)));
     const distanceBase=BigInt(maxDistance*rows.length+1);
-    const moveBase=BigInt(rows.length+1);
+    const fillBase=BigInt(1+rows.length*fillRanks.length);
+    const protectedCost=BigInt(rows.length+1);
+    const moveBase=protectedCost*protectedCost*fillBase;
     const weights=new Map();
     let weight=distanceBase*moveBase;
     for(const key of [...order].reverse()){
@@ -41825,7 +42068,9 @@ const SeatOptimizer=(()=>{
           if(d&&!eligible&&d!==before)return null;
           let v=!d?waitCost:eligible?0n:invalidCost;
           for(const key of missed(id,d,ref))v+=weights.get(key);
-          const distance=BigInt(P.teacherCost(r,d)),move=d===before?0n:1n;
+          const distance=BigInt(P.teacherCost(r,d));
+          const movement=d===before?0n:protect.has(id)?protectedCost:1n;
+          const move=movement*fillBase+BigInt(fill.get(d)||0);
           return v+(compact?move*distanceBase+distance:distance*moveBase+move);
         }
         const row=places.map(price);
@@ -41838,12 +42083,33 @@ const SeatOptimizer=(()=>{
     const tries=rows.length>60||width>150?8:32;
     let remaining=tries;
     function search(cost,force=new Map(),exclude=new Set(),budget=6){
-      const pending=[exclude],seen=new Set();
+      const pending=[{bans:exclude,pins:force}],seen=new Set();
+      // Fix one endpoint at its best desk and rule out *every* nearby
+      // desk for all its peers at once. The matching can then free a
+      // distant occupied desk, even through a cycle in a full classroom.
+      function anchor(id,d,pins,bans,first){
+        const next=new Map(pins),restricted=new Set(bans);
+        if(index.has(id))next.set(index.get(id),columns.get(d.id));
+        for(const [peer,limit] of separate.get(id)){
+          const i=index.get(peer);
+          if(i===undefined||next.has(i)){
+            const other=i===undefined?original.get(peer):places[next.get(i)];
+            if(conflicts(id,d,peer,other,limit))return;
+          }else{
+            places.forEach((seat,j)=>{
+              if(conflicts(id,d,peer,seat,limit))restricted.add(i*width+j);
+            });
+          }
+        }
+        const branch={bans:restricted,pins:next};
+        if(first)pending.unshift(branch);
+        else pending.push(branch);
+      }
       let best=null;
       while(pending.length&&budget-->0&&remaining>0){
-        const bans=pending.shift();
+        const {bans,pins}=pending.shift();
         remaining--;
-        const solution=assign(cost,width,bans,force);
+        const solution=assign(cost,width,bans,pins);
         if(!solution)continue;
         const key=solution.join(',');
         let candidate=assessments.get(key);
@@ -41857,23 +42123,38 @@ const SeatOptimizer=(()=>{
           assessments.set(key,candidate);
         }
         const conflict=candidate.hard.find(f=>!prior.has(f.id)||f.studentIds.some(id=>candidate.moves.includes(id)));
-        const unresolved=conflict||candidate.hard.find(f=>f.studentIds.some(id=>related.has(id)));
+        // A locked or otherwise unfixable single-student need must not
+        // hide a separation we can resolve by moving a different person.
+        const pinned=id=>!index.has(id)||pins.has(index.get(id));
+        const unresolved=conflict||candidate.hard.find(f=>f.studentIds.length===2&&
+          f.studentIds.some(id=>related.has(id))&&f.studentIds.some(id=>!pinned(id)))||
+          candidate.hard.find(f=>f.studentIds.some(id=>related.has(id)&&!pinned(id)));
         if(unresolved){
           output.obstacle=unresolved.message;
-          // A conflicting pair must change at least one endpoint. Explore
-          // both ways out instead of permanently pinning either student.
-          for(const id of unresolved.studentIds){
-            const i=index.get(id);
-            if(i===undefined||force.has(i))continue;
-            const edge=i*width+solution[i],branch=new Set(bans).add(edge);
-            const signature=Array.from(branch).sort((a,b)=>a-b).join(',');
-            if(!seen.has(signature)){pending.push(branch);seen.add(signature);}
+          const ids=unresolved.studentIds;
+          const [a,b]=ids;
+          const pair=ids.length===2&&separate.get(a)?.has(b);
+          if(pair){
+            const preferred=[...ids].sort((x,y)=>Number(pinned(y))-Number(pinned(x))||
+              ranks.get(x)-ranks.get(y)||Number(updates.has(y))-Number(updates.has(x)));
+            for(const id of preferred){
+              anchor(id,candidate.at.get(id),pins,bans,id===preferred[0]);
+              if(pinned(id))break;
+            }
+          }
+          // Also allow the anchor to change. An apparently ideal desk
+          // may be surrounded by locked occupants or have no safe partner.
+          for(const id of ids){
+            if(pinned(id))continue;
+            const i=index.get(id),edge=i*width+solution[i],branch=new Set(bans).add(edge);
+            const signature=[...pins].join('/')+'|'+Array.from(branch).sort((a,b)=>a-b).join(',');
+            if(!seen.has(signature)){pending.push({bans:branch,pins});seen.add(signature);}
           }
         }
         if(conflict)continue;
         if(!best||compare(candidate,best)<0)best=candidate;
         if(candidate.moves.length&&compareNeeds(candidate,baseline)<=0){
-          const helps=focus.some(id=>{
+          const helps=relevant.some(id=>{
             const d=candidate.at.get(id),old=original.get(id);
             if(!d)return false;
             if(!old||!fits(id,old)&&fits(id,d))return true;
@@ -41889,7 +42170,8 @@ const SeatOptimizer=(()=>{
             compareNeeds(candidate,baseline)===0;
           if(helps||closer||sameFit)allowed.set(key,candidate);
         }
-        if(!unresolved)break;
+        // When a fix costs a preference, compare the other endpoint too.
+        if(!unresolved&&(!pending.length||P.compare(candidate.misses,baseline.misses,order)<=0))break;
       }
       return best;
     }
@@ -41916,7 +42198,8 @@ const SeatOptimizer=(()=>{
     }
     // Generate alternatives by asking for a different assignment for the
     // edited student. A blocked occupied place can require an entire cycle.
-    const target=focus.find(id=>index.has(id));
+    const target=relevant.find(id=>index.has(id)&&first.moves.includes(id)&&!protect.has(id))||
+      relevant.find(id=>index.has(id));
     if(target){
       const i=index.get(target),bans=new Set();
       let at=first.at;
@@ -41933,7 +42216,7 @@ const SeatOptimizer=(()=>{
     if(!ranked.length)return output;
     const best=compare(ranked[0],baseline)<0?ranked[0]:baseline;
     // Never present a way around a requirement or a higher ranked preference.
-    const options=ranked.filter(c=>compareNeeds(c,best)===0&&
+    const options=ranked.filter(c=>compareNeeds(c,best)===0&&c.protectedMoves<=best.protectedMoves&&
       (best!==baseline||c.teacherCost>=baseline.teacherCost&&c.moves.some(id=>related.has(id))));
     if(!options.length)return output;
     const gap=options.find(c=>teacherFocus&&cohort.some(id=>between(c.at.get(teacherFocus),c.at.get(id),info)));
@@ -41955,12 +42238,16 @@ const NeedsPlacement=(()=>{
   }
   function plan(changes,{recheck=false}={}){
     const E=ClassroomEngine,P=NeedPriority;
-    const updates=new Map(changes.filter(({s,next,c})=>(!c||c.id===state.activeClassId)&&(recheck||changed(s,next))).map(({s,next})=>[s.id,next]));
+    const active=PeerRules.expand(changes).filter(({c})=>!c||c.id===state.activeClassId);
+    // Reciprocal edits are part of the reviewed roster. They never enroll
+    // a waiting or absent classmate in a seat search on their own.
+    const drafts=new Map(active.map(({s,next})=>[s.id,next]));
+    const updates=new Map(active.filter(({s,next,reciprocal})=>!reciprocal&&(recheck||changed(s,next))).map(({s,next})=>[s.id,next]));
     if(!updates.size)return {summary:'',results:[],alternatives:[],moved:false,room:null};
     const room=deepClone(state.freeformLayout);
     room.zones=deepClone(state.zones);
     const seats=E.seats(room),info=E.rules(room);
-    const roster=ClassroomState.roster().map(s=>updates.get(s.id)||s),people=new Map(roster.map(s=>[s.id,s]));
+    const roster=ClassroomState.roster().map(s=>drafts.get(s.id)||s),people=new Map(roster.map(s=>[s.id,s]));
     const separate=separationIndex(roster),order=P.order();
     const objects=new Map(seats.map(o=>[o.id,o]));
     const original=new Map(info.filter(d=>d.assignedStudentId).map(d=>[d.assignedStudentId,d]));
@@ -41968,7 +42255,9 @@ const NeedsPlacement=(()=>{
     const held=new Set(ClassroomTeam.heldByOthers().map(h=>h.id));
     const {baseline,choices,cohort,obstacle,limited}=SeatOptimizer.solve({roster,info,updates,requirements,original,separate,order,held});
     const ids=[...updates.keys()];
-    const name=id=>studentDisplay(updates.get(id)||people.get(id));
+    const name=id=>studentDisplay(drafts.get(id)||people.get(id));
+    const reciprocal=active.filter(c=>c.reciprocal).map(c=>c.s.id);
+    const {protect}=P.placementRanks(requirements,separate,order);
     const place=d=>seatName(room,objects.get(d?.id));
     const near=ids.find(id=>cohort.includes(id));
     const label=(key,r)=>key==='side'?r.side+' side':labels.get(key);
@@ -41999,12 +42288,33 @@ const NeedsPlacement=(()=>{
       const other=gap||related[0];
       const pair=near&&other&&at.get(near)?.teacherDistance<999;
       const linked=roster.filter(s=>baseline.byId.get(s.id)?.join('|')!==byId.get(s.id)?.join('|')).map(s=>s.id);
-      const affected=[...new Set([...ids,...moves,...linked,...(pair?[other]:[])])];
+      const separated=new Map();
+      for(const id of new Set([...ids,...moves])){
+        if(!at.has(id))continue;
+        for(const [peer,limit] of separate.get(id)||[]){
+          if(!at.has(peer)||!moves.includes(id)&&!moves.includes(peer)&&!hard.some(f=>f.studentIds.includes(id)&&f.studentIds.includes(peer)))continue;
+          const key=JSON.stringify([id,peer].sort());
+          separated.set(key,{id,peer,limit});
+        }
+      }
+      const affected=[...new Set([...ids,...moves,...reciprocal,...linked,...(pair?[other]:[]),
+        ...[...separated.values()].flatMap(({id,peer})=>[id,peer])])];
       const results=affected.map(id=>{
         const d=at.get(id),from=place(original.get(id)),to=place(d),r=requirements.get(id);
         const missed=byId.get(id)||[],reasons=hard.filter(f=>f.studentIds.includes(id)).map(f=>f.message);
         const details=[];
-        if(r){
+        const linkedOnly=reciprocal.includes(id)&&!at.has(id);
+        if(linkedOnly)details.push((r?'Still waiting.':'Not present today.')+' Only the classmate list changes.');
+        for(const pair of separated.values()){
+          if(id!==pair.id&&id!==pair.peer)continue;
+          const peer=id===pair.id?pair.peer:pair.id;
+          if(hard.some(f=>f.studentIds.includes(id)&&f.studentIds.includes(peer))){
+            details.push('Check locks or add a suitable desk at least '+pair.limit+' seat widths away'+(pair.limit===3?', at a different table':'')+'.');
+          }else if(protect.has(id)&&!protect.has(peer)&&!missed.length&&!reasons.length&&E.eligible(people.get(id),d,r)){
+            details.push((moves.includes(id)?'Uses':'Keeps')+' a suitable desk while staying apart from '+name(peer)+'.');
+          }else if(moves.includes(id))details.push('Moves to stay apart from '+name(peer)+'.');
+        }
+        if(r&&!linkedOnly){
           if(r.nearTeacher&&d&&d.teacherDistance<999){
             details.push(P.teacherLabel(d,info)+(d.teacherDistance<=2.5?' · within the nearby area.':' · outside the nearby area.'));
           }
@@ -42021,7 +42331,7 @@ const NeedsPlacement=(()=>{
             else if(moves.includes(id))reasons.push('This arrangement protects required placements and class priorities.');
           }
         }
-        if(!r||!d||reasons.length&&!moves.includes(id)||d&&!E.eligible(people.get(id),d,r))
+        if(!linkedOnly&&(!r||!d||reasons.length&&!moves.includes(id)||d&&!E.eligible(people.get(id),d,r)))
           reasons.push(reason(id,r,d,missed));
         if(reasons.length&&updates.has(id)&&!moves.includes(id))reasons.push('The need stays on file.');
         const explanation=[...details,...reasons].join(' ');
@@ -42287,8 +42597,9 @@ const SeatReview=(()=>{
   // This is a proof of a shortage for individual needs, independent of pair rules.
   function shortage(room,roster,byId,unavailable){
     const E=ClassroomEngine,places=E.seats(room),present=new Set(roster.map(s=>s.id));
-    const held=s=>s.id===unavailable||E.fixed(room,s)||s.assignedStudentId&&!present.has(s.assignedStudentId);
-    const fixed=new Set(places.filter(s=>E.fixed(room,s)).map(s=>s.assignedStudentId));
+    const reserved=FillOrder.heldIds();
+    const held=s=>s.id===unavailable||E.fixed(room,s)||reserved.has(s.id)||s.assignedStudentId&&!present.has(s.assignedStudentId);
+    const fixed=new Set(places.filter(s=>E.fixed(room,s)||reserved.has(s.id)).map(s=>s.assignedStudentId));
     const open=places.filter(s=>!held(s)),options=new Map();
     for(const s of roster)if(!fixed.has(s.id)){
       const needs=effectiveStudentRequirements(s),groups=state.groups.filter(g=>g.studentIds.includes(s.id));
@@ -42315,8 +42626,11 @@ const SeatReview=(()=>{
   function compare(original,unavailable=''){
     const E=ClassroomEngine,roster=seatingStudents(),ids=new Set(roster.map(s=>s.id));
     const {past,byId}=rotations(original,roster),before=E.seats(original),prior=new Map();
+    const reserved=FillOrder.heldIds();
+    const ranks=FillOrder.ranks([...byId.values()],FillOrder.current(),original.canvas.frontSide);
+    const fillById=new Map([...byId.keys()].map((id,i)=>[id,ranks[i]||0]));
     for(const s of before)if(ids.has(s.assignedStudentId))prior.set(s.assignedStudentId,s.id);
-    if(unavailable&&!before.some(s=>s.id===unavailable&&!E.fixed(original,s)&&(!s.assignedStudentId||ids.has(s.assignedStudentId))))
+    if(unavailable&&!before.some(s=>s.id===unavailable&&!E.fixed(original,s)&&!reserved.has(s.id)&&(!s.assignedStudentId||ids.has(s.assignedStudentId))))
       throw Error('Select a place that can be moved.');
     const projected=rotations(original,roster,true).past;
     const blocked=new Set(inspect(original).filter(r=>r.flags.includes('Check sightline')).map(r=>before[r.number-1].id));
@@ -42333,9 +42647,10 @@ const SeatReview=(()=>{
       }
       const moves=[...prior].filter(([id,seat])=>now.get(id)!==seat).length;
       const displaced=[...prior.keys()].some(id=>!now.has(id));
-      let repeat=0,pairs=0,back=0,sight=0,met=0;
+      let repeat=0,pairs=0,back=0,sight=0,met=0,fill=0;
       for(const [id,seat] of now){
         const d=byId.get(seat),previous=past.get(id);
+        fill+=fillById.get(seat);
         if(!affected.has(id))met++;
         if(previous.seats.has(seat))repeat++;
         if(d.frontRatio>.65&&previous.back>=2&&previous.back*2>=previous.count)back++;
@@ -42343,12 +42658,12 @@ const SeatReview=(()=>{
         for(const peer of tables.get(d.tableRef)||[])if(id<peer&&previous.partners.has(peer))pairs++;
       }
       const score=Math.max(0,Math.round((100*met-10*warnings-5*(repeat+pairs+back+sight))/Math.max(1,roster.length)));
-      return {title,room,score,...NeedPriority.chartScore(roster,E.rules(room)),moves,displaced,waiting:roster.length-now.size,conflicts:hard.length,warnings,repeat,pairs,back,sight};
+      return {title,room,score,fill,...NeedPriority.chartScore(roster,E.rules(room)),moves,displaced,waiting:roster.length-now.size,conflicts:hard.length,warnings,repeat,pairs,back,sight};
     }
     function candidate(mode,title){
       const room=deepClone(original),target=new Set();
       for(const s of E.seats(room)){
-        if(E.fixed(room,s)||s.assignedStudentId&&!ids.has(s.assignedStudentId))continue;
+        if(E.fixed(room,s)||reserved.has(s.id)||s.assignedStudentId&&!ids.has(s.assignedStudentId))continue;
         s.assignedStudentId=null;
         if(s.id!==unavailable)target.add(s.id);
       }
@@ -42356,7 +42671,7 @@ const SeatReview=(()=>{
       return evaluate(room,title);
     }
     const options=[['stable','Fewest moves'],['rotate','Fair rotation'],['view','Clearer sightlines']].map(([mode,title])=>{
-      const rank=p=>[Number(p.displaced),p.conflicts,p.waiting,mode==='stable'?p.moves:mode==='view'?p.sight:p.repeat+p.pairs+p.back,-p.score,p.moves];
+      const rank=p=>[Number(p.displaced),p.conflicts,p.waiting,mode==='stable'?p.moves:mode==='view'?p.sight:p.repeat+p.pairs+p.back,-p.score,p.fill,p.moves];
       const trials=roster.length<=60&&before.length<=90?3:1;
       return Array.from({length:trials},()=>candidate(mode,title)).sort((a,b)=>{
         const x=rank(a),y=rank(b);
@@ -42375,7 +42690,8 @@ const SeatReview=(()=>{
 
   function open(studentId=''){
     const E=ClassroomEngine,original=E.fresh(),before=E.seats(original),roster=seatingStudents();
-    const stamp=signature(original),alerts=E.alerts(original),fixed=s=>E.fixed(original,s);
+    const reserved=FillOrder.heldIds();
+    const stamp=signature(original),alerts=E.alerts(original),fixed=s=>E.fixed(original,s)||reserved.has(s.id);
     const ids=new Set(roster.map(s=>s.id));
     const assigned=new Map(before.map((s,i)=>[s.assignedStudentId,i]));
     const waiting=roster.filter(s=>!assigned.has(s.id));
@@ -42383,7 +42699,7 @@ const SeatReview=(()=>{
     const name=id=>esc(getStudent(id)?studentDisplay(getStudent(id)):'Waiting');
     const number=i=>i===undefined?'Waiting':'#'+(i+1);
     const eligible=(id,i)=>E.eligible(getStudent(id),descriptors.get(before[i].id));
-    const info=E.rules(original);
+    const info=E.rules(original),ranks=FillOrder.ranks(info,FillOrder.current(),original.canvas.frontSide);
     const descriptors=new Map(freeformObjectsSorted(before.slice()).map((s,i)=>[s.id,info[i]]));
     let proposed=null,choices=[],comparison=null,recordRound=false;
     const counts=roster.map(s=>[s,info.filter(d=>E.eligible(s,d)).length]);
@@ -42412,7 +42728,7 @@ const SeatReview=(()=>{
       ${noSeats.length?'<p role="alert">No suitable desk in this room for '+noSeats.join(', ')+'. Review height, front, access and reserved places.</p>':''}
       ${before.length<roster.length?'<p>Short by '+(roster.length-before.length)+' places.</p>':''}
       <details id="seatCompare"><summary>Compare seating proposals</summary>
-      <p>Try different arrangements on copies. Locks and attendance stay in effect. You can also see what happens if a place becomes unavailable.</p>
+      <p>Try different arrangements on copies. Fill order · ${esc(FillOrder.label())}. Locks and attendance stay in effect. You can also see what happens if a place becomes unavailable.</p>
       <label>What if a seat is unavailable?<select id="seatUnavailable"><option value="">Use all seats</option>
       ${before.map((s,i)=>fixed(s)||s.assignedStudentId&&!ids.has(s.assignedStudentId)?'':'<option value="'+i+'">'+number(i)+(s.assignedStudentId?' · '+name(s.assignedStudentId):'')+'</option>').join('')}</select></label>
       <button data-hub="compareSeats">Compare proposals</button>
@@ -42477,7 +42793,7 @@ const SeatReview=(()=>{
           'Previous rotations in this seat · '+(activeClassRecord().rotationHistory||[]).filter(r=>r.places.some(p=>p.id===current.id&&p.student===id)).length];
         region.innerHTML+='<details><summary>Why this seat?</summary>'+notes.filter(Boolean).map(s=>'<p>'+esc(s)+'</p>').join('')+'</details>';
       }
-      if(current&&fixed(current)){region.append('Unlock this seat to move the student.');return;}
+      if(current&&fixed(current)){region.append(reserved.has(current.id)?'Another editor is holding this seat.':'Unlock this seat to move the student.');return;}
       const history=activeClassRecord().rotationHistory||[];
       const candidates=before.map((s,i)=>({s,i})).filter(({s,i})=>!s.assignedStudentId&&!fixed(s)&&eligible(id,i));
       const trials=info.map(s=>({...s}));
@@ -42491,9 +42807,9 @@ const SeatReview=(()=>{
         trials[index].assignedStudentId=null;
         if(problems.some(a=>a.severity==='bad'))continue;
         const repeats=history.filter(r=>r.places.some(p=>p.student===id&&p.id===s.id)).length;
-        choices.push({i,problems,repeats,...score,proximity:proximity(descriptors.get(s.id))});
+        choices.push({i,problems,repeats,fill:ranks[index]||0,...score,proximity:proximity(descriptors.get(s.id))});
       }
-      choices.sort((a,b)=>NeedPriority.compareChart(a,b)||a.problems.length-b.problems.length||a.repeats-b.repeats);
+      choices.sort((a,b)=>NeedPriority.compareChart(a,b)||a.problems.length-b.problems.length||a.fill-b.fill||a.repeats-b.repeats);
       region.innerHTML+=choices.length?'<h3>Open alternatives</h3>'+choices.slice(0,3).map(({i,problems,repeats,proximity},j)=>
         '<article class="seatChoice"><button class="secondary" data-hub="candidate" data-i="'+j+'">Preview seat '+number(i)+'</button><small>'+(proximity?esc(proximity)+' · ':'')+esc(problems.map(p=>p.message).join(' ')||'No rule warnings')+' · '+repeats+' prior rotations here</small></article>').join(''):'<p>No eligible open alternative. Review locks, capacity and required seating needs.</p>';
     }
@@ -43630,6 +43946,7 @@ const ClassPrivacy=(()=>{
     }
     const clean=createClassRecord(source.name);
     clean.needPriority=source.needPriority;
+    clean.fillOrder=source.fillOrder;
     clean.students=people.map(s=>normalizeStudent({
       id:keys.get(s.id),schoolId:options.school===true&&s.schoolId?s.schoolId:keys.get(s.id),firstName:s.firstName,lastName:s.lastName,
       nickName:s.nickName,grade:s.grade,todayGuest:s.todayGuest,temporaryAccess:s.temporaryAccess,
@@ -44510,12 +44827,13 @@ window.ClassroomIntelligenceV68 = (() => {
     }
   }
 
-  function scoreState(findings, baseline, fairnessIds = new Set()) {
+  function scoreState(findings, baseline, fairnessIds, protect) {
     const config = scenario();
     const moved = movedStudents(baseline);
     const fairnessMisses = [...fairnessIds].filter(id => !moved.includes(String(id))).length;
     return {
       hard: hardFindings(findings).length,
+      protectedMoves: moved.filter(id=>protect.has(id)).length,
       ...NeedPriority.chartScore(activeStudents(), currentRuleSeatDescriptors()),
       cost: warningFindings(findings).length * config.warningWeight
         + moved.length * config.movementWeight
@@ -44524,7 +44842,7 @@ window.ClassroomIntelligenceV68 = (() => {
   }
 
   function compareScores(a, b) {
-    return a.hard - b.hard || NeedPriority.compareChart(a, b) || a.cost - b.cost;
+    return a.hard - b.hard || NeedPriority.compareChart(a, b) || a.protectedMoves - b.protectedMoves || a.cost - b.cost;
   }
 
   function fairnessPriorityIds() {
@@ -44673,7 +44991,9 @@ window.ClassroomIntelligenceV68 = (() => {
     const baselineMap = assignmentMap();
     const fairnessIds = activeScenario === 'rotation' ? fairnessPriorityIds() : new Set();
     const startingFindings = currentFindings();
-    const startingScore = scoreState(startingFindings, baselineMap, fairnessIds);
+    const roster=activeStudents(),separate=separationIndex(roster);
+    const {protect}=NeedPriority.placementRanks(new Map(roster.map(s=>[s.id,effectiveStudentRequirements(s)])),separate);
+    const startingScore = scoreState(startingFindings, baselineMap, fairnessIds, protect);
     let bestSnapshot = snapshotAssignments();
     let bestFindings = startingFindings;
     let bestScore = startingScore;
@@ -44681,6 +45001,24 @@ window.ClassroomIntelligenceV68 = (() => {
 
     try {
       const moveLimit=maxMovesOverride>0?Math.min(maxMovesOverride,scenario().maxMoves):scenario().maxMoves;
+      // A single move or swap may never be valid on its own. Start with
+      // the same multi-student preview used by the Needs editor.
+      const pairs=hardFindings(startingFindings).filter(({studentIds:[a,b]})=>separate.get(a)?.has(b));
+      if(pairs.length&&state.layoutMode==='freeform'){
+        const ids=new Set(pairs.flatMap(f=>f.studentIds));
+        const edits=roster.filter(s=>ids.has(s.id)).map(s=>({s,next:s}));
+        const plan=NeedsPlacement.plan(edits,{recheck:true});
+        if(plan.moved&&plan.count<=moveLimit){
+          const proposed=snapshotAssignments();
+          const assignments=new Map(ClassroomEngine.seats(plan.room).map(d=>[d.id,d.assignedStudentId]));
+          for(const d of proposed.__freeform)d.assignedStudentId=assignments.get(d.id)||null;
+          restoreAssignments(proposed);
+          const findings=currentFindings(),score=scoreState(findings,baselineMap,fairnessIds,protect);
+          if(compareScores(score,bestScore)<0){
+            bestSnapshot=proposed;bestScore=score;bestFindings=findings;
+          }
+        }
+      }
       for (let step = 0; step < moveLimit; step += 1) {
         restoreAssignments(bestSnapshot);
         const ids = implicatedStudentIds(bestFindings, true).slice(0, 14);
@@ -44695,7 +45033,7 @@ window.ClassroomIntelligenceV68 = (() => {
             const beforeSeat = assignmentMap().get(String(studentId)) || 'unseated';
             if (!applyTargetDirect(studentId, option) || movedStudents(baselineMap).length > moveLimit) continue;
             const findings = currentFindings();
-            const score = scoreState(findings, baselineMap, fairnessIds);
+            const score = scoreState(findings, baselineMap, fairnessIds, protect);
             const afterSeat = assignmentMap().get(String(studentId)) || 'unseated';
             if (!stepWinner || compareScores(score, stepWinner.score) < 0) {
               stepWinner = {
@@ -51740,20 +52078,22 @@ const ClassroomEngine=(()=>{
       &&(!d.anchorGroupIds.length||groups.some(g=>d.anchorGroupIds.includes(g.id)));
   }
   const fits=eligible;
-  function arrange(l,filter=null,repeat=null){
-    const all=freeformObjectsSorted(seats(l)),info=rules(l);
+  function arrange(l,filter=null,repeat=null,fillOrder=FillOrder.current()){
+    const all=freeformObjectsSorted(seats(l)),info=FillOrder.protect(rules(l));
+    const fillRanks=FillOrder.ranks(info,fillOrder,l.canvas?.frontSide);
     const roster=seatingStudents().map(s=>({id:s.id,requirements:effectiveStudentRequirements(s,{zones:l.zones})}));
-    const result=matchSeats(roster,state.groups,info,NeedPriority.order(),{filter,repeat});
+    const result=matchSeats(roster,state.groups,info,NeedPriority.order(),{filter,repeat,fillRanks});
     for(const [i,id] of result.placements)all[i].assignedStudentId=id;
     return result.waiting;
   }
 
   // Both shuffle and the seeded generator solve against the same descriptors.
   // Keep this independent of the live document so it can also run in the worker.
-  function matchSeats(roster,rules,info,priority,{filter,repeat,random=Math.random,passes=3}={}){
+  function matchSeats(roster,rules,info,priority,{filter,repeat,fillRanks=[],random=Math.random,passes=3}={}){
     const separate=separationIndex(roster,rules);
     const at=new Map(),assigned=new Map(),open=[];
-    const req=new Map(roster.map(s=>[s.id,s.requirements]));
+    const req=new Map(roster.map(s=>[s.id,{surface:'any',excludedZoneIds:[],preferredStudentIds:[],...s.requirements}]));
+    const {ranks}=NeedPriority.placementRanks(req,separate,priority);
     const groups=new Map(roster.map(s=>[s.id,rules.filter(g=>g.studentIds.includes(s.id))]));
     const preferred=new Map(roster.map(s=>[s.id,new Set()]));
     for(const [id,r] of req)for(const other of r.preferredStudentIds||[]){
@@ -51772,7 +52112,8 @@ const ClassroomEngine=(()=>{
     const missed=(id,d)=>missedSeatNeeds(req.get(id),d,preferred.get(id),seatOf);
     function cost(id,i){
       const d=info[i];
-      let v=repeat?3*(repeat.get(JSON.stringify([id,d.id]))||0):0;
+      let v=0;
+      const rotation=repeat?repeat.get(JSON.stringify([id,d.id]))||0:0;
       if(filter?.prior?.has(id)&&filter.prior.get(id)!==d.id)v+=filter.mode==='stable'?180:35;
       if(filter?.mode==='view'&&filter.blocked.has(d.id))v+=50;
       if(filter?.mode==='rotate'){
@@ -51786,7 +52127,9 @@ const ClassroomEngine=(()=>{
       let violation=false;
       for(const [other,limit] of separate.get(id)||[]){
         const j=assigned.get(other);
-        if(j!==undefined&&(ruleSeatDistance(d,info[j])<limit||d.tableRef&&d.tableRef===info[j].tableRef))violation=true;
+        if(j===undefined)continue;
+        const sameTable=d.tableRef&&d.tableRef===info[j].tableRef;
+        if(ruleSeatDistance(d,info[j])<limit||sameTable&&limit>=3)violation=true;
       }
       for(const g of groups.get(id)){
         if(g.zoneId&&!d.zoneIds.includes(g.zoneId))v+=45;
@@ -51797,17 +52140,21 @@ const ClassroomEngine=(()=>{
           if(other===id||!assigned.has(other))continue;
           const j=assigned.get(other),dist=ruleSeatDistance(d,info[j]);
           const shared=d.tableRef&&d.tableRef===info[j].tableRef;
-          if(g.type==='avoid'||g.type==='spread')v+=shared||dist<2?70:dist<3?12:0;
+          if(g.type==='avoid'&&shared)violation=true;
+          if(g.type==='avoid'||g.type==='spread')v+=dist<2?70:dist<3?12:0;
           if(g.type==='together'||g.type==='special'){
             if(g.priority>=8&&dist>4)violation=true;
             v+=shared?0:dist>4?16:4;
           }
         }
       }
-      return {hard:Number(violation),misses:missed(id,d),teacherCost:teacherSeatCost(req.get(id),d),secondary:v};
+      return {hard:Number(violation),misses:missed(id,d),teacherCost:teacherSeatCost(req.get(id),d),secondary:v,fill:fillRanks[i]||0,rotation};
+    }
+    function compareNeeds(a,b){
+      return compareMissedNeeds(a.misses,b.misses,priority)||a.teacherCost-b.teacherCost;
     }
     function compare(a,b){
-      return a.hard-b.hard||compareMissedNeeds(a.misses,b.misses,priority)||a.teacherCost-b.teacherCost||a.secondary-b.secondary;
+      return a.hard-b.hard||compareNeeds(a,b)||a.secondary-b.secondary||a.fill-b.fill||a.rotation-b.rotation;
     }
     function pairCost(a,i,b,j){
       const result=cost(a,i);
@@ -51817,6 +52164,8 @@ const ClassroomEngine=(()=>{
         result.misses.push(...other.misses);
         result.teacherCost+=other.teacherCost;
         result.secondary+=other.secondary;
+        result.fill+=other.fill;
+        result.rotation+=other.rotation;
       }
       return result;
     }
@@ -51824,8 +52173,8 @@ const ClassroomEngine=(()=>{
     const matches=new Map(waiting.map(id=>[id,shuffled(open.filter(i=>eligible(id,i)),random)]));
     const requests=new Map(waiting.map(id=>[id,missed(id,null)]));
     // Protect scarce eligible places, then give first choice to higher priorities.
-    waiting.sort((a,b)=>matches.get(a).length-matches.get(b).length||
-      compareMissedNeeds(requests.get(b),requests.get(a),priority));
+    waiting.sort((a,b)=>matches.get(a).length-matches.get(b).length||ranks.get(a)-ranks.get(b)||
+      compareMissedNeeds(requests.get(b),requests.get(a),priority)||separate.get(b).size-separate.get(a).size);
     function place(id,seen){
       const ranked=matches.get(id);
       for(const i of ranked)if(!seen.has(i)&&!at.has(i)){at.set(i,id);assigned.set(id,i);return true;}
@@ -51840,32 +52189,93 @@ const ClassroomEngine=(()=>{
       matches.set(id,ranked.map(pair=>pair[0]));
       place(id,new Set());
     }
+    function tryMove(i,j,repair=false,protectNeeds=false){
+      const a=at.get(i),b=at.get(j);
+      if(i===j||!eligible(a,j)||(b&&!eligible(b,i)))return false;
+      const before=pairCost(a,i,b,j);
+      if(!before.hard&&!before.misses.length&&!before.teacherCost&&!before.secondary&&!before.rotation&&
+         (b||!(fillRanks[j]<fillRanks[i])))return false;
+      assigned.set(a,j);if(b)assigned.set(b,i);
+      const after=pairCost(a,j,b,i);
+      if(!after.hard&&(repair?(!protectNeeds||compareNeeds(after,before)<=0):compare(after,before)<0)){
+        at.set(j,a);at.set(i,b);return true;
+      }
+      assigned.set(a,i);if(b)assigned.set(b,j);
+      return false;
+    }
+    // A full room may need a cycle: the distant seat belongs to a student
+    // needing access, and the other accessible place may also be occupied.
+    // Explore short chains on the draft map and commit only a complete path.
+    function repairChain(first,protectNeeds){
+      const path=[],used=new Set();
+      let budget=4*open.length+120;
+      const before=new Map();
+      if(protectNeeds)for(const [i,id] of at)if(id)before.set(id,cost(id,i));
+      function safe(){
+        const previous={misses:[],teacherCost:0},next={misses:[],teacherCost:0};
+        for(const [id,j] of path){
+          const score=cost(id,j);
+          if(score.hard)return false;
+          if(!protectNeeds)continue;
+          previous.misses.push(...before.get(id).misses);
+          previous.teacherCost+=before.get(id).teacherCost;
+          next.misses.push(...score.misses);
+          next.teacherCost+=score.teacherCost;
+        }
+        return compareNeeds(next,previous)<=0;
+      }
+      function extend(id,from){
+        if(path.length>=8)return false;
+        for(const j of matches.get(id)){
+          if(used.has(j)||j===from)continue;
+          if(--budget<0)return false;
+          const occupant=j===first?null:at.get(j);
+          if(occupant)assigned.delete(occupant);
+          assigned.set(id,j);used.add(j);path.push([id,j]);
+          if(!cost(id,j).hard&&(occupant?extend(occupant,j):safe()))return true;
+          path.pop();used.delete(j);assigned.set(id,from);
+          if(occupant)assigned.set(occupant,j);
+        }
+        return false;
+      }
+      if(!extend(at.get(first),first))return;
+      at.delete(first);
+      for(const [id,j] of path)at.set(j,id);
+    }
+    // An occupied safe desk can be better than an empty but forbidden one.
+    // Give the more flexible classmate the first chance to move or exchange
+    // places, preserving fulfilled needs before considering any compromise.
+    const flexibleFirst=[...waiting].reverse();
+    for(const protectNeeds of [true,false])for(const id of flexibleFirst){
+      const i=assigned.get(id);
+      if(i===undefined||!cost(id,i).hard)continue;
+      const moved=matches.get(id).some(j=>tryMove(i,j,true,protectNeeds));
+      if(!moved&&passes)repairChain(i,protectNeeds);
+    }
     if(open.length<=150)for(let pass=0;pass<passes;pass++){
       let changed=false;
       for(const i of shuffled(open,random)){
-        const a=at.get(i);if(!a)continue;
-        for(const j of shuffled(open,random)){
-          const b=at.get(j);
-          if(i===j||!eligible(a,j)||(b&&!eligible(b,i)))continue;
-          const before=pairCost(a,i,b,j);
-          if(!before.hard&&!before.misses.length&&!before.teacherCost&&!before.secondary)continue;
-          assigned.set(a,j);if(b)assigned.set(b,i);
-          if(compare(pairCost(a,j,b,i),before)<0){
-            at.set(j,a);at.set(i,b);changed=true;break;
-          }
-          assigned.set(a,i);if(b)assigned.set(b,j);
-        }
+        if(!at.get(i))continue;
+        const targets=fillRanks.length?matches.get(at.get(i)):shuffled(open,random);
+        for(const j of targets)if(tryMove(i,j)){changed=true;break;}
       }
       if(!changed)break;
     }
     // An augmenting path can change a peer's seat. Recheck pair constraints
     // against the final locations before allowing any assignment to leave here.
-    for(const id of [...waiting].reverse()){
+    let released=false;
+    for(const id of flexibleFirst){
       const i=assigned.get(id);
       if(i===undefined||!cost(id,i).hard)continue;
-      const free=matches.get(id).find(j=>!at.get(j)&&!cost(id,j).hard);
-      at.delete(i);assigned.delete(id);
-      if(free!==undefined){at.set(free,id);assigned.set(id,free);}
+      at.delete(i);assigned.delete(id);released=true;
+    }
+    // If a required conflict releases a desk, offer it to the next eligible
+    // person. An incompatible pair should not keep a third student waiting.
+    if(released)for(const id of waiting)if(!assigned.has(id)){
+      const choices=matches.get(id).filter(j=>!at.get(j)).map(j=>[j,cost(id,j)])
+        .filter(([,score])=>!score.hard).sort((a,b)=>compare(a[1],b[1]));
+      if(!choices.length)continue;
+      const j=choices[0][0];at.set(j,id);assigned.set(id,j);
     }
     return {placements:open.map(i=>[i,at.get(i)||null]),waiting:waiting.filter(id=>!assigned.has(id)).length};
   }
@@ -52251,7 +52661,8 @@ window.Classroom=(()=>{
     const titles={chart:count?'Choose a student, then a desk or table.':'Add your class, then assign seats or shuffle.',design:'Drag furniture into place. Select a piece to customize it.',students:'Manage your roster, grades and individual seating needs.',groups:'Organize students and define where they can sit.',shuffle:'Randomize seats, make groups or pick one name.',review:'Check placements against the class rules.',tools:'Teaching tools for attendance, lessons and planning.',share:'Choose what to include and who will see it.'};
     let commands='';
     if(start&&page==='chart')commands=btn('add','Add students','plus','primary');
-    else if(page==='chart')commands=btn('seatTools','Seat options','list')+ib('undo','undo','Undo',!uiState.undoStack.length)+ib('redo','redo','Redo',!uiState.redoStack.length)+ib('print','print','Print chart')+btn(count?'assign':'add',count?'Shuffle seats':'Add students',count?'shuffle':'plus','primary');
+    else if(page==='chart')commands=btn('seatTools','Seat options','list')+ib('undo','undo','Undo',!uiState.undoStack.length)+ib('redo','redo','Redo',!uiState.redoStack.length)+ib('print','print','Print chart')+
+      '<div class="cp-seat-controls">'+fillControl('FillOrder')+btn(count?'assign':'add',count?'Shuffle seats':'Add students',count?'shuffle':'plus','primary')+'</div>';
     else if(page==='design')commands=btn('roomTools','Room tools','tools')+ib('undo','undo','Undo',!uiState.undoStack.length)+ib('redo','redo','Redo',!uiState.redoStack.length)+btn('templates','Layouts','logo')+btn('nav-chart','Done','check','primary');
     else if(page==='students')commands=btn('directory','Directory','search')+btn('section-students','Roster tools','list')+btn('import','Import','share')+btn('add','Add students','plus','primary');
     else if(page==='groups')commands=btn('section-manager','Manage zones','move')+btn('section-requirements','Student needs','list')+btn('split','Split into groups','groups','primary');
@@ -52550,14 +52961,14 @@ window.Classroom=(()=>{
   ];
   // Menus, Teaching tools and the help index use one action directory.
   const entries=new Map(directories.flatMap(([,tools])=>tools).map(entry=>[entry[0],entry]));
-  function toolMenu(title,actions){
+  function toolMenu(title,actions,intro=''){
     const local={
       roomSize:['Room settings','Change room size and the front of the classroom.','settings'],
       deskSet:['Add a set of desks','Choose a pattern and place it on the floor.','plus'],
       'nav-review':['Review','Check seating needs, conflicts and students still waiting.','review'],
       clearSeats:['Clear assignments','Return students to the waiting list.','close']
     };
-    modal(title,'<div class="cp-menu-tools">'+cards(actions.map(id=>entries.get(id)||[id,...local[id]]))+'</div>');
+    modal(title,'<div class="cp-menu-tools">'+intro+cards(actions.map(id=>entries.get(id)||[id,...local[id]]))+'</div>');
   }
   function toolResults(){
     const words=toolQuery.toLowerCase().trim().split(/\s+/);
@@ -52620,10 +53031,39 @@ window.Classroom=(()=>{
       ${btn('guest','Quick shuffle','shuffle')}`;
   }
   const exampleNames=names.slice(0,3).map(esc).join('\n');
+  function fillControl(id,label='Fill order'){
+    const order=FillOrder.current();
+    return `<label class="cp-fill-order">${label}<select id="cp${id}" data-version="${ClassroomState.stamp()}"
+      title="Student needs, restrictions and locked seats take priority over fill order.">
+      ${FillOrder.options.map(([key,name])=>option(key,name,order)).join('')}</select></label>`;
+  }
+  function seatOptions(){
+    toolMenu('Seat options',['today','plans','generate','section-requirements','needOrder','nav-review','clearSeats'],
+      `${fillControl('MenuFillOrder','Fill order for this class')}
+      <p>Choose the order for future placements. Student needs, restrictions and locks take priority.</p>
+      <small>Fill from the front or back one row at a time. Every other seat skips alternate desks in each row and uses them if needed.</small>`);
+    const select=$('MenuFillOrder');
+    select.onchange=()=>run(()=>saveFillOrder(select));
+  }
+  function saveFillOrder(select){
+    const order=FillOrder.normalize(select.value);
+    try{
+      guard();
+      ClassroomState.change(select.dataset.version,'seating','Change seat fill order',()=>activeClassRecord().fillOrder=order);
+    }finally{
+      select.value=FillOrder.current();
+    }
+    render();
+    if(select===$('MenuFillOrder'))select.dataset.version=ClassroomState.stamp();
+    else $('FillOrder')?.focus({preventScroll:true});
+    notify(FillOrder.label()+' saved for this class. Current seats are unchanged. Needs and locks come first.');
+  }
   function addNames(){
     modal('Add students',`<p>Enter one student per line. Use First Last or Last, First.</p>
       <label>Student names<textarea id="cpPaste" rows="7" placeholder="${exampleNames}" autocomplete="off"></textarea></label>
       ${field('Grade','Grade for this list (optional)','','maxlength="30"')}
+      ${fillControl('AddFillOrder','Fill order for Add & seat only')}
+      <small>Add & seat shuffles all unlocked seats. Student needs and restrictions come first.</small>
       <div class="cp-actions">${btn('import','Import file','share')}${btn('append','Add only')}${btn('append-assign','Add & seat','shuffle','primary')}</div>`);
   }
   function parseStudent(name,grade){
@@ -52633,22 +53073,29 @@ window.Classroom=(()=>{
   }
   function populate(auto){
     guard();
+    const select=$('AddFillOrder');
+    ClassroomState.assertCurrent(select.dataset.version,'setup');
     const next=listNames('Paste').map(n=>parseStudent(n,$('Grade').value)).filter(s=>s.firstName||s.lastName);
     if(!next.length)throw Error('Enter at least one name.');
     const l=start?E.template('rows',Math.max(6,Math.min(next.length,240))):room;
     E.commit(l,'Add students',start,next);
     start=false;
     dismiss();renderAll();go('chart');
-    if(auto)shuffleSeats();
+    if(auto)shuffleSeats(select.value);
   }
-  function shuffleSeats(){
+  function shuffleSeats(order=FillOrder.current()){
     guard();
+    ClassroomState.assertCurrent($('FillOrder').dataset.version,'seating');
     if(!seatList().length)throw Error('Add desks or tables in Room designer first.');
-    const waiting=E.arrange(room);
+    const waiting=E.arrange(room,null,null,order);
     E.commit(room,'Shuffle seats');
-    const checks=E.alerts(room).length;
+    const checks=E.alerts(room).length,{gaps,overflow}=FillOrder.exceptions(room,order);
+    const message=[waiting?waiting+' waiting for a suitable place.':'Seats shuffled.'];
+    if(gaps)message.push(gaps+' earlier '+(gaps===1?'seat left open':'seats left open')+' to respect needs, restrictions or locks.');
+    if(overflow)message.push('Used '+overflow+' skipped '+(overflow===1?'seat':'seats')+' for student needs, locks or limited space.');
+    if(checks)message.push('Review '+checks+' seating alerts.');
     chosen='';render();
-    notify((waiting?waiting+' waiting for a suitable place.':'Seats shuffled.')+(checks?' Review '+checks+' seating alerts.':''));
+    notify(message.join(' '));
   }
   function loadLayout(kind,sample=false){
     guard();
@@ -52921,21 +53368,26 @@ window.Classroom=(()=>{
     const list=waitingMatches();
     if(!list.length)throw Error('No waiting students match your filters.');
     const tables=room.objects.filter(o=>o.type==='table'&&E.chairs(room,o).length);
-    const spaces=l=>l.filter(s=>!s.assignedStudentId&&!E.fixed(room,s)).length;
+    const held=FillOrder.heldIds();
+    const spaces=l=>l.filter(s=>!s.assignedStudentId&&!E.fixed(room,s)&&!held.has(s.id)).length;
     modal('Seat waiting students',`<p>Only these ${list.length} matching students will be seated. Everyone else keeps their place.</p>
       <small>${list.slice(0,12).map(s=>esc(studentDisplay(s))).join(', ')}${list.length>12?' and '+(list.length-12)+' more':''}</small>
       <label>Where should they sit?<select id="cpDestination">
       ${option('','Anywhere · '+spaces(seatList())+' open')}
       ${tables.map(t=>option('t'+t.id,E.title(t)+' · '+spaces(E.chairs(room,t))+' open')).join('')}
       ${room.zones.map(z=>option('z'+z.id,z.name+' · '+spaces(seatList().filter(s=>s.zoneIds.includes(z.id)))+' open')).join('')}
-      </select></label><small>Students without a suitable place will stay on the waiting list.</small>
+      </select></label>
+      ${fillControl('WaitingFillOrder','Fill order for this placement only')}
+      <small>Needs, restrictions and locks come first. Students without a suitable place will stay on the waiting list.</small>
       ${btn('fillNow','Seat students','shuffle','primary')}`);
   }
   function fillNow(){
     guard();
+    const select=$('WaitingFillOrder');
+    ClassroomState.assertCurrent(select.dataset.version,'seating');
     const dest=$('Destination').value,ids=new Set(waitingMatches().map(s=>s.id));
     const target=new Set(seatList().filter(s=>!dest||'t'+s.tableRef===dest||s.zoneIds.some(z=>'z'+z===dest)).map(s=>s.id));
-    const waiting=E.arrange(room,{ids,target});
+    const waiting=E.arrange(room,{ids,target},null,select.value);
     if(waiting===ids.size)throw Error('No suitable open places here. Choose another area or check the requirements.');
     chosen='';saveEdit('Seat waiting students',false);dismiss();
     notify((ids.size-waiting)+' placed · '+waiting+' still waiting.');
@@ -53052,7 +53504,7 @@ window.Classroom=(()=>{
       case 'customize':return designItem(true);
       case 'roomTools':return toolMenu('Room tools',['roomSize','deskSet','studio','twin','zones','savedRooms','presets','audit','activities']);
       case 'seatReview':return SeatReview.open(chosen);
-      case 'seatTools':return toolMenu('Seat options',['today','plans','generate','section-requirements','needOrder','nav-review','clearSeats']);
+      case 'seatTools':return seatOptions();
       case 'needOrder':return NeedOrder.open();
       case 'savedRooms':return el('openRoomTemplatesBtn').click();
       case 'presets':return el('openFreeformPresetsBtn').click();
@@ -53318,6 +53770,7 @@ window.Classroom=(()=>{
     });
     root.addEventListener('change',e=>run(()=>{
       if(e.target===$('Class')){switchClass(e.target.value);enter();}
+      if(e.target===$('FillOrder'))saveFillOrder(e.target);
       if(e.target===$('Group')){groupFilter=e.target.value;$('List').innerHTML=studentList();}
       if(e.target===$('Waiting')){onlyWaiting=e.target.checked;$('List').innerHTML=studentList();}
       if(e.target===$('Target')&&e.target.value!=='')assignTo(room.objects[Number(e.target.value)]);
@@ -53401,10 +53854,10 @@ const GuidedLearning = (() => {
     ['manual-seating','Seating chart','Place, swap and lock students','Use the roster and the floor together.',[
       seating,step('chart','#cpFilter|add','Find a suitable place','Filter by name, ID or grade and choose Waiting only. Select a student to see Needs or use the destination list. Choose Seat waiting to fill eligible places.'),
       step('chart','#cpPaper|layout-rows','Move, swap or lock','Choose a layout if needed. Select a seated student, then an empty desk to move or an occupied place to swap. Choose Lock to keep a placement during shuffles, Unlock to move it or Unseat to return it to the list.'),
-      step('chart','seatTools|add','Use seat options','Open Seat options → Seating priorities to rank preferences. Required needs and locks come first. Seat options also includes attendance, plans and individual needs.'),review
+      step('chart','seatTools|add','Use seat options','Open Seat options → Seating priorities to rank preferences. Required needs and locks come first. In Needs, Keep apart from updates both students’ lists.'),review
     ]],
     ['random-seating','Seating chart','Shuffle the class','Shuffle assignments or fill only empty seats.',[
-      plans,step('chart','assign|add','Shuffle seats','Add students first. Lock anyone who must stay in place, then use Shuffle seats. Check for students still waiting.'),
+      plans,step('chart','assign|add','Shuffle seats','Choose a Fill order and lock students who must stay put. Shuffle seats follows your pattern where needs and restrictions allow. Check for students still waiting.'),
       step('chart','fill|add','Fill remaining places','Use Seat waiting for students without a seat. Filter by grade or group and check the count before placing them. Existing placements stay put.'),review
     ]],
     ['quick-shuffle','Quick shuffle','Pick names and teams','Work with a temporary list without changing the roster.',[

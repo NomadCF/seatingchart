@@ -10,12 +10,16 @@ const NeedsPlacement=(()=>{
   }
   function plan(changes,{recheck=false}={}){
     const E=ClassroomEngine,P=NeedPriority;
-    const updates=new Map(changes.filter(({s,next,c})=>(!c||c.id===state.activeClassId)&&(recheck||changed(s,next))).map(({s,next})=>[s.id,next]));
+    const active=PeerRules.expand(changes).filter(({c})=>!c||c.id===state.activeClassId);
+    // Reciprocal edits are part of the reviewed roster. They never enroll
+    // a waiting or absent classmate in a seat search on their own.
+    const drafts=new Map(active.map(({s,next})=>[s.id,next]));
+    const updates=new Map(active.filter(({s,next,reciprocal})=>!reciprocal&&(recheck||changed(s,next))).map(({s,next})=>[s.id,next]));
     if(!updates.size)return {summary:'',results:[],alternatives:[],moved:false,room:null};
     const room=deepClone(state.freeformLayout);
     room.zones=deepClone(state.zones);
     const seats=E.seats(room),info=E.rules(room);
-    const roster=ClassroomState.roster().map(s=>updates.get(s.id)||s),people=new Map(roster.map(s=>[s.id,s]));
+    const roster=ClassroomState.roster().map(s=>drafts.get(s.id)||s),people=new Map(roster.map(s=>[s.id,s]));
     const separate=separationIndex(roster),order=P.order();
     const objects=new Map(seats.map(o=>[o.id,o]));
     const original=new Map(info.filter(d=>d.assignedStudentId).map(d=>[d.assignedStudentId,d]));
@@ -23,7 +27,9 @@ const NeedsPlacement=(()=>{
     const held=new Set(ClassroomTeam.heldByOthers().map(h=>h.id));
     const {baseline,choices,cohort,obstacle,limited}=SeatOptimizer.solve({roster,info,updates,requirements,original,separate,order,held});
     const ids=[...updates.keys()];
-    const name=id=>studentDisplay(updates.get(id)||people.get(id));
+    const name=id=>studentDisplay(drafts.get(id)||people.get(id));
+    const reciprocal=active.filter(c=>c.reciprocal).map(c=>c.s.id);
+    const {protect}=P.placementRanks(requirements,separate,order);
     const place=d=>seatName(room,objects.get(d?.id));
     const near=ids.find(id=>cohort.includes(id));
     const label=(key,r)=>key==='side'?r.side+' side':labels.get(key);
@@ -54,12 +60,33 @@ const NeedsPlacement=(()=>{
       const other=gap||related[0];
       const pair=near&&other&&at.get(near)?.teacherDistance<999;
       const linked=roster.filter(s=>baseline.byId.get(s.id)?.join('|')!==byId.get(s.id)?.join('|')).map(s=>s.id);
-      const affected=[...new Set([...ids,...moves,...linked,...(pair?[other]:[])])];
+      const separated=new Map();
+      for(const id of new Set([...ids,...moves])){
+        if(!at.has(id))continue;
+        for(const [peer,limit] of separate.get(id)||[]){
+          if(!at.has(peer)||!moves.includes(id)&&!moves.includes(peer)&&!hard.some(f=>f.studentIds.includes(id)&&f.studentIds.includes(peer)))continue;
+          const key=JSON.stringify([id,peer].sort());
+          separated.set(key,{id,peer,limit});
+        }
+      }
+      const affected=[...new Set([...ids,...moves,...reciprocal,...linked,...(pair?[other]:[]),
+        ...[...separated.values()].flatMap(({id,peer})=>[id,peer])])];
       const results=affected.map(id=>{
         const d=at.get(id),from=place(original.get(id)),to=place(d),r=requirements.get(id);
         const missed=byId.get(id)||[],reasons=hard.filter(f=>f.studentIds.includes(id)).map(f=>f.message);
         const details=[];
-        if(r){
+        const linkedOnly=reciprocal.includes(id)&&!at.has(id);
+        if(linkedOnly)details.push((r?'Still waiting.':'Not present today.')+' Only the classmate list changes.');
+        for(const pair of separated.values()){
+          if(id!==pair.id&&id!==pair.peer)continue;
+          const peer=id===pair.id?pair.peer:pair.id;
+          if(hard.some(f=>f.studentIds.includes(id)&&f.studentIds.includes(peer))){
+            details.push('Check locks or add a suitable desk at least '+pair.limit+' seat widths away'+(pair.limit===3?', at a different table':'')+'.');
+          }else if(protect.has(id)&&!protect.has(peer)&&!missed.length&&!reasons.length&&E.eligible(people.get(id),d,r)){
+            details.push((moves.includes(id)?'Uses':'Keeps')+' a suitable desk while staying apart from '+name(peer)+'.');
+          }else if(moves.includes(id))details.push('Moves to stay apart from '+name(peer)+'.');
+        }
+        if(r&&!linkedOnly){
           if(r.nearTeacher&&d&&d.teacherDistance<999){
             details.push(P.teacherLabel(d,info)+(d.teacherDistance<=2.5?' · within the nearby area.':' · outside the nearby area.'));
           }
@@ -76,7 +103,7 @@ const NeedsPlacement=(()=>{
             else if(moves.includes(id))reasons.push('This arrangement protects required placements and class priorities.');
           }
         }
-        if(!r||!d||reasons.length&&!moves.includes(id)||d&&!E.eligible(people.get(id),d,r))
+        if(!linkedOnly&&(!r||!d||reasons.length&&!moves.includes(id)||d&&!E.eligible(people.get(id),d,r)))
           reasons.push(reason(id,r,d,missed));
         if(reasons.length&&updates.has(id)&&!moves.includes(id))reasons.push('The need stays on file.');
         const explanation=[...details,...reasons].join(' ');

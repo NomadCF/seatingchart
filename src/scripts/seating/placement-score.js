@@ -68,7 +68,11 @@
       if (!preview) ensureFreeformLayout();
       const layout = preview || state.freeformLayout;
       const canvas = layout.canvas || {};
-      const seatObjects = freeformObjectsSorted(layout.objects.filter(obj => obj.type === 'seat'));
+      // Preserve the chart's seat numbers in warnings even when the matching
+      // algorithm visits the desks in a different physical order.
+      const chartSeats=ClassroomEngine.seats(layout);
+      const numbers=new Map(chartSeats.map((seat,i)=>[seat.id,i+1]));
+      const seatObjects = freeformObjectsSorted(chartSeats);
       const referenceScale = Math.max(60, median(seatObjects.map(obj => ((Number(obj.width) || DEFAULT_FREEFORM_SEAT_WIDTH) + (Number(obj.height) || DEFAULT_FREEFORM_SEAT_HEIGHT)) / 2)));
       const roomObjects = (layout.objects || []).filter(obj => obj.type !== 'seat').map(obj => ({
         ...obj,
@@ -94,7 +98,7 @@
         const walkwayDistance = distanceToType(center, 'walkway');
         return {
           id: obj.id, key: String(obj.cellKey || `freeform-seat-${index + 1}`),
-          label: String(obj.label || `Seat ${index + 1}`),
+          label: String(obj.label || `Seat ${numbers.get(obj.id)}`),
           row: Number(obj.cellKey && state.cells[obj.cellKey]?.row) || index + 1,
           col: Number(obj.cellKey && state.cells[obj.cellKey]?.col) || 1,
           ruleX: center.x / referenceScale,
