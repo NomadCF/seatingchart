@@ -1,3 +1,7 @@
+## 13.4.8 - 2026-12-16
+
+- Recover missing Drive revision headers using matched file metadata and a conditional upload. Avoid redundant profile writes for standard invitations and explain failures beside Add. Show date-only build information.
+
 ## 13.4.7 - 2026-12-16
 
 - Fixed Drive invitation checks for missing file permissions and shared drives. Show the result beside Add and verify the new role. Reflow collaborator controls on smaller screens.

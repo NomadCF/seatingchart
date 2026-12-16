@@ -1,4 +1,4 @@
-# Classroom Seating Planner · 13.4.7
+# Classroom Seating Planner · 13.4.8
 Select the cloud in the sidebar to see the complete Drive filename, classroom group and editor activity. The sidebar shows save and reconnect messages.
 
 ## Start or reopen a class
@@ -161,6 +161,8 @@ Open **Print & share → Team activity** to post a comment or suggestion, resolv
 Filter **Team activity** by keyword or unresolved discussions. **Compare** shows the before and after assignments of recorded, reversible moves. On copies created with separately protected notes, choose **Protected notes** and enter the separate password. Editors with roster and save access can save changes here. The window closes after one minute. Ordinary notes remain readable with the classroom password.
 
 In **Share and collaborate**, enter the Google account email and choose Viewer or Editor. Review the planner access profile and select **Add person to Drive file**. Check the result below the button and confirm their role in **Current Drive permissions**. With **Send Google notification** unchecked, share the link yourself. Send the password separately. If verification fails, select **Refresh access** before retrying. Manage inherited access in Google Drive.
+
+Standard roles can use the existing Drive file without a new upload when its contents match the planner’s saved version. Custom access requires a verified save. If Drive reports a changed revision, download a backup of unsaved work first. Reopen the latest Drive classroom, review any changes and check **Current Drive permissions** before retrying an invitation.
 
 Use the sharing manager to request an expiration for a new invitation. Check the resulting access in Drive. For an ownership change, follow **Manage ownership in Google Drive** and complete the handoff there. Give the recipient the appropriate password separately.
 

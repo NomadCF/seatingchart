@@ -6,11 +6,11 @@
   <meta name="license" content="MIT License" />
   <meta name="spdx-license-identifier" content="MIT" />
   <meta name="copyright" content="Copyright (c) 2026 Chris L. Franklin" />
-  <meta name="app-version" content="13.4.7" />
+  <meta name="app-version" content="13.4.8" />
   <meta name="description" content="Create a seating chart, design your classroom, assign students to desks and tables, and plan groups and daily activities." />
   <meta name="build-channel" content="Classroom edition" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9X2f9TNDeco18JVKAPJqfL5+9et63JydQt2I/2Cdz3U=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-ByvOYiND9CA+61rmzlsv3c7OoLK9QlfD4pE+lOPjp7A=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
   <meta name="application-name" content="Classroom Seating Planner" />
   <meta name="theme-color" content="#1e3a8a" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -7911,12 +7911,12 @@ const DISTRICT_DEFAULTS=Object.freeze({
 const APP_CONFIG = Object.freeze({
   name: 'Classroom Seating Planner',
   shortName: 'Seating Planner',
-  version: '13.4.7',
+  version: '13.4.8',
   copyrightHolder: 'Chris L. Franklin',
   copyrightYear: '2026',
   releaseDate: '2026-12-16',
   releaseDateDisplay: 'December 16, 2026',
-  buildDate: '2026-12-16T15:17:00Z',
+  buildDate: '2026-12-16',
   district: DISTRICT_DEFAULTS,
   commit: 'local',
   environment: 'production',
@@ -19493,8 +19493,41 @@ async function createDriveClassCopy() {
   } finally { button.disabled = false; }
 }
 
-async function uploadGoogleDriveCurrentSave(payload, folderId, etag, newFileName = '') {
+// A browser may not expose the v3 ETag header. Use the same API version
+// for the alternative JSON validator and its conditional media update.
+function strongDriveTag(tag) {
+  return typeof tag === 'string' && /^"[^"\s]+"$/.test(tag);
+}
+
+async function driveWriteRevision(latest) {
+  if (strongDriveTag(latest.etag)) return {etag:latest.etag};
+  const fields = 'id,version,headRevisionId,md5Checksum,etag,editable';
+  const url = 'https://www.googleapis.com/drive/v2/files/' + encodeURIComponent(latest.id);
+  const response = await googleDriveFetch(url + '?supportsAllDrives=true&fields=' + fields, {cache:'no-store'},false);
+  const revision = await response.json();
+  if (!latest.version || !latest.md5Checksum || revision.id !== latest.id ||
+      String(revision.version) !== String(latest.version) || revision.md5Checksum !== latest.md5Checksum ||
+      (latest.headRevisionId && revision.headRevisionId !== latest.headRevisionId)) {
+    throw Error('The Drive revision changed or could not be matched. Reopen the latest file before saving.');
+  }
+  if (!strongDriveTag(revision.etag) || revision.editable !== true)
+    throw Error('Drive did not confirm an editable revision. Check your editing access and reopen the file.');
+  return {etag:revision.etag,mediaId:latest.id};
+}
+
+async function uploadGoogleDriveCurrentSave(payload, folderId, etag, newFileName = '', mediaId = '') {
   const cfg = newFileName ? {} : googleDriveConfig();
+  if (mediaId) {
+    if (cfg.fileId !== mediaId || !strongDriveTag(etag)) throw Error('Reopen the current Drive file before saving.');
+    const fields = 'id,title,modifiedDate,version,md5Checksum,headRevisionId';
+    const response = await googleDriveFetch('https://www.googleapis.com/upload/drive/v2/files/' + encodeURIComponent(mediaId) +
+      '?supportsAllDrives=true&uploadType=media&fields=' + fields, {
+        method:'PUT',headers:{'Content-Type':'application/json','If-Match':etag},body:payload
+      },false);
+    const saved = await response.json();
+    if (saved.id !== mediaId) throw Error('Drive did not confirm the active file. Reopen it to check your changes.');
+    return {...saved,name:saved.title || cfg.fileName,modifiedTime:saved.modifiedDate};
+  }
   const fileName = newFileName || cfg.fileName || googleDriveCurrentSaveFileName();
   const metadata = {
     name: fileName,
@@ -19512,7 +19545,7 @@ async function uploadGoogleDriveCurrentSave(payload, folderId, etag, newFileName
   if (!cfg.fileId && folderId) metadata.parents = [folderId];
   const { boundary, body } = googleDriveMultipartBody(metadata, payload, 'application/json');
   const isUpdate = !!cfg.fileId;
-  if(isUpdate&&(!etag||etag==='*'||etag.startsWith('W/')))throw Error('Drive could not verify the revision. Your shared file was not overwritten. Download a backup and reopen the latest file.');
+  if(isUpdate && !strongDriveTag(etag))throw Error('Drive could not verify the revision. Your shared file was not overwritten. Download a backup and reopen the latest file.');
   const url = isUpdate
     ? `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(cfg.fileId)}?supportsAllDrives=true&uploadType=multipart&fields=id,name,modifiedTime,webViewLink,version,md5Checksum,headRevisionId,capabilities(canEdit,canShare)`
     : 'https://www.googleapis.com/upload/drive/v3/files?supportsAllDrives=true&uploadType=multipart&fields=id,name,modifiedTime,webViewLink,version,md5Checksum,headRevisionId,capabilities(canEdit,canShare)';
@@ -19580,7 +19613,7 @@ async function writeGoogleDriveSaveFile(options = {}) {
     if(!cfg.fileId&&!uiState.googleDriveUser)await SharedDriveCollaborationV64.fetchCurrentDriveUser(false);
     const folderId = cfg.fileId ? cfg.folderId : await ensureGoogleDriveAppFolder();
     let expected = options.expectedChecksum || cfg.remoteMd5;
-    const guarded = DrivePollingV66.isLive() || reason === 'auto' || pageSettings().googleDriveConflictPolicy !== 'overwrite';
+    const guarded = options.profileSave || DrivePollingV66.isLive() || reason === 'auto' || pageSettings().googleDriveConflictPolicy !== 'overwrite';
     if (!guarded && !options.expectedChecksum) expected = '';
     SharedDriveCollaborationV64.assertCanWriteCurrentDriveFile();
     if (cfg.fileId) {
@@ -19611,6 +19644,7 @@ async function writeGoogleDriveSaveFile(options = {}) {
           await lease.release();
           lease = null;
           uiState.googleDriveBusy = false;
+          if (options.profileSave) throw Error('The shared classroom changed. Review the latest edits before changing access.');
           if (options.reconcile && remoteInspection && uiState.sharedDriveBaseFileId===cfg.fileId) {
             DriveRecovery.status('Review changes');
             return await SharedDriveCollaborationV64.mergeRemoteDriveChanges({reason:'reconcile'});
@@ -19637,10 +19671,10 @@ async function writeGoogleDriveSaveFile(options = {}) {
     preparedSave = await prepareExportPayload('all');
     if (!autosaveRequestStillCurrent(options)) return false;
     const target = googleDriveConfig().fileId;
-    let etag = '';
+    let revision = {};
     if (target) {
       if (target !== cfg.fileId) throw new Error('The active file changed. Retry the save.');
-      if (!await DriveRecovery.store(target,preparedSave.payload,true)) throw Error('Browser recovery unavailable. Download a backup before trying again.');
+      if (!await DriveRecovery.store(target,options.recoveryPayload || preparedSave.payload,true)) throw Error('Browser recovery unavailable. Download a backup before trying again.');
       DriveRecovery.status('Synchronizing…');
       const latest = await driveFileInfo(target);
       if(Number(String(latest.appProperties?.appVersion||'').split('.')[0])>Number(APP_REVISION.split('.')[0]))
@@ -19649,10 +19683,14 @@ async function writeGoogleDriveSaveFile(options = {}) {
       if (!latest.capabilities?.canEdit) throw new Error('This file is view only.');
       if (expected && latest.md5Checksum !== expected) throw new Error('The classroom changed while saving. Review the newer edits first.');
       if (!expected && guarded && !options.forceOverwrite && !cfg.headRevisionId && !cfg.fileVersion && !cfg.lastSavedAt) throw new Error('Reopen this Drive file to verify its content.');
-      etag = latest.etag;
+      revision = await driveWriteRevision(latest);
+      if (!lease.valid(latest)) throw Error('The Drive write reservation expired. Please retry.');
     }
     if (!autosaveRequestStillCurrent(options) || uiState.pageLocked || target !== googleDriveConfig().fileId) return false;
-    const saved = await uploadGoogleDriveCurrentSave(preparedSave.payload, folderId, etag);
+    if (options.profileSave && (!SharedDriveCollaborationV64.currentUserCanEdit('invitations') ||
+        !SharedDriveCollaborationV64.currentUserCanEdit('share') || uiState.visibilityMode))
+      throw Error('Access changed while saving. Review sharing again.');
+    const saved = await uploadGoogleDriveCurrentSave(preparedSave.payload, folderId, revision.etag, '', revision.mediaId);
     if (!autosaveRequestStillCurrent(options) || uiState.pageLocked || target !== googleDriveConfig().fileId) return false;
     if (target) await DriveRecovery.verify(target,saved);
     if (uiState.pageLocked || target !== googleDriveConfig().fileId) return false;
@@ -19691,9 +19729,14 @@ async function writeGoogleDriveSaveFile(options = {}) {
     return true;
   } catch (err) {
     if (!autosaveRequestStillCurrent(options)) return false;
+    if (err.driveStatus === 412) err = Error('Another edit changed the Drive revision. Reopen the latest file and review your changes.');
     updateGoogleDriveStatus(`Google Drive save failed: ${err.message}`);
+    if (options.profileSave) {
+      DriveRecovery.status('Check Drive access');
+      throw err;
+    }
     const backedUp = await writeLocalBrowserSave({ reason: 'google-drive-fallback', announce: false, preserveFallbackWarning: true, autosaveGeneration: options.autosaveGeneration });
-    const fallbackMessage = `Google Drive save failed: ${err.message}. ${backedUp ? 'Saved an encrypted browser backup.' : 'Browser backup also failed. Download a backup now.'}`;
+    const fallbackMessage = `Google Drive save failed: ${err.message.replace(/[.]$/, '')}. ${backedUp ? 'Saved an encrypted browser backup.' : 'Browser backup also failed. Download a backup now.'}`;
     setSaveFallbackWarning(fallbackMessage);
     if (announce || reason !== 'auto') {
       setLiveStatusMessage(fallbackMessage);
@@ -21497,7 +21540,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "Current permissions",
-        "text": "The Current Drive permissions list shows the people Google returns for the file. The owner can change Viewer/Editor access, choose a planner preset, customize all eight interface areas, save the interface profile, or remove a collaborator without creating a new save file."
+        "text": "The Current Drive permissions list shows the people Google returns for the file. The owner can change Viewer/Editor access, choose a planner preset, customize individual interface areas, save the interface profile, or remove a collaborator without creating a new save file."
       },
       {
         "title": "Concurrent edits and merge",
@@ -22077,7 +22120,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "Google Drive Share and Collaborate",
-        "text": "Enter the Google account email, choose Viewer or Editor and select Add person to Drive file. Read the result below the button and check Current Drive permissions. With Send Google notification off, send the file link yourself. Always send the password separately. If verification fails, refresh access before trying again."
+        "text": "Enter the Google account email, choose Viewer or Editor and select Add person to Drive file. Read the result below the button and check Current Drive permissions. With Send Google notification off, send the file link yourself. Always send the password separately. If an invitation was revoked, check Current Drive permissions. Back up unsaved edits and reopen the latest shared file if Drive reports a revision conflict."
       },
       {
         "title": "Class Compare and Merge",
@@ -37522,11 +37565,11 @@ const SharedDriveCollaborationV64 = (() => {
     return policy;
   }
 
-  async function persistCollaborationAccess(reason = 'collaboration-access') {
+  async function persistCollaborationAccess(reason = 'collaboration-access', recoveryPayload = '') {
     state.collaborationAccess = normalizeCollaborationAccess(state.collaborationAccess);
     state.collaborationAccess.updatedAt = new Date().toISOString();
-    const saved = await writeGoogleDriveSaveFile({ reason, announce: false });
-    if (!saved) throw new Error('The interface permission profile could not be saved to Google Drive.');
+    const saved = await writeGoogleDriveSaveFile({ reason, announce: false, profileSave:true, recoveryPayload });
+    if (!saved) throw new Error('The profile could not be saved. Check that this tab has editing access and no save or merge is in progress.');
     return saved;
   }
 
@@ -37761,13 +37804,27 @@ const SharedDriveCollaborationV64 = (() => {
       throw Error('Google did not confirm the requested expiration. The invitation was revoked.');
     }
     if (!canInvite()) {await revokeInvitation();throw Error('The classroom or access changed. Invitation revoked.');}
-    try {
-      setStoredPolicy({...requested, permissionId:created.id, displayName:created.displayName || ''});
-      await persistCollaborationAccess('add-collaborator-interface-access');
-    } catch (error) {
-      deleteStoredPolicy(created.id);
-      await revokeInvitation();
-      throw new Error(`The collaborator was not added because the interface permission profile could not be saved: ${error.message}`);
+    // A new account without a stored override already inherits this exact
+    // profile at load time. Only skip the write for a known, unchanged file.
+    const previous = state.collaborationAccess?.policies?.[created.id];
+    const standard = defaultPolicyForRole(role);
+    const inherited = !previous && meta.md5Checksum && meta.md5Checksum === googleDriveConfig().remoteMd5 &&
+      equal(requested.capabilities, standard.capabilities);
+    if (!inherited) {
+      try {
+        // Do not stage an unconfirmed grant in browser recovery.
+        const beforeInvite = await prepareExportPayload('all');
+        if (!canInvite()) throw Error('The active classroom or access changed.');
+        setStoredPolicy({...requested, permissionId:created.id, displayName:created.displayName || ''});
+        await persistCollaborationAccess('add-collaborator-interface-access',beforeInvite.payload);
+      } catch (error) {
+        if (fileId===googleDriveConfig().fileId && !uiState.pageLocked) {
+          if (previous) setStoredPolicy(previous);
+          else deleteStoredPolicy(created.id);
+        }
+        await revokeInvitation();
+        throw Error(`Invitation revoked. ${error.message}`);
+      }
     }
     node('inviteExpiry').value = node('sharedDriveEmail').value = node('sharedDriveMessage').value = '';
     if (!canInvite()) {inviteMessage('Access changed. Verify this invitation in Drive.',true);return;}

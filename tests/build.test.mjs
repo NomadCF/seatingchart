@@ -178,3 +178,12 @@ test('release keeps defect regressions, offline migration and cross-browser cove
   for(const engine of ['firefox','webkit-tablet','edge'])assert.ok(matrix.includes('project: '+engine));
   assert.ok(matrix.includes('playwright.compat.mjs'));
 });
+
+test('About build metadata uses only the release date in both copies',()=>{
+  for (const file of ['index.html','dist/Classroom-Seating-Planner.html']) {
+    const html=fs.readFileSync(file,'utf8');
+    const date=html.match(/releaseDate: '(\d{4}-\d{2}-\d{2})'/)?.[1];
+    assert.ok(date);
+    assert.equal(html.match(/buildDate: '([^']+)'/)?.[1],date);
+  }
+});
