@@ -103,17 +103,17 @@
   @media (min-width:1021px) {
     body.cp-detail[data-workflow="room"].freeform-layout-mode #layoutToolsPanel .toolbar-header {display:none!important}
     body.cp-detail[data-workflow="room"].freeform-layout-mode #layoutToolsPanel .toolbar-body {
-      display:grid!important;grid-template-columns:145px minmax(0,1fr)!important;align-items:start!important;gap:12px!important;padding:10px 12px!important
+      display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:start!important;gap:12px!important;padding:10px 12px!important
     }
-    body.cp-detail[data-workflow="room"].freeform-layout-mode #layoutToolsPanel .layout-mode-field {min-width:0!important;width:100%!important}
     body.cp-detail[data-workflow="room"].freeform-layout-mode #freeformTools {
       min-width:0!important;margin:0!important;padding:0!important;border:none!important;width:auto!important
     }
     body.cp-detail[data-workflow="room"] #cpFitRoom:not([hidden]) {display:none!important}
     body.cp-detail #freeformTools .freeform-status-block {min-width:110px!important}
-    body.cp-detail #freeformTools .freeform-selection-group {max-width:none!important;flex:1 1 445px!important}
+    body.cp-detail #freeformTools .freeform-selection-group {max-width:100%!important;flex:0 1 auto!important}
     body.cp-detail #freeformTools .freeform-command-group button {font-size:12px!important;padding:6px 9px!important;min-height:31px!important}
-    body.cp-detail #freeformTools .freeform-primary-bar {padding:0!important;gap:7px!important;align-items:end!important}
+    body.cp-detail #freeformTools .freeform-command-group {flex-wrap:wrap;max-width:100%}
+    body.cp-detail #freeformTools .freeform-primary-bar {flex-wrap:wrap;padding:0!important;gap:7px!important;align-items:end!important}
     body.cp-detail #freeformTools .freeform-canvas-chrome {margin:0!important}
   }
   @media (max-width:1390px) {

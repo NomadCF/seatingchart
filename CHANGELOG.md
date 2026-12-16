@@ -1,3 +1,7 @@
+## 13.4.4 - 2026-12-16
+
+- The Room designer toolbar uses the available canvas width. Selection and canvas actions wrap onto separate rows when needed, including with More tools open.
+
 ## 13.4.3 - 2026-12-16
 
 - Consolidated shared record IDs, database writes, menu positioning and privacy defaults. Removed the duplicate About dialog and redundant room and roster controls.

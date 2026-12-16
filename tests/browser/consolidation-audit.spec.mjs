@@ -69,3 +69,37 @@ test('all primary pages and group membership dialog fit the viewport; About has 
   await expect(page.locator('#settingsPageAbout')).toHaveCount(1);
   await expect(page.locator('[data-paypal-donate-target]')).toHaveCount(1);
 });
+
+test('expanded Room designer keeps selection and canvas controls separate across desktop widths',async({page})=>{
+  await page.setViewportSize({width:1920,height:900});
+  await open(page);
+  await page.locator('[data-cp=layout-teams]').click();
+  await page.evaluate(()=>Classroom.navigate('design'));
+  await page.getByRole('button',{name:'Advanced room editor',exact:true}).click();
+  const bar=page.locator('#freeformTools .freeform-primary-bar');
+  if(!await bar.isVisible())await page.locator('#toggleLayoutToolsBtn').click();
+  await expect(bar).toBeVisible();
+  for(const width of [1920,1601,1600,1366,1024]){
+    await page.setViewportSize({width,height:900});
+    for(const expanded of [false,true]){
+      const details=page.locator('#freeformAdvancedTools');
+      if(await details.evaluate(e=>e.open)!==expanded)await details.locator('summary').click();
+      await expect(bar.locator('#duplicateFreeformObjectBtn')).toBeVisible();
+      await expect(bar.locator('#fitFreeformRoomInlineBtn')).toBeVisible();
+      const issues=await bar.evaluate(root=>{
+        const items=[...root.querySelectorAll('.freeform-command-group button,.freeform-group-label,#freeformObjectTool,summary')].filter(e=>e.getClientRects().length);
+        const bounds=root.getBoundingClientRect(),errors=[];
+        for(const [i,item] of items.entries()){
+          const a=item.getBoundingClientRect();
+          if(a.left<bounds.left-1||a.right>bounds.right+1||item.scrollWidth>item.clientWidth+2)errors.push(item.id+' overflow');
+          for(const other of items.slice(i+1)){
+            const b=other.getBoundingClientRect();
+            if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>1&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>1)errors.push(item.id+' overlaps '+other.id);
+          }
+        }
+        return errors;
+      });
+      expect(issues,width+'px, expanded='+expanded).toEqual([]);
+    }
+  }
+});
