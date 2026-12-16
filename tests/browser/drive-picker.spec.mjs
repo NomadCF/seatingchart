@@ -48,7 +48,11 @@ test('Google Picker authorizes newly shared files without replacing the current 
           const btn=document.createElement('button');btn.textContent=label;dialog.appendChild(btn);
           btn.onclick=()=>{if(id==='new-shared')mock.authorized=true;mock.callback(id==='cancel'?{action:'cancel'}:{action:'picked',docs:[{id}]});};
         }
-        return {setVisible(v){if(v)document.body.append(bg,dialog);else{bg.remove();dialog.remove();}},dispose(){bg.remove();dialog.remove();}};
+        return {setVisible(v){if(v){
+          document.body.append(bg,dialog);
+          // Google assigns its final classes after the hosts are inserted.
+          setTimeout(()=>{bg.className='picker picker-dialog-bg';dialog.className='picker picker-dialog';},0);
+        }else{bg.remove();dialog.remove();}},dispose(){bg.remove();dialog.remove();}};
       }
     }
     window.gapi={load(_lib,opts){opts.callback();}};
@@ -61,6 +65,7 @@ test('Google Picker authorizes newly shared files without replacing the current 
   await expect(browse).toBeVisible();
   await browse.click();
   const dialog=page.locator('.picker-dialog');
+  await expect(dialog).toHaveClass(/(^| )picker /);
   await expect(dialog).toBeVisible();
   expect(await dialog.evaluate(el=>!el.inert && +getComputedStyle(el).zIndex > +getComputedStyle(document.querySelector('#googleDriveFileModal')).zIndex)).toBe(true);
   expect(await page.evaluate(()=>pickerTest.args)).toEqual({token:'test-token',hasKey:true,appId:'288395515246',origin:locationOrigin(page)});
@@ -93,4 +98,57 @@ test('mismatched OAuth project disables Picker but does not disable Drive', asyn
     window.googleDriveConfig=()=>({...original(),clientId:'999999999999-example.apps.googleusercontent.com'});
     return {picker:googlePickerConfigurationStatus(),drive:googleDriveConfigured()};
   })).toMatchObject({picker:{ready:false,missing:['OAuth client from the Picker Cloud project']},drive:true});
+});
+
+test('Picker can be stopped and retried after stalled loading and delayed dialog classes', async({page})=>{
+  await ready(page);
+  await page.evaluate(()=>{
+    uiState.googleDriveAccessToken='test-token';
+    uiState.googleDriveTokenExpiresAt=Date.now()+3600000;
+    window.googleDriveFetch=async()=>Response.json({files:[]});
+    window.gapi={load(){}};
+    Classroom.navigate('share');
+  });
+  await page.locator('[data-cp=drive-files]').click();
+  const browse=page.locator('#drivePickerShared');
+  await browse.click();
+  await page.click('#drivePickerStop');
+  await expect(browse).toBeEnabled();
+  await page.evaluate(()=>{
+    window.gapi.load=(_name,opts)=>opts.callback();
+    class View{
+      setMode(){return this} setMimeTypes(){return this} setIncludeFolders(){return this}
+      setSelectFolderEnabled(){return this} setOwnedByMe(){return this} setEnableDrives(){return this}
+    }
+    class Builder{
+      setOAuthToken(){return this} setDeveloperKey(){return this} setAppId(){return this}
+      setOrigin(){return this} setTitle(){return this} addView(){return this}
+      setCallback(fn){this.callback=fn;return this}
+      build(){
+        const host=document.createElement('button');
+        host.style.cssText='position:fixed;left:30px;top:30px;z-index:1001';
+        host.textContent='Cancel delayed picker';
+        host.onclick=()=>this.callback({action:'cancel'});
+        return {setVisible(show){
+          if(!show)return host.remove();
+          if(window.stall)return;
+          document.body.append(host);
+          setTimeout(()=>host.className='picker picker-dialog',40);
+        }};
+      }
+    }
+    window.google={picker:{DocsView:View,PickerBuilder:Builder,ViewId:{DOCS:'docs'},DocsViewMode:{LIST:'list'},Action:{CANCEL:'cancel',PICKED:'picked'}}};
+    window.stall=true;
+  });
+  await page.clock.install();
+  await browse.click();
+  await expect(page.locator('#googleDriveFileStatus')).toContainText('Opening Google Drive');
+  await page.clock.fastForward(16500);
+  await expect(page.locator('#googleDriveFileStatus')).toContainText('did not appear');
+  await expect(browse).toBeEnabled();
+  await page.evaluate(()=>window.stall=false);
+  await browse.click();
+  await page.locator('.picker-dialog').click({timeout:5000});
+  await expect(browse).toBeEnabled();
+  await expect(page.locator('#drivePickerStop')).toBeHidden();
 });

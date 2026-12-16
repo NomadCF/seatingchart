@@ -1,3 +1,7 @@
+## 13.4.9 - 2026-12-16
+
+- Keep Google Picker above the planner when Google updates its dialog. Recover from startup failures. Copy the active Drive link next to the invitation result.
+
 ## 13.4.8 - 2026-12-16
 
 - Recover missing Drive revision headers using matched file metadata and a conditional upload. Avoid redundant profile writes for standard invitations and explain failures beside Add. Show date-only build information.

@@ -230,10 +230,18 @@ const DistrictIntegrationsV57 = (() => {
         surfaces.set(el, DialogManager.registerAuxiliarySurface(el));
       }
     };
-    const observer = new MutationObserver(sync);
-    observer.observe(document.body, {childList:true});
+    // Google can assign or replace classes after appending its host elements.
+    // Keep ownership in DialogManager's data attributes, independent of className.
+    const observer = new MutationObserver(records => {
+      if (records.some(r => r.target===document.body || r.target.parentNode===document.body)) sync();
+    });
+    observer.observe(document.body, {childList:true,subtree:true,attributes:true,attributeFilter:['class']});
     return {
       sync,
+      visible() {
+        return [...surfaces.keys()].some(el => el.matches('.picker-dialog') && !el.inert &&
+          el.offsetWidth && el.offsetHeight && getComputedStyle(el).visibility==='visible');
+      },
       dispose() {
         observer.disconnect();
         for (const surface of surfaces.values()) surface?.unregister();
@@ -259,18 +267,40 @@ const DistrictIntegrationsV57 = (() => {
     pickerBusy = true;
     const button = node('drivePickerShared');
     if (button && inChooser) button.disabled = true;
-    let surfaces, picker;
+    let surfaces, picker, timer, watch;
+    const parent = inChooser ? node('googleDriveFileModal') : document.activeElement?.closest('.modal-backdrop.show');
+    const stop = inChooser ? node('drivePickerStop') : null;
+    let abort;
+    const interrupted = new Promise((_,reject)=>{abort=message=>reject(Error(message));});
+    const cancel = ()=>abort('Opening canceled. Your classroom has not changed.');
+    const waitFor = async (promise,ms,message)=>{
+      timer=setTimeout(()=>abort(message),ms);
+      try { return await Promise.race([promise,interrupted]); }
+      finally { clearTimeout(timer); }
+    };
+    const disposePicker = ()=>{
+      try { picker?.setVisible(false); } catch {}
+      try { picker?.dispose?.(); } catch {}
+      surfaces?.dispose();
+      picker = surfaces = null;
+    };
     try {
+      if(stop){stop.hidden=false;stop.addEventListener('click',cancel);}
+      watch=setInterval(()=>{
+        if ((parent && !parent.classList.contains('show')) || (inChooser && context!==uiState.googleDriveChooserContext)
+            || (uiState.pageLocked && !options.fromWelcome)) cancel();
+      },200);
       if (appIsEmbeddedFrame()) throw new Error('Open the hosted planner directly in a browser tab, not inside an embedded preview.');
-      announce('Opening Google Drive file browser…');
-      const token = await ensureGoogleDriveToken(true);
-      await loadGooglePickerScript();
-      await new Promise((resolve, reject) => window.gapi.load('picker', {
+      announce('Checking Google sign-in…');
+      const token = await waitFor(ensureGoogleDriveToken(true),90000,'Google sign-in timed out. Check for a blocked sign-in window.');
+      announce('Loading the Google Drive file browser…');
+      await waitFor(loadGooglePickerScript(),21000,'Google Picker could not load.');
+      await waitFor(new Promise((resolve, reject) => window.gapi.load('picker', {
         callback: resolve,
         onerror: () => reject(new Error('Google Picker library did not initialize.')),
         timeout: 20000,
         ontimeout: () => reject(new Error('Google Picker initialization timed out.'))
-      }));
+      })),21000,'Google Picker did not initialize.');
       const stillCurrent = () => token === uiState.googleDriveAccessToken && hasUsableGoogleDriveToken()
         && cfg.clientId === googleDriveConfig().clientId
         && (!inChooser || (context === uiState.googleDriveChooserContext && node('googleDriveFileModal').classList.contains('show')))
@@ -282,7 +312,10 @@ const DistrictIntegrationsV57 = (() => {
         .setMimeTypes('application/json')
         .setIncludeFolders(true)
         .setSelectFolderEnabled(false);
-      const doc = await new Promise((resolve, reject) => {
+      announce('Opening Google Drive file browser…');
+      DialogManager.synchronize();
+      let appeared = false;
+      const selection = new Promise((resolve, reject) => {
         const builder = new api.PickerBuilder()
           .setOAuthToken(token)
           .setDeveloperKey(cfg.pickerApiKey)
@@ -302,14 +335,27 @@ const DistrictIntegrationsV57 = (() => {
         picker.setVisible(true);
         surfaces.sync();
       });
-      picker?.setVisible(false);
-      picker?.dispose?.();
-      picker = null;
-      surfaces?.dispose();
-      surfaces = null;
+      // Bound startup only. Teachers can browse for as long as they need.
+      const openedAt = Date.now();
+      const visibility = setInterval(()=>{
+        if (surfaces?.visible()) {
+          if (!appeared) announce('Choose a classroom file in Google Drive.');
+          appeared = true;
+        } else if (appeared && !document.querySelector('body > .picker-dialog')) {
+          cancel();
+        } else if (!appeared && Date.now()-openedAt>=15000) {
+          abort('Google Picker did not appear. Retry Browse Google Drive or use the available saves list.');
+        }
+      },250);
+      let doc;
+      try { doc = await Promise.race([selection,interrupted]); }
+      finally { clearInterval(visibility); }
+      disposePicker();
+      if (stop) stop.hidden=true;
       if (!doc?.id) { announce('No file selected. Your classroom has not changed.'); return false; }
       if (!stillCurrent()) throw new Error('Drive session changed. Choose the file again.');
-      const file = await driveFileInfo(doc.id);
+      announce('Checking the selected Drive file…');
+      const file = await Promise.race([driveFileInfo(doc.id),interrupted]);
       if (!stillCurrent()) throw new Error('Drive session changed. Choose the file again.');
       if (inChooser) {
         selectAuthorizedDriveFile(file);
@@ -321,12 +367,13 @@ const DistrictIntegrationsV57 = (() => {
       if (file.mimeType !== 'application/json' || (file.appProperties?.app && file.appProperties.app !== GOOGLE_DRIVE_APP_PROPERTY)) throw new Error('Choose an encrypted Classroom Seating Planner save (.json).');
       return await loadGoogleDriveFileById(file, options);
     } catch (err) {
-      if (!options.silent) announce('Google Drive file browser: ' + err.message + ' Check your Google account and access, then retry.');
+      if (!options.silent && (!inChooser || context===uiState.googleDriveChooserContext)) announce('Google Drive file browser: ' + err.message);
       return false;
     } finally {
-      picker?.setVisible(false);
-      picker?.dispose?.();
-      surfaces?.dispose();
+      clearTimeout(timer);
+      clearInterval(watch);
+      if(stop){stop.hidden=true;stop.removeEventListener('click',cancel);}
+      disposePicker();
       pickerBusy = false;
       if (button) button.disabled = false;
       if (inChooser && context === uiState.googleDriveChooserContext) button?.focus();
