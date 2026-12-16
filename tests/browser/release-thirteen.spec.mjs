@@ -145,7 +145,8 @@ for(const [version,previous] of [
   ['13.4.2','e84dd991cdd58e858804c9ddff0742229db4f20b'],
   ['13.4.3','4c04277fc9cfbfc9b6159febb9c8afb771b36cbf'],
   ['13.4.4','cec4716e3020e5949c213ffb543ebe4c8676ae72'],
-  ['13.4.5','f96d257919ee376d9ec3ecf64b02382b9e9a1096']
+  ['13.4.5','f96d257919ee376d9ec3ecf64b02382b9e9a1096'],
+  ['13.4.6','0bb32fb82fcbbc2910649bc56f04a0a7aa930bf7']
 ])test('13.0 previous encrypted release '+version+' migrates offline through another save without losing links',async({page,context},info)=>{
   // Produce synthetic input at runtime from a previous public release. No classroom
   // file, encryption envelope or test roster needs to be stored in the repository.

@@ -900,7 +900,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "Google Drive Share and Collaborate",
-        "text": "Open Save & Share > Share Drive Save. Choose a Google-account email, Viewer or Editor, notification settings, and then review the Current Drive permissions list."
+        "text": "Enter the Google account email, choose Viewer or Editor and select Add person to Drive file. Read the result below the button and check Current Drive permissions. With Send Google notification off, send the file link yourself. Always send the password separately. If verification fails, refresh access before trying again."
       },
       {
         "title": "Class Compare and Merge",
