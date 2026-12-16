@@ -6,6 +6,12 @@ function secureRandomToken(byteLength = 16) {
   return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
 }
 const uid = (prefix) => `${prefix}-${window.crypto?.randomUUID?.() || secureRandomToken(16)}`;
+// Non-security record identifiers retain their legacy fallback when secure IDs are unavailable.
+function makeRecordId(prefix) {
+  try { return uid(prefix); } catch (_) {
+    return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
+  }
+}
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#039;', '"':'&quot;' }[ch]));
 const cssEscape = (value) => (window.CSS && typeof window.CSS.escape === 'function') ? window.CSS.escape(String(value)) : String(value ?? '').replace(/[^a-zA-Z0-9_-]/g, '\\$&');
 const GROUP_COLORS = ['#2f6fed', '#e11d48', '#16a34a', '#f59e0b', '#7c3aed', '#0891b2', '#db2777', '#65a30d', '#ea580c', '#475569'];

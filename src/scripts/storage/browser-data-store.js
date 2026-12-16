@@ -57,16 +57,16 @@ const BrowserDataStore = (() => {
     return databasePromise;
   }
 
-  async function putRecord(key, value, extra = {}) {
+  async function writeTransaction(operation) {
     const db = await openDatabase();
     if (!db) return false;
     return new Promise(resolve => {
       try {
         const tx = db.transaction(APP_DATABASE_STORE, 'readwrite');
-        tx.objectStore(APP_DATABASE_STORE).put({ key, value, updatedAt: new Date().toISOString(), ...extra });
         tx.oncomplete = () => resolve(true);
         tx.onerror = () => resolve(false);
         tx.onabort = () => resolve(false);
+        operation(tx.objectStore(APP_DATABASE_STORE), tx);
       } catch (err) {
         databaseOpenError = err?.message || databaseOpenError;
         resolve(false);
@@ -74,36 +74,28 @@ const BrowserDataStore = (() => {
     });
   }
 
-  async function putPrimarySaveAtomically(payload) {
-    const db = await openDatabase();
-    if (!db) return false;
-    return new Promise(resolve => {
-      try {
-        const tx = db.transaction(APP_DATABASE_STORE, 'readwrite');
-        const store = tx.objectStore(APP_DATABASE_STORE);
-        const currentRequest = store.get(APP_PRIMARY_SAVE_KEY);
-        currentRequest.onerror = () => tx.abort();
-        currentRequest.onsuccess = () => {
-          const updatedAt = new Date().toISOString();
-          const current = currentRequest.result;
-          if (current?.value && String(current.value) !== String(payload)) {
-            store.put({
-              ...current,
-              key: APP_PRIMARY_SAVE_BACKUP_KEY,
-              kind: 'primary-save-backup',
-              backedUpAt: updatedAt,
-              updatedAt
-            });
-          }
-          store.put({ key: APP_PRIMARY_SAVE_KEY, value: String(payload || ''), kind: 'primary-save', updatedAt });
-        };
-        tx.oncomplete = () => resolve(true);
-        tx.onerror = () => resolve(false);
-        tx.onabort = () => resolve(false);
-      } catch (err) {
-        databaseOpenError = err?.message || databaseOpenError;
-        resolve(false);
-      }
+  function putRecord(key, value, extra = {}) {
+    return writeTransaction(store => store.put({ key, value, updatedAt: new Date().toISOString(), ...extra }));
+  }
+
+  function putPrimarySaveAtomically(payload) {
+    return writeTransaction((store, tx) => {
+      const currentRequest = store.get(APP_PRIMARY_SAVE_KEY);
+      currentRequest.onerror = () => tx.abort();
+      currentRequest.onsuccess = () => {
+        const updatedAt = new Date().toISOString();
+        const current = currentRequest.result;
+        if (current?.value && String(current.value) !== String(payload)) {
+          store.put({
+            ...current,
+            key: APP_PRIMARY_SAVE_BACKUP_KEY,
+            kind: 'primary-save-backup',
+            backedUpAt: updatedAt,
+            updatedAt
+          });
+        }
+        store.put({ key: APP_PRIMARY_SAVE_KEY, value: String(payload || ''), kind: 'primary-save', updatedAt });
+      };
     });
   }
 
@@ -123,20 +115,8 @@ const BrowserDataStore = (() => {
     });
   }
 
-  async function deleteRecord(key) {
-    const db = await openDatabase();
-    if (!db) return false;
-    return new Promise(resolve => {
-      try {
-        const tx = db.transaction(APP_DATABASE_STORE, 'readwrite');
-        tx.objectStore(APP_DATABASE_STORE).delete(key);
-        tx.oncomplete = () => resolve(true);
-        tx.onerror = () => resolve(false);
-        tx.onabort = () => resolve(false);
-      } catch (err) {
-        resolve(false);
-      }
-    });
+  function deleteRecord(key) {
+    return writeTransaction(store => store.delete(key));
   }
 
   function payloadMarker(payload, key) {

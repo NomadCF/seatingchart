@@ -53,10 +53,22 @@ test('Screen and dialog geometry',async({browser,baseURL},info)=>{
    scan('popover-'+a,popup);Classroom.dailyAction('dismiss');
   }
   for(const section of ['students','rules','zones','requirements','import','review']){
-   Classroom.openWorkspace('setup',section);scan('setup-'+section);Classroom.navigate('chart');
+   Classroom.openWorkspace('setup',section);scan('setup-'+section);
+   if(section==='rules'){
+    const tools=el('classSetupRuleMemberTools');
+    const original=tools.style.width;
+    tools.style.width='min(100%, 260px)';
+    scan('setup-rules-compact-member-tools',tools);
+    tools.style.width=original;
+   }
+   Classroom.navigate('chart');
   }
   for(const task of ['seating','room','review','share']){
-   Classroom.openWorkspace(task);scan('advanced-'+task);Classroom.navigate('chart');
+   Classroom.openWorkspace(task);scan('advanced-'+task);
+   if(task==='room'){
+    const tools=el('freeformAdvancedTools');tools.open=true;scan('advanced-room-expanded',tools);tools.open=false;
+   }
+   Classroom.navigate('chart');
   }
   openSettingsModalCore();
   for(const k of SETTINGS_PAGE_IDS){setSettingsPage(k);scan('settings-'+k,el('settingsModal'));}
@@ -84,6 +96,15 @@ test('Screen and dialog geometry',async({browser,baseURL},info)=>{
   };
   for(const [name,open] of Object.entries(launch)){
    await open();
+   if(name==='packs'){
+    const api=PlannerPacksV720;
+    const pack={...api.builtinPacks()[0],id:'geometry-long-pack',name:'VeryLongClassroomPlannerPackNameWithoutSpaces'.repeat(2),publisher:'LongPublisherNameWithoutSpaces'.repeat(2)};
+    await api.installPack(pack);
+    api.open();
+    const card=document.querySelector('[data-v720-select-pack="geometry-long-pack"]');
+    if(!card)throw Error('Long Planner Pack not rendered');
+    scan('packs-long-label',card.parentElement);
+   }
    for(const box of document.querySelectorAll('.modal-backdrop.show,dialog[open]')){
     if(visible(box))scan(name+'-'+box.id,box);
     box.classList.remove('show');

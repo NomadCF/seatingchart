@@ -88,6 +88,18 @@
     body.cp-detail #cpDetailedHead #cpReturn span {display:none}
     body.cp-detail .v4-topbar #inlineSaveStatus {max-width:132px!important}
   }
+  /* Keep the expanded controls inside the detailed room editor's available width.
+     A viewport-sized popup anchored to the toolbar can spill behind the classroom rail. */
+  body.cp-detail[data-workflow="room"].freeform-layout-mode #freeformAdvancedTools[open] {
+    flex:1 1 100%;width:100%;min-width:0
+  }
+  body.cp-detail[data-workflow="room"].freeform-layout-mode #freeformAdvancedTools:not([open]) > .freeform-advanced-panel {
+    display:none
+  }
+  body.cp-detail[data-workflow="room"].freeform-layout-mode #freeformAdvancedTools > .freeform-advanced-panel {
+    position:static;width:100%;max-width:100%;min-width:0;box-sizing:border-box;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:6px
+  }
   @media (min-width:1021px) {
     body.cp-detail[data-workflow="room"].freeform-layout-mode #layoutToolsPanel .toolbar-header {display:none!important}
     body.cp-detail[data-workflow="room"].freeform-layout-mode #layoutToolsPanel .toolbar-body {

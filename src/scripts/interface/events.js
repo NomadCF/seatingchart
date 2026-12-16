@@ -692,17 +692,10 @@ function wireEvents() {
     button.addEventListener('click', () => setSettingsPage(button.dataset.settingsNav));
   });
 
-  if (el('closeAboutBtn')) el('closeAboutBtn').addEventListener('click', () => el('aboutModal').classList.remove('show'));
-  if (el('aboutChangeLogBtn')) el('aboutChangeLogBtn').addEventListener('click', openChangeLogModal);
   if (el('settingsChangeLogBtn')) el('settingsChangeLogBtn').addEventListener('click', openChangeLogModal);
-  if (el('aboutLicenseBtn')) el('aboutLicenseBtn').addEventListener('click', openLicenseModal);
   if (el('settingsLicenseBtn')) el('settingsLicenseBtn').addEventListener('click', openLicenseModal);
   if (el('closeChangeLogBtn')) el('closeChangeLogBtn').addEventListener('click', closeChangeLogModal);
   if (el('closeLicenseBtn')) el('closeLicenseBtn').addEventListener('click', closeLicenseModal);
-  if (el('aboutModal')) el('aboutModal').addEventListener('click', event => {
-    if (event.target.id === 'aboutModal') el('aboutModal').classList.remove('show');
-  });
-  installPayPalDonationSupport();
   if (el('licenseModal')) el('licenseModal').addEventListener('click', event => {
     if (event.target.id === 'licenseModal') closeLicenseModal();
   });
@@ -730,7 +723,6 @@ function wireEvents() {
       if (encryptionKeyModal && encryptionKeyModal.classList.contains('show') && el('encryptionKeyCancelBtn')) {
         el('encryptionKeyCancelBtn').click();
       }
-      if (el('aboutModal')) el('aboutModal').classList.remove('show');
     }
   });
 

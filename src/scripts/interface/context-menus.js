@@ -1,3 +1,24 @@
+// Fit the actual rendered menu to the viewport, including custom object lists.
+function positionContextMenu(menu, x, y) {
+  applyTooltips(menu);
+  menu.classList.add('show');
+  menu.style.maxWidth = 'calc(100vw - 16px)';
+  menu.style.maxHeight = 'min(calc(100dvh - 16px), 560px)';
+  menu.style.overflow = 'auto';
+  const { width, height } = menu.getBoundingClientRect();
+  menu.style.left = `${clampNumber(x, 8, Math.max(8, window.innerWidth - width - 8))}px`;
+  menu.style.top = `${clampNumber(y, 8, Math.max(8, window.innerHeight - height - 8))}px`;
+}
+
+function markContextObjectType(menu, type) {
+  menu.querySelectorAll('[data-menu-cell-type]').forEach(button => {
+    const isCurrent = !!type && button.dataset.menuCellType === type;
+    button.classList.toggle('current-selection', isCurrent);
+    if (isCurrent) button.setAttribute('aria-current', 'true');
+    else button.removeAttribute('aria-current');
+  });
+}
+
 function renderCustomObjectMenus() {
   state.customObjects = Array.isArray(state.customObjects) ? state.customObjects.map(normalizeCustomObject).filter(Boolean) : [];
   const container = el('customContextMenuItems');
@@ -36,14 +57,7 @@ function showStudentGroupContextMenu(studentId, x, y) {
       })
       .join('');
   }
-  applyTooltips(menu);
-  menu.classList.add('show');
-  const menuWidth = 285;
-  const menuHeight = Math.min(menu.scrollHeight || 440, window.innerHeight - 20);
-  const left = Math.min(x, window.innerWidth - menuWidth - 10);
-  const top = Math.min(y, window.innerHeight - menuHeight - 10);
-  menu.style.left = `${Math.max(8, left)}px`;
-  menu.style.top = `${Math.max(8, top)}px`;
+  positionContextMenu(menu, x, y);
 }
 
 function hideStudentGroupContextMenu() {
@@ -70,20 +84,8 @@ function showCellContextMenu(cellKey, x, y) {
       : '';
   }
   renderCustomObjectMenus();
-  menu.querySelectorAll('[data-menu-cell-type]').forEach(button => {
-    const isCurrent = activeType && button.dataset.menuCellType === activeType;
-    button.classList.toggle('current-selection', !!isCurrent);
-    if (isCurrent) button.setAttribute('aria-current', 'true');
-    else button.removeAttribute('aria-current');
-  });
-  applyTooltips(menu);
-  menu.classList.add('show');
-  const menuWidth = 250;
-  const menuHeight = Math.min(menu.scrollHeight || 560, window.innerHeight - 20);
-  const left = Math.min(x, window.innerWidth - menuWidth - 10);
-  const top = Math.min(y, window.innerHeight - menuHeight - 10);
-  menu.style.left = `${Math.max(8, left)}px`;
-  menu.style.top = `${Math.max(8, top)}px`;
+  markContextObjectType(menu, activeType);
+  positionContextMenu(menu, x, y);
 }
 
 function hideCellContextMenu() {
@@ -110,20 +112,8 @@ function showFreeformObjectContextMenu(objectId, x, y) {
       : 'Chosen object applies to this freeform item.';
   }
   renderCustomObjectMenus();
-  menu.querySelectorAll('[data-menu-cell-type]').forEach(button => {
-    const isCurrent = button.dataset.menuCellType === obj.type;
-    button.classList.toggle('current-selection', !!isCurrent);
-    if (isCurrent) button.setAttribute('aria-current', 'true');
-    else button.removeAttribute('aria-current');
-  });
-  applyTooltips(menu);
-  menu.classList.add('show');
-  const menuWidth = 250;
-  const menuHeight = Math.min(menu.scrollHeight || 560, window.innerHeight - 20);
-  const left = Math.min(x, window.innerWidth - menuWidth - 10);
-  const top = Math.min(y, window.innerHeight - menuHeight - 10);
-  menu.style.left = `${Math.max(8, left)}px`;
-  menu.style.top = `${Math.max(8, top)}px`;
+  markContextObjectType(menu, obj.type);
+  positionContextMenu(menu, x, y);
 }
 
 function setFreeformObjectType(objectId, type) {

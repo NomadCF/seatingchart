@@ -43,10 +43,6 @@ window.PlannerPacksV720 = (() => {
   const clone = deepClone;
   const esc = escapeHtml;
   const nowIso = isoTimestamp;
-  const makeId = prefix => {
-    try { if (typeof uid === 'function') return uid(prefix); } catch (_) { /* fallback */ }
-    return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
-  };
   const safeName = value => String(value || '').trim().replace(/\s+/g, ' ').slice(0, 100);
   const keyText = value => String(value || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const stable = value => {
@@ -112,7 +108,7 @@ window.PlannerPacksV720 = (() => {
     } catch (_) { /* fallback below */ }
     const requirements = clone(normalized?.requirements || source.requirements || {});
     return {
-      id: String(source.id || normalized?.id || makeId('pack-requirement')),
+      id: String(source.id || normalized?.id || makeRecordId('pack-requirement')),
       name: safeName(source.name || normalized?.name || `Requirement Preset ${index + 1}`) || `Requirement Preset ${index + 1}`,
       requirements: {
         front: ['none', 'prefer', 'require'].includes(requirements.front) ? requirements.front : 'none',
@@ -178,7 +174,7 @@ window.PlannerPacksV720 = (() => {
       if (typeof normalizeRoomTemplateRecord === 'function') normalized = normalizeRoomTemplateRecord(source, index);
     } catch (_) { /* use cloned source */ }
     normalized = clone(normalized);
-    normalized.id = String(source.id || normalized.id || makeId('pack-room-template'));
+    normalized.id = String(source.id || normalized.id || makeRecordId('pack-room-template'));
     normalized.name = safeName(source.name || normalized.name || `Room Template ${index + 1}`).slice(0, 60) || `Room Template ${index + 1}`;
     normalized.description = String(source.description || normalized.description || '').trim().slice(0, 500);
     normalized.librarySource = '';
@@ -225,7 +221,7 @@ window.PlannerPacksV720 = (() => {
         return clean;
       });
     return {
-      id: String(source.id || makeId('pack-activity-layout')),
+      id: String(source.id || makeRecordId('pack-activity-layout')),
       name: safeName(source.name || `Activity Layout ${index + 1}`).slice(0, 80) || `Activity Layout ${index + 1}`,
       preset: String(source.preset || 'custom').slice(0, 40),
       description: String(source.description || '').trim().slice(0, 500),
@@ -255,7 +251,7 @@ window.PlannerPacksV720 = (() => {
       };
     });
     return {
-      id: String(source.id || makeId('pack-rotation-blueprint')),
+      id: String(source.id || makeRecordId('pack-rotation-blueprint')),
       name: safeName(source.name || `Station Rotation ${index + 1}`).slice(0, 80) || `Station Rotation ${index + 1}`,
       activityLayoutName: safeName(source.activityLayoutName || activityLayoutName(source.activityLayoutId)).slice(0, 80),
       durationMinutes: clamp(source.durationMinutes, 1, 180, 12),
@@ -277,7 +273,7 @@ window.PlannerPacksV720 = (() => {
   function sanitizeTestingProfile(value, index = 0, unit = testingUnit()) {
     const source = value && typeof value === 'object' ? value : {};
     return {
-      id: String(source.id || makeId('pack-testing-profile')),
+      id: String(source.id || makeRecordId('pack-testing-profile')),
       name: safeName(source.name || `Testing Profile ${index + 1}`).slice(0, 80) || `Testing Profile ${index + 1}`,
       spacing: Math.max(0.1, number(source.spacing, unit === 'm' ? 1.5 : unit === 'ft' ? 5 : 1.8)),
       unit: ['ft', 'm', 'seat-widths'].includes(source.unit) ? source.unit : unit,
@@ -318,7 +314,7 @@ window.PlannerPacksV720 = (() => {
     const pack = {
       format: FORMAT,
       schemaVersion: SCHEMA_VERSION,
-      id: String(source.id || makeId('planner-pack')).slice(0, 160),
+      id: String(source.id || makeRecordId('planner-pack')).slice(0, 160),
       name: safeName(source.name || 'Planner Pack') || 'Planner Pack',
       revision: String(source.revision || '1.0.0').trim().slice(0, 40) || '1.0.0',
       description: String(source.description || '').trim().slice(0, 1200),
@@ -408,7 +404,7 @@ window.PlannerPacksV720 = (() => {
 
   function currentRoomTemplate(options = {}) {
     const raw = {
-      id: makeId('pack-current-room'),
+      id: makeRecordId('pack-current-room'),
       name: String(options.name || 'Current Room Layout').trim().slice(0, 60) || 'Current Room Layout',
       rows: state?.rows,
       cols: state?.cols,
@@ -481,7 +477,7 @@ window.PlannerPacksV720 = (() => {
     const pack = normalizePack({
       format:FORMAT,
       schemaVersion:SCHEMA_VERSION,
-      id:String(options.id || makeId('planner-pack')),
+      id:String(options.id || makeRecordId('planner-pack')),
       name:options.name || 'My Planner Pack',
       revision:options.revision || '1.0.0',
       description:options.description || '',
@@ -634,7 +630,7 @@ window.PlannerPacksV720 = (() => {
     const targetCanvas = state.freeformLayout.canvas || { width:2800, height:1800 };
     const sx = Math.max(0.01, number(targetCanvas.width, 2800) / Math.max(1, number(sourceCanvas.width, 2800)));
     const sy = Math.max(0.01, number(targetCanvas.height, 1800) / Math.max(1, number(sourceCanvas.height, 1800)));
-    const groups = list(entry?.groups).map((group, index) => ({ ...clone(group), id:makeId(`pack-layout-group-${index + 1}`) }));
+    const groups = list(entry?.groups).map((group, index) => ({ ...clone(group), id:makeRecordId(`pack-layout-group-${index + 1}`) }));
     const groupMap = new Map(list(entry?.groups).map((group, index) => [String(group?.id || ''), groups[index]?.id]));
     const sourceSeatOrder = new Map(sourceSeats.map((seat, index) => [String(seat.id || `seat-${index}`), index]));
     const objects = list(entry?.objects).map((object, index) => {
@@ -648,12 +644,12 @@ window.PlannerPacksV720 = (() => {
         const position = sourceSeatOrder.get(String(object?.id || ''));
         const live = Number.isInteger(position) ? liveSeats[position] : null;
         if (live) {
-          next.id = String(live.id || next.id || makeId('seat'));
+          next.id = String(live.id || next.id || makeRecordId('seat'));
           if (live.cellKey) next.cellKey = String(live.cellKey);
           else delete next.cellKey;
         }
       } else {
-        next.id = makeId(`pack-layout-${String(next.type || 'object')}`);
+        next.id = makeRecordId(`pack-layout-${String(next.type || 'object')}`);
       }
       return next;
     });
@@ -661,7 +657,7 @@ window.PlannerPacksV720 = (() => {
       ok:true,
       remappedSeatCount:liveSeats.length,
       entry:{
-        id:makeId('activity-layout'),
+        id:makeRecordId('activity-layout'),
         name:String(entry?.name || 'Imported Activity Layout').slice(0, 80),
         preset:String(entry?.preset || 'custom'),
         description:String(entry?.description || '').slice(0, 500),
@@ -761,7 +757,7 @@ window.PlannerPacksV720 = (() => {
         const key = roomTemplateKey(template);
         if (existing.has(key)) { summary.skipped++; return; }
         const next = sanitizeRoomTemplate(template, index, { includeFloorPlanImages:true });
-        next.id = makeId('room-template');
+        next.id = makeRecordId('room-template');
         next.name = uniqueName(next.name, state.roomTemplates);
         next.librarySource = pack.name;
         next.shared = true;
@@ -780,7 +776,7 @@ window.PlannerPacksV720 = (() => {
         const clean = sanitizeRequirementPreset(preset, index);
         const key = requirementPresetKey(clean);
         if (existing.has(key)) { summary.skipped++; return; }
-        clean.id = makeId('requirement-preset');
+        clean.id = makeRecordId('requirement-preset');
         clean.name = uniqueName(clean.name, state.requirementPresets);
         clean.createdAt = nowIso();
         clean.updatedAt = clean.createdAt;
@@ -1157,7 +1153,7 @@ window.PlannerPacksV720 = (() => {
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
-      .v720-modal{width:min(1180px,calc(100vw - 24px));height:min(920px,calc(100vh - 24px))}.v720-modal-body{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:12px;overflow:hidden;padding-bottom:18px}.v720-kicker{display:block;font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#64748b)}.v720-intro{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.6fr);gap:14px;padding:12px 14px;border:1px solid var(--border,#d8deea);border-radius:12px;background:color-mix(in srgb,var(--panel,#fff) 94%,#7c3aed 6%)}.v720-intro span{color:var(--muted,#64748b);line-height:1.4}.v720-tabs{display:flex;gap:6px;flex-wrap:wrap}.v720-tabs button{background:var(--panel,#fff);color:inherit;border-color:var(--border,#d8deea)}.v720-tabs button.active{outline:2px solid #7c3aed;outline-offset:1px}.v720-view{min-height:0;overflow:auto}.v720-library-grid{display:grid;grid-template-columns:minmax(230px,.65fr) minmax(0,1.6fr);gap:12px;min-height:100%}.v720-library-grid>aside,.v720-library-grid>main{min-width:0;border:1px solid var(--border,#d8deea);border-radius:12px;background:var(--panel,#fff);padding:10px}.v720-library-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}.v720-pack-list{display:grid;gap:7px}.v720-pack-card{display:grid;gap:4px;width:100%;text-align:left;padding:9px 10px;border:1px solid var(--border,#d8deea);border-radius:10px;background:var(--panel,#fff);color:inherit}.v720-pack-card.active{border-color:#7c3aed;box-shadow:0 0 0 2px color-mix(in srgb,#7c3aed 18%,transparent)}.v720-pack-card-head{display:flex;justify-content:space-between;gap:7px;align-items:start}.v720-pack-card>span:not(.v720-pack-card-head),.v720-pack-card small{font-size:9.5px;color:var(--muted,#64748b)}.v720-pack-detail{display:grid;gap:11px}.v720-pack-detail>header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}.v720-pack-detail h3{margin:2px 0 4px}.v720-pack-detail p{margin:0;color:var(--muted,#64748b);line-height:1.4}.v720-meta{display:grid;gap:3px;font-size:9.5px;color:var(--muted,#64748b);text-align:right}.v720-tags,.v720-component-chips{display:flex;gap:5px;flex-wrap:wrap}.v720-count-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border:1px solid var(--border,#d8deea);border-radius:999px;font-size:9.5px;background:color-mix(in srgb,var(--panel,#fff) 94%,#ede9fe 6%)}.v720-warning{padding:9px 10px;border:1px solid #f0c36b;border-radius:10px;background:color-mix(in srgb,var(--panel,#fff) 92%,#fff7d6 8%);font-size:11px}.v720-warning ul{margin:5px 0 0 18px;padding:0}.v720-warning p{margin:5px 0 0}.v720-apply-section{display:grid;gap:9px;border-top:1px solid var(--border,#d8deea);padding-top:10px}.v720-apply-section h4,.v720-build-contents h4{margin:0 0 3px}.v720-apply-list{display:grid;grid-template-columns:1fr 1fr;gap:7px}.v720-apply-row{display:flex;gap:8px;align-items:flex-start;padding:8px;border:1px solid var(--border,#d8deea);border-radius:10px}.v720-apply-row>span{display:grid;gap:2px}.v720-apply-row small{font-size:9.5px;color:var(--muted,#64748b);line-height:1.3}.v720-apply-row.blocked{opacity:.68;border-style:dashed}.v720-builder{display:grid;gap:12px}.v720-builder-grid{display:grid;grid-template-columns:1.6fr .6fr 1fr 1fr;gap:8px}.v720-builder-grid label{display:grid;gap:4px;font-size:10px;font-weight:800}.v720-builder-grid .wide{grid-column:span 2}.v720-build-contents{display:grid;gap:8px;border:1px solid var(--border,#d8deea);border-radius:12px;padding:10px}.v720-build-checks{display:grid;grid-template-columns:1fr 1fr;gap:7px}.v720-build-checks label{display:flex;align-items:center;gap:7px;padding:7px 8px;border:1px solid var(--border,#d8deea);border-radius:9px;font-size:10.5px}.v720-build-checks label span{margin-left:auto;font-weight:900}.v720-image-option,.v720-review-option{display:flex;gap:7px;align-items:flex-start;font-size:10.5px}.v720-privacy-note{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 12px;border:1px solid #86efac;border-radius:11px;background:color-mix(in srgb,var(--panel,#fff) 94%,#dcfce7 6%);font-size:10.5px}.v720-privacy-note span{color:var(--muted,#64748b);line-height:1.4}.v720-import-empty,.v720-import-preview{display:grid;gap:11px;max-width:880px}.v720-import-empty{place-items:start;padding:18px;border:1px dashed var(--border,#d8deea);border-radius:12px}.v720-import-preview>header{display:flex;justify-content:space-between;gap:12px}.v720-import-preview h3{margin:2px 0}.v720-import-preview p{margin:0;color:var(--muted,#64748b)}.v720-meta-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.v720-meta-grid span{display:grid;gap:2px;padding:8px;border:1px solid var(--border,#d8deea);border-radius:9px;font-size:9px;color:var(--muted,#64748b)}.v720-meta-grid b{color:inherit;font-size:10px}body.visibility-mode [data-planner-packs-launch],body.visibility-mode [data-planner-packs-inline]{display:none!important}@media print{.v720-modal,[data-planner-packs-launch],[data-planner-packs-inline]{display:none!important}}
+      .v720-modal{width:min(1180px,calc(100vw - 24px));height:min(920px,calc(100vh - 24px))}.v720-modal-body{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:12px;overflow:hidden;padding-bottom:18px}.v720-kicker{display:block;font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#64748b)}.v720-intro{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.6fr);gap:14px;padding:12px 14px;border:1px solid var(--border,#d8deea);border-radius:12px;background:color-mix(in srgb,var(--panel,#fff) 94%,#7c3aed 6%)}.v720-intro span{color:var(--muted,#64748b);line-height:1.4}.v720-tabs{display:flex;gap:6px;flex-wrap:wrap}.v720-tabs button{background:var(--panel,#fff);color:inherit;border-color:var(--border,#d8deea)}.v720-tabs button.active{outline:2px solid #7c3aed;outline-offset:1px}.v720-view{min-height:0;overflow:auto}.v720-library-grid{display:grid;grid-template-columns:minmax(230px,.65fr) minmax(0,1.6fr);gap:12px;min-height:100%}.v720-library-grid>aside,.v720-library-grid>main{min-width:0;border:1px solid var(--border,#d8deea);border-radius:12px;background:var(--panel,#fff);padding:10px}.v720-library-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}.v720-pack-list{display:grid;gap:7px}.v720-pack-card{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:left;padding:9px 10px;border:1px solid var(--border,#d8deea);border-radius:10px;background:var(--panel,#fff);color:inherit}.v720-pack-card.active{border-color:#7c3aed;box-shadow:0 0 0 2px color-mix(in srgb,#7c3aed 18%,transparent)}.v720-pack-card-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:7px;align-items:start}.v720-pack-card-head strong{min-width:0;overflow-wrap:anywhere}.v720-pack-card-head .pill{flex:none}.v720-pack-card>span:not(.v720-pack-card-head),.v720-pack-card small{font-size:9.5px;color:var(--muted,#64748b)}.v720-pack-detail{display:grid;gap:11px}.v720-pack-detail>header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}.v720-pack-detail h3{margin:2px 0 4px}.v720-pack-detail p{margin:0;color:var(--muted,#64748b);line-height:1.4}.v720-meta{display:grid;gap:3px;font-size:9.5px;color:var(--muted,#64748b);text-align:right}.v720-tags,.v720-component-chips{display:flex;gap:5px;flex-wrap:wrap}.v720-count-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border:1px solid var(--border,#d8deea);border-radius:999px;font-size:9.5px;background:color-mix(in srgb,var(--panel,#fff) 94%,#ede9fe 6%)}.v720-warning{padding:9px 10px;border:1px solid #f0c36b;border-radius:10px;background:color-mix(in srgb,var(--panel,#fff) 92%,#fff7d6 8%);font-size:11px}.v720-warning ul{margin:5px 0 0 18px;padding:0}.v720-warning p{margin:5px 0 0}.v720-apply-section{display:grid;gap:9px;border-top:1px solid var(--border,#d8deea);padding-top:10px}.v720-apply-section h4,.v720-build-contents h4{margin:0 0 3px}.v720-apply-list{display:grid;grid-template-columns:1fr 1fr;gap:7px}.v720-apply-row{display:flex;gap:8px;align-items:flex-start;padding:8px;border:1px solid var(--border,#d8deea);border-radius:10px}.v720-apply-row>span{display:grid;gap:2px}.v720-apply-row small{font-size:9.5px;color:var(--muted,#64748b);line-height:1.3}.v720-apply-row.blocked{opacity:.68;border-style:dashed}.v720-builder{display:grid;gap:12px}.v720-builder-grid{display:grid;grid-template-columns:1.6fr .6fr 1fr 1fr;gap:8px}.v720-builder-grid label{display:grid;gap:4px;font-size:10px;font-weight:800}.v720-builder-grid .wide{grid-column:span 2}.v720-build-contents{display:grid;gap:8px;border:1px solid var(--border,#d8deea);border-radius:12px;padding:10px}.v720-build-checks{display:grid;grid-template-columns:1fr 1fr;gap:7px}.v720-build-checks label{display:flex;align-items:center;gap:7px;padding:7px 8px;border:1px solid var(--border,#d8deea);border-radius:9px;font-size:10.5px}.v720-build-checks label span{margin-left:auto;font-weight:900}.v720-image-option,.v720-review-option{display:flex;gap:7px;align-items:flex-start;font-size:10.5px}.v720-privacy-note{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 12px;border:1px solid #86efac;border-radius:11px;background:color-mix(in srgb,var(--panel,#fff) 94%,#dcfce7 6%);font-size:10.5px}.v720-privacy-note span{color:var(--muted,#64748b);line-height:1.4}.v720-import-empty,.v720-import-preview{display:grid;gap:11px;max-width:880px}.v720-import-empty{place-items:start;padding:18px;border:1px dashed var(--border,#d8deea);border-radius:12px}.v720-import-preview>header{display:flex;justify-content:space-between;gap:12px}.v720-import-preview h3{margin:2px 0}.v720-import-preview p{margin:0;color:var(--muted,#64748b)}.v720-meta-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.v720-meta-grid span{display:grid;gap:2px;padding:8px;border:1px solid var(--border,#d8deea);border-radius:9px;font-size:9px;color:var(--muted,#64748b)}.v720-meta-grid b{color:inherit;font-size:10px}body.visibility-mode [data-planner-packs-launch],body.visibility-mode [data-planner-packs-inline]{display:none!important}@media print{.v720-modal,[data-planner-packs-launch],[data-planner-packs-inline]{display:none!important}}
       @media(max-width:900px){.v720-modal{width:calc(100vw - 10px);height:calc(100vh - 10px)}.v720-modal-body{overflow:auto;display:block}.v720-intro{grid-template-columns:1fr;margin-bottom:10px}.v720-tabs{margin-bottom:10px}.v720-library-grid{grid-template-columns:1fr}.v720-library-grid>aside{max-height:220px;overflow:auto}.v720-pack-detail>header{grid-template-columns:1fr}.v720-meta{text-align:left}.v720-apply-list,.v720-build-checks{grid-template-columns:1fr}.v720-builder-grid{grid-template-columns:1fr 1fr}.v720-meta-grid{grid-template-columns:1fr 1fr}}
       @media(max-width:560px){.v720-builder-grid,.v720-meta-grid{grid-template-columns:1fr}.v720-builder-grid .wide{grid-column:auto}.v720-privacy-note{grid-template-columns:1fr}.v720-pack-detail .button-row{display:grid;grid-template-columns:1fr}.v720-pack-detail .button-row button{width:100%}}
     `;

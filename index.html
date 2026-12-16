@@ -6,11 +6,11 @@
   <meta name="license" content="MIT License" />
   <meta name="spdx-license-identifier" content="MIT" />
   <meta name="copyright" content="Copyright (c) 2026 Chris L. Franklin" />
-  <meta name="app-version" content="13.4.2" />
+  <meta name="app-version" content="13.4.3" />
   <meta name="description" content="Create a seating chart, design your classroom, assign students to desks and tables, and plan groups and daily activities." />
   <meta name="build-channel" content="Classroom edition" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-W3rQ6i6dfDHNoCQPTCYfh0lI3PD4cKzoo1JTsFxavn0=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-toVusZVzAjR73pwo0efKcRCKy8/zNA+XFp3LMUNJhsY=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
   <meta name="application-name" content="Classroom Seating Planner" />
   <meta name="theme-color" content="#1e3a8a" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -2458,7 +2458,9 @@ body[data-theme="linux"] .class-setup-review-row{background:var(--panel-bg, #0f1
 }.class-setup-rule-type-help span{color:#475569;font-size:9.5px;line-height:1.35
 }.class-setup-rule-form-card .field:has(#groupZoneSelect){display:none
 }.class-setup-rule-form-card .field:has(#groupZoneSelect).rule-zone-field-active{display:block
-}.class-setup-rule-member-tools{display:grid;grid-template-columns:minmax(140px, 1fr) auto auto auto;gap:6px;align-items:center;margin:5px 0 7px
+}.class-setup-rule-member-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:5px 0 7px
+}.class-setup-rule-member-search{flex:1 1 140px;min-width:0
+}.class-setup-rule-member-tools button{flex:0 0 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere
 }.class-setup-rule-member-tools input{min-height:32px
 }.class-setup-rule-member-tools .pill{white-space:nowrap
 }.class-setup-rule-form-card .group-members{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:5px;max-height:250px;padding:6px;overflow:auto;border:1px solid var(--border);border-radius:10px;background:#f8fafc
@@ -2548,6 +2550,7 @@ body[data-theme="linux"] .class-setup-review-row{background:var(--panel-bg, #0f1
   .class-setup-rule-member-tools,
   .class-setup-rules-main #groupList,
   .class-setup-zone-list-card #zoneList{grid-template-columns:1fr
+  }.class-setup-rule-member-tools{display:grid
   }.class-setup-rule-member-tools .pill,
   .class-setup-rule-member-tools button{justify-self:start
   }.rule-card-footer{display:grid
@@ -5574,6 +5577,18 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
     body.cp-detail #cpDetailedHead #cpReturn span {display:none}
     body.cp-detail .v4-topbar #inlineSaveStatus {max-width:132px!important}
   }
+  /* Keep the expanded controls inside the detailed room editor's available width.
+     A viewport-sized popup anchored to the toolbar can spill behind the classroom rail. */
+  body.cp-detail[data-workflow="room"].freeform-layout-mode #freeformAdvancedTools[open] {
+    flex:1 1 100%;width:100%;min-width:0
+  }
+  body.cp-detail[data-workflow="room"].freeform-layout-mode #freeformAdvancedTools:not([open]) > .freeform-advanced-panel {
+    display:none
+  }
+  body.cp-detail[data-workflow="room"].freeform-layout-mode #freeformAdvancedTools > .freeform-advanced-panel {
+    position:static;width:100%;max-width:100%;min-width:0;box-sizing:border-box;
+    grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin-top:6px
+  }
   @media (min-width:1021px) {
     body.cp-detail[data-workflow="room"].freeform-layout-mode #layoutToolsPanel .toolbar-header {display:none!important}
     body.cp-detail[data-workflow="room"].freeform-layout-mode #layoutToolsPanel .toolbar-body {
@@ -6910,41 +6925,6 @@ body.cp-detail .v4-workflow-shell {display:none!important}
     <div class="modal"><div class="panel-header"><h2 id="recoveryKitTitle">Offline Recovery Kit</h2><button id="closeRecoveryKitBtn" class="tiny secondary" type="button">Close</button></div><div class="modal-body"><div class="warningbox">The recovery kit creates a separately encrypted full backup and a one-time recovery key. Store the two downloads in different secure locations. Anyone with both can read the planner data.</div><div class="feature-card" style="margin-top:10px;"><strong>To restore later</strong><span>Choose <em>Restore / Upload Classes File</em>, select the recovery JSON file, and enter the separate recovery key when prompted.</span></div><div class="button-row" style="margin-top:10px;"><button id="createRecoveryKitBtn" type="button">Create recovery kit downloads</button></div><div id="recoveryKitStatus" class="muted" style="margin-top:10px;"></div></div></div>
   </div>
 
-  <div id="aboutModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="aboutModalTitle">
-    <div class="modal">
-      <div class="panel-header">
-        <h2 id="aboutModalTitle">About Classroom Seating Planner</h2>
-        <button type="button" id="closeAboutBtn" class="tiny secondary">Close</button>
-      </div>
-      <div class="modal-body">
-        <p class="muted">A privacy-conscious classroom planning workspace for building rosters, designing rooms, generating seating plans, reviewing constraints, and creating purpose-specific print and sharing outputs.</p>
-        <div class="about-grid">
-          <strong>Written by</strong><span>Chris L. Franklin</span>
-          <strong>Optional support</strong>
-          <div class="about-donation">
-            <p class="about-donation-copy">Classroom Seating Planner is free to use. Donations are entirely optional, never expected, and do not unlock features. This button appears only in About.</p>
-            <div id="aboutDonateButton" class="paypal-donate-button" data-paypal-donate-target role="status" aria-live="polite"><span>PayPal donation button loads when this About section is opened.</span></div>
-          </div>
-          <strong>Version</strong><span id="aboutRevision">Loading...</span>
-          <strong>Release date</strong><span id="aboutUpdated">Loading...</span>
-          <strong>Build</strong><span id="aboutBuildInfo">Loading...</span>
-          <strong>Data format</strong><span id="aboutSchemaInfo">Loading...</span>
-          <strong>License</strong><span id="aboutLicenseSummary">Loading...</span>
-          <strong>Storage</strong><span>Runs locally in the browser. Use a linked save file or downloaded backup for durable storage.</span>
-        </div>
-        <div class="about-actions">
-          <button id="aboutGettingStartedBtn" class="secondary" type="button">Quick Start</button>
-          <button id="aboutHelpBtn" class="secondary" type="button">Open Help</button>
-          <button id="aboutChangeLogBtn" class="secondary" type="button">View Change Log</button>
-          <button id="aboutLicenseBtn" class="secondary" type="button">View License</button>
-        </div>
-        <h3>Project Features</h3>
-        <div id="aboutFeatureList" class="feature-list"></div>
-        <div class="hint">The portable release is self-contained and keeps student data in the browser unless the user explicitly saves or exports it. The hosted PWA uses same-origin assets for managed deployment and offline installation. Optional Google Drive support uses Google Identity Services and the Drive API; no third-party application runtime framework is bundled.</div>
-      </div>
-    </div>
-  </div>
-
   <div id="changeLogModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="changeLogModalTitle">
     <div class="modal">
       <div class="panel-header">
@@ -7297,6 +7277,7 @@ body.cp-detail .v4-workflow-shell {display:none!important}
                       </div>
                       <h4>Project Features</h4>
                       <div id="settingsFeatureList" class="feature-list"></div>
+                      <div class="hint">The portable release is self-contained and keeps student data in the browser unless the user explicitly saves or exports it. The hosted PWA uses same-origin assets for managed deployment and offline installation. Optional Google Drive support uses Google Identity Services and the Drive API; no third-party application runtime framework is bundled.</div>
                     </section>
           </div>
         </div>
@@ -7921,12 +7902,12 @@ const DISTRICT_DEFAULTS=Object.freeze({
 const APP_CONFIG = Object.freeze({
   name: 'Classroom Seating Planner',
   shortName: 'Seating Planner',
-  version: '13.4.2',
+  version: '13.4.3',
   copyrightHolder: 'Chris L. Franklin',
   copyrightYear: '2026',
-  releaseDate: '2026-12-15',
-  releaseDateDisplay: 'December 15, 2026',
-  buildDate: '2026-12-16T03:53:00Z',
+  releaseDate: '2026-12-16',
+  releaseDateDisplay: 'December 16, 2026',
+  buildDate: '2026-12-16T15:17:00Z',
   district: DISTRICT_DEFAULTS,
   commit: 'local',
   environment: 'production',
@@ -8931,6 +8912,12 @@ function secureRandomToken(byteLength = 16) {
   return Array.from(bytes, byte => byte.toString(16).padStart(2, '0')).join('');
 }
 const uid = (prefix) => `${prefix}-${window.crypto?.randomUUID?.() || secureRandomToken(16)}`;
+// Non-security record identifiers retain their legacy fallback when secure IDs are unavailable.
+function makeRecordId(prefix) {
+  try { return uid(prefix); } catch (_) {
+    return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
+  }
+}
 const escapeHtml = (value) => String(value ?? '').replace(/[&<>'"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', "'":'&#039;', '"':'&quot;' }[ch]));
 const cssEscape = (value) => (window.CSS && typeof window.CSS.escape === 'function') ? window.CSS.escape(String(value)) : String(value ?? '').replace(/[^a-zA-Z0-9_-]/g, '\\$&');
 const GROUP_COLORS = ['#2f6fed', '#e11d48', '#16a34a', '#f59e0b', '#7c3aed', '#0891b2', '#db2777', '#65a30d', '#ea580c', '#475569'];
@@ -16460,10 +16447,7 @@ const CONTROL_TOOLTIPS = {
   layoutNamesOnlyBtn: 'Toggle the Room Layout into a names-only view that hides group color bars and reservation dots while editing.',
   hideUnassignedTitlesBtn: 'Hide or show the Drop student here and Unassigned titles on empty seats without removing the seats.',
   analyzeBtn: 'Refresh the rule report and show likely group conflicts in the current chart.',
-  closeAboutBtn: 'Close the About window.',
-  aboutChangeLogBtn: 'Open the Change Log showing each revision and what changed.',
   settingsChangeLogBtn: 'Open the Change Log showing each revision and what changed.',
-  aboutLicenseBtn: 'Open the embedded app license and copyright notice.',
   settingsLicenseBtn: 'Open the embedded app license and copyright notice.',
   closeChangeLogBtn: 'Close the Change Log window.',
   closeLicenseBtn: 'Close the License window.',
@@ -16693,6 +16677,27 @@ function restoreAssignments(snapshot) {
 
 
 
+// Fit the actual rendered menu to the viewport, including custom object lists.
+function positionContextMenu(menu, x, y) {
+  applyTooltips(menu);
+  menu.classList.add('show');
+  menu.style.maxWidth = 'calc(100vw - 16px)';
+  menu.style.maxHeight = 'min(calc(100dvh - 16px), 560px)';
+  menu.style.overflow = 'auto';
+  const { width, height } = menu.getBoundingClientRect();
+  menu.style.left = `${clampNumber(x, 8, Math.max(8, window.innerWidth - width - 8))}px`;
+  menu.style.top = `${clampNumber(y, 8, Math.max(8, window.innerHeight - height - 8))}px`;
+}
+
+function markContextObjectType(menu, type) {
+  menu.querySelectorAll('[data-menu-cell-type]').forEach(button => {
+    const isCurrent = !!type && button.dataset.menuCellType === type;
+    button.classList.toggle('current-selection', isCurrent);
+    if (isCurrent) button.setAttribute('aria-current', 'true');
+    else button.removeAttribute('aria-current');
+  });
+}
+
 function renderCustomObjectMenus() {
   state.customObjects = Array.isArray(state.customObjects) ? state.customObjects.map(normalizeCustomObject).filter(Boolean) : [];
   const container = el('customContextMenuItems');
@@ -16731,14 +16736,7 @@ function showStudentGroupContextMenu(studentId, x, y) {
       })
       .join('');
   }
-  applyTooltips(menu);
-  menu.classList.add('show');
-  const menuWidth = 285;
-  const menuHeight = Math.min(menu.scrollHeight || 440, window.innerHeight - 20);
-  const left = Math.min(x, window.innerWidth - menuWidth - 10);
-  const top = Math.min(y, window.innerHeight - menuHeight - 10);
-  menu.style.left = `${Math.max(8, left)}px`;
-  menu.style.top = `${Math.max(8, top)}px`;
+  positionContextMenu(menu, x, y);
 }
 
 function hideStudentGroupContextMenu() {
@@ -16765,20 +16763,8 @@ function showCellContextMenu(cellKey, x, y) {
       : '';
   }
   renderCustomObjectMenus();
-  menu.querySelectorAll('[data-menu-cell-type]').forEach(button => {
-    const isCurrent = activeType && button.dataset.menuCellType === activeType;
-    button.classList.toggle('current-selection', !!isCurrent);
-    if (isCurrent) button.setAttribute('aria-current', 'true');
-    else button.removeAttribute('aria-current');
-  });
-  applyTooltips(menu);
-  menu.classList.add('show');
-  const menuWidth = 250;
-  const menuHeight = Math.min(menu.scrollHeight || 560, window.innerHeight - 20);
-  const left = Math.min(x, window.innerWidth - menuWidth - 10);
-  const top = Math.min(y, window.innerHeight - menuHeight - 10);
-  menu.style.left = `${Math.max(8, left)}px`;
-  menu.style.top = `${Math.max(8, top)}px`;
+  markContextObjectType(menu, activeType);
+  positionContextMenu(menu, x, y);
 }
 
 function hideCellContextMenu() {
@@ -16805,20 +16791,8 @@ function showFreeformObjectContextMenu(objectId, x, y) {
       : 'Chosen object applies to this freeform item.';
   }
   renderCustomObjectMenus();
-  menu.querySelectorAll('[data-menu-cell-type]').forEach(button => {
-    const isCurrent = button.dataset.menuCellType === obj.type;
-    button.classList.toggle('current-selection', !!isCurrent);
-    if (isCurrent) button.setAttribute('aria-current', 'true');
-    else button.removeAttribute('aria-current');
-  });
-  applyTooltips(menu);
-  menu.classList.add('show');
-  const menuWidth = 250;
-  const menuHeight = Math.min(menu.scrollHeight || 560, window.innerHeight - 20);
-  const left = Math.min(x, window.innerWidth - menuWidth - 10);
-  const top = Math.min(y, window.innerHeight - menuHeight - 10);
-  menu.style.left = `${Math.max(8, left)}px`;
-  menu.style.top = `${Math.max(8, top)}px`;
+  markContextObjectType(menu, obj.type);
+  positionContextMenu(menu, x, y);
 }
 
 function setFreeformObjectType(objectId, type) {
@@ -16952,7 +16926,6 @@ function renderFeatureList(targetId) {
 }
 
 function renderAllFeatureLists() {
-  renderFeatureList('aboutFeatureList');
   renderFeatureList('settingsFeatureList');
 }
 
@@ -17008,17 +16981,6 @@ async function initializePayPalDonationButtons() {
   }
 }
 
-function installPayPalDonationSupport() {
-  const aboutModal = el('aboutModal');
-  if (!aboutModal || aboutModal.dataset.paypalDonationObserver === 'true') return;
-  aboutModal.dataset.paypalDonationObserver = 'true';
-  if (typeof MutationObserver !== 'function') return;
-  const observer = new MutationObserver(() => {
-    if (aboutModal.classList.contains('show')) initializePayPalDonationButtons();
-  });
-  observer.observe(aboutModal, { attributes: true, attributeFilter: ['class'] });
-}
-
 function openChangeLogModal() {
   renderChangeLog();
   const modal = el('changeLogModal');
@@ -17031,7 +16993,6 @@ function closeChangeLogModal() {
 }
 
 function updateLicenseInfo() {
-  if (el('aboutLicenseSummary')) el('aboutLicenseSummary').textContent = APP_LICENSE.shortText;
   if (el('settingsLicenseSummary')) el('settingsLicenseSummary').textContent = APP_LICENSE.shortText;
   if (el('licenseName')) el('licenseName').textContent = APP_LICENSE.name;
   if (el('licenseSpdx')) el('licenseSpdx').textContent = APP_LICENSE.spdx || 'MIT';
@@ -17063,8 +17024,6 @@ function appLicenseMetadata() {
 }
 
 function updateAboutInfo() {
-  if (el('aboutRevision')) el('aboutRevision').textContent = APP_REVISION;
-  if (el('aboutUpdated')) el('aboutUpdated').textContent = APP_LAST_UPDATED;
   if (el('settingsRevision')) el('settingsRevision').textContent = APP_REVISION;
   if (el('settingsUpdated')) el('settingsUpdated').textContent = APP_LAST_UPDATED;
   updateLicenseInfo();
@@ -17648,14 +17607,7 @@ function setSettingsPage(page = 'chart') {
 function showSaveLoadMenu(x, y) {
   const menu = el('saveLoadMenu');
   if (!menu) return;
-  menu.classList.add('show');
-  applyTooltips(menu);
-  const menuWidth = 250;
-  const menuHeight = Math.min(menu.scrollHeight || 320, window.innerHeight - 20);
-  const left = Math.min(x, window.innerWidth - menuWidth - 10);
-  const top = Math.min(y, window.innerHeight - menuHeight - 10);
-  menu.style.left = `${Math.max(8, left)}px`;
-  menu.style.top = `${Math.max(8, top)}px`;
+  positionContextMenu(menu, x, y);
 }
 
 function hideSaveLoadMenu() {
@@ -21263,7 +21215,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "Room tools",
-        "text": "Set the front and dimensions in Room settings. Room measurements adds physical dimensions, rulers and a floor-plan image. Check spacing with Room audit. Saved rooms holds templates. Room presets inserts a set of items."
+        "text": "Set the front and dimensions in Room settings. The Advanced room editor icon in the Room designer opens detailed controls for the same room. Room measurements adds physical dimensions, rulers and a floor-plan image. Check spacing with Room audit. Saved rooms holds templates. Room presets inserts a set of items."
       },
       {
         "title": "Try changes before applying",
@@ -25032,17 +24984,10 @@ function wireEvents() {
     button.addEventListener('click', () => setSettingsPage(button.dataset.settingsNav));
   });
 
-  if (el('closeAboutBtn')) el('closeAboutBtn').addEventListener('click', () => el('aboutModal').classList.remove('show'));
-  if (el('aboutChangeLogBtn')) el('aboutChangeLogBtn').addEventListener('click', openChangeLogModal);
   if (el('settingsChangeLogBtn')) el('settingsChangeLogBtn').addEventListener('click', openChangeLogModal);
-  if (el('aboutLicenseBtn')) el('aboutLicenseBtn').addEventListener('click', openLicenseModal);
   if (el('settingsLicenseBtn')) el('settingsLicenseBtn').addEventListener('click', openLicenseModal);
   if (el('closeChangeLogBtn')) el('closeChangeLogBtn').addEventListener('click', closeChangeLogModal);
   if (el('closeLicenseBtn')) el('closeLicenseBtn').addEventListener('click', closeLicenseModal);
-  if (el('aboutModal')) el('aboutModal').addEventListener('click', event => {
-    if (event.target.id === 'aboutModal') el('aboutModal').classList.remove('show');
-  });
-  installPayPalDonationSupport();
   if (el('licenseModal')) el('licenseModal').addEventListener('click', event => {
     if (event.target.id === 'licenseModal') closeLicenseModal();
   });
@@ -25070,7 +25015,6 @@ function wireEvents() {
       if (encryptionKeyModal && encryptionKeyModal.classList.contains('show') && el('encryptionKeyCancelBtn')) {
         el('encryptionKeyCancelBtn').click();
       }
-      if (el('aboutModal')) el('aboutModal').classList.remove('show');
     }
   });
 
@@ -25847,9 +25791,9 @@ const WorkflowExpansion = (() => {
     return {
       teacher: { hideClassActions:false, hideWizard:false, hideSaveLoad:false, hideSettings:false, hidePrint:false, hideLayoutTools:false, hideStudentsPanel:true, hideStatusPanel:false, hideChartActions:false, forceNamesOnly:false, hideGroupDetails:false, disableSeatEditing:false, disableRoomEditing:false, disableStudentEditing:false, disableGroupEditing:false },
       substitute: { hideClassActions:true, hideWizard:true, hideSaveLoad:true, hideSettings:true, hidePrint:false, hideLayoutTools:true, hideStudentsPanel:true, hideStatusPanel:false, hideChartActions:true, forceNamesOnly:true, hideGroupDetails:false, disableSeatEditing:true, disableRoomEditing:true, disableStudentEditing:true, disableGroupEditing:true },
-      student: { hideClassActions:true, hideWizard:true, hideSaveLoad:true, hideSettings:true, hidePrint:true, hideLayoutTools:true, hideStudentsPanel:true, hideStatusPanel:true, hideChartActions:true, forceNamesOnly:true, hideGroupDetails:true, disableSeatEditing:true, disableRoomEditing:true, disableStudentEditing:true, disableGroupEditing:true },
+      student: { ...DEFAULT_PAGE_SETTINGS.visibility },
       admin: { hideClassActions:false, hideWizard:true, hideSaveLoad:false, hideSettings:false, hidePrint:false, hideLayoutTools:false, hideStudentsPanel:true, hideStatusPanel:false, hideChartActions:false, forceNamesOnly:false, hideGroupDetails:false, disableSeatEditing:true, disableRoomEditing:true, disableStudentEditing:false, disableGroupEditing:false },
-      privacy: { hideClassActions:true, hideWizard:true, hideSaveLoad:true, hideSettings:true, hidePrint:true, hideLayoutTools:true, hideStudentsPanel:true, hideStatusPanel:true, hideChartActions:true, forceNamesOnly:true, hideGroupDetails:true, disableSeatEditing:true, disableRoomEditing:true, disableStudentEditing:true, disableGroupEditing:true }
+      privacy: { ...DEFAULT_PAGE_SETTINGS.visibility }
     }[mode] || null;
   }
 
@@ -26590,16 +26534,16 @@ const BrowserDataStore = (() => {
     return databasePromise;
   }
 
-  async function putRecord(key, value, extra = {}) {
+  async function writeTransaction(operation) {
     const db = await openDatabase();
     if (!db) return false;
     return new Promise(resolve => {
       try {
         const tx = db.transaction(APP_DATABASE_STORE, 'readwrite');
-        tx.objectStore(APP_DATABASE_STORE).put({ key, value, updatedAt: new Date().toISOString(), ...extra });
         tx.oncomplete = () => resolve(true);
         tx.onerror = () => resolve(false);
         tx.onabort = () => resolve(false);
+        operation(tx.objectStore(APP_DATABASE_STORE), tx);
       } catch (err) {
         databaseOpenError = err?.message || databaseOpenError;
         resolve(false);
@@ -26607,36 +26551,28 @@ const BrowserDataStore = (() => {
     });
   }
 
-  async function putPrimarySaveAtomically(payload) {
-    const db = await openDatabase();
-    if (!db) return false;
-    return new Promise(resolve => {
-      try {
-        const tx = db.transaction(APP_DATABASE_STORE, 'readwrite');
-        const store = tx.objectStore(APP_DATABASE_STORE);
-        const currentRequest = store.get(APP_PRIMARY_SAVE_KEY);
-        currentRequest.onerror = () => tx.abort();
-        currentRequest.onsuccess = () => {
-          const updatedAt = new Date().toISOString();
-          const current = currentRequest.result;
-          if (current?.value && String(current.value) !== String(payload)) {
-            store.put({
-              ...current,
-              key: APP_PRIMARY_SAVE_BACKUP_KEY,
-              kind: 'primary-save-backup',
-              backedUpAt: updatedAt,
-              updatedAt
-            });
-          }
-          store.put({ key: APP_PRIMARY_SAVE_KEY, value: String(payload || ''), kind: 'primary-save', updatedAt });
-        };
-        tx.oncomplete = () => resolve(true);
-        tx.onerror = () => resolve(false);
-        tx.onabort = () => resolve(false);
-      } catch (err) {
-        databaseOpenError = err?.message || databaseOpenError;
-        resolve(false);
-      }
+  function putRecord(key, value, extra = {}) {
+    return writeTransaction(store => store.put({ key, value, updatedAt: new Date().toISOString(), ...extra }));
+  }
+
+  function putPrimarySaveAtomically(payload) {
+    return writeTransaction((store, tx) => {
+      const currentRequest = store.get(APP_PRIMARY_SAVE_KEY);
+      currentRequest.onerror = () => tx.abort();
+      currentRequest.onsuccess = () => {
+        const updatedAt = new Date().toISOString();
+        const current = currentRequest.result;
+        if (current?.value && String(current.value) !== String(payload)) {
+          store.put({
+            ...current,
+            key: APP_PRIMARY_SAVE_BACKUP_KEY,
+            kind: 'primary-save-backup',
+            backedUpAt: updatedAt,
+            updatedAt
+          });
+        }
+        store.put({ key: APP_PRIMARY_SAVE_KEY, value: String(payload || ''), kind: 'primary-save', updatedAt });
+      };
     });
   }
 
@@ -26656,20 +26592,8 @@ const BrowserDataStore = (() => {
     });
   }
 
-  async function deleteRecord(key) {
-    const db = await openDatabase();
-    if (!db) return false;
-    return new Promise(resolve => {
-      try {
-        const tx = db.transaction(APP_DATABASE_STORE, 'readwrite');
-        tx.objectStore(APP_DATABASE_STORE).delete(key);
-        tx.oncomplete = () => resolve(true);
-        tx.onerror = () => resolve(false);
-        tx.onabort = () => resolve(false);
-      } catch (err) {
-        resolve(false);
-      }
-    });
+  function deleteRecord(key) {
+    return writeTransaction(store => store.delete(key));
   }
 
   function payloadMarker(payload, key) {
@@ -33083,8 +33007,8 @@ const ProductionReadinessV50 = (() => {
   function updateAboutBuildInfo() {
     const build = `${APP_CONFIG.buildDate} · ${APP_CONFIG.commit} · ${APP_CONFIG.environment}`;
     const schema = `Schema ${DATA_SCHEMA_VERSION} · Encryption envelope ${ENCRYPTION_ENVELOPE_VERSION}`;
-    ['aboutBuildInfo', 'settingsBuildInfo'].forEach(id => { if (el(id)) el(id).textContent = build; });
-    ['aboutSchemaInfo', 'settingsSchemaInfo'].forEach(id => { if (el(id)) el(id).textContent = schema; });
+    if (el('settingsBuildInfo')) el('settingsBuildInfo').textContent = build;
+    if (el('settingsSchemaInfo')) el('settingsSchemaInfo').textContent = schema;
   }
 
   function installErrorBoundary() {
@@ -33143,11 +33067,6 @@ const ProductionReadinessV50 = (() => {
       }
     });
     el('v50DismissUpdateBtn')?.addEventListener('click', () => { if (el('v50UpdateBanner')) el('v50UpdateBanner').hidden = true; });
-    el('aboutGettingStartedBtn')?.addEventListener('click', () => {
-      el('closeAboutBtn')?.click();
-      setTimeout(() => window.GuidedLearning?.startLesson?.('quick-start', 'explain'), 0);
-    });
-    el('aboutHelpBtn')?.addEventListener('click', () => openHelpFromModal('closeAboutBtn', 'helpGuideBtn'));
     el('settingsAboutGettingStartedBtn')?.addEventListener('click', () => {
       el('closeSettingsBtn')?.click();
       setTimeout(() => window.GuidedLearning?.startLesson?.('quick-start', 'explain'), 0);
@@ -48104,10 +48023,6 @@ window.ActivityLayoutsV701 = (() => {
   const clamp = clampNumber;
   const clone = deepClone;
   const esc = escapeHtml;
-  const makeId = prefix => {
-    try { if (typeof uid === 'function') return uid(prefix); } catch (_) { /* use fallback */ }
-    return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
-  };
   const nowIso = isoTimestamp;
 
   const activeLayout = currentRoomLayout;
@@ -48127,7 +48042,7 @@ window.ActivityLayoutsV701 = (() => {
     const source = object && typeof object === 'object' ? object : {};
     return {
       ...clone(source),
-      id: source.id ? String(source.id) : makeId('freeform-object'),
+      id: source.id ? String(source.id) : makeRecordId('freeform-object'),
       type: String(source.type || 'seat'),
       x: number(source.x, 40 + index * 18),
       y: number(source.y, 40 + index * 18),
@@ -48141,7 +48056,7 @@ window.ActivityLayoutsV701 = (() => {
   function normalizeGroup(group, index = 0) {
     const source = group && typeof group === 'object' ? group : {};
     return {
-      id: source.id ? String(source.id) : makeId('freeform-group'),
+      id: source.id ? String(source.id) : makeRecordId('freeform-group'),
       name: String(source.name || `Group ${index + 1}`).trim().slice(0, 60) || `Group ${index + 1}`,
       color: String(source.color || '#2f6fed').slice(0, 32),
       locked: Boolean(source.locked)
@@ -48165,7 +48080,7 @@ window.ActivityLayoutsV701 = (() => {
     const groups = Array.isArray(source.groups) ? source.groups : fallbackArrangement.groups;
     const createdAt = String(source.createdAt || nowIso());
     return {
-      id: source.id ? String(source.id) : makeId('activity-layout'),
+      id: source.id ? String(source.id) : makeRecordId('activity-layout'),
       name: String(source.name || (index === 0 ? 'Current Classroom' : `Activity Layout ${index + 1}`)).trim().slice(0, 80) || `Activity Layout ${index + 1}`,
       preset,
       description: String(source.description || '').trim().slice(0, 500),
@@ -48187,7 +48102,7 @@ window.ActivityLayoutsV701 = (() => {
     }
     const seen = new Set();
     layouts.forEach((entry, index) => {
-      if (!entry.id || seen.has(entry.id)) entry.id = makeId(`activity-layout-${index + 1}`);
+      if (!entry.id || seen.has(entry.id)) entry.id = makeRecordId(`activity-layout-${index + 1}`);
       seen.add(entry.id);
     });
     const activeId = layouts.some(entry => entry.id === source.activeId) ? String(source.activeId) : layouts[0].id;
@@ -48510,7 +48425,7 @@ window.ActivityLayoutsV701 = (() => {
     const base = captureArrangement(layout);
     const requested = String(options.name || '').trim();
     const entry = normalizeEntry({
-      id:makeId('activity-layout'),
+      id:makeRecordId('activity-layout'),
       name:uniqueName(requested || preset.name, store),
       preset:preset.id,
       description:preset.description,
@@ -48537,7 +48452,7 @@ window.ActivityLayoutsV701 = (() => {
     if (!source) return null;
     const entry = normalizeEntry({
       ...clone(source),
-      id:makeId('activity-layout'),
+      id:makeRecordId('activity-layout'),
       name:uniqueName(String(options.name || '').trim() || `${source.name} Copy`, store),
       createdAt:nowIso(),
       updatedAt:nowIso()
@@ -49010,10 +48925,6 @@ window.StationRotationsV702 = (() => {
   const nowIso = isoTimestamp;
   const clone = deepClone;
   const esc = escapeHtml;
-  const makeId = prefix => {
-    try { if (typeof uid === 'function') return uid(prefix); } catch (_) { /* fallback below */ }
-    return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
-  };
 
   const activeLayout = currentRoomLayout;
 
@@ -49055,7 +48966,7 @@ window.StationRotationsV702 = (() => {
   function normalizeTeam(team, index = 0) {
     const source = team && typeof team === 'object' ? team : {};
     return {
-      id:source.id ? String(source.id) : makeId('rotation-team'),
+      id:source.id ? String(source.id) : makeRecordId('rotation-team'),
       name:String(source.name || `Team ${index + 1}`).trim().slice(0, 60) || `Team ${index + 1}`,
       studentIds:[...new Set(list(source.studentIds).map(String).filter(Boolean))]
     };
@@ -49075,7 +48986,7 @@ window.StationRotationsV702 = (() => {
     const createdAt = String(source.createdAt || nowIso());
     const phase = ['stopped', 'round', 'transition'].includes(source.phase) ? source.phase : 'stopped';
     return {
-      id:source.id ? String(source.id) : makeId('station-rotation'),
+      id:source.id ? String(source.id) : makeRecordId('station-rotation'),
       name:String(source.name || `Station Rotation ${index + 1}`).trim().slice(0, 80) || `Station Rotation ${index + 1}`,
       activityLayoutId:String(source.activityLayoutId || ''),
       durationMinutes:clamp(source.durationMinutes, 1, 180, DEFAULT_DURATION),
@@ -49146,7 +49057,7 @@ window.StationRotationsV702 = (() => {
   function balancedTeams(students, requestedCount) {
     const roster = list(students).slice().sort((a, b) => studentLabel(a).localeCompare(studentLabel(b)));
     const count = Math.max(1, Math.min(Math.floor(number(requestedCount, 1)), roster.length || 1));
-    const teams = Array.from({ length:count }, (_, index) => ({ id:makeId('rotation-team'), name:`Team ${index + 1}`, studentIds:[] }));
+    const teams = Array.from({ length:count }, (_, index) => ({ id:makeRecordId('rotation-team'), name:`Team ${index + 1}`, studentIds:[] }));
     roster.forEach((student, index) => {
       const cycle = Math.floor(index / count);
       const offset = index % count;
@@ -49166,9 +49077,9 @@ window.StationRotationsV702 = (() => {
       const members = list(group?.studentIds).map(String).filter(id => unassigned.has(id));
       if (!members.length) return;
       members.forEach(id => unassigned.delete(id));
-      teams.push({ id:makeId('rotation-team'), name:String(group.name || `Team ${teams.length + 1}`).slice(0, 60), studentIds:members });
+      teams.push({ id:makeRecordId('rotation-team'), name:String(group.name || `Team ${teams.length + 1}`).slice(0, 60), studentIds:members });
     });
-    while (teams.length < count) teams.push({ id:makeId('rotation-team'), name:`Team ${teams.length + 1}`, studentIds:[] });
+    while (teams.length < count) teams.push({ id:makeRecordId('rotation-team'), name:`Team ${teams.length + 1}`, studentIds:[] });
     [...unassigned].forEach(studentId => {
       teams.sort((a, b) => a.studentIds.length - b.studentIds.length || a.name.localeCompare(b.name));
       teams[0].studentIds.push(studentId);
@@ -49206,7 +49117,7 @@ window.StationRotationsV702 = (() => {
     const teamCount = Math.max(1, Math.min(Math.floor(number(options.teamCount, selected.length)), selected.length, students.length));
     const teamSource = options.teamSource === 'classroom-groups' ? 'classroom-groups' : 'balanced';
     const plan = normalizePlan({
-      id:makeId('station-rotation'),
+      id:makeRecordId('station-rotation'),
       name:uniquePlanName(options.name || 'Station Rotation', store),
       activityLayoutId:activityLayoutId(),
       durationMinutes:options.durationMinutes ?? DEFAULT_DURATION,
@@ -49253,7 +49164,7 @@ window.StationRotationsV702 = (() => {
     if (!source) return null;
     const copy = normalizePlan({
       ...clone(source),
-      id:makeId('station-rotation'),
+      id:makeRecordId('station-rotation'),
       name:uniquePlanName(`${source.name} Copy`, store),
       phase:'stopped',
       phaseStartedAt:'',
@@ -50736,10 +50647,6 @@ window.PlannerPacksV720 = (() => {
   const clone = deepClone;
   const esc = escapeHtml;
   const nowIso = isoTimestamp;
-  const makeId = prefix => {
-    try { if (typeof uid === 'function') return uid(prefix); } catch (_) { /* fallback */ }
-    return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
-  };
   const safeName = value => String(value || '').trim().replace(/\s+/g, ' ').slice(0, 100);
   const keyText = value => String(value || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
   const stable = value => {
@@ -50805,7 +50712,7 @@ window.PlannerPacksV720 = (() => {
     } catch (_) { /* fallback below */ }
     const requirements = clone(normalized?.requirements || source.requirements || {});
     return {
-      id: String(source.id || normalized?.id || makeId('pack-requirement')),
+      id: String(source.id || normalized?.id || makeRecordId('pack-requirement')),
       name: safeName(source.name || normalized?.name || `Requirement Preset ${index + 1}`) || `Requirement Preset ${index + 1}`,
       requirements: {
         front: ['none', 'prefer', 'require'].includes(requirements.front) ? requirements.front : 'none',
@@ -50871,7 +50778,7 @@ window.PlannerPacksV720 = (() => {
       if (typeof normalizeRoomTemplateRecord === 'function') normalized = normalizeRoomTemplateRecord(source, index);
     } catch (_) { /* use cloned source */ }
     normalized = clone(normalized);
-    normalized.id = String(source.id || normalized.id || makeId('pack-room-template'));
+    normalized.id = String(source.id || normalized.id || makeRecordId('pack-room-template'));
     normalized.name = safeName(source.name || normalized.name || `Room Template ${index + 1}`).slice(0, 60) || `Room Template ${index + 1}`;
     normalized.description = String(source.description || normalized.description || '').trim().slice(0, 500);
     normalized.librarySource = '';
@@ -50918,7 +50825,7 @@ window.PlannerPacksV720 = (() => {
         return clean;
       });
     return {
-      id: String(source.id || makeId('pack-activity-layout')),
+      id: String(source.id || makeRecordId('pack-activity-layout')),
       name: safeName(source.name || `Activity Layout ${index + 1}`).slice(0, 80) || `Activity Layout ${index + 1}`,
       preset: String(source.preset || 'custom').slice(0, 40),
       description: String(source.description || '').trim().slice(0, 500),
@@ -50948,7 +50855,7 @@ window.PlannerPacksV720 = (() => {
       };
     });
     return {
-      id: String(source.id || makeId('pack-rotation-blueprint')),
+      id: String(source.id || makeRecordId('pack-rotation-blueprint')),
       name: safeName(source.name || `Station Rotation ${index + 1}`).slice(0, 80) || `Station Rotation ${index + 1}`,
       activityLayoutName: safeName(source.activityLayoutName || activityLayoutName(source.activityLayoutId)).slice(0, 80),
       durationMinutes: clamp(source.durationMinutes, 1, 180, 12),
@@ -50970,7 +50877,7 @@ window.PlannerPacksV720 = (() => {
   function sanitizeTestingProfile(value, index = 0, unit = testingUnit()) {
     const source = value && typeof value === 'object' ? value : {};
     return {
-      id: String(source.id || makeId('pack-testing-profile')),
+      id: String(source.id || makeRecordId('pack-testing-profile')),
       name: safeName(source.name || `Testing Profile ${index + 1}`).slice(0, 80) || `Testing Profile ${index + 1}`,
       spacing: Math.max(0.1, number(source.spacing, unit === 'm' ? 1.5 : unit === 'ft' ? 5 : 1.8)),
       unit: ['ft', 'm', 'seat-widths'].includes(source.unit) ? source.unit : unit,
@@ -51011,7 +50918,7 @@ window.PlannerPacksV720 = (() => {
     const pack = {
       format: FORMAT,
       schemaVersion: SCHEMA_VERSION,
-      id: String(source.id || makeId('planner-pack')).slice(0, 160),
+      id: String(source.id || makeRecordId('planner-pack')).slice(0, 160),
       name: safeName(source.name || 'Planner Pack') || 'Planner Pack',
       revision: String(source.revision || '1.0.0').trim().slice(0, 40) || '1.0.0',
       description: String(source.description || '').trim().slice(0, 1200),
@@ -51101,7 +51008,7 @@ window.PlannerPacksV720 = (() => {
 
   function currentRoomTemplate(options = {}) {
     const raw = {
-      id: makeId('pack-current-room'),
+      id: makeRecordId('pack-current-room'),
       name: String(options.name || 'Current Room Layout').trim().slice(0, 60) || 'Current Room Layout',
       rows: state?.rows,
       cols: state?.cols,
@@ -51174,7 +51081,7 @@ window.PlannerPacksV720 = (() => {
     const pack = normalizePack({
       format:FORMAT,
       schemaVersion:SCHEMA_VERSION,
-      id:String(options.id || makeId('planner-pack')),
+      id:String(options.id || makeRecordId('planner-pack')),
       name:options.name || 'My Planner Pack',
       revision:options.revision || '1.0.0',
       description:options.description || '',
@@ -51327,7 +51234,7 @@ window.PlannerPacksV720 = (() => {
     const targetCanvas = state.freeformLayout.canvas || { width:2800, height:1800 };
     const sx = Math.max(0.01, number(targetCanvas.width, 2800) / Math.max(1, number(sourceCanvas.width, 2800)));
     const sy = Math.max(0.01, number(targetCanvas.height, 1800) / Math.max(1, number(sourceCanvas.height, 1800)));
-    const groups = list(entry?.groups).map((group, index) => ({ ...clone(group), id:makeId(`pack-layout-group-${index + 1}`) }));
+    const groups = list(entry?.groups).map((group, index) => ({ ...clone(group), id:makeRecordId(`pack-layout-group-${index + 1}`) }));
     const groupMap = new Map(list(entry?.groups).map((group, index) => [String(group?.id || ''), groups[index]?.id]));
     const sourceSeatOrder = new Map(sourceSeats.map((seat, index) => [String(seat.id || `seat-${index}`), index]));
     const objects = list(entry?.objects).map((object, index) => {
@@ -51341,12 +51248,12 @@ window.PlannerPacksV720 = (() => {
         const position = sourceSeatOrder.get(String(object?.id || ''));
         const live = Number.isInteger(position) ? liveSeats[position] : null;
         if (live) {
-          next.id = String(live.id || next.id || makeId('seat'));
+          next.id = String(live.id || next.id || makeRecordId('seat'));
           if (live.cellKey) next.cellKey = String(live.cellKey);
           else delete next.cellKey;
         }
       } else {
-        next.id = makeId(`pack-layout-${String(next.type || 'object')}`);
+        next.id = makeRecordId(`pack-layout-${String(next.type || 'object')}`);
       }
       return next;
     });
@@ -51354,7 +51261,7 @@ window.PlannerPacksV720 = (() => {
       ok:true,
       remappedSeatCount:liveSeats.length,
       entry:{
-        id:makeId('activity-layout'),
+        id:makeRecordId('activity-layout'),
         name:String(entry?.name || 'Imported Activity Layout').slice(0, 80),
         preset:String(entry?.preset || 'custom'),
         description:String(entry?.description || '').slice(0, 500),
@@ -51454,7 +51361,7 @@ window.PlannerPacksV720 = (() => {
         const key = roomTemplateKey(template);
         if (existing.has(key)) { summary.skipped++; return; }
         const next = sanitizeRoomTemplate(template, index, { includeFloorPlanImages:true });
-        next.id = makeId('room-template');
+        next.id = makeRecordId('room-template');
         next.name = uniqueName(next.name, state.roomTemplates);
         next.librarySource = pack.name;
         next.shared = true;
@@ -51473,7 +51380,7 @@ window.PlannerPacksV720 = (() => {
         const clean = sanitizeRequirementPreset(preset, index);
         const key = requirementPresetKey(clean);
         if (existing.has(key)) { summary.skipped++; return; }
-        clean.id = makeId('requirement-preset');
+        clean.id = makeRecordId('requirement-preset');
         clean.name = uniqueName(clean.name, state.requirementPresets);
         clean.createdAt = nowIso();
         clean.updatedAt = clean.createdAt;
@@ -51850,7 +51757,7 @@ window.PlannerPacksV720 = (() => {
     const style = document.createElement('style');
     style.id = STYLE_ID;
     style.textContent = `
-      .v720-modal{width:min(1180px,calc(100vw - 24px));height:min(920px,calc(100vh - 24px))}.v720-modal-body{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:12px;overflow:hidden;padding-bottom:18px}.v720-kicker{display:block;font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#64748b)}.v720-intro{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.6fr);gap:14px;padding:12px 14px;border:1px solid var(--border,#d8deea);border-radius:12px;background:color-mix(in srgb,var(--panel,#fff) 94%,#7c3aed 6%)}.v720-intro span{color:var(--muted,#64748b);line-height:1.4}.v720-tabs{display:flex;gap:6px;flex-wrap:wrap}.v720-tabs button{background:var(--panel,#fff);color:inherit;border-color:var(--border,#d8deea)}.v720-tabs button.active{outline:2px solid #7c3aed;outline-offset:1px}.v720-view{min-height:0;overflow:auto}.v720-library-grid{display:grid;grid-template-columns:minmax(230px,.65fr) minmax(0,1.6fr);gap:12px;min-height:100%}.v720-library-grid>aside,.v720-library-grid>main{min-width:0;border:1px solid var(--border,#d8deea);border-radius:12px;background:var(--panel,#fff);padding:10px}.v720-library-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}.v720-pack-list{display:grid;gap:7px}.v720-pack-card{display:grid;gap:4px;width:100%;text-align:left;padding:9px 10px;border:1px solid var(--border,#d8deea);border-radius:10px;background:var(--panel,#fff);color:inherit}.v720-pack-card.active{border-color:#7c3aed;box-shadow:0 0 0 2px color-mix(in srgb,#7c3aed 18%,transparent)}.v720-pack-card-head{display:flex;justify-content:space-between;gap:7px;align-items:start}.v720-pack-card>span:not(.v720-pack-card-head),.v720-pack-card small{font-size:9.5px;color:var(--muted,#64748b)}.v720-pack-detail{display:grid;gap:11px}.v720-pack-detail>header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}.v720-pack-detail h3{margin:2px 0 4px}.v720-pack-detail p{margin:0;color:var(--muted,#64748b);line-height:1.4}.v720-meta{display:grid;gap:3px;font-size:9.5px;color:var(--muted,#64748b);text-align:right}.v720-tags,.v720-component-chips{display:flex;gap:5px;flex-wrap:wrap}.v720-count-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border:1px solid var(--border,#d8deea);border-radius:999px;font-size:9.5px;background:color-mix(in srgb,var(--panel,#fff) 94%,#ede9fe 6%)}.v720-warning{padding:9px 10px;border:1px solid #f0c36b;border-radius:10px;background:color-mix(in srgb,var(--panel,#fff) 92%,#fff7d6 8%);font-size:11px}.v720-warning ul{margin:5px 0 0 18px;padding:0}.v720-warning p{margin:5px 0 0}.v720-apply-section{display:grid;gap:9px;border-top:1px solid var(--border,#d8deea);padding-top:10px}.v720-apply-section h4,.v720-build-contents h4{margin:0 0 3px}.v720-apply-list{display:grid;grid-template-columns:1fr 1fr;gap:7px}.v720-apply-row{display:flex;gap:8px;align-items:flex-start;padding:8px;border:1px solid var(--border,#d8deea);border-radius:10px}.v720-apply-row>span{display:grid;gap:2px}.v720-apply-row small{font-size:9.5px;color:var(--muted,#64748b);line-height:1.3}.v720-apply-row.blocked{opacity:.68;border-style:dashed}.v720-builder{display:grid;gap:12px}.v720-builder-grid{display:grid;grid-template-columns:1.6fr .6fr 1fr 1fr;gap:8px}.v720-builder-grid label{display:grid;gap:4px;font-size:10px;font-weight:800}.v720-builder-grid .wide{grid-column:span 2}.v720-build-contents{display:grid;gap:8px;border:1px solid var(--border,#d8deea);border-radius:12px;padding:10px}.v720-build-checks{display:grid;grid-template-columns:1fr 1fr;gap:7px}.v720-build-checks label{display:flex;align-items:center;gap:7px;padding:7px 8px;border:1px solid var(--border,#d8deea);border-radius:9px;font-size:10.5px}.v720-build-checks label span{margin-left:auto;font-weight:900}.v720-image-option,.v720-review-option{display:flex;gap:7px;align-items:flex-start;font-size:10.5px}.v720-privacy-note{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 12px;border:1px solid #86efac;border-radius:11px;background:color-mix(in srgb,var(--panel,#fff) 94%,#dcfce7 6%);font-size:10.5px}.v720-privacy-note span{color:var(--muted,#64748b);line-height:1.4}.v720-import-empty,.v720-import-preview{display:grid;gap:11px;max-width:880px}.v720-import-empty{place-items:start;padding:18px;border:1px dashed var(--border,#d8deea);border-radius:12px}.v720-import-preview>header{display:flex;justify-content:space-between;gap:12px}.v720-import-preview h3{margin:2px 0}.v720-import-preview p{margin:0;color:var(--muted,#64748b)}.v720-meta-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.v720-meta-grid span{display:grid;gap:2px;padding:8px;border:1px solid var(--border,#d8deea);border-radius:9px;font-size:9px;color:var(--muted,#64748b)}.v720-meta-grid b{color:inherit;font-size:10px}body.visibility-mode [data-planner-packs-launch],body.visibility-mode [data-planner-packs-inline]{display:none!important}@media print{.v720-modal,[data-planner-packs-launch],[data-planner-packs-inline]{display:none!important}}
+      .v720-modal{width:min(1180px,calc(100vw - 24px));height:min(920px,calc(100vh - 24px))}.v720-modal-body{display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:12px;overflow:hidden;padding-bottom:18px}.v720-kicker{display:block;font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted,#64748b)}.v720-intro{display:grid;grid-template-columns:minmax(220px,.7fr) minmax(0,1.6fr);gap:14px;padding:12px 14px;border:1px solid var(--border,#d8deea);border-radius:12px;background:color-mix(in srgb,var(--panel,#fff) 94%,#7c3aed 6%)}.v720-intro span{color:var(--muted,#64748b);line-height:1.4}.v720-tabs{display:flex;gap:6px;flex-wrap:wrap}.v720-tabs button{background:var(--panel,#fff);color:inherit;border-color:var(--border,#d8deea)}.v720-tabs button.active{outline:2px solid #7c3aed;outline-offset:1px}.v720-view{min-height:0;overflow:auto}.v720-library-grid{display:grid;grid-template-columns:minmax(230px,.65fr) minmax(0,1.6fr);gap:12px;min-height:100%}.v720-library-grid>aside,.v720-library-grid>main{min-width:0;border:1px solid var(--border,#d8deea);border-radius:12px;background:var(--panel,#fff);padding:10px}.v720-library-head{display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:8px}.v720-pack-list{display:grid;gap:7px}.v720-pack-card{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;width:100%;min-width:0;white-space:normal;overflow-wrap:anywhere;text-align:left;padding:9px 10px;border:1px solid var(--border,#d8deea);border-radius:10px;background:var(--panel,#fff);color:inherit}.v720-pack-card.active{border-color:#7c3aed;box-shadow:0 0 0 2px color-mix(in srgb,#7c3aed 18%,transparent)}.v720-pack-card-head{display:flex;flex-wrap:wrap;justify-content:space-between;gap:7px;align-items:start}.v720-pack-card-head strong{min-width:0;overflow-wrap:anywhere}.v720-pack-card-head .pill{flex:none}.v720-pack-card>span:not(.v720-pack-card-head),.v720-pack-card small{font-size:9.5px;color:var(--muted,#64748b)}.v720-pack-detail{display:grid;gap:11px}.v720-pack-detail>header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:14px;align-items:start}.v720-pack-detail h3{margin:2px 0 4px}.v720-pack-detail p{margin:0;color:var(--muted,#64748b);line-height:1.4}.v720-meta{display:grid;gap:3px;font-size:9.5px;color:var(--muted,#64748b);text-align:right}.v720-tags,.v720-component-chips{display:flex;gap:5px;flex-wrap:wrap}.v720-count-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border:1px solid var(--border,#d8deea);border-radius:999px;font-size:9.5px;background:color-mix(in srgb,var(--panel,#fff) 94%,#ede9fe 6%)}.v720-warning{padding:9px 10px;border:1px solid #f0c36b;border-radius:10px;background:color-mix(in srgb,var(--panel,#fff) 92%,#fff7d6 8%);font-size:11px}.v720-warning ul{margin:5px 0 0 18px;padding:0}.v720-warning p{margin:5px 0 0}.v720-apply-section{display:grid;gap:9px;border-top:1px solid var(--border,#d8deea);padding-top:10px}.v720-apply-section h4,.v720-build-contents h4{margin:0 0 3px}.v720-apply-list{display:grid;grid-template-columns:1fr 1fr;gap:7px}.v720-apply-row{display:flex;gap:8px;align-items:flex-start;padding:8px;border:1px solid var(--border,#d8deea);border-radius:10px}.v720-apply-row>span{display:grid;gap:2px}.v720-apply-row small{font-size:9.5px;color:var(--muted,#64748b);line-height:1.3}.v720-apply-row.blocked{opacity:.68;border-style:dashed}.v720-builder{display:grid;gap:12px}.v720-builder-grid{display:grid;grid-template-columns:1.6fr .6fr 1fr 1fr;gap:8px}.v720-builder-grid label{display:grid;gap:4px;font-size:10px;font-weight:800}.v720-builder-grid .wide{grid-column:span 2}.v720-build-contents{display:grid;gap:8px;border:1px solid var(--border,#d8deea);border-radius:12px;padding:10px}.v720-build-checks{display:grid;grid-template-columns:1fr 1fr;gap:7px}.v720-build-checks label{display:flex;align-items:center;gap:7px;padding:7px 8px;border:1px solid var(--border,#d8deea);border-radius:9px;font-size:10.5px}.v720-build-checks label span{margin-left:auto;font-weight:900}.v720-image-option,.v720-review-option{display:flex;gap:7px;align-items:flex-start;font-size:10.5px}.v720-privacy-note{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 12px;border:1px solid #86efac;border-radius:11px;background:color-mix(in srgb,var(--panel,#fff) 94%,#dcfce7 6%);font-size:10.5px}.v720-privacy-note span{color:var(--muted,#64748b);line-height:1.4}.v720-import-empty,.v720-import-preview{display:grid;gap:11px;max-width:880px}.v720-import-empty{place-items:start;padding:18px;border:1px dashed var(--border,#d8deea);border-radius:12px}.v720-import-preview>header{display:flex;justify-content:space-between;gap:12px}.v720-import-preview h3{margin:2px 0}.v720-import-preview p{margin:0;color:var(--muted,#64748b)}.v720-meta-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}.v720-meta-grid span{display:grid;gap:2px;padding:8px;border:1px solid var(--border,#d8deea);border-radius:9px;font-size:9px;color:var(--muted,#64748b)}.v720-meta-grid b{color:inherit;font-size:10px}body.visibility-mode [data-planner-packs-launch],body.visibility-mode [data-planner-packs-inline]{display:none!important}@media print{.v720-modal,[data-planner-packs-launch],[data-planner-packs-inline]{display:none!important}}
       @media(max-width:900px){.v720-modal{width:calc(100vw - 10px);height:calc(100vh - 10px)}.v720-modal-body{overflow:auto;display:block}.v720-intro{grid-template-columns:1fr;margin-bottom:10px}.v720-tabs{margin-bottom:10px}.v720-library-grid{grid-template-columns:1fr}.v720-library-grid>aside{max-height:220px;overflow:auto}.v720-pack-detail>header{grid-template-columns:1fr}.v720-meta{text-align:left}.v720-apply-list,.v720-build-checks{grid-template-columns:1fr}.v720-builder-grid{grid-template-columns:1fr 1fr}.v720-meta-grid{grid-template-columns:1fr 1fr}}
       @media(max-width:560px){.v720-builder-grid,.v720-meta-grid{grid-template-columns:1fr}.v720-builder-grid .wide{grid-column:auto}.v720-privacy-note{grid-template-columns:1fr}.v720-pack-detail .button-row{display:grid;grid-template-columns:1fr}.v720-pack-detail .button-row button{width:100%}}
     `;
@@ -52698,7 +52605,12 @@ window.Classroom=(()=>{
   function openWorkspace(workflow='setup',section=''){
     if(!live||!visible()||!allowed()||!tasks[workflow])return;
     if(workflow==='setup' && section==='manager')return openGroupManagerModal();
-    ProductExperience.setWorkflow(workflow);
+    // The normal room navigation intentionally enters the simple designer.
+    // An explicit advanced-editor request must enter the detailed workflow instead.
+    if(workflow==='room'){
+      ProductExperience.setWorkflow(workflow,{silent:true});
+      showTask(workflow);
+    }else ProductExperience.setWorkflow(workflow);
     if(section)ClassSetupWorkspaceV54.setSection(section);
     syncDetail();
     renderAll();
@@ -52741,10 +52653,10 @@ window.Classroom=(()=>{
     if(start&&page==='chart')commands=btn('add','Add students','plus','primary');
     else if(page==='chart')commands=btn('seatTools','Seat options','list')+ib('undo','undo','Undo',!uiState.undoStack.length)+ib('redo','redo','Redo',!uiState.redoStack.length)+ib('print','print','Print chart')+
       '<div class="cp-seat-controls">'+fillControl('FillOrder')+btn(count?'assign':'add',count?'Shuffle seats':'Add students',count?'shuffle':'plus','primary')+'</div>';
-    else if(page==='design')commands=btn('roomTools','Room tools','tools')+ib('undo','undo','Undo',!uiState.undoStack.length)+ib('redo','redo','Redo',!uiState.redoStack.length)+btn('templates','Layouts','logo')+btn('nav-chart','Done','check','primary');
+    else if(page==='design')commands=btn('roomTools','Room tools','tools')+ib('advanced-room','design','Advanced room editor')+ib('undo','undo','Undo',!uiState.undoStack.length)+ib('redo','redo','Redo',!uiState.redoStack.length)+btn('templates','Layouts','logo')+btn('nav-chart','Done','check','primary');
     else if(page==='students')commands=btn('directory','Directory','search')+btn('section-students','Roster tools','list')+btn('import','Import','share')+btn('add','Add students','plus','primary');
     else if(page==='groups')commands=btn('section-manager','Groups & zones','move')+btn('split','Split into groups','groups','primary');
-    else if(page==='tools')commands=btn('daily','Daily classroom','list')+btn('global','Find planner data','search')+btn('commands','Commands','tools');
+    else if(page==='tools')commands=btn('global','Find planner data','search')+btn('commands','Commands','tools');
     else if(page==='review')commands=btn('intelligence','Planning tools','tools')+btn('advanced-review','Full report','review')+btn('generate','Compare plans','shuffle','primary');
     return `<div class="cp-heading"><div><h1>${start&&page==='chart'?'Your classroom':pages[page]}</h1><p>${start&&page==='chart'?'Choose a starting layout. You can change every item.':titles[page]}</p></div><div class="cp-actions">${btn('guide','Guide me','book','cp-guide')}${commands}</div></div>`;
   }
@@ -52814,18 +52726,18 @@ window.Classroom=(()=>{
     const pupil=getStudent(chosen),s=pupil&&assigned(chosen);
     const targetList=pupil?`<div class="cp-target"><b>${esc(studentDisplay(pupil))}</b><select id="cpTarget" aria-label="Choose a desk or table"><option value="">Choose a desk or table…</option>${room.objects.map((o,i)=>o.type==='table'||o.type==='seat'?option(i,o.type==='table'?E.title(o)+' · '+E.chairs(room,o).filter(s=>!s.assignedStudentId&&!E.fixed(room,s)).length+' open':'#'+(seatList().indexOf(o)+1)+' · '+(E.tableOf(room,o)?.label||o.label||'Desk')+(o.assignedStudentId?' · Occupied':'')):'').join('')}</select>
       <div class="cp-actions">${btn('needs-'+state.students.indexOf(pupil),'Needs')}${btn('seatReview','Alternatives')}${s?btn('unseat','Unseat')+btn('pin',E.fixed(room,s)?'Unlock':'Lock','',''):''}${ib('cancel','close','Stop placing')}</div></div>`:'';
-    return `<div class="cp-between"><h2>Students</h2>${ib('add','plus','Add students')}</div>
+    return `<div class="cp-between"><h2>Students</h2>${seatingStudents().length?ib('add','plus','Add students'):''}</div>
       ${targetList}${find('Filter','Name, ID or grade')}${state.groups.length?'<select id="cpGroup" aria-label="Filter by group"><option value="">All groups</option>'+state.groups.map(g=>option(g.id,g.name,groupFilter)).join('')+'</select>':''}
       ${check('Waiting','Waiting only',onlyWaiting)}<div id="cpList">${studentList()}</div>
-      ${state.students.length?'<div class="cp-between">'+btn('fill','Seat waiting','shuffle','primary')+ib('today','students','Attendance')+'</div>':btn('add','Paste names','plus','primary')}`;
+      ${state.students.length?'<div class="cp-between">'+btn('fill','Seat waiting','shuffle','primary')+ib('today','students','Attendance')+'</div>':''}`;
   }
   function palette(){
     const o=get(inspected);
     if(o)return inspector(o);
-    return `<div class="cp-between"><h2>Furniture</h2>${ib('roomSize','settings','Room settings')}</div>
+    return `<div class="cp-between"><h2>Furniture</h2>${btn('roomSize','Room settings','settings')}</div>
       <div class="cp-muted">Drag an item or tap it, then tap the floor.</div>
       ${btn('designer','Item designer','design')}${btn('deskSet','Add a set of desks','plus')}<div class="cp-catalog">${StudioModel.furnitureGroups().map(([label,types])=>'<h3>'+esc(label)+'</h3><div>'+types.map(k=>
-        `<button type="button" draggable="true" data-kit="${k}" data-cp="kit-${k}" aria-pressed="${armed===k}">${F.miniature(k)}<span>${esc(StudioModel.furniture(k)[0])}</span></button>`).join('')+'</div>').join('')}</div>${btn('roomSize','Room settings','settings')}`;
+        `<button type="button" draggable="true" data-kit="${k}" data-cp="kit-${k}" aria-pressed="${armed===k}">${F.miniature(k)}<span>${esc(StudioModel.furniture(k)[0])}</span></button>`).join('')+'</div>').join('')}</div>`;
   }
   const num='type="number" step="1"';
   function inspector(o){
@@ -52849,9 +52761,8 @@ window.Classroom=(()=>{
         ${btn('update','Apply changes','check','primary',locks?'disabled':'')}`}
         ${canAttach?btn('attach','Attach to '+esc(E.title(tables[0])),'groups','primary',locks?'disabled':''):''}
         ${t&&!many?`<small>This table moves with ${quantity(members.length,'chair')}${extras.length?' and '+quantity(extras.length,'attached item'):''}.</small>${attached}${btn('addLink','Attach an item','plus','',locks?'disabled':'')}`:''}
-        <div class="cp-duo">${btn('pin',locks?'Unlock':'Lock','lock')}${btn('copy','Copy','copy')}</div>
+        ${btn('pin',locks?'Unlock':'Lock','lock')}
         ${[...selected].some(id=>get(id)?.type==='seat')?btn('zone','Create zone','groups'):''}
-        ${btn('remove','Remove','trash','cp-danger')}
       </div>`;
   }
 
@@ -54063,6 +53974,7 @@ const GuidedLearning = (() => {
       step('design','multi','Move items together','Select multiple items to work with a set. Select one table and nearby furniture, then Attach. Chairs and attached items move and rotate with the table. Detach an item to move it separately.'),
       step('design','snap','Fine-tune the floor','Toggle Snap to grid for even spacing. Select furniture to change size or rotation. Arrow keys nudge a selection. Use Undo if you move the wrong piece.'),
       step('design','roomTools','Measure or try a draft','Use Room tools for dimensions, the front of the room, zones, saved rooms and spacing checks. Arrange a draft lets you try bulk changes. Apply room keeps them and Cancel discards the draft.'),
+      step('design','advanced-room','Advanced room editing','Open the advanced room editor for detailed editing using the current room. Return to the simple designer without replacing the layout.'),
       step('design','nav-chart','Return to the chart','Choose Done. The chart uses the room you just edited. Switch between names and numbers or fit the room to the screen.')
     ]],
     ['manual-seating','Seating chart','Place, swap and lock students','Use the roster and the floor together.',[

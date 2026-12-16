@@ -15,18 +15,18 @@
     const pupil=getStudent(chosen),s=pupil&&assigned(chosen);
     const targetList=pupil?`<div class="cp-target"><b>${esc(studentDisplay(pupil))}</b><select id="cpTarget" aria-label="Choose a desk or table"><option value="">Choose a desk or table…</option>${room.objects.map((o,i)=>o.type==='table'||o.type==='seat'?option(i,o.type==='table'?E.title(o)+' · '+E.chairs(room,o).filter(s=>!s.assignedStudentId&&!E.fixed(room,s)).length+' open':'#'+(seatList().indexOf(o)+1)+' · '+(E.tableOf(room,o)?.label||o.label||'Desk')+(o.assignedStudentId?' · Occupied':'')):'').join('')}</select>
       <div class="cp-actions">${btn('needs-'+state.students.indexOf(pupil),'Needs')}${btn('seatReview','Alternatives')}${s?btn('unseat','Unseat')+btn('pin',E.fixed(room,s)?'Unlock':'Lock','',''):''}${ib('cancel','close','Stop placing')}</div></div>`:'';
-    return `<div class="cp-between"><h2>Students</h2>${ib('add','plus','Add students')}</div>
+    return `<div class="cp-between"><h2>Students</h2>${seatingStudents().length?ib('add','plus','Add students'):''}</div>
       ${targetList}${find('Filter','Name, ID or grade')}${state.groups.length?'<select id="cpGroup" aria-label="Filter by group"><option value="">All groups</option>'+state.groups.map(g=>option(g.id,g.name,groupFilter)).join('')+'</select>':''}
       ${check('Waiting','Waiting only',onlyWaiting)}<div id="cpList">${studentList()}</div>
-      ${state.students.length?'<div class="cp-between">'+btn('fill','Seat waiting','shuffle','primary')+ib('today','students','Attendance')+'</div>':btn('add','Paste names','plus','primary')}`;
+      ${state.students.length?'<div class="cp-between">'+btn('fill','Seat waiting','shuffle','primary')+ib('today','students','Attendance')+'</div>':''}`;
   }
   function palette(){
     const o=get(inspected);
     if(o)return inspector(o);
-    return `<div class="cp-between"><h2>Furniture</h2>${ib('roomSize','settings','Room settings')}</div>
+    return `<div class="cp-between"><h2>Furniture</h2>${btn('roomSize','Room settings','settings')}</div>
       <div class="cp-muted">Drag an item or tap it, then tap the floor.</div>
       ${btn('designer','Item designer','design')}${btn('deskSet','Add a set of desks','plus')}<div class="cp-catalog">${StudioModel.furnitureGroups().map(([label,types])=>'<h3>'+esc(label)+'</h3><div>'+types.map(k=>
-        `<button type="button" draggable="true" data-kit="${k}" data-cp="kit-${k}" aria-pressed="${armed===k}">${F.miniature(k)}<span>${esc(StudioModel.furniture(k)[0])}</span></button>`).join('')+'</div>').join('')}</div>${btn('roomSize','Room settings','settings')}`;
+        `<button type="button" draggable="true" data-kit="${k}" data-cp="kit-${k}" aria-pressed="${armed===k}">${F.miniature(k)}<span>${esc(StudioModel.furniture(k)[0])}</span></button>`).join('')+'</div>').join('')}</div>`;
   }
   const num='type="number" step="1"';
   function inspector(o){
@@ -50,8 +50,7 @@
         ${btn('update','Apply changes','check','primary',locks?'disabled':'')}`}
         ${canAttach?btn('attach','Attach to '+esc(E.title(tables[0])),'groups','primary',locks?'disabled':''):''}
         ${t&&!many?`<small>This table moves with ${quantity(members.length,'chair')}${extras.length?' and '+quantity(extras.length,'attached item'):''}.</small>${attached}${btn('addLink','Attach an item','plus','',locks?'disabled':'')}`:''}
-        <div class="cp-duo">${btn('pin',locks?'Unlock':'Lock','lock')}${btn('copy','Copy','copy')}</div>
+        ${btn('pin',locks?'Unlock':'Lock','lock')}
         ${[...selected].some(id=>get(id)?.type==='seat')?btn('zone','Create zone','groups'):''}
-        ${btn('remove','Remove','trash','cp-danger')}
       </div>`;
   }

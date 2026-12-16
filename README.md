@@ -1,6 +1,6 @@
 # Classroom Seating Planner
 
-**Classroom edition 13.4.2** · [Open the planner](https://nomadcf.github.io/seatingchart/) · [Teacher guide](docs/CLASSROOM.md) · [Offline file](dist/Classroom-Seating-Planner.html) · [What changed](CHANGELOG.md)
+**Classroom edition 13.4.3** · [Open the planner](https://nomadcf.github.io/seatingchart/) · [Teacher guide](docs/CLASSROOM.md) · [Offline file](dist/Classroom-Seating-Planner.html) · [What changed](CHANGELOG.md)
 
 Pick a student at random, make groups for a lesson, or build a seating chart that matches your classroom. The planner runs in your browser. You can try it without a Google account or a student roster.
 
@@ -48,7 +48,7 @@ Under **Share**, choose **Drive classrooms** to open a personal or shared file. 
 
 ## Make the chart fit your room
 
-1. **Lay out the room.** In **Room designer**, drag in furniture or tap an item and then its destination. Place walls, windows, doors, aisles, teacher space, whiteboards, rugs, plants and lights. Open **Room tools** to try a draft, reuse a saved room or set up a scaled floor plan.
+1. **Lay out the room.** In **Room designer**, drag in furniture or tap an item and then its destination. Place walls, windows, doors, aisles, teacher space, whiteboards, rugs, plants and lights. Use the **Advanced room editor** icon for detailed editing of the same room. Open **Room tools** to try a draft, reuse a saved room or set up a scaled floor plan.
 2. **Set up each table.** Choose a shape and 1–16 places. Set the surface height and mark accessible places you have verified in the room. Chairs, seated students and [attached items](docs/CLASSROOM.md#move-a-table-and-its-chairs-together) move and rotate together.
 3. **Choose who sits where.** Search by name, ID or grade. Try `grade:5`. Select **Needs** beside a student to edit their requirements. Use **Groups & rules** to split a class or match teams to table zones. Lock assignments you want to keep.
 4. **Check the result.** Use **Review** to find conflicts and students still waiting for a seat. If the room cannot meet every requirement, adjust a placement or the layout before sharing. **Share** lets you present the chart or choose the details to include on paper.
@@ -72,7 +72,7 @@ npm run build
 
 The build checks the source and release metadata, then writes both [index.html](index.html) for GitHub Pages and [Classroom-Seating-Planner.html](dist/Classroom-Seating-Planner.html) for offline use. Commit the source and any changes to both generated files together. The next build replaces any direct edits to either HTML copy.
 
-See the [developer guide](docs/DEVELOPMENT.md) for a feature-by-feature map, instructions for adding a file, and the checks to run before publishing.
+See the [developer guide](docs/DEVELOPMENT.md) for a feature-by-feature map, instructions for adding a file, and the checks to run before publishing. See the [source and interface consolidation audit](docs/CONSOLIDATION-AUDIT.md) for the duplication scan and regression coverage.
 
 | Command | Purpose |
 | --- | --- |

@@ -52,14 +52,7 @@ function setSettingsPage(page = 'chart') {
 function showSaveLoadMenu(x, y) {
   const menu = el('saveLoadMenu');
   if (!menu) return;
-  menu.classList.add('show');
-  applyTooltips(menu);
-  const menuWidth = 250;
-  const menuHeight = Math.min(menu.scrollHeight || 320, window.innerHeight - 20);
-  const left = Math.min(x, window.innerWidth - menuWidth - 10);
-  const top = Math.min(y, window.innerHeight - menuHeight - 10);
-  menu.style.left = `${Math.max(8, left)}px`;
-  menu.style.top = `${Math.max(8, top)}px`;
+  positionContextMenu(menu, x, y);
 }
 
 function hideSaveLoadMenu() {
