@@ -35,7 +35,8 @@ async function initializeApp() {
   }
 
   if (safeStorageGet('sessionStorage', PAGE_LOCK_SESSION_KEY) === 'true') {
-    if (getLockCredential()) {
+    if (getLockCredential() || lockUsesPlannerPassword()) {
+      updatePageLockPrompt();
       uiState.lockedSnapshotEncrypted = safeStorageGet('sessionStorage', PAGE_LOCK_DATA_SESSION_KEY) || '';
       uiState.pageLocked = true;
       renderAll();

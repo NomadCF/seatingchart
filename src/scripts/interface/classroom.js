@@ -12,7 +12,7 @@ window.Classroom=(()=>{
     close:'M6 6l12 12M6 18 18 6',undo:'M9 5 3 11l6 6M3 11h11q7 0 7 8',redo:'M15 5l6 6-6 6M21 11H10q-7 0-7 8',
     check:'M4 12l5 5L20 6',right:'M9 5l7 7-7 7',down:'M5 9l7 7 7-7',up:'M5 15l7-7 7 7',
     search:'M10 18a8 8 0 1 0 0-16 8 8 0 1 0 0 16M16 16l6 6',menu:'M3 6h18M3 12h18M3 18h18',
-    lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 5v2',save:'M3 3h14l4 4v14H3zM7 3v6h9V3M7 21v-7h10v7',
+    logout:'M10 3H4v18h6M9 12h12m-5-5 5 5-5 5',lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 5v2',save:'M3 3h14l4 4v14H3zM7 3v6h9V3M7 21v-7h10v7',
     settings:'M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11M8 4h4v4H8zM13 10h4v4h-4zM6 16h4v4H6z',
     help:'M12 22a10 10 0 1 1 0-20 10 10 0 1 1 0 20M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.1',minus:'M5 12h14',
     fit:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',copy:'M9 9h12v12H9zM15 6V3H3v12h3',trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4 0v7',

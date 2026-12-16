@@ -1,4 +1,4 @@
-  function action(a){
+  function action(a,shareVerified=false){
     if(a==='guest'||a==='back'){
       showCover(a==='guest');
       if(a==='guest')$('Names').focus();else el('welcomeEncryptionKeyInput').focus();
@@ -10,6 +10,9 @@
       $('Results').textContent='';$('Names').focus();return;
     }
     if(!live||!visible())return;
+    if(page!=='share' && !shareVerified && ['print','printOptions','safe','export','team-log','drive-team','audience','rollCall'].includes(a)
+       && promptForShareAccess(()=>action(a,true)))return;
+    if(a==='logout')return requestPlannerLogout();
     if(a==='dismiss')return dismiss();
     if(a==='needResults')return NeedsPlacement.details();
     if(a==='dismissResults'){NeedsPlacement.clear();return render();}

@@ -6,11 +6,11 @@
   <meta name="license" content="MIT License" />
   <meta name="spdx-license-identifier" content="MIT" />
   <meta name="copyright" content="Copyright (c) 2026 Chris L. Franklin" />
-  <meta name="app-version" content="13.4.4" />
+  <meta name="app-version" content="13.4.5" />
   <meta name="description" content="Create a seating chart, design your classroom, assign students to desks and tables, and plan groups and daily activities." />
   <meta name="build-channel" content="Classroom edition" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mxiF6d/4ZVRGmm7ovNVlSGnEPW63utBH9rlwEs2BowE=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/0yf7vv/IrnzQfApJVY/EA3e/Uve24XSInnIlNM5W7U=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
   <meta name="application-name" content="Classroom Seating Planner" />
   <meta name="theme-color" content="#1e3a8a" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -7188,7 +7188,7 @@ body.cp-detail .v4-workflow-shell {display:none!important}
                           <div class="muted">Use 0 to disable return-lock. Example: set 10 so if the tab was hidden for 10+ minutes, it locks as soon as the user returns.</div>
                         </div>
                       </div>
-                      <div class="hint">Auto-lock encrypts the current chart state, scrubs visible fields, and requires a Lock PIN/password plus an active session encryption key workflow. Set a Lock PIN/password before relying on unattended auto-lock.</div>
+                      <div class="hint">Unlock with your Lock PIN if you entered it this session. Otherwise use the planner password.</div>
                       <div class="button-row" style="margin-top:8px;"><button id="clearLocalDataBtn" class="danger" type="button">Clear All Local Data</button><button id="deploymentDiagnosticsBtn" class="secondary" type="button">Deployment &amp; Storage Diagnostics</button>
                 <button id="factoryResetEverythingBtn" class="danger" type="button">Factory Reset Everything</button></div>
                     </section>
@@ -7205,6 +7205,9 @@ body.cp-detail .v4-workflow-shell {display:none!important}
                           <option value="none">No prompt / unlocked Settings</option>
                         </select>
                       </div>
+                      <label class="checkline"><input id="settingProtectShare" type="checkbox" /> Require verification to open Print &amp; share</label>
+                      <label class="checkline"><input id="settingKeepUnlocked" type="checkbox" /> Keep unlocked until I lock the planner or the idle timer expires</label>
+                      <div class="hint">Keep unlocked skips repeat Settings and Share prompts for anyone using this open planner. Set an idle timeout above to lock automatically. Zero disables the idle timer. Separate file and private note passwords still apply.</div>
                       <div id="settingsAccessStatus" class="hint"></div>
                     </section>
             <section class="section settings-section">
@@ -7902,7 +7905,7 @@ const DISTRICT_DEFAULTS=Object.freeze({
 const APP_CONFIG = Object.freeze({
   name: 'Classroom Seating Planner',
   shortName: 'Seating Planner',
-  version: '13.4.4',
+  version: '13.4.5',
   copyrightHolder: 'Chris L. Franklin',
   copyrightYear: '2026',
   releaseDate: '2026-12-16',
@@ -9005,6 +9008,8 @@ const DEFAULT_PAGE_SETTINGS = Object.freeze({
   generatorAttempts: 180,
   showArchivedClasses: false,
   googleDriveConflictPolicy: 'ask',
+  keepUnlocked: false,
+  protectShare: false,
   settingsAccessMethod: 'auto',
   autoLockMinutes: 0,
   autoLockOnBlur: false,
@@ -9072,6 +9077,8 @@ function mergePageSettingsCore(value) {
     generatorAttempts: clampNumber(source.generatorAttempts ?? DEFAULT_PAGE_SETTINGS.generatorAttempts, 20, 1200),
     showArchivedClasses: source.showArchivedClasses ?? DEFAULT_PAGE_SETTINGS.showArchivedClasses,
     googleDriveConflictPolicy: ['ask','overwrite','copy'].includes(source.googleDriveConflictPolicy) ? source.googleDriveConflictPolicy : DEFAULT_PAGE_SETTINGS.googleDriveConflictPolicy,
+    keepUnlocked: source.keepUnlocked === true,
+    protectShare: source.protectShare === true,
     settingsAccessMethod: ['auto','lock','eye','encryption','none'].includes(source.settingsAccessMethod) ? source.settingsAccessMethod : DEFAULT_PAGE_SETTINGS.settingsAccessMethod,
     autoLockMinutes: clampNumber(source.autoLockMinutes ?? DEFAULT_PAGE_SETTINGS.autoLockMinutes, 0, 240),
     autoLockOnBlur: source.autoLockOnBlur ?? DEFAULT_PAGE_SETTINGS.autoLockOnBlur,
@@ -10604,6 +10611,7 @@ function scrubSensitiveDomForLock() {
 }
 
 function wipeInMemoryChartDataForLock() {
+  closeSettingsAccessModal();
   uiState.pickerBrowserKey='';
   ClassroomHome.close();
   DriveRecovery.stop();
@@ -10688,6 +10696,7 @@ async function secureLockWithSecret(secret, source = 'page-pin') {
     uiState.pageLocked = true;
     document.body.classList.add('page-locked');
     clearPageLockError();
+    updatePageLockPrompt();
     const input = el('pageLockUnlockInput');
     if (input) {
       input.value = '';
@@ -10698,7 +10707,25 @@ async function secureLockWithSecret(secret, source = 'page-pin') {
   }
 }
 
+function lockUsesPlannerPassword() {
+  try {
+    return JSON.parse(uiState.lockedSnapshotEncrypted || safeStorageGet('sessionStorage', PAGE_LOCK_DATA_SESSION_KEY) || '{}').lockEncryptionSource === 'encryption-key';
+  } catch { return false; }
+}
+
+function updatePageLockPrompt() {
+  const password = lockUsesPlannerPassword();
+  el('pageLockOverlay').querySelector('p').textContent = password
+    ? 'Enter your planner password to return to your classroom.'
+    : 'Enter the Lock PIN or password to return to your classroom.';
+  document.querySelector('label[for="pageLockUnlockInput"]').textContent = password ? 'Planner password' : 'Lock PIN or password';
+}
+
 function startPageLockFlow() {
+  if (pageSettings().keepUnlocked && currentSessionEncryptionKey()) {
+    const pin = getLockCredential() && cachedPageLockSecretForAutoLock();
+    return secureLockWithSecret(pin || currentSessionEncryptionKey(), pin ? 'page-pin' : 'encryption-key');
+  }
   const credential = getLockCredential();
   if (!credential) {
     openPageLockSetupModal();
@@ -10729,7 +10756,9 @@ async function attemptPageUnlock() {
     return;
   }
   try {
-    const ok = await verifyPageLockSecret(secret);
+    if (!uiState.pageLocked) return;
+    const passwordLock = lockUsesPlannerPassword();
+    const ok = passwordLock || await verifyPageLockSecret(secret);
     if (!ok) {
       showPageLockError('Incorrect PIN/password.');
       if (input) {
@@ -10738,7 +10767,7 @@ async function attemptPageUnlock() {
       }
       return;
     }
-    cachePageLockSecretForSession(secret);
+    if (!passwordLock) cachePageLockSecretForSession(secret);
     const lockedText = uiState.lockedSnapshotEncrypted || safeStorageGet('sessionStorage', PAGE_LOCK_DATA_SESSION_KEY) || '';
     if (lockedText) {
       const envelope = JSON.parse(lockedText);
@@ -10749,18 +10778,13 @@ async function attemptPageUnlock() {
           showPageLockError('Could not restore the wrapped encryption key with that PIN/password.');
           return;
         }
-      } else if (envelope.lockEncryptionSource === 'encryption-key') {
-        decryptSecret = currentSessionEncryptionKey();
-        if (!decryptSecret) decryptSecret = await requestEncryptionKey('This locked page was encrypted with the Settings encryption key. Enter that key to restore the chart data.');
-        if (!decryptSecret) {
-          showPageLockError('Encryption key is required to restore the locked data.');
-          return;
-        }
       }
+      // Password locks are authenticated by decrypting the snapshot before changing any state.
       const decrypted = await decryptTextEnvelope(envelope, decryptSecret);
       if (envelope.lockEncryptionSource === 'wrapped-encryption-key' || envelope.lockEncryptionSource === 'encryption-key') setSessionEncryptionKey(decryptSecret);
       deactivatePageLock();
       importState(decrypted);
+      resetAutoLockTimer();
       setLiveStatusMessage('Page unlocked and encrypted chart data restored.');
     } else {
       deactivatePageLock();
@@ -10778,7 +10802,7 @@ async function attemptPageUnlock() {
       }
     }
   } catch (err) {
-    showPageLockError(err.message || 'Could not unlock this page.');
+    showPageLockError(lockUsesPlannerPassword() ? 'Could not unlock. Check your planner password.' : err.message || 'Could not unlock this page.');
   }
 }
 
@@ -17051,6 +17075,8 @@ function updatePageSettingsFormCore() {
   setControlValue('saveOptionGoogleDriveFolderName', cfg.googleDriveFolderName || APP_CONFIG.googleDriveFolderName);
   setControlValue('settingDesignCellSize', cfg.designCellSize);
   setControlValue('settingSettingsAccessMethod', cfg.settingsAccessMethod || 'auto');
+  setControlChecked('settingKeepUnlocked', cfg.keepUnlocked);
+  setControlChecked('settingProtectShare', cfg.protectShare);
   setControlValue('settingAutoLockMinutes', cfg.autoLockMinutes || 0);
   setControlChecked('settingAutoLockOnBlur', cfg.autoLockOnBlur);
   setControlChecked('settingAutoLockOnTabHidden', cfg.autoLockOnTabHidden);
@@ -17106,6 +17132,8 @@ function readPageSettingsFormCore() {
     googleDriveLastSavedAt: pageSettings().googleDriveLastSavedAt || '',
     designCellSize: value('settingDesignCellSize'),
     settingsAccessMethod: value('settingSettingsAccessMethod'),
+    keepUnlocked: checked('settingKeepUnlocked'),
+    protectShare: checked('settingProtectShare'),
     autoLockMinutes: value('settingAutoLockMinutes'),
     autoLockOnBlur: checked('settingAutoLockOnBlur'),
     autoLockOnTabHidden: checked('settingAutoLockOnTabHidden'),
@@ -17455,9 +17483,13 @@ async function saveVisibilitySetupAndEnter() {
   }
 }
 
-function settingsAccessRequirement() {
+let pendingPlannerAccess = null;
+
+function settingsAccessRequirement(area = 'Settings') {
   const cfg = pageSettings();
-  const method = cfg.settingsAccessMethod || 'auto';
+  if (cfg.keepUnlocked && currentSessionEncryptionKey() && !uiState.pageLocked && !uiState.visibilityMode) return null;
+  if (area === 'Print & share' && !cfg.protectShare) return null;
+  const method = area === 'Print & share' && cfg.settingsAccessMethod === 'none' ? 'auto' : cfg.settingsAccessMethod || 'auto';
   const lockAvailable = !!getLockCredential();
   const eyeAvailable = !!getVisibilityCredential();
   const encryptionAvailable = !!currentSessionEncryptionKey();
@@ -17468,13 +17500,14 @@ function settingsAccessRequirement() {
     return null;
   };
   if (method === 'none') return null;
-  if (method === 'lock' || method === 'eye' || method === 'encryption') return make(method);
+  if (method === 'lock' || method === 'eye' || method === 'encryption') return make(method) || make('encryption');
   return make('lock') || make('eye') || make('encryption');
 }
 
 function settingsAccessRequirementText() {
   const req = settingsAccessRequirement();
   const method = pageSettings().settingsAccessMethod || 'auto';
+  if (pageSettings().keepUnlocked && !req) return 'Keep unlocked is on. Lock the planner or log out before stepping away.';
   if (req) return `Settings access currently requires: ${req.label}.`;
   if (method === 'none') return 'Settings access is currently unlocked. Anyone using this unlocked page can open Settings until this is changed.';
   if (method === 'auto') return 'Settings access is currently open because no Lock PIN, Presentation PIN, or session encryption key is configured.';
@@ -17498,10 +17531,15 @@ function showSettingsAccessError(message) {
 }
 
 function closeSettingsAccessModal() {
+  pendingPlannerAccess = null;
+  if (el('settingsAccessInput')) el('settingsAccessInput').value = '';
   el('settingsAccessModal')?.classList.remove('show');
 }
 
-function openSettingsAccessModal(requirement) {
+function openSettingsAccessModal(requirement, area = 'Settings', resume = openSettingsModal) {
+  pendingPlannerAccess = {area, resume, classId:state.activeClassId};
+  el('settingsAccessTitle').textContent = area + ' locked';
+  el('settingsAccessContinueBtn').textContent = 'Open ' + area;
   const modal = el('settingsAccessModal');
   const input = el('settingsAccessInput');
   const error = el('settingsAccessError');
@@ -17510,7 +17548,7 @@ function openSettingsAccessModal(requirement) {
   if (!modal || !input) return;
   input.value = '';
   modal.dataset.requirementType = requirement?.type || '';
-  if (message) message.textContent = requirement?.message || 'Enter the required credential to open Settings.';
+  if (message) message.textContent = requirement.message.replace('Settings', area);
   if (label) label.textContent = requirement?.label || 'PIN/password or encryption key';
   if (error) { error.textContent = ''; error.style.display = 'none'; }
   modal.classList.add('show');
@@ -17521,16 +17559,16 @@ async function attemptSettingsAccess() {
   const modal = el('settingsAccessModal');
   const input = el('settingsAccessInput');
   const type = modal?.dataset?.requirementType || '';
-  const requirement = settingsAccessRequirement();
-  if (!requirement || requirement.type !== type) {
-    closeSettingsAccessModal();
-    openSettingsModal();
-    return;
-  }
+  const pending = pendingPlannerAccess;
+  if (!pending || !modal.classList.contains('show')) return;
+  const requirement = settingsAccessRequirement(pending.area);
+  if (!requirement || requirement.type !== type) return closeSettingsAccessModal();
   const secret = String(input?.value || '');
   if (!secret) { showSettingsAccessError(`Enter the ${requirement.label}.`); return; }
   try {
     const ok = await verifySettingsAccessSecret(secret, requirement);
+    if (pending !== pendingPlannerAccess || !modal.classList.contains('show') ||
+        uiState.pageLocked || uiState.visibilityMode || state.activeClassId !== pending.classId) return;
     if (!ok) {
       showSettingsAccessError(`Incorrect ${requirement.label}.`);
       input?.select();
@@ -17538,13 +17576,21 @@ async function attemptSettingsAccess() {
       return;
     }
     closeSettingsAccessModal();
-    openSettingsModal();
+    pending.resume();
   } catch (err) {
     showSettingsAccessError(err.message || 'Could not verify Settings access.');
   }
 }
 
+function promptForShareAccess(resume) {
+  const requirement = settingsAccessRequirement('Print & share');
+  if (!requirement) return false;
+  openSettingsAccessModal(requirement, 'Print & share', resume);
+  return true;
+}
+
 function requestOpenSettingsModal() {
+  if (uiState.pageLocked || uiState.visibilityMode || uiState.loggingOut) return;
   const requirement = settingsAccessRequirement();
   if (!requirement) {
     openSettingsModal();
@@ -20540,7 +20586,7 @@ function updateSecurityStatusPanelCore() {
   const saveEncrypted = storageEnvelopeEncrypted(STORAGE_KEY);
   const snapshotRaw = safeStorageGet('localStorage', LOCAL_AUTOSAVE_SNAPSHOT_KEY);
   const snapshotsEncrypted = !snapshotRaw || snapshotRaw === '[]' || snapshotIndexStorageIsEncrypted();
-  const settingsProtected = (pageSettings().settingsAccessMethod || 'auto') !== 'none';
+  const settingsProtected = !!settingsAccessRequirement();
   setSecurityStatus('securityStatusActiveKey', activeKey, 'Present', wrappedKey ? 'Wrapped while locked/presentation mode' : 'Missing', wrappedKey);
   setSecurityStatus('securityStatusStorageEncrypted', saveEncrypted && snapshotsEncrypted, 'Encrypted', saveEncrypted ? 'Snapshot index not encrypted' : 'Local save missing/not encrypted', saveEncrypted && !snapshotsEncrypted);
   setSecurityStatus('securityStatusSettingsProtected', settingsProtected, 'Protected', 'Not protected');
@@ -21528,6 +21574,10 @@ const HELP_GUIDE_SECTIONS = [
       {
         "title": "Encryption key",
         "text": "The key is remembered only for the current browser session and is not stored in exported files. During manual Lock or Presentation Mode with a PIN available, the key is stored only as an encrypted wrapped value and removed from active memory."
+      },
+      {
+        "title": "Keep unlocked and log out",
+        "text": "In Security & Data, Keep unlocked skips repeated Settings and Share verification while the planner is open. Choose an idle timeout or use Lock planner when you step away. Log out saves an encrypted browser copy and clears this tab’s session. Save Drive or linked file changes first."
       },
       {
         "title": "Settings Access",
@@ -23894,7 +23944,7 @@ function isAutoLockTriggerEnabled() {
 }
 
 function sameTabReloadKeyAllowed(settings = pageSettings()) {
-  return !uiState.pageLocked && !uiState.visibilityMode && !autoLockTriggerEnabledForSettings(settings);
+  return !uiState.loggingOut && !uiState.pageLocked && !uiState.visibilityMode && !autoLockTriggerEnabledForSettings(settings);
 }
 
 function clearSameTabReloadSessionKey() {
@@ -23927,6 +23977,8 @@ async function cacheSameTabReloadSessionEncryptionKey() {
       storageScope: 'sessionStorage',
       warning: 'Convenience cache for same-tab refresh only. Cleared when auto-lock triggers are enabled, the page is locked, or the tab session ends.'
     });
+    if (!sameTabReloadKeyAllowed() || key !== currentSessionEncryptionKey() ||
+        secret !== safeStorageGet('sessionStorage', SAME_TAB_RELOAD_SECRET_SESSION_KEY)) return false;
     safeStorageSet('sessionStorage', SAME_TAB_RELOAD_WRAPPED_KEY_SESSION_KEY, wrapped);
     return true;
   } catch (err) {
@@ -23974,6 +24026,7 @@ function clearUnlockedPageLockSessionMarker(reason = '') {
 
 function markPageExitingForNavigation() {
   uiState.isPageExiting = true;
+  if (uiState.loggingOut) return;
   if (!uiState.pageLocked && !isAutoLockTriggerEnabled()) {
     clearUnlockedPageLockSessionMarker();
     syncSameTabReloadKeyForSettings(pageSettings());
@@ -23983,22 +24036,19 @@ function markPageExitingForNavigation() {
 }
 
 async function performConfiguredAutoLock(reason = 'inactivity') {
-  if (uiState.isPageExiting || uiState.pageLocked || uiState.autoLockInProgress || !isAutoLockTriggerEnabled()) return;
+  if (!uiState.appReady || uiState.loggingOut || uiState.isPageExiting || uiState.pageLocked || uiState.autoLockInProgress || !isAutoLockTriggerEnabled()) return;
   clearSameTabReloadSessionKey();
   uiState.autoLockInProgress = true;
   try {
     const keySecret = lockDataSecretFromSettings();
     const lockCredential = getLockCredential();
     const lockPinSecret = cachedPageLockSecretForAutoLock();
-    if (keySecret && lockCredential && lockPinSecret) {
-      await createAutoLockSnapshot(`Auto-lock before ${reason}`);
-      await secureLockWithSecret(lockPinSecret, `auto-page-pin-${reason}`);
-    }
-    else if (keySecret && lockCredential && !lockPinSecret) {
-      setLiveStatusMessage('Auto-lock skipped because the Lock PIN/password has not been entered in this page session. Enter it once by locking/unlocking manually or updating the Lock PIN in Settings; after that, auto-lock can unlock with the PIN without asking for the encryption key.');
-    }
-    else if (keySecret && !lockCredential) setLiveStatusMessage('Auto-lock skipped because no Lock PIN/password is set. Set a Lock PIN/password so the encrypted screen can be unlocked later.');
-    else setLiveStatusMessage('Auto-lock skipped because no encryption key is available.');
+    if (!keySecret) return;
+    try { await createAutoLockSnapshot(`Auto-lock before ${reason}`); }
+    catch { setLiveStatusMessage('Snapshot unavailable. Locking the active classroom.'); }
+    if (uiState.pageLocked || uiState.loggingOut || currentSessionEncryptionKey() !== keySecret.secret) return;
+    if (lockCredential && lockPinSecret) await secureLockWithSecret(lockPinSecret, 'auto-page-pin-' + reason);
+    else await secureLockWithSecret(keySecret.secret, 'encryption-key');
   } finally {
     uiState.autoLockInProgress = false;
   }
@@ -24045,13 +24095,63 @@ function installAutoLockActivityTracking() {
   window.addEventListener('beforeunload', markPageExitingForNavigation);
   window.addEventListener('pagehide', () => {
     markPageExitingForNavigation();
-    if (uiState.appReady && !uiState.pageLocked && !uiState.startupRecoveryPending && currentSaveSignature() !== uiState.linkedSaveLastSignature) {
+    if (!uiState.loggingOut && uiState.appReady && !uiState.pageLocked && !uiState.startupRecoveryPending && currentSaveSignature() !== uiState.linkedSaveLastSignature) {
       void writeLocalBrowserSave({ reason: 'pagehide-fallback', announce: false, preserveFallbackWarning: true });
     }
   });
   resetAutoLockTimer();
 }
 
+
+function requestPlannerLogout() {
+  if (!uiState.appReady || uiState.pageLocked || uiState.visibilityMode || uiState.loggingOut) return;
+  showInAppConfirm('Save all open classes in an encrypted copy on this browser, close the projected display and forget this tab’s passwords, Google connection and linked file selection? This does not update Drive or linked files. Save there first if needed. Existing files and backups stay intact.', endPlannerSession,
+    {title:'Log out of the planner?',confirmText:'Save and log out',cancelText:'Stay signed in'});
+}
+
+async function endPlannerSession() {
+  if (uiState.loggingOut || uiState.pageLocked || uiState.visibilityMode || !uiState.appReady) return;
+  if (uiState.autoLockInProgress || uiState.googleDriveBusy || uiState.linkedSaveBusy || uiState.driveOpening || uiState.autosaveInProgress) {
+    setLiveStatusMessage('A save or security operation is in progress. Try logging out again when it finishes.');
+    return;
+  }
+  uiState.loggingOut = true;
+  clearTimeout(uiState.autoLockTimer);
+  clearTimeout(uiState.pageSettingsPersistTimer);
+  clearAutosaveSchedule({keepDirty:true});
+  const signature = currentSaveSignature();
+  document.body.inert = true;
+  try {
+    if (!currentSessionEncryptionKey() || !await writeLocalBrowserSave({reason:'logout',skipDurablePrompt:true,announce:false}) ||
+        signature !== currentSaveSignature()) throw Error('Could not confirm a current encrypted browser save. Save your work and try again.');
+    if (uiState.linkedSaveHandle) {
+      await linkedSaveDbDelete(LINKED_SAVE_HANDLE_KEY);
+      updateSaveMeta({linkedFileName:'',linkedLastSavedAt:''});
+      uiState.linkedSaveHandle = null;
+    }
+    if (signature !== currentSaveSignature()) throw Error('The classroom changed. Review your work and try again.');
+    clearSameTabReloadSessionKey();
+    if (clearPlannerWebStorage('sessionStorage').failed.length) throw Error('Could not clear the planner session. Check browser storage permissions and try again.');
+    for (const key of ['seatingPlannerWorkflow','seatingPlannerMobileLayoutTools']) safeStorageRemove('sessionStorage',key);
+  } catch (err) {
+    document.body.inert = false;
+    uiState.loggingOut = false;
+    resetAutoLockTimer();
+    scheduleLinkedAutoSave('retry');
+    showInAppConfirm(err.message, null, {title:'Still signed in',confirmText:'OK',cancelText:'Close'});
+    return;
+  }
+  uiState.appReady = false;
+  uiState.browserSaveEpoch += 1;
+  uiState.encryptionKey = '';
+  clearCachedPageLockSecretForSession();
+  Audience.stop();
+  wipeInMemoryChartDataForLock();
+  uiState.googleDriveUser = null;
+  uiState.googleDriveTokenClient = null;
+  document.body.replaceChildren();
+  location.reload();
+}
 function clearAllLocalData() {
   closeSettingsModal();
   showInAppConfirm('Clear local saved chart data, including unsynced Drive recovery copies, snapshots, session keys, lock PIN, Presentation PIN, save prompts, dismissed hints, and local app preferences from this browser? Export first if you need a copy.', async () => {
@@ -24883,7 +24983,7 @@ function wireEvents() {
   el('closeSaveSetupBtn')?.addEventListener('click', () => closeSaveSetupModal(false));
   el('saveSetupDoneBtn')?.addEventListener('click', () => closeSaveSetupModal(true));
   el('saveSetupModal')?.addEventListener('click', event => { if (event.target.id === 'saveSetupModal') closeSaveSetupModal(false); });
-  ['settingTheme','settingDefaultNamesOnly','settingHeaderCollapsed','settingLeftCollapsed','settingRightCollapsed','settingLayoutToolsCollapsed','settingCsvCollapsed','settingAddStudentCollapsed','settingHideHints','settingHideObjectTypeLabels','settingAutoSaveMinutes','settingPreferredStorage','settingGoogleDriveFolderName','settingDesignCellSize','settingSettingsAccessMethod','settingAutoLockMinutes','settingAutoLockOnBlur','settingAutoLockOnTabHidden','settingAutoLockOnReturnMinutes','settingPbkdf2Iterations','visHidePrint','visForceNamesOnly','visHideGroupDetails'].forEach(id => {
+  ['settingTheme','settingDefaultNamesOnly','settingHeaderCollapsed','settingLeftCollapsed','settingRightCollapsed','settingLayoutToolsCollapsed','settingCsvCollapsed','settingAddStudentCollapsed','settingHideHints','settingHideObjectTypeLabels','settingAutoSaveMinutes','settingPreferredStorage','settingGoogleDriveFolderName','settingDesignCellSize','settingSettingsAccessMethod','settingKeepUnlocked','settingProtectShare','settingAutoLockMinutes','settingAutoLockOnBlur','settingAutoLockOnTabHidden','settingAutoLockOnReturnMinutes','settingPbkdf2Iterations','visHidePrint','visForceNamesOnly','visHideGroupDetails'].forEach(id => {
     const control = el(id);
     if (!control) return;
     control.addEventListener(control.tagName === 'SELECT' || control.type === 'number' ? 'input' : 'change', readPageSettingsForm);
@@ -25777,7 +25877,7 @@ const WorkflowExpansion = (() => {
     const rows = [];
     rows.push({ kind: currentSessionEncryptionKey() ? 'good' : 'warn', text: currentSessionEncryptionKey() ? 'Active encryption key is present for save/snapshot work.' : 'No active encryption key is present. Saves and snapshot index writes will need the password.' });
     rows.push({ kind: getLockCredential() ? 'good' : 'warn', text: getLockCredential() ? 'Lock PIN/password is set.' : 'Lock PIN/password is not set.' });
-    rows.push({ kind: uiState.pageLockSecretForSession ? 'good' : 'warn', text: uiState.pageLockSecretForSession ? 'Lock PIN/password has been entered this session, so auto-lock can wrap the session key with the PIN.' : 'Lock PIN/password has not been entered this session. Auto-lock may ask you to lock/unlock once before PIN-only restore works.' });
+    rows.push({ kind: uiState.pageLockSecretForSession ? 'good' : 'warn', text: uiState.pageLockSecretForSession ? 'Lock PIN/password has been entered this session, so auto-lock can wrap the session key with the PIN.' : 'Auto-lock will use the planner password until you enter your Lock PIN this session.' });
     rows.push({ kind: (Number(cfg.autoLockMinutes || 0) || cfg.autoLockOnBlur || cfg.autoLockOnTabHidden || Number(cfg.autoLockOnReturnMinutes || 0)) ? 'good' : 'warn', text: 'Auto-lock triggers: ' + [Number(cfg.autoLockMinutes || 0) ? `${cfg.autoLockMinutes} minute inactivity` : '', cfg.autoLockOnBlur ? 'loss of focus' : '', cfg.autoLockOnTabHidden ? 'tab hidden' : '', Number(cfg.autoLockOnReturnMinutes || 0) ? `return after ${cfg.autoLockOnReturnMinutes} minutes` : ''].filter(Boolean).join(', ') || 'none enabled' });
     node.innerHTML = rows.map(row => `<div class="health-finding ${row.kind}">${escapeHtml(row.text)}</div>`).join('');
   }
@@ -38281,7 +38381,8 @@ async function initializeApp() {
   }
 
   if (safeStorageGet('sessionStorage', PAGE_LOCK_SESSION_KEY) === 'true') {
-    if (getLockCredential()) {
+    if (getLockCredential() || lockUsesPlannerPassword()) {
+      updatePageLockPrompt();
       uiState.lockedSnapshotEncrypted = safeStorageGet('sessionStorage', PAGE_LOCK_DATA_SESSION_KEY) || '';
       uiState.pageLocked = true;
       renderAll();
@@ -52453,7 +52554,7 @@ window.Classroom=(()=>{
     close:'M6 6l12 12M6 18 18 6',undo:'M9 5 3 11l6 6M3 11h11q7 0 7 8',redo:'M15 5l6 6-6 6M21 11H10q-7 0-7 8',
     check:'M4 12l5 5L20 6',right:'M9 5l7 7-7 7',down:'M5 9l7 7 7-7',up:'M5 15l7-7 7 7',
     search:'M10 18a8 8 0 1 0 0-16 8 8 0 1 0 0 16M16 16l6 6',menu:'M3 6h18M3 12h18M3 18h18',
-    lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 5v2',save:'M3 3h14l4 4v14H3zM7 3v6h9V3M7 21v-7h10v7',
+    logout:'M10 3H4v18h6M9 12h12m-5-5 5 5-5 5',lock:'M5 10h14v11H5zM8 10V7a4 4 0 1 1 8 0v3m-4 5v2',save:'M3 3h14l4 4v14H3zM7 3v6h9V3M7 21v-7h10v7',
     settings:'M3 6h5m4 0h9M3 12h10m4 0h4M3 18h3m4 0h11M8 4h4v4H8zM13 10h4v4h-4zM6 16h4v4H6z',
     help:'M12 22a10 10 0 1 1 0-20 10 10 0 1 1 0 20M9 9a3 3 0 1 1 4 3q-1 0-1 2m0 3h.1',minus:'M5 12h14',
     fit:'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6',copy:'M9 9h12v12H9zM15 6V3H3v12h3',trash:'M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4 0v7',
@@ -52602,8 +52703,9 @@ window.Classroom=(()=>{
     document.body.classList.add('cp-detail');
     syncDetail();
   }
-  function openWorkspace(workflow='setup',section=''){
+  function openWorkspace(workflow='setup',section='',verified=false){
     if(!live||!visible()||!allowed()||!tasks[workflow])return;
+    if(workflow==='share' && page!=='share' && !verified && promptForShareAccess(()=>openWorkspace(workflow,section,true)))return;
     if(workflow==='setup' && section==='manager')return openGroupManagerModal();
     // The normal room navigation intentionally enters the simple designer.
     // An explicit advanced-editor request must enter the detailed workflow instead.
@@ -52617,6 +52719,9 @@ window.Classroom=(()=>{
   }
   function navigate(key){
     if(!live||!visible()||!allowed()||!Object.hasOwn(pages,key))return false;
+    if(key==='share' && page!=='share' && promptForShareAccess(()=>{
+      if(live && visible() && allowed()){dismiss();go(key);}
+    }))return true;
     dismiss();
     go(key);
     return true;
@@ -52675,7 +52780,7 @@ window.Classroom=(()=>{
           ${WorkspaceOptions.simple()?'':link('groups')+link('shuffle')+link('review')}
         </nav>
         <div class="cp-end">${btn('help','Help & guides','help')}
-        <div class="cp-rule"></div>${btn('save','Save & backup','save')}<small role="status" id="cpStatus">${esc(el('inlineSaveStatus')?.textContent||'')}</small>${btn('lock','Lock planner','lock')}</div>
+        <div class="cp-rule"></div>${btn('save','Save & backup','save')}<small role="status" id="cpStatus">${esc(el('inlineSaveStatus')?.textContent||'')}</small>${btn('lock','Lock planner','lock')}${btn('logout','Log out','logout')}</div>
       </aside>`;
   }
   function layouts(initial){
@@ -53553,7 +53658,7 @@ window.Classroom=(()=>{
   }
 
 
-  function action(a){
+  function action(a,shareVerified=false){
     if(a==='guest'||a==='back'){
       showCover(a==='guest');
       if(a==='guest')$('Names').focus();else el('welcomeEncryptionKeyInput').focus();
@@ -53565,6 +53670,9 @@ window.Classroom=(()=>{
       $('Results').textContent='';$('Names').focus();return;
     }
     if(!live||!visible())return;
+    if(page!=='share' && !shareVerified && ['print','printOptions','safe','export','team-log','drive-team','audience','rollCall'].includes(a)
+       && promptForShareAccess(()=>action(a,true)))return;
+    if(a==='logout')return requestPlannerLogout();
     if(a==='dismiss')return dismiss();
     if(a==='needResults')return NeedsPlacement.details();
     if(a==='dismissResults'){NeedsPlacement.clear();return render();}

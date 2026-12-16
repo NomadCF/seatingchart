@@ -1,6 +1,10 @@
-function settingsAccessRequirement() {
+let pendingPlannerAccess = null;
+
+function settingsAccessRequirement(area = 'Settings') {
   const cfg = pageSettings();
-  const method = cfg.settingsAccessMethod || 'auto';
+  if (cfg.keepUnlocked && currentSessionEncryptionKey() && !uiState.pageLocked && !uiState.visibilityMode) return null;
+  if (area === 'Print & share' && !cfg.protectShare) return null;
+  const method = area === 'Print & share' && cfg.settingsAccessMethod === 'none' ? 'auto' : cfg.settingsAccessMethod || 'auto';
   const lockAvailable = !!getLockCredential();
   const eyeAvailable = !!getVisibilityCredential();
   const encryptionAvailable = !!currentSessionEncryptionKey();
@@ -11,13 +15,14 @@ function settingsAccessRequirement() {
     return null;
   };
   if (method === 'none') return null;
-  if (method === 'lock' || method === 'eye' || method === 'encryption') return make(method);
+  if (method === 'lock' || method === 'eye' || method === 'encryption') return make(method) || make('encryption');
   return make('lock') || make('eye') || make('encryption');
 }
 
 function settingsAccessRequirementText() {
   const req = settingsAccessRequirement();
   const method = pageSettings().settingsAccessMethod || 'auto';
+  if (pageSettings().keepUnlocked && !req) return 'Keep unlocked is on. Lock the planner or log out before stepping away.';
   if (req) return `Settings access currently requires: ${req.label}.`;
   if (method === 'none') return 'Settings access is currently unlocked. Anyone using this unlocked page can open Settings until this is changed.';
   if (method === 'auto') return 'Settings access is currently open because no Lock PIN, Presentation PIN, or session encryption key is configured.';
@@ -41,10 +46,15 @@ function showSettingsAccessError(message) {
 }
 
 function closeSettingsAccessModal() {
+  pendingPlannerAccess = null;
+  if (el('settingsAccessInput')) el('settingsAccessInput').value = '';
   el('settingsAccessModal')?.classList.remove('show');
 }
 
-function openSettingsAccessModal(requirement) {
+function openSettingsAccessModal(requirement, area = 'Settings', resume = openSettingsModal) {
+  pendingPlannerAccess = {area, resume, classId:state.activeClassId};
+  el('settingsAccessTitle').textContent = area + ' locked';
+  el('settingsAccessContinueBtn').textContent = 'Open ' + area;
   const modal = el('settingsAccessModal');
   const input = el('settingsAccessInput');
   const error = el('settingsAccessError');
@@ -53,7 +63,7 @@ function openSettingsAccessModal(requirement) {
   if (!modal || !input) return;
   input.value = '';
   modal.dataset.requirementType = requirement?.type || '';
-  if (message) message.textContent = requirement?.message || 'Enter the required credential to open Settings.';
+  if (message) message.textContent = requirement.message.replace('Settings', area);
   if (label) label.textContent = requirement?.label || 'PIN/password or encryption key';
   if (error) { error.textContent = ''; error.style.display = 'none'; }
   modal.classList.add('show');
@@ -64,16 +74,16 @@ async function attemptSettingsAccess() {
   const modal = el('settingsAccessModal');
   const input = el('settingsAccessInput');
   const type = modal?.dataset?.requirementType || '';
-  const requirement = settingsAccessRequirement();
-  if (!requirement || requirement.type !== type) {
-    closeSettingsAccessModal();
-    openSettingsModal();
-    return;
-  }
+  const pending = pendingPlannerAccess;
+  if (!pending || !modal.classList.contains('show')) return;
+  const requirement = settingsAccessRequirement(pending.area);
+  if (!requirement || requirement.type !== type) return closeSettingsAccessModal();
   const secret = String(input?.value || '');
   if (!secret) { showSettingsAccessError(`Enter the ${requirement.label}.`); return; }
   try {
     const ok = await verifySettingsAccessSecret(secret, requirement);
+    if (pending !== pendingPlannerAccess || !modal.classList.contains('show') ||
+        uiState.pageLocked || uiState.visibilityMode || state.activeClassId !== pending.classId) return;
     if (!ok) {
       showSettingsAccessError(`Incorrect ${requirement.label}.`);
       input?.select();
@@ -81,13 +91,21 @@ async function attemptSettingsAccess() {
       return;
     }
     closeSettingsAccessModal();
-    openSettingsModal();
+    pending.resume();
   } catch (err) {
     showSettingsAccessError(err.message || 'Could not verify Settings access.');
   }
 }
 
+function promptForShareAccess(resume) {
+  const requirement = settingsAccessRequirement('Print & share');
+  if (!requirement) return false;
+  openSettingsAccessModal(requirement, 'Print & share', resume);
+  return true;
+}
+
 function requestOpenSettingsModal() {
+  if (uiState.pageLocked || uiState.visibilityMode || uiState.loggingOut) return;
   const requirement = settingsAccessRequirement();
   if (!requirement) {
     openSettingsModal();
