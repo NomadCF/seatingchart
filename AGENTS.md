@@ -14,3 +14,7 @@ Apply all ten rules to every change, including legacy editors and migrations.
 10. Add a permanent automated regression test for every confirmed defect. Reproduce the failure and verify the fix through its public workflow whenever possible.
 
 Edit src, never the generated HTML. Include the applicable test names and evidence for each rule in the pull request. Document any necessary exception.
+
+## About and release metadata
+
+Use date-only values in About, including Build and Last Updated. Keep the version and calendar date. Omit the time of day, UTC offset and time zone. Use the release date for build metadata in both hosted and portable copies. Preserve operational timestamps for saves, backups, activity and synchronization.
