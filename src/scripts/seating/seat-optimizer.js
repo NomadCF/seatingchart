@@ -59,7 +59,10 @@ const SeatOptimizer=(()=>{
     const focus=[...updates.keys()].filter(id=>people.has(id));
     const {ranks,protect}=P.placementRanks(requirements,separate,order);
     const partners=new Set(focus.flatMap(id=>[...separate.get(id).keys()].filter(peer=>original.has(peer))));
-    const relevant=[...new Set([...focus,...partners])];
+    const requested=preferredPairs(roster,separate);
+    const nearby=requested.filter(pair=>pair.some(id=>updates.has(id))&&
+      pair.every(id=>original.has(id)||updates.has(id)));
+    const relevant=[...new Set([...focus,...partners,...nearby.flat()])];
     const teacherFocus=relevant.find(id=>requirements.get(id).nearTeacher);
     const cohort=teacherFocus?roster.filter(s=>requirements.get(s.id).nearTeacher&&
       (original.has(s.id)||updates.has(s.id))).map(s=>s.id):[];
@@ -78,7 +81,7 @@ const SeatOptimizer=(()=>{
     const fits=(id,d)=>ClassroomEngine.eligible(people.get(id),d,requirements.get(id),groups.get(id));
     const missed=(id,d,at)=>P.misses(people.get(id),d,{requirements:requirements.get(id),seatsByStudent:at,separate});
     const assessments=new Map();
-    const fillRanks=FillOrder.ranks(info);
+    const fillRanks=FillOrder.ranks(info),skipped=FillOrder.skipped(info);
     const fill=new Map(info.map((d,i)=>[d,fillRanks[i]||0]));
     function conflicts(id,a,peer,b,limit){
       if(!a||!b)return false;
@@ -99,9 +102,10 @@ const SeatOptimizer=(()=>{
         if(!d)unseated++;
         if(d&&d.anchorGroupIds.length&&!groups.get(id).some(g=>d.anchorGroupIds.includes(g.id)))reservations++;
         const needs=missed(id,d,at);
-        byId.set(id,needs);misses.push(...needs);
+        byId.set(id,needs);misses.push(...needs.filter(key=>key!=='preferredStudentIds'));
         teacherCost+=P.teacherCost(requirements.get(id),d);
       }
+      for(const [a,b] of requested)if(at.has(a)&&at.has(b)&&!nearbyDesks(at.get(a),at.get(b)))misses.push('preferredStudentIds');
       return {at,hard,moves,byId,misses,teacherCost,unseated,
         protectedMoves:moves.filter(id=>protect.has(id)).length,
         fillCost:[...at.values()].reduce((n,d)=>n+fill.get(d),0),
@@ -135,7 +139,9 @@ const SeatOptimizer=(()=>{
         const before=original.get(id),r=requirements.get(id);
         function price(d){
           const eligible=d&&fits(id,d);
-          if(d&&!eligible&&d!==before)return null;
+          // An existing one-time exception may stay where it is. Rechecking a
+          // need must not silently add another student to a skipped desk.
+          if(d&&d!==before&&(!eligible||skipped.has(d.id)))return null;
           let v=!d?waitCost:eligible?0n:invalidCost;
           for(const key of missed(id,d,ref))v+=weights.get(key);
           const distance=BigInt(P.teacherCost(r,d));
@@ -248,6 +254,38 @@ const SeatOptimizer=(()=>{
     const first=search(costs,new Map(),new Set(),Math.ceil(tries/2))||baseline;
     if(first.moves.length&&remaining>0&&rows.some(s=>requirements.get(s.id).preferredStudentIds.length)){
       search(matrix(first.at),new Map(),new Set(),3);
+    }
+    // Scoring against the previous positions alone can simply swap two
+    // distant friends. Try keeping one still, then relocating both together.
+    // All occupants, including those already at the target desks, participate
+    // in the same matching and final validation as other seating changes.
+    const pairBudget=Math.max(0,remaining-Math.min(remaining,Math.floor(tries/3)));
+    let attempts=0;
+    for(const [a,b] of nearby){
+      if(attempts>=pairBudget||!remaining)break;
+      if(nearbyDesks(first.at.get(a),first.at.get(b))&&!first.violations)continue;
+      const eligible=id=>index.has(id)?places.filter((d,j)=>costs[index.get(id)][j]!=null&&fits(id,d)):[original.get(id)];
+      const targets=eligible(b),candidates=[];
+      const costAt=(id,d)=>index.has(id)?costs[index.get(id)][columns.get(d.id)]:0n;
+      for(const x of eligible(a)){
+        let best=null;
+        for(const y of targets){
+          if(x===y||!nearbyDesks(x,y))continue;
+          const cost=costAt(a,x)+costAt(b,y);
+          if(!best||cost<best.cost)best={x,y,cost};
+        }
+        if(best)candidates.push(best);
+      }
+      candidates.sort((l,r)=>l.cost<r.cost?-1:l.cost>r.cost?1:0);
+      for(const {x,y} of candidates.slice(0,4)){
+        if(!remaining||attempts>=pairBudget)break;
+        const force=new Map();
+        if(index.has(a))force.set(index.get(a),columns.get(x.id));
+        if(index.has(b))force.set(index.get(b),columns.get(y.id));
+        const before=remaining;
+        search(costs,force,new Set(),Math.min(3,pairBudget-attempts));
+        attempts+=before-remaining;
+      }
     }
     // A second pass can retain more current seats for the same set of needs.
     if(first.moves.length>1&&remaining>0)search(matrix(original,true),new Map(),new Set(),3);

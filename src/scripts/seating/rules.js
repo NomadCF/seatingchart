@@ -145,7 +145,7 @@ function evaluateCurrentRuleViolations(options = {}) {
     for(const otherId of req.preferredStudentIds||[]){
       const peer=studentById.get(otherId),other=seatsByStudent.get(otherId);
       if(!peer||!other||req.minDistanceStudentIds.includes(otherId)||peer.requirements?.minDistanceStudentIds?.includes(id))continue;
-      if((seat.tableRef&&seat.tableRef===other.tableRef)||ruleSeatDistance(seat,other)<=2.5)continue;
+      if(nearbyDesks(seat,other))continue;
       if(groups.some(g=>['avoid','spread'].includes(g.type)&&g.studentIds.includes(id)&&g.studentIds.includes(otherId)))continue;
       add('preferred-pair:'+JSON.stringify([id,otherId].sort()),'warn',label(student)+' and '+label(peer)+' prefer nearby seats.',[id,otherId],'student');
     }
@@ -172,13 +172,14 @@ function evaluateCurrentRuleViolations(options = {}) {
     if (['avoid', 'spread'].includes(group.type)) {
       pairs.forEach(([a, b]) => {
         const d = ruleSeatDistance(a.seat, b.seat);
-        if (d < 2 || (group.type==='avoid'&&a.seat.tableRef&&a.seat.tableRef===b.seat.tableRef)) add(`group:${groupId}:apart:${[a.id,b.id].sort().join('|')}`, 'bad', `${group.name}: ${label(a.student)} and ${label(b.student)} are ${describeRuleSeparation(d)}, which breaks this separation rule.`, [a.id,b.id], 'group');
+        if (d < 2 || (group.type==='avoid'&&a.seat.tableRef&&a.seat.tableRef===b.seat.tableRef)) add(`group:${groupId}:apart:${[a.id,b.id].sort().join('|')}`, 'bad', `${group.name} requires ${label(a.student)} and ${label(b.student)} to sit at least 2 seat widths apart${group.type==='avoid'?' and at different tables':''}. Review Groups & rules.`, [a.id,b.id], 'group');
         else if (d < 3) add(`group:${groupId}:apart:${[a.id,b.id].sort().join('|')}`, 'warn', `${group.name}: ${label(a.student)} and ${label(b.student)} are ${describeRuleSeparation(d)}, so this separation preference is not being met.`, [a.id,b.id], 'group');
       });
     }
-    if (['together', 'special'].includes(group.type) && pairs.length) {
+    // A reservation controls access to desks. Its members may sit far apart.
+    if (group.type === 'together' && pairs.length) {
       const farthest = pairs.map(([a,b]) => ({ a, b, d: ruleSeatDistance(a.seat,b.seat) })).sort((a,b) => b.d-a.d)[0];
-      if (farthest.d > 4) add(`group:${groupId}:together`, priority >= 8 ? 'bad' : 'warn', `${group.name}: ${label(farthest.a.student)} and ${label(farthest.b.student)} are too far apart for this nearby-seating rule.`, [farthest.a.id,farthest.b.id], 'group');
+      if (farthest.d > 4) add(`group:${groupId}:together`, priority >= 8 ? 'bad' : 'warn', `${group.name} ${priority >= 8 ? 'requires' : 'asks'} ${label(farthest.a.student)} and ${label(farthest.b.student)} to sit within 4 seat widths of each other. Review Groups & rules.`, [farthest.a.id,farthest.b.id], 'group');
     }
     placed.forEach(({ id, student, seat }) => {
       const front = Number(seat.frontRatio || 0);
@@ -234,7 +235,7 @@ function evaluateCurrentRuleViolations(options = {}) {
     }
   });
   pairRules.forEach((rules, key) => {
-    if (!rules.some(rule => ['avoid','spread'].includes(rule.type)) || !rules.some(rule => ['together','special'].includes(rule.type))) return;
+    if (!rules.some(rule => ['avoid','spread'].includes(rule.type)) || !rules.some(rule => rule.type === 'together')) return;
     const ids = key.split('|');
     add(`conflicting-rules:${key}`, 'warn', `Colliding group rules: ${label(studentById.get(ids[0]))} and ${label(studentById.get(ids[1]))} are included in both proximity and separation rules.`, ids, 'group');
   });

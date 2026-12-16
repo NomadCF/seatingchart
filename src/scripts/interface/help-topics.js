@@ -1,11 +1,13 @@
 const HELP_GUIDE_SECTIONS = [
   {
     id:'designer9',category:'Classroom',title:'Item designer and classroom review',
-    keywords:'fill order every other seat skip random front to back keep apart distance separation seating priorities needs order preferences rank teacher left side swap assignment move resolution options furniture custom artwork layers library resize print roll call emergency recovery verify alternatives repairs',
+    keywords:'zigzag wave prefer to sit near nearby classmate group rules fill order every other seat skip random front to back keep apart distance separation seating priorities needs order preferences rank teacher left side swap assignment move resolution options furniture custom artwork layers library resize print roll call emergency recovery verify alternatives repairs',
     intro:'Select Room designer → Item designer. Choose a base item, set dimensions and add colored shapes. Use the numeric controls or drag layers.',
     items:[
       {title:'Find a tool',text:'Today opens Teaching tools. Students opens the roster and Directory. Classroom opens Room designer. Seating opens the chart. Share opens print and Drive tools. Settings opens preferences. Use Ctrl+K to search.'},
-      {title:'Choose a fill order',text:'In Seating, set Fill order and choose Shuffle seats. Front to back and Back to front fill rows in order. Every other seat starts with alternate places in each row and uses skipped seats as needed. Random is the default. Needs, separation and locks can leave gaps. Seat waiting and Add & seat can use a different order once.'},
+      {title:'Choose a fill order',text:'In Seating, set Fill order and choose Shuffle seats. Front to back and Back to front fill rows in order. Every other seat uses desks 1, 3, 5 and so on. Zigzag starts every second row at desk 2. Choose Keep spacing to preserve the gaps or Use skipped seats once to fit more students. Random is the default. Needs, separation and locks can leave gaps. Seat waiting and Add & seat can use a different order once.'},
+      {title:'Prefer to sit near',text:'Open Needs and search Find a classmate by name, ID or grade. Check names under Prefer to sit near to request the same table or desks within 2.5 seat widths. Save updates both records. Remove the preference from either list. Separation rules take priority.'},
+      {title:'Group rules in Needs',text:'A student can have group rules even without an individual need. Check the listed members and rules. Change them in Groups & rules. Front Support in the sample reserves seats. It does not require nearby seating.'},
       {title:'Keep students apart',text:'In Needs, select names under Keep apart from. Saving changes both lists in this class and removes conflicting nearby requests. Remove the pair from either list. The planner tries to keep the student with a suitable desk there and moves classmates at least three seat widths away, off the same table. If necessary, review locks or add a desk, then choose Recheck seat.'},
       {title:'Seating priorities',text:'Open Seating → Seat options → Seating priorities. Put Near the teacher above Left or right side to favor teacher proximity. Required accommodations and locks always come first. Saving sets the class order for future plans and needs edits.'},
       {title:'Change a need and move a student',text:'Choose Needs on the chart or in Students. Even if you make no changes, the planner rechecks the current chart. Choose Compare options when available to review everyone who would move. Save & move applies only the selected option. Undo restores both the needs and seating. A linked period keeps its own chart.'},
@@ -567,7 +569,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "What should happen?",
-        "text": "Choose whether students should stay together, stay apart, spread out, prefer a location, or use reserved seats assigned later in Room Design."
+        "text": "Choose whether members should stay together, stay apart, spread out, prefer a location or use reserved desks. Reservations alone do not require students to sit near one another."
       },
       {
         "title": "Importance",

@@ -165,20 +165,20 @@ const ClassroomEngine=(()=>{
       &&(!d.anchorGroupIds.length||groups.some(g=>d.anchorGroupIds.includes(g.id)));
   }
   const fits=eligible;
-  function arrange(l,filter=null,repeat=null,fillOrder=FillOrder.current()){
+  function arrange(l,filter=null,repeat=null,fillOrder=FillOrder.current(),allowSkipped=false,additions=[]){
     const all=freeformObjectsSorted(seats(l)),info=FillOrder.protect(rules(l));
-    const fillRanks=FillOrder.ranks(info,fillOrder,l.canvas?.frontSide);
-    const roster=seatingStudents().map(s=>({id:s.id,requirements:effectiveStudentRequirements(s,{zones:l.zones})}));
-    const result=matchSeats(roster,state.groups,info,NeedPriority.order(),{filter,repeat,fillRanks});
+    const fill=FillOrder.allocation(info,fillOrder,l.canvas?.frontSide,allowSkipped);
+    const roster=seatingStudents().concat(additions).map(s=>({id:s.id,requirements:effectiveStudentRequirements(s,{zones:l.zones})}));
+    const result=matchSeats(roster,state.groups,info,NeedPriority.order(),{filter,repeat,...fill});
     for(const [i,id] of result.placements)all[i].assignedStudentId=id;
     return result.waiting;
   }
 
   // Both shuffle and the seeded generator solve against the same descriptors.
   // Keep this independent of the live document so it can also run in the worker.
-  function matchSeats(roster,rules,info,priority,{filter,repeat,fillRanks=[],random=Math.random,passes=3}={}){
+  function matchSeats(roster,rules,info,priority,{filter,repeat,fillRanks=[],fillLimit=info.length,random=Math.random,passes=3}={}){
     const separate=separationIndex(roster,rules);
-    const at=new Map(),assigned=new Map(),open=[];
+    const at=new Map(),assigned=new Map(),open=[],cleared=[];
     const req=new Map(roster.map(s=>[s.id,{surface:'any',excludedZoneIds:[],preferredStudentIds:[],...s.requirements}]));
     const {ranks}=NeedPriority.placementRanks(req,separate,priority);
     const groups=new Map(roster.map(s=>[s.id,rules.filter(g=>g.studentIds.includes(s.id))]));
@@ -190,6 +190,10 @@ const ClassroomEngine=(()=>{
     info.forEach((s,i)=>{
       if(s.manual||(s.assignedStudentId&&!req.has(s.assignedStudentId))||(filter&&(s.assignedStudentId||!filter.target.has(s.id)))){
         if(s.assignedStudentId)assigned.set(s.assignedStudentId,i);
+      }else if(fillRanks[i]>=fillLimit){
+        // A previous assignment on a skipped desk must be removed from the
+        // draft even if all allowed desks fill up. Never touch a fixed seat.
+        if(s.assignedStudentId)cleared.push([i,null]);
       }else open.push(i);
     });
     function eligible(id,i){
@@ -229,7 +233,7 @@ const ClassroomEngine=(()=>{
           const shared=d.tableRef&&d.tableRef===info[j].tableRef;
           if(g.type==='avoid'&&shared)violation=true;
           if(g.type==='avoid'||g.type==='spread')v+=dist<2?70:dist<3?12:0;
-          if(g.type==='together'||g.type==='special'){
+          if(g.type==='together'){
             if(g.priority>=8&&dist>4)violation=true;
             v+=shared?0:dist>4?16:4;
           }
@@ -364,7 +368,7 @@ const ClassroomEngine=(()=>{
       if(!choices.length)continue;
       const j=choices[0][0];at.set(j,id);assigned.set(id,j);
     }
-    return {placements:open.map(i=>[i,at.get(i)||null]),waiting:waiting.filter(id=>!assigned.has(id)).length};
+    return {placements:open.map(i=>[i,at.get(i)||null]).concat(cleared),waiting:waiting.filter(id=>!assigned.has(id)).length};
   }
   function commit(l,reason,geometry=false,additions=[]){
     const ss=seats(l),ids=ss.map(o=>o.assignedStudentId).filter(Boolean);
@@ -372,8 +376,13 @@ const ClassroomEngine=(()=>{
     if(new Set(ids).size!==ids.length)throw Error('A student appears twice. Check the seating chart.');
     ClassroomState.validateRoom(l,geometry,{additions,allowUnlock:reason==='Unlock'});
     pushUndoSnapshot(reason);
+    // Protected notes and retired IDs can cause enrollment to issue a fresh
+    // internal ID. Keep previewed seats attached to the actual enrollment.
+    if(additions.length){
+      const enrolled=new Map(additions.map(s=>[s.id,addStudent(s).id]));
+      for(const seat of ss)if(enrolled.has(seat.assignedStudentId))seat.assignedStudentId=enrolled.get(seat.assignedStudentId);
+    }
     ClassroomTeam.record(l,reason);
-    additions.forEach(addStudent);
     const keys=new Set(ss.map(o=>o.cellKey).filter(Boolean));
     const empty=gridSeatEntriesSorted().filter(([key,c])=>!keys.has(key)&&!c.anchorGroupIds.length&&!c.comment);
     for(const s of ss)if(!s.cellKey&&empty.length){s.cellKey=empty.shift()[0];keys.add(s.cellKey);}

@@ -24,12 +24,13 @@ const save=async page=>{
 };
 const profile=async(page,id,remote=false)=>{
   await page.evaluate(({id,remote})=>StudentDirectory.profile(remote?state.classes.at(-1).id:state.activeClassId,id),{id,remote});
-  await page.getByText('Preferred and avoided peers',{exact:true}).click();
+  await expect(page.locator('#dirPeers')).toBeVisible();
 };
 
 test('both lists and histories change together, without auto-seating a waiting peer',async({page})=>{
   await page.click('#cpList [data-cp=needs-0]');
-  await page.selectOption('#editRequirementDistanceStudents',['b','c']);
+  await page.check('#editRequirementPeers [data-peer-rule=minDistanceStudentIds][value=b]');
+  await page.check('#editRequirementPeers [data-peer-rule=minDistanceStudentIds][value=c]');
   await expect(page.locator('#needsPreview')).toContainText('added for Bea, Cole');
   expect(await rules(page)).toEqual([[],[],[]]);
   await save(page);
@@ -41,8 +42,9 @@ test('both lists and histories change together, without auto-seating a waiting p
   expect(await page.evaluate(()=>state.students.map(s=>s.accommodationHistory.length))).toEqual([0,0,0]);
   await page.evaluate(()=>redoLastChangeCore());
   await page.evaluate(()=>openStudentEditModal('b',{needsOnly:true}));
-  await expect(page.locator('#editRequirementDistanceStudents')).toHaveValues(['a']);
-  await page.selectOption('#editRequirementDistanceStudents',[]);
+  const apart=page.locator('#editRequirementPeers [data-peer-rule=minDistanceStudentIds][value=a]');
+  await expect(apart).toBeChecked();
+  await apart.uncheck();
   await expect(page.locator('#needsPreview')).toContainText('removed for Ari');
   await save(page);
   expect(await rules(page)).toEqual([['c'],[],['a']]);
@@ -58,20 +60,24 @@ test('directory replaces conflicting preferences on both sides only in the edite
     state.classes.push(other);
   });
   await profile(page,'a',true);
-  await page.selectOption('[data-peer="0"]','avoid');
+  await page.check('#dirPeers [data-peer-rule=minDistanceStudentIds][value=b]');
   await page.check('#dirNeeds');
   await expect(page.locator('#dirImpact')).toContainText('Conflicting nearby preferences');
   await page.click('[data-hub=saveProfile]');
   await expect(page.locator('#dirFind')).toBeVisible();
   const remote=()=>page.evaluate(()=>state.classes.at(-1).students.map(({requirements:r})=>[r.minDistanceStudentIds,r.preferredStudentIds]));
-  expect(await remote()).toEqual([[['b'],['c']],[['a'],[]],[[],[]]]);
+  expect(await remote()).toEqual([[['b'],['c']],[['a'],[]],[[],['a']]]);
   expect(await rules(page)).toEqual([[],[],[]]);
   await profile(page,'b',true);
-  await expect(page.locator('[data-peer="0"]')).toHaveValue('avoid');
-  await page.selectOption('[data-peer="0"]','prefer');
+  const apart=page.locator('#dirPeers [data-peer-rule=minDistanceStudentIds][value=a]');
+  const near=page.locator('#dirPeers [data-peer-rule=preferredStudentIds][value=a]');
+  await expect(apart).toBeChecked();
+  await expect(near).toBeDisabled();
+  await apart.uncheck();
+  await near.check();
   await expect(page.locator('#dirImpact')).toContainText('removed for Ari');
   await page.click('[data-hub=saveProfile]');
-  expect(await remote()).toEqual([[[],['c']],[[],['a']],[[],[]]]);
+  expect(await remote()).toEqual([[[],['c','b']],[[],['a']],[[],['a']]]);
   expect(await rules(page)).toEqual([[],[],[]]);
 });
 
@@ -86,10 +92,11 @@ test('one-way rules migrate offline, survive encrypted export and can be cleared
     const roundTrip=await parseSupportedPayloadText(await exportPayload('all'));
     return roundTrip.parsed.classes.find(c=>c.id===state.activeClassId).students.map(({requirements:r})=>[r.minDistanceStudentIds,r.preferredStudentIds]);
   });
-  expect(migrated).toEqual([[['b'],[]],[['a'],['c']],[[],[]]]);
+  expect(migrated).toEqual([[['b'],[]],[['a'],['c']],[[],['b']]]);
   await page.evaluate(()=>openStudentEditModal('b'));
-  await expect(page.locator('#editRequirementDistanceStudents')).toHaveValues(['a']);
-  await page.selectOption('#editRequirementDistanceStudents',[]);
+  const apart=page.locator('#editRequirementPeers [data-peer-rule=minDistanceStudentIds][value=a]');
+  await expect(apart).toBeChecked();
+  await apart.uncheck();
   await page.fill('#editStudentId','200');
   await save(page);
   expect(await rules(page)).toEqual([[],[],[]]);
@@ -98,11 +105,11 @@ test('one-way rules migrate offline, survive encrypted export and can be cleared
 
 test('cancel and stale saves leave both records alone, including the reciprocal draft',async({page})=>{
   await profile(page,'a');
-  await page.selectOption('[data-peer="0"]','avoid');
+  await page.check('#dirPeers [data-peer-rule=minDistanceStudentIds][value=b]');
   await page.click('[data-hub=directory]');
   expect(await rules(page)).toEqual([[],[],[]]);
   await page.evaluate(()=>{ClassroomHome.close();openStudentEditModal('a',{needsOnly:true});});
-  await page.selectOption('#editRequirementDistanceStudents',['b']);
+  await page.check('#editRequirementPeers [data-peer-rule=minDistanceStudentIds][value=b]');
   await page.evaluate(()=>{getStudent('b').requirements.aisle=true;});
   await page.click('#saveStudentEditBtn');
   await expect(page.locator('#needsPreview')).toContainText('Classroom changed');

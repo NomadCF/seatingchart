@@ -11,6 +11,21 @@ function compareMissedNeeds(a,b,priority){
   return 0;
 }
 
+// A nearby preference is stored on both students, but a whole-room score
+// counts a pair once. Support one-sided records while a save is migrating.
+function nearbyDesks(a,b){
+  return !!(a&&b&&(a.tableRef&&a.tableRef===b.tableRef||ruleSeatDistance(a,b)<=2.5));
+}
+function preferredPairs(students,separate){
+  const pairs=new Map();
+  for(const student of students)for(const id of student.requirements?.preferredStudentIds||[]){
+    if(id===student.id||!separate.has(id)||separate.get(student.id)?.has(id))continue;
+    const pair=[student.id,id].sort();
+    pairs.set(JSON.stringify(pair),pair);
+  }
+  return [...pairs.values()];
+}
+
 // Used by both the interactive planner and the generator worker. A null seat
 // lists all active preferences, which also accounts for waiting students.
 function missedSeatNeeds(r,seat,peers=r.preferredStudentIds,seatOf=null){
@@ -23,7 +38,7 @@ function missedSeatNeeds(r,seat,peers=r.preferredStudentIds,seatOf=null){
   if(r.preferredZoneIds?.length&&!r.preferredZoneIds.some(z=>seat?.zoneIds?.includes(z)))result.push('preferredZoneIds');
   for(const id of peers||[]){
     const other=seatOf?.(id);
-    if(!seat||other&&!(seat.tableRef&&seat.tableRef===other.tableRef)&&ruleSeatDistance(seat,other)>2.5)
+    if(!seat||other&&!nearbyDesks(seat,other))
       result.push('preferredStudentIds');
   }
   if(r.side==='left'&&(!seat||seat.sideRatio>.5)||r.side==='right'&&(!seat||seat.sideRatio<.5))result.push('side');
@@ -94,9 +109,11 @@ const NeedPriority=(()=>{
     const result={misses:[],teacherCost:0};
     for(const s of students){
       const seat=seatsByStudent.get(s.id),requirements=effectiveStudentRequirements(s);
-      result.misses.push(...misses(s,seat,{requirements,seatsByStudent,separate}));
+      result.misses.push(...missedSeatNeeds(requirements,seat,[]));
       result.teacherCost+=teacherSeatCost(requirements,seat);
     }
+    for(const [a,b] of preferredPairs(students,separate))
+      if(!nearbyDesks(seatsByStudent.get(a),seatsByStudent.get(b)))result.misses.push('preferredStudentIds');
     return result;
   }
   const forChart=(students,descriptors)=>chartScore(students,descriptors).misses;

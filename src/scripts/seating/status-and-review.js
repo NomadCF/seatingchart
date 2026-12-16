@@ -76,16 +76,26 @@ function runAnalyzeReport() {
   setLiveStatusMessage(`Analysis refreshed ${new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' })}. Rule report is current.`);
 }
 
-function seatingNeedCount(student) {
-  const r = effectiveStudentRequirements(student || {});
+// Lists can include group rules. Counts used for personal edits must
+// include only the settings on this student's record.
+function seatingNeedLabels(student,groups=[]) {
+  const r=effectiveStudentRequirements(student||{});
+  const quantity=(n,word)=>n?n+' '+word+(n===1?'':'s'):'';
   return [
-    r.front && r.front !== 'none', r.side && r.side !== 'none', r.nearTeacher, r.aisle,
-    r.ada, r.surface !== "any", r.awayDoor, r.awayWindow,
-    Array.isArray(r.preferredZoneIds) && r.preferredZoneIds.length,
-    Array.isArray(r.excludedZoneIds) && r.excludedZoneIds.length,
-    Array.isArray(r.preferredStudentIds) && r.preferredStudentIds.length,
-    Array.isArray(r.minDistanceStudentIds) && r.minDistanceStudentIds.length
-  ].reduce((sum, value) => sum + (value ? 1 : 0), 0);
+    r.front==='require'?'Front required':r.front==='prefer'?'Prefer front':'',
+    r.side==='left'?'Left side':r.side==='right'?'Right side':'',
+    r.nearTeacher?'Near teacher':'',r.aisle?'Aisle':'',r.ada?'Accessible':'',
+    r.surface==='high'?'High top':r.surface==='standard'?'Standard height':'',
+    r.awayDoor?'Away from door':'',r.awayWindow?'Away from window':'',
+    quantity(r.preferredZoneIds.length,'preferred zone'),quantity(r.excludedZoneIds.length,'excluded zone'),
+    r.preferredStudentIds.length?'Prefer nearby · '+quantity(r.preferredStudentIds.length,'classmate'):'',
+    r.minDistanceStudentIds.length?'Keep apart · '+quantity(r.minDistanceStudentIds.length,'classmate'):'',
+    ...groups.map(g=>g.name+' ('+typeLabel(g.type)+')')
+  ].filter(Boolean);
+}
+
+function seatingNeedCount(student) {
+  return seatingNeedLabels(student).length;
 }
 
 function hasSeatingNeeds(student) {

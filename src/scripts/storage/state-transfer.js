@@ -84,7 +84,7 @@ function loadSample() {
   state.cells[keyOf(5, 6)].type = 'door';
   state.groups = [
     { id: 'b-front', name: 'Front Support', type: 'special', priority: 10, color: '#2f6fed', studentIds: ['1003', '1006'], anchorSeats: [keyOf(2,3), keyOf(2,4)] },
-    { id: 'b-avoid', name: 'Separate If Possible', type: 'avoid', priority: 10, color: '#e11d48', studentIds: ['1001', '1002', '1004'], anchorSeats: [] },
+    { id: 'b-avoid', name: 'Keep Apart', type: 'avoid', priority: 10, color: '#e11d48', studentIds: ['1001', '1002', '1004'], anchorSeats: [] },
     { id: 'b-team', name: 'Peer Helpers', type: 'together', priority: 6, color: '#16a34a', studentIds: ['1007', '1009', '1011'], anchorSeats: [] }
   ];
   state.cells[keyOf(2, 3)].anchorGroupIds = ['b-front'];

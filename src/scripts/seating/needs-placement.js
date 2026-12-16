@@ -20,7 +20,7 @@ const NeedsPlacement=(()=>{
     room.zones=deepClone(state.zones);
     const seats=E.seats(room),info=E.rules(room);
     const roster=ClassroomState.roster().map(s=>drafts.get(s.id)||s),people=new Map(roster.map(s=>[s.id,s]));
-    const separate=separationIndex(roster),order=P.order();
+    const separate=separationIndex(roster),order=P.order(),skipped=FillOrder.skipped(info);
     const objects=new Map(seats.map(o=>[o.id,o]));
     const original=new Map(info.filter(d=>d.assignedStudentId).map(d=>[d.assignedStudentId,d]));
     const requirements=new Map(roster.map(s=>[s.id,effectiveStudentRequirements(s)]));
@@ -46,6 +46,8 @@ const NeedsPlacement=(()=>{
       const better=eligible.filter(s=>s!==d&&(!d||!E.eligible(people.get(id),d,r)||
         P.compare(P.misses(people.get(id),s,{requirements:r,seatsByStudent:original,separate}),missed,order)<0||
         r.nearTeacher&&s.teacherDistance<d.teacherDistance));
+      if(better.length&&better.every(s=>skipped.has(s.id)||s.manual||held.has(s.id))&&better.some(s=>skipped.has(s.id)))
+        return FillOrder.label()+' skips a matching desk. Change Fill order in Seating or add a suitable desk, then recheck.';
       if(better.length&&better.every(s=>s.manual||held.has(s.id)))return 'The better desks are locked or reserved. Review the locks and team reservations.';
       if(!d&&!info.some(s=>!s.assignedStudentId&&!s.manual&&!held.has(s.id)))return 'No open desk. Add a place or check attendance. Everyone already seated keeps a place.';
       if(obstacle)return 'A different placement would break a rule. '+obstacle;
@@ -90,6 +92,12 @@ const NeedsPlacement=(()=>{
           if(r.nearTeacher&&d&&d.teacherDistance<999){
             details.push(P.teacherLabel(d,info)+(d.teacherDistance<=2.5?' · within the nearby area.':' · outside the nearby area.'));
           }
+          const friends=r.preferredStudentIds.filter(p=>at.has(p)&&!separate.get(id)?.has(p));
+          if(d&&friends.length){
+            const matched=friends.filter(p=>nearbyDesks(d,at.get(p))),distant=friends.filter(p=>!nearbyDesks(d,at.get(p)));
+            if(matched.length)details.push('Sits near '+matched.map(name).join(', ')+'.');
+            if(distant.length)reasons.push('Too far from '+distant.map(name).join(', ')+'. Nearby means at the same table or within 2.5 seat widths.');
+          }
           if(r.preferredStudentIds.some(p=>!at.has(p)))reasons.push('A preferred classmate has no current seat. Check attendance and waiting students.');
           if(r.preferredStudentIds.some(p=>separate.get(id)?.has(p)))reasons.push('A separation rule takes precedence over sitting together.');
           for(const [key,field,fixture] of [['nearTeacher','teacherDistance','teacher desk'],['awayWindow','windowDistance','window'],['awayDoor','doorDistance','door']]){
@@ -121,6 +129,7 @@ const NeedsPlacement=(()=>{
         }
       }
       if(!solution.violations&&!solution.misses.length&&results.every(r=>!r.unmet))notes.push('All checked needs are met.');
+      if(skipped.size&&results.some(r=>r.unmet))notes.push(FillOrder.label()+' leaves skipped desks open. To consider those desks, change Fill order in Seating and recheck.');
       if(limited)notes.push('Large room. The search covered up to 96 movable students at a time.');
       const assignments=new Map([...at].map(([id,d])=>[d.id,id]));
       const moved=!!moves.length,layout=moved?deepClone(room):null;

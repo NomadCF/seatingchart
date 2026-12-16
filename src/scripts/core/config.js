@@ -3,12 +3,12 @@
 const APP_CONFIG = Object.freeze({
   name: 'Classroom Seating Planner',
   shortName: 'Seating Planner',
-  version: '13.3.0',
+  version: '13.4.0',
   copyrightHolder: 'Chris L. Franklin',
   copyrightYear: '2026',
   releaseDate: '2026-12-15',
   releaseDateDisplay: 'December 15, 2026',
-  buildDate: '2026-12-16T00:20:00Z',
+  buildDate: '2026-12-16T01:07:00Z',
   district: DISTRICT_DEFAULTS,
   commit: 'local',
   environment: 'production',
@@ -147,7 +147,7 @@ const BUILT_IN_OBJECT_LABELS = Object.freeze({
 const GROUP_TYPE_LABELS = Object.freeze({
   together: 'Seat together / nearby',
   avoid: 'Avoid seating together',
-  special: 'Special / anchored seats',
+  special: 'Reserved seats',
   front: 'Prefer front',
   back: 'Prefer back',
   nearBoard: 'Near board/projector',
@@ -158,16 +158,16 @@ const GROUP_TYPE_LABELS = Object.freeze({
   zone: 'Prefer seat zone'
 });
 const GROUP_TYPE_DESCRIPTIONS = Object.freeze({
-  together: 'Keeps selected students close together when the room allows it.',
-  avoid: 'Tries to keep selected students from sitting near one another.',
-  special: 'Fills reserved seats for this group before placing other students.',
+  together: 'Members should be within 4 seat widths of one another. At importance 8 or higher this is required.',
+  avoid: 'Members must be at least 2 seat widths apart and at different tables. The planner aims for 3 seat widths.',
+  special: 'Reserves specific seats for group members. Add a nearby rule separately if they also need to sit together.',
   front: 'Favors seats near the selected front side of the room.',
   back: 'Favors seats farther from the selected front side of the room.',
   nearBoard: 'Favors seats near a board or projector room object.',
   nearTeacher: 'Favors seats near the teacher desk.',
   awayDoor: 'Favors seats farther from door room objects.',
   awayWindow: 'Favors seats farther from window room objects.',
-  spread: 'Distributes selected students across the room instead of clustering them.',
+  spread: 'Members must be at least 2 seat widths apart. The planner aims for 3 seat widths.',
   zone: 'Favors seats assigned to the selected named room zone.'
 });
 

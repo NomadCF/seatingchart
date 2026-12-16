@@ -46,7 +46,8 @@
       ? 'A new batch is being generated. Previously shown arrangements are excluded so the options genuinely change.'
       : 'Your current chart is unchanged. Compare rule matches, student moves, and the room preview before choosing an option.';
     if (el('seatingCandidateIntro')) el('seatingCandidateIntro').textContent +=
-      ' Fill order · '+FillOrder.label()+'. Needs, restrictions and locked seats take priority.';
+      ' Fill order · '+FillOrder.label()+'. Needs, restrictions and locked seats take priority.'+
+      (FillOrder.spaced()?' Skipped desks stay empty. Check who would be waiting before applying.':'');
     if (el('seatingProgressFill')) el('seatingProgressFill').style.width = '0%';
     if (el('seatingProgressText')) el('seatingProgressText').textContent = anotherBatch ? `Starting new option batch ${uiState.seatingCandidateBatch + 1}…` : 'Starting background generator…';
     const moreButton = el('generateMoreCandidatesBtn');
@@ -120,7 +121,7 @@
       groups: deepClone(state.groups),
       seats,
       priority: NeedPriority.order(),
-      fillRanks: FillOrder.ranks(seats),
+      ...FillOrder.allocation(seats),
       labels: Object.fromEntries(NeedPriority.options),
       attempts: pageSettings().generatorAttempts,
       candidateCount: pageSettings().generatorCandidateCount,

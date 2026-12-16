@@ -39,8 +39,7 @@ test('12.2 profile preserves peer choices through editing and full save, sanitiz
     state.classes.push(linked);
     StudentDirectory.profile(state.activeClassId,'first');
   });
-  await page.getByText('Preferred and avoided peers',{exact:true}).click();
-  await page.selectOption('[data-peer="0"]','prefer');
+  await page.check('#dirPeers [data-peer-rule=preferredStudentIds][value=peer-key]');
   await page.fill('#dirReason','HISTORY-ONLY');
   await page.check('#dirNeeds');
   await page.selectOption('[data-general="aisle"]','yes');

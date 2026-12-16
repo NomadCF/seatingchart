@@ -16,9 +16,9 @@ function addStudent(student) {
     delete existing.notes;
     delete existing.note;
     Object.assign(existing, normalized, {id:existing.id});
-  } else {
-    enrollRecord(normalized);
+    return existing;
   }
+  return enrollRecord(normalized);
 }
 
 

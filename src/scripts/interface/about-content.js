@@ -67,8 +67,13 @@ const RELEASE_HISTORY = [
   {
     version: APP_REVISION,
     date: APP_LAST_UPDATED,
-    title: 'One classroom · Keep apart and fill order',
+    title: 'One classroom · Zigzag and nearby classmates',
     current: true,
+    changes: ['Every other seat keeps gaps open. Zigzag shifts the starting desk in alternate rows. Review who would wait before using skipped desks.', 'Find classmates under Prefer to sit near and Keep apart from. Changes update both lists.', 'Reserved desks no longer force a group to sit together. Check group rules in Needs.']
+  },
+  {
+    version:'13.3.0',
+    title: 'One classroom · Keep apart and fill order',
     changes: ['Edit Keep apart from on either student’s record. Both lists update together.', 'Keep a suitable desk for the student who needs it while moving classmates to maintain separation.', 'Choose Random, Front to back, Back to front or Every other seat for each class.']
   },
   {

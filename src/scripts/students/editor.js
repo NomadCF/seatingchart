@@ -37,6 +37,28 @@ function updateStudentRecord(oldId, data) {
   return true;
 }
 
+// Group rules are shared by all members of this class. Display them next
+// to personal needs, without copying them into an individual student record.
+function studentGroupRules(studentId,cls=null){
+  const local=!cls||cls.id===state.activeClassId;
+  const groups=(local?state.groups:cls.groups).filter(g=>g.studentIds.includes(studentId));
+  if(!groups.length)return '';
+  const students=local?ClassroomState.roster('roll'):cls.students.filter(s=>!s.archived);
+  const names=new Map(students.map(s=>[s.id,studentDisplay(s)]));
+  const rules=groups.map(g=>{
+    const peers=g.studentIds.filter(id=>id!==studentId&&names.has(id)).map(id=>names.get(id));
+    const proximity=['together','avoid','spread'].includes(g.type);
+    let effect=typeLabel(g.type);
+    if(g.type==='special')effect='Reserved seats only. This group does not require nearby seats.';
+    if(g.type==='together')effect=(g.priority>=8?'Required':'Preferred')+' · Within 4 seat widths';
+    if(g.type==='avoid'||g.type==='spread')effect='Required · At least 2 seat widths apart'+(g.type==='avoid'?' and at different tables':'');
+    const members=proximity&&peers.length?' · '+peers.join(', '):'';
+    return '<div><strong>'+escapeHtml(g.name)+'</strong> · '+escapeHtml(effect+members)+'</div>';
+  });
+  return '<div class="student-group-rules">'+rules.join('')+
+    '<small>Change group rules and membership in Groups &amp; rules.</small></div>';
+}
+
 function openStudentEditModal(studentId, {needsOnly = false} = {}) {
   if (eyeModeBlocksStudentEditing()) return blockEyeModeAction('student');
   const student = getStudent(studentId);
@@ -57,9 +79,9 @@ function openStudentEditModal(studentId, {needsOnly = false} = {}) {
   modal.dataset.classId = state.activeClassId;
   const places=ClassroomEngine.seats(state.freeformLayout);
   const place=places.find(o=>o.assignedStudentId===studentId);
-  const teams=state.groups.filter(g=>g.studentIds.includes(studentId)).map(g=>g.name);
   const count=(activeClassRecord().rotationHistory||[]).filter(r=>r.places.some(p=>p.student===studentId)).length;
-  el('studentOverview').textContent=['Current assignment · '+NeedsPlacement.seatName(state.freeformLayout,place),...teams,count+' previous rotations'].join(' · ');
+  const summary=['Current assignment · '+NeedsPlacement.seatName(state.freeformLayout,place),count+' previous rotations'].join(' · ');
+  el('studentOverview').innerHTML=escapeHtml(summary)+studentGroupRules(studentId);
   el('studentProfileBtn').onclick=()=>{closeStudentEditModal();Enrollment.open(studentId);};
   const details=el('showStudentDetails');
   details.hidden=!needsOnly;
@@ -97,9 +119,9 @@ function prepareStudentSeatReview(student,modal){
   function review({saving=false,force=false}={}){
     if(saving&&getStudent(student.id)!==student)throw Error('Reopen this student after the classroom reload.');
     const requirements=read();
-    // Select controls list peers and zones alphabetically. Preserve the stored
+    // Zone controls list zones alphabetically. Preserve the stored
     // order and keys not offered by the control until that selection is edited.
-    for(const field of ['preferredZoneIds','excludedZoneIds','minDistanceStudentIds','preferredStudentIds']){
+    for(const field of ['preferredZoneIds','excludedZoneIds']){
       if(JSON.stringify(requirements[field])===JSON.stringify(initial[field]))
         requirements[field]=[...(stored[field]||[])];
     }
@@ -142,7 +164,7 @@ function prepareStudentSeatReview(student,modal){
     }
   };
   modal.oninput=event=>{
-    if(event.target.id.startsWith('editRequirement'))explicit=true;
+    if(event.target.id.startsWith('editRequirement')||event.target.hasAttribute('data-peer-rule'))explicit=true;
     review();
   };
   review();
@@ -151,6 +173,9 @@ function prepareStudentSeatReview(student,modal){
 function closeStudentEditModal() {
   const modal=el('studentEditModal');
   modal.oninput=modal.reviewSeat=null;
+  const peers=el('editRequirementPeers');
+  peers.oninput=peers.readPeers=null;
+  peers.replaceChildren();
   for(const id of ['needsOptions','recheckSeat','showStudentDetails','studentProfileBtn'])el(id).onclick=null;
   modal.classList.remove('show');
 }

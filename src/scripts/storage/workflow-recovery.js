@@ -283,7 +283,7 @@ const WorkflowRecoveryV62 = (() => {
         if (!locationMembership.has(id)) locationMembership.set(id, new Set());
         locationMembership.get(id).add(group.type);
       });
-      if (['together', 'special', 'avoid', 'spread'].includes(group.type)) {
+      if (['together', 'avoid', 'spread'].includes(group.type)) {
         for (let i = 0; i < members.length; i++) for (let j = i + 1; j < members.length; j++) {
           const key = [members[i], members[j]].sort().join('|');
           if (!pairRules.has(key)) pairRules.set(key, []);
@@ -293,7 +293,7 @@ const WorkflowRecoveryV62 = (() => {
     });
 
     pairRules.forEach((rules, key) => {
-      const close = rules.filter(rule => ['together', 'special'].includes(rule.type));
+      const close = rules.filter(rule => rule.type === 'together');
       const apart = rules.filter(rule => ['avoid', 'spread'].includes(rule.type));
       if (!close.length || !apart.length) return;
       const [a, b] = key.split('|').map(id => studentById.get(id));

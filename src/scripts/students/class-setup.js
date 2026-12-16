@@ -16,16 +16,16 @@ const ClassSetupWorkspaceV54 = (() => {
     { id: 'review', label: 'Review Setup', short: 'Review', description: 'Check setup quality before designing the room.' }
   ];
   const RULE_TYPE_HELP = {
-    together: ['Keep nearby', 'Use for partners, support pairs, or students who should be placed close together.'],
-    avoid: ['Keep separated', 'Use when selected students should not sit next to or near one another.'],
-    special: ['Reserve anchored seats', 'Use when this group should be filled into specific seats selected later in Room Design.'],
+    together: ['Keep nearby', GROUP_TYPE_DESCRIPTIONS.together],
+    avoid: ['Keep separated', GROUP_TYPE_DESCRIPTIONS.avoid],
+    special: ['Reserved seats', GROUP_TYPE_DESCRIPTIONS.special],
     front: ['Prefer the front', 'Moves this group toward the selected front side of the room.'],
     back: ['Prefer the back', 'Moves this group away from the selected front side of the room.'],
     nearBoard: ['Near the board', 'Places this group closer to board or projector room objects when available.'],
     nearTeacher: ['Near the teacher', 'Places this group closer to the teacher desk when available.'],
     awayDoor: ['Away from doors', 'Places this group farther from door room objects when possible.'],
     awayWindow: ['Away from windows', 'Places this group farther from window room objects when possible.'],
-    spread: ['Spread apart', 'Distributes selected students instead of clustering them together.'],
+    spread: ['Spread apart', GROUP_TYPE_DESCRIPTIONS.spread],
     zone: ['Prefer a zone', 'Places this group in a named room zone when seats are assigned to that zone.']
   };
 
@@ -532,27 +532,27 @@ const ClassSetupWorkspaceV54 = (() => {
     const summary = node('classSetupRequirementsSummary');
     if (!list || !summary) return;
     const students = state.students || [];
-    const configured = students.filter(student => seatingNeedCount(student) > 0);
-    summary.innerHTML = `<article><strong>${configured.length}</strong><span>Students with needs</span></article><article><strong>${students.reduce((sum, student) => sum + seatingNeedCount(student), 0)}</strong><span>Configured requirements</span></article><article><strong>${students.length - configured.length}</strong><span>Using normal defaults</span></article>`;
+    const {groupsByStudent}=buildLookupMaps();
+    const rows=students.map(student=>{
+      const groups=groupsByStudent.get(student.id)||[];
+      const labels=seatingNeedLabels(student,groups);
+      return {student,labels,groups:groups.length,individual:labels.length-groups.length};
+    });
+    summary.innerHTML = `<article><strong>${rows.filter(r=>r.individual).length}</strong><span>Students with individual needs</span></article><article><strong>${rows.filter(r=>r.groups).length}</strong><span>Students with group rules</span></article><article><strong>${rows.filter(r=>!r.labels.length).length}</strong><span>Using normal defaults</span></article>`;
     if (!students.length) {
       list.innerHTML = '<div class="class-setup-empty"><strong>No students yet</strong><span>Add or import the roster before configuring individual seating requirements.</span><button type="button" data-class-setup-section="students">Add students</button></div>';
       return;
     }
-    list.innerHTML = students.map(student => {
-      const count = seatingNeedCount(student);
+    list.innerHTML = rows.map(({student,labels,groups,individual}) => {
       const notes = noteCount(student);
-      const r = effectiveStudentRequirements(student);
-      const labels = [
-            r.front && r.front !== 'none' ? `Front: ${r.front}` : '', r.side && r.side !== 'none' ? `Side: ${r.side}` : '',
-            r.nearTeacher ? 'Near teacher' : '', r.aisle ? 'Aisle' : '', r.ada ? 'ADA/access' : '',
-            r.awayDoor ? 'Away from door' : '', r.awayWindow ? 'Away from window' : '',
-            (r.preferredZoneIds || []).length ? `${r.preferredZoneIds.length} preferred zone${r.preferredZoneIds.length === 1 ? '' : 's'}` : '',
-            (r.excludedZoneIds || []).length ? `${r.excludedZoneIds.length} excluded zone${r.excludedZoneIds.length === 1 ? '' : 's'}` : '',
-            (r.minDistanceStudentIds || []).length ? `${r.minDistanceStudentIds.length} distance rule${r.minDistanceStudentIds.length === 1 ? '' : 's'}` : ''
-      ].filter(Boolean);
-      return `<article class="class-setup-requirement-card${count ? ' configured' : ''}">
-            <div class="class-setup-requirement-main"><strong>${escapeHtml(studentDisplay(student))}</strong><span>${count ? labels.map(label => escapeHtml(label)).join(' · ') : 'No individual seating requirements configured.'}</span></div>
-            <div class="class-setup-requirement-meta"><span class="pill${count ? ' special' : ''}">${count} requirement${count === 1 ? '' : 's'}</span>${notes ? `<span class="pill">${notes} note categor${notes === 1 ? 'y' : 'ies'}</span>` : ''}<button type="button" class="secondary" data-needs-only data-edit-student-id="${escapeHtml(student.id)}">Edit needs</button></div>
+      return `<article class="class-setup-requirement-card${labels.length ? ' configured' : ''}">
+            <div class="class-setup-requirement-main"><strong>${escapeHtml(studentDisplay(student))}</strong><span>${labels.length ? labels.map(label => escapeHtml(label)).join(' · ') : 'No seating needs or group rules.'}</span></div>
+            <div class="class-setup-requirement-meta">
+              ${individual ? `<span class="pill special">${individual} individual need${individual===1?'':'s'}</span>` : ''}
+              ${groups ? `<span class="pill">${groups} group rule${groups===1?'':'s'}</span>` : ''}
+              ${notes ? `<span class="pill">${notes} note categor${notes === 1 ? 'y' : 'ies'}</span>` : ''}
+              <button type="button" class="secondary" data-needs-only data-edit-student-id="${escapeHtml(student.id)}">Edit needs</button>
+            </div>
           </article>`;
     }).join('');
   }

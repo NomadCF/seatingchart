@@ -1,12 +1,12 @@
 # Classroom Seating Planner
 
-**Classroom edition 13.3.0** · [Open the planner](https://nomadcf.github.io/seatingchart/) · [Teacher guide](docs/CLASSROOM.md) · [Offline file](dist/Classroom-Seating-Planner.html) · [What changed](CHANGELOG.md)
+**Classroom edition 13.4.0** · [Open the planner](https://nomadcf.github.io/seatingchart/) · [Teacher guide](docs/CLASSROOM.md) · [Offline file](dist/Classroom-Seating-Planner.html) · [What changed](CHANGELOG.md)
 
 Pick a student at random, make groups for a lesson, or build a seating chart that matches your classroom. The planner runs in your browser. You can try it without a Google account or a student roster.
 
 ![Sample seating chart with 24 fictional students at six tables, a central aisle, a reading area and a searchable roster](docs/classroom/Seating-chart.webp)
 
-Before upgrading, keep an encrypted backup. Ask co-teachers to open version 13.3 or later before editing a shared file. Older copies may discard new fields. Use a fresh limited export for recipients who only need a chart. Earlier downloads remain unchanged.
+Before upgrading, keep an encrypted backup. Ask co-teachers to open version 13.4 or later before editing a shared file. Older copies may discard new fields. Use a fresh limited export for recipients who only need a chart. Earlier downloads remain unchanged.
 
 ## Find your way around
 
@@ -18,7 +18,8 @@ Open **Review → Preview repairs & alternatives** to compare three proposals be
 
 | I want to… | Start here |
 | --- | --- |
-| Fill the room in order | Choose **Fill order** beside **Shuffle seats**. Pick **Front to back**, **Back to front**, **Every other seat** or **Random**. [How the patterns work](docs/CLASSROOM.md#choose-a-fill-order). |
+| Fill the room in order | Choose **Fill order** beside **Shuffle seats**. Pick **Front to back**, **Back to front**, **Every other seat**, **Zigzag** or **Random**. [How the patterns work](docs/CLASSROOM.md#choose-a-fill-order). |
+| Seat classmates near each other | Search for a classmate under **Needs → Prefer to sit near**. Both profiles show the preference. [Check group rules](docs/CLASSROOM.md#classmates-and-group-rules). |
 | Keep two students apart | Select **Needs → Keep apart from** on either record. Review the proposed moves and save. Both lists update together. |
 | Set which needs take priority | Open **Seating → Seat options → Seating priorities**. Use the arrows to rank preferences for this class. |
 | Change a student’s seat based on a need | Choose **Needs** beside the student. Even an unchanged need gets rechecked. Use **Compare options** to inspect multi-student moves and teacher distances, then choose **Save & move**. [See how conflicts are handled](docs/CLASSROOM.md#rank-needs-and-review-a-move). |

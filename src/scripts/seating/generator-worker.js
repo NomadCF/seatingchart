@@ -2,6 +2,8 @@
     return `
           ${ruleSeatDistance}
           ${separationIndex}
+          ${nearbyDesks}
+          ${preferredPairs}
           ${missedSeatNeeds}
           ${compareMissedNeeds}
           ${teacherSeatCost}
@@ -15,12 +17,11 @@
           const ratio=(value,fallback)=>Number.isFinite(Number(value))?Math.max(0,Math.min(1,Number(value))):fallback;
           const pairs=items=>{const out=[];for(let i=0;i<items.length;i++)for(let j=i+1;j<items.length;j++)out.push([items[i],items[j]]);return out;};
           function solve(payload){
-            const {students,groups,seats,priority,fillRanks=[],labels,attempts,candidateCount,seed,mode,currentAssignments,excludedSignatures=[]}=payload;
+            const {students,groups,seats,priority,fillRanks=[],fillLimit=seats.length,labels,attempts,candidateCount,seed,mode,currentAssignments,excludedSignatures=[]}=payload;
             const studentById=new Map(students.map(s=>[String(s.id),s]));
             const seatByKey=new Map(seats.map(s=>[String(s.key),s]));
             const separate=separationIndex(students,groups);
-            const peers=new Map(students.map(s=>[s.id,(s.requirements?.preferredStudentIds||[]).filter(id=>
-              studentById.has(id)&&!separate.get(s.id)?.has(id))]));
+            const requested=preferredPairs(students,separate);
             const currentByStudent=new Map(Object.entries(currentAssignments||{}).map(([seat,id])=>[String(id||''),String(seat)]));
             const results=[]; const signatures=new Set((excludedSignatures||[]).map(String));
             const requirementMetrics=assigned=>{
@@ -29,8 +30,8 @@
               for(const student of students){
                 const seat=seatByKey.get(String(assigned.get(String(student.id))||''));
                 const r=student.requirements||{};
-                const active=missedSeatNeeds(r,null,peers.get(student.id));
-                const unmet=missedSeatNeeds(r,seat,peers.get(student.id),id=>seatByKey.get(assigned.get(id)));
+                const active=missedSeatNeeds(r,null,[]);
+                const unmet=missedSeatNeeds(r,seat,[]);
                 misses.push(...unmet);
                 teacherCost+=teacherSeatCost(r,seat);
                 if(!seat){check(student,'Student is not assigned to a seat.',false,true);continue;}
@@ -49,6 +50,11 @@
                     dist(seat,other)>=limit&&!(seat.tableRef&&seat.tableRef===other.tableRef),true);
                 }
               }
+              for(const [a,b] of requested){
+                const other=studentById.get(b),near=nearbyDesks(seatByKey.get(assigned.get(a)),seatByKey.get(assigned.get(b)));
+                if(!near)misses.push('preferredStudentIds');
+                check(studentById.get(a),'Prefer to sit near '+([other.firstName,other.lastName].filter(Boolean).join(' ')||b),near);
+              }
               return {total,met,hard,issues,misses,teacherCost};
             };
             const groupMetrics=assigned=>{
@@ -60,7 +66,7 @@
                 let applicable=true,ok=true,summary='';
                 const priority=Number(group.priority||1);const seatPairs=pairs(memberSeats);const distances=seatPairs.map(([a,b])=>dist(a,b));const zonesFor=seat=>new Set((seat.zoneIds||[]).map(String));
                 if(memberSeats.length!==memberIds.length){ok=false;summary=String(memberIds.length-memberSeats.length)+' member(s) are not seated.';}
-                else if((group.type==='together'||group.type==='special')&&memberSeats.length>=2){const max=Math.max(...distances);ok=max<=4;summary=ok?'Members stay within the nearby target.':'Farthest members are '+max.toFixed(1)+' seat widths apart.';}
+                else if(group.type==='together'&&memberSeats.length>=2){const max=Math.max(...distances);ok=max<=4;summary=ok?'Members stay within the nearby target.':'Farthest members are '+max.toFixed(1)+' seat widths apart.';}
                 else if((group.type==='avoid'||group.type==='spread')&&memberSeats.length>=2){const min=Math.min(...distances);ok=min>=3&&!(group.type==='avoid'&&seatPairs.some(([a,b])=>a.tableRef&&a.tableRef===b.tableRef));summary=ok?'Members maintain the separation target.':'Closest members are '+min.toFixed(1)+' seat widths apart.';}
                 else if(group.type==='front'){const avg=memberSeats.reduce((sum,s)=>sum+ratio(s.frontRatio,0),0)/memberSeats.length;ok=avg<=.4;summary=ok?'Members are concentrated toward the front.':'Members average outside the front target.';}
                 else if(group.type==='back'){const avg=memberSeats.reduce((sum,s)=>sum+ratio(s.frontRatio,0),0)/memberSeats.length;ok=avg>=.6;summary=ok?'Members are concentrated toward the back.':'Members average outside the back target.';}
@@ -93,7 +99,7 @@
             };
             for(let attempt=0;attempt<attempts;attempt++){
               const random=rngFor(seed+'|'+mode+'|'+attempt);
-              const plan=matchSeats(students,groups,seats,priority,{random,fillRanks,passes:attempt===0?3:0});
+              const plan=matchSeats(students,groups,seats,priority,{random,fillRanks,fillLimit,passes:attempt===0?3:0});
               const assignment=Object.fromEntries(seats.filter(s=>s.assignedStudentId&&
                 (s.manual||!studentById.has(s.assignedStudentId))).map(s=>[s.key,s.assignedStudentId]));
               for(const [i,id] of plan.placements)if(id)assignment[seats[i].key]=id;

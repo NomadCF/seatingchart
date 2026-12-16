@@ -1,21 +1,24 @@
-// A keep-apart rule belongs to one unordered pair in one period. Old saves
-// stored just the requesting student's side. Never follow a school ID or link
-// to another enrollment when resolving the other end.
+// A peer rule belongs to one unordered pair in one class. Older files may
+// record only one end. Never follow a school ID or a link to another class.
 const PeerRules=(()=>{
+  const apart='minDistanceStudentIds',near='preferredStudentIds',fields=[apart,near];
   const roll=c=>!c||c.id===state.activeClassId?ClassroomState.roster('roll'):c.students.filter(s=>!s.archived);
+  function lists(s){
+    return Object.fromEntries(fields.map(key=>[key,new Set(s.requirements[key])]));
+  }
   function index(students){
-    const links=new Map(students.map(s=>[s.id,new Set(s.requirements.minDistanceStudentIds)]));
-    for(const [id,others] of links){
-      others.delete(id);
-      for(const other of others)links.get(other)?.add(id);
+    const links=new Map(students.map(s=>[s.id,lists(s)]));
+    for(const [id,others] of links)for(const field of fields){
+      others[field].delete(id);
+      for(const other of others[field])links.get(other)?.[field].add(id);
     }
     return links;
   }
-  function requirements(s,apart){
-    return {...s.requirements,minDistanceStudentIds:[...apart],
-      preferredStudentIds:s.requirements.preferredStudentIds.filter(id=>!apart.has(id))};
+  function requirements(s,links){
+    return {...s.requirements,[apart]:[...links[apart]],
+      [near]:[...links[near]].filter(id=>!links[apart].has(id))};
   }
-  // Called only on fresh records during load. Keep unknown IDs for older
+  // Normalize only fresh records during load. Keep unknown IDs for older
   // files and preserve the existing list order on either side.
   function normalize(students){
     const links=index(students);
@@ -23,8 +26,8 @@ const PeerRules=(()=>{
     return students;
   }
   function current(s,c){
-    const apart=index(roll(c)).get(s.id);
-    return apart?requirements(s,apart):s.requirements;
+    const links=index(roll(c)).get(s.id);
+    return links?requirements(s,links):s.requirements;
   }
   // Expand the preview, not the live roster. A deselection in either editor
   // must remove both directions before the solver evaluates the draft.
@@ -41,23 +44,26 @@ const PeerRules=(()=>{
       const drafts=new Map();
       for(const change of edits){
         const {s,next,editsPeers}=change;
-        const before=links.get(s.id)||new Set(),after=new Set(next.requirements.minDistanceStudentIds);
-        after.delete(s.id);
-        // General presets do not remove incoming links in one-sided data.
-        if(!editsPeers)for(const id of before)if(!s.requirements.minDistanceStudentIds.includes(id))after.add(id);
+        const before=links.get(s.id)||lists(s),after=lists(next);
+        for(const key of fields){
+          after[key].delete(s.id);
+          // General presets do not remove incoming links in one-sided data.
+          if(!editsPeers)for(const id of before[key])if(!s.requirements[key].includes(id))after[key].add(id);
+        }
         drafts.set(s.id,{...change,next:{...next,requirements:requirements(next,after)}});
       }
       for(const {s} of edits){
-        const before=links.get(s.id)||new Set(),after=new Set(drafts.get(s.id).next.requirements.minDistanceStudentIds);
-        for(const id of new Set([...before,...after])){
+        const before=links.get(s.id)||lists(s),after=lists(drafts.get(s.id).next);
+        for(const id of new Set([...before[apart],...after[apart],...before[near],...after[near]])){
           const peer=students.get(id);
           if(!peer)continue;
           const draft=drafts.get(id)||{c,s:peer,next:{...peer},reciprocal:true};
-          const r=draft.next.requirements,apart=after.has(id);
-          if(r.minDistanceStudentIds.includes(s.id)===apart&&!(apart&&r.preferredStudentIds.includes(s.id)))continue;
-          const others=new Set(r.minDistanceStudentIds);
-          if(apart)others.add(s.id);
-          else others.delete(s.id);
+          if(fields.every(key=>draft.next.requirements[key].includes(s.id)===after[key].has(id)))continue;
+          const others=lists(draft.next);
+          for(const key of fields){
+            if(after[key].has(id))others[key].add(s.id);
+            else others[key].delete(s.id);
+          }
           draft.next.requirements=requirements(draft.next,others);
           drafts.set(id,draft);
         }
@@ -66,20 +72,21 @@ const PeerRules=(()=>{
     }
     return result;
   }
+  const titles={[near]:'Prefer to sit near',[apart]:'Keep apart from'};
   function summary(changes){
-    const added=[],removed=[];
-    let replaced=false;
-    for(const {s,next,reciprocal} of changes){
-      const before=s.requirements,after=next.requirements;
-      if(reciprocal){
-        if(after.minDistanceStudentIds.length>before.minDistanceStudentIds.length)added.push(studentDisplay(s));
-        if(after.minDistanceStudentIds.length<before.minDistanceStudentIds.length)removed.push(studentDisplay(s));
+    const notes=[];
+    for(const key of fields){
+      const added=[],removed=[];
+      for(const {s,next,reciprocal} of changes)if(reciprocal){
+        if(next.requirements[key].length>s.requirements[key].length)added.push(studentDisplay(s));
+        if(next.requirements[key].length<s.requirements[key].length)removed.push(studentDisplay(s));
       }
-      if(before.preferredStudentIds.some(id=>after.minDistanceStudentIds.includes(id)))replaced=true;
+      if(added.length)notes.push('“'+titles[key]+'” will also be added for '+added.join(', ')+'.');
+      if(removed.length)notes.push('“'+titles[key]+'” will also be removed for '+removed.join(', ')+'.');
     }
-    return [added.length?'Keep apart will also be added for '+added.join(', ')+'.':'',
-      removed.length?'Keep apart will also be removed for '+removed.join(', ')+'.':'',
-      replaced?'Conflicting nearby preferences will be cleared on both lists.':''].filter(Boolean).join(' ');
+    if(changes.some(({s,next})=>s.requirements[near].some(id=>next.requirements[apart].includes(id))))
+      notes.push('Conflicting nearby preferences will be cleared on both lists.');
+    return notes.join(' ');
   }
   // Called inside the same ClassroomState.change as the seating proposal.
   // Never copy a student's free-text reason to somebody else's history.
@@ -87,9 +94,80 @@ const PeerRules=(()=>{
     for(const {c,s,next,reciprocal} of changes){
       const current=!c||c.id===state.activeClassId?getStudent(s.id)===s:c.students.includes(s);
       if(!current)throw Error('Reopen the student after reloading the class.');
-      StudentDirectory.recordChange(s,next,reciprocal?'Keep apart':reason);
+      const peerChange=s.requirements[apart].length!==next.requirements[apart].length?'Keep apart':titles[near];
+      StudentDirectory.recordChange(s,next,reciprocal?peerChange:reason);
       Object.assign(s,next);
     }
   }
-  return {normalize,current,expand,summary,apply};
+  // Shared by Needs, Full student details and the enrollment directory.
+  // Filter in place so selecting a name never loses a hidden selection.
+  function chooser(container,student,peers,c){
+    const stored=current(student,c),esc=escapeHtml,ids=new Set(peers.map(p=>p.id));
+    const groups=(!c||c.id===state.activeClassId?state.groups:c.groups)
+      .filter(g=>['avoid','spread'].includes(g.type)&&g.studentIds.includes(student.id));
+    const labels=peers.map(studentDisplay),duplicates=new Set(),seen=new Set();
+    for(const label of labels){if(seen.has(label))duplicates.add(label);seen.add(label);}
+    const selectedIds=new Set([...stored[near],...stored[apart]]);
+    const items=peers.map((peer,i)=>({peer,
+      name:labels[i]+(duplicates.has(labels[i])?' · '+peer.schoolId:''),
+      group:groups.find(g=>g.studentIds.includes(peer.id))
+    })).sort((a,b)=>Number(selectedIds.has(b.peer.id))-Number(selectedIds.has(a.peer.id))||a.name.localeCompare(b.name));
+    const column=key=>{
+      const rows=items.map(({name,peer},i)=>'<label><input type="checkbox" data-peer-rule="'+key+'" data-i="'+i+
+        '" value="'+esc(peer.id)+'"'+(stored[key].includes(peer.id)?' checked':'')+'><span>'+esc(name)+
+        (key===near?'<small></small>':'')+'</span></label>').join('');
+      return '<fieldset><legend>'+titles[key]+' <span></span></legend><div>'+rows+'</div></fieldset>';
+    };
+    container.innerHTML=items.length?
+      '<label>Find a classmate<input type="search" placeholder="Name, school ID or grade" autocomplete="off"></label>'+
+      '<div class="peerColumns">'+column(near)+column(apart)+'</div>'+
+      '<div role="status" hidden>No matching classmates.</div>'+
+      '<div class="hint mini">Both lists update for each student when you save. Keep apart removes a nearby preference. Clear it first to allow sitting nearby.</div>':
+      '<div class="hint mini">Add a classmate to set who should sit nearby or stay apart.</div>';
+    const controls={};
+    for(const key of fields)controls[key]=Array.from(container.querySelectorAll('[data-peer-rule="'+key+'"]'));
+    function sync(i){
+      const preferred=controls[near][i],separated=controls[apart][i].checked;
+      if(separated)preferred.checked=false;
+      const group=items[i].group;
+      // Allow clearing a prior preference that a newer group rule overrides.
+      preferred.disabled=separated||Boolean(group&&!preferred.checked);
+      preferred.parentElement.querySelector('small').textContent=separated?'Keep apart selected':
+        group?'Separated by '+(group.name||'a group rule'):'';
+    }
+    function counts(){
+      for(const key of fields)if(controls[key].length){
+        const count=controls[key].filter(input=>input.checked).length;
+        controls[key][0].closest('fieldset').querySelector('legend span').textContent='('+count+' of '+controls[key].length+')';
+      }
+    }
+    items.forEach((_,i)=>sync(i));
+    counts();
+    container.oninput=e=>{
+      if(e.target.type==='search'){
+        e.stopPropagation();
+        const match=rosterMatcher(e.target.value);
+        let visible=0;
+        items.forEach(({peer},i)=>{
+          const show=match(peer);
+          if(show)visible++;
+          for(const key of fields)controls[key][i].parentElement.hidden=!show;
+        });
+        container.querySelector('[role=status]').hidden=visible>0;
+      }else if(e.target.type==='checkbox'){
+        sync(Number(e.target.dataset.i));counts();
+      }
+    };
+    return ()=>{
+      const result={};
+      for(const key of fields){
+        // Keep hidden guests and legacy IDs, and never reorder a list on resave.
+        const selected=new Set(controls[key].filter(input=>input.checked).map(input=>input.value));
+        result[key]=stored[key].filter(id=>!ids.has(id)||selected.has(id));
+        for(const id of selected)if(!stored[key].includes(id))result[key].push(id);
+      }
+      return result;
+    };
+  }
+  return {normalize,current,expand,summary,apply,chooser};
 })();

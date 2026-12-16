@@ -1,3 +1,10 @@
+## 13.4.0 - 2026-12-15
+
+- Fixed a group rule that incorrectly forced students with reserved seats to stay together, including Mia Patel and Ethan Kim in the sample. Students show group rules alongside their individual needs.
+- Every other seat keeps the gaps open. Zigzag shifts the occupied desks over one place in every second row. Review the capacity and waiting list before making a one-time exception.
+- Search classmates under Prefer to sit near or Keep apart from. Save or remove a pair from either record. Required separation takes priority.
+- Add & seat now applies the roster and reviewed placements in one undoable change.
+
 ## 13.3.0 - 2026-12-15
 
 - Keep a student at a suitable desk or move them to one while finding safe places for classmates who must sit apart. The planner can move several classmates even when the student with the accommodation is locked.

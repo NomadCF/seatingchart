@@ -1,6 +1,6 @@
   function requirementOptions(studentId = '') {
     const zoneOptions = [...(state.zones || [])].sort((a,b) => a.name.localeCompare(b.name));
-    const studentOptions = ClassroomState.roster('roll').filter(student => String(student.id) !== String(studentId)).sort((a,b) => studentDisplay(a).localeCompare(studentDisplay(b)));
+    const studentOptions = ClassroomState.roster('roll').filter(student => String(student.id) !== String(studentId));
     return { zoneOptions, studentOptions };
   }
 
@@ -10,15 +10,17 @@
   }
 
   function populateStudentRequirements(student) {
-    const requirements = PeerRules.current(normalizeStudent(student || {}));
+    const normalized = normalizeStudent(student || {});
+    const requirements = normalized.requirements;
     const { zoneOptions, studentOptions } = requirementOptions(student?.id || '');
     const preferred = el('editRequirementPreferredZones');
     const excluded = el('editRequirementExcludedZones');
-    const distance = el('editRequirementDistanceStudents');
+    const peers = el('editRequirementPeers');
     const zoneHtml = zoneOptions.map(zone => `<option value="${escapeHtml(zone.id)}">${escapeHtml(zone.name)}</option>`).join('');
+    el('editRoomZones').hidden = zoneOptions.length===0;
     if (preferred) preferred.innerHTML = zoneHtml;
     if (excluded) excluded.innerHTML = zoneHtml;
-    if (distance) distance.innerHTML = studentOptions.map(item => `<option value="${escapeHtml(item.id)}">${escapeHtml(studentDisplay(item))}</option>`).join('');
+    peers.readPeers = PeerRules.chooser(peers,normalized,studentOptions);
     if (el('editRequirementFront')) el('editRequirementFront').value = requirements.front || 'none';
     if (el('editRequirementSide')) el('editRequirementSide').value = requirements.side || 'none';
     if (el('editRequirementNearTeacher')) el('editRequirementNearTeacher').checked = Boolean(requirements.nearTeacher);
@@ -29,7 +31,6 @@
     if (el('editRequirementAwayWindow')) el('editRequirementAwayWindow').checked = Boolean(requirements.awayWindow);
     setMultiSelectValues(preferred, requirements.preferredZoneIds);
     setMultiSelectValues(excluded, requirements.excludedZoneIds);
-    setMultiSelectValues(distance, requirements.minDistanceStudentIds);
   }
 
   function readStudentRequirements(studentId = '') {
@@ -44,9 +45,7 @@
       awayWindow: Boolean(el('editRequirementAwayWindow')?.checked),
       preferredZoneIds: selectedOptionValues(el('editRequirementPreferredZones')),
       excludedZoneIds: selectedOptionValues(el('editRequirementExcludedZones')),
-      preferredStudentIds:(getStudent(studentId)?.requirements?.preferredStudentIds||[])
-        .filter(id=>!selectedOptionValues(el('editRequirementDistanceStudents')).includes(id)),
-      minDistanceStudentIds: selectedOptionValues(el('editRequirementDistanceStudents')).filter(id => id !== String(studentId))
+      ...el('editRequirementPeers').readPeers()
     };
   }
 

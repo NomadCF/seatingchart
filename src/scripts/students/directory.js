@@ -2,7 +2,7 @@
 const StudentDirectory=(()=>{
   const esc=escapeHtml;
   const general=['front','side','surface','aisle','ada','nearTeacher','awayDoor','awayWindow'];
-  const needsLabels={front:'Front',side:'Side',surface:'Surface',aisle:'Aisle',ada:'Accessible desk',nearTeacher:'Near teacher',awayDoor:'Away from door',awayWindow:'Away from window',preferredZoneIds:'Preferred zones',excludedZoneIds:'Excluded zones',preferredStudentIds:'Preferred peers',minDistanceStudentIds:'Keep apart'};
+  const needsLabels={front:'Front',side:'Side',surface:'Surface',aisle:'Aisle',ada:'Accessible desk',nearTeacher:'Near teacher',awayDoor:'Away from door',awayWindow:'Away from window',preferredZoneIds:'Preferred zones',excludedZoneIds:'Excluded zones',preferredStudentIds:'Prefer to sit near',minDistanceStudentIds:'Keep apart'};
   function changeSummary(before,after){
     const changes=[];
     for(const [key,label] of Object.entries(needsLabels)){
@@ -313,20 +313,18 @@ const StudentDirectory=(()=>{
     const peers=enrollment(c).filter(t=>t!==s),candidates=here?peers.filter(t=>duplicate(s,t)):[];
     const commit=review([...targets,...linked.map(x=>x.c)]);
     let changes,feedback;
-    const peerControls=peers.map((peer,i)=>'<label>'+esc(studentFullName(peer)+' · '+peer.schoolId)+
-      '<select data-peer="'+i+'"><option value="">No preference</option><option value="prefer">Prefer nearby</option><option value="avoid">Keep apart</option></select></label>').join('');
     const panel=ClassroomHome.panel('Enrollment & needs',
       '<h3>'+esc(studentFullName(s)+' · '+s.schoolId)+'</h3><p>Enrolled in '+linked.map(x=>esc(x.c.name)).join(', ')+'</p>'+
       (matches.length?'<p>Review same-number records in '+matches.map(x=>esc(x.c.name)).join(', ')+'</p>':'')+
       '<details><summary>Groups, seats, attendance and needs history</summary><div class="hubCards">'+linked.map(history).join('')+'</div></details>'+
-      '<h3>'+esc(c.name)+'</h3><div class="hubCards"><article>'+
+      '<h3>'+esc(c.name)+'</h3>'+studentGroupRules(s.id,c)+'<div class="hubCards"><article>'+
       '<label>Preferred name<input id="dirNickname" maxlength="80" value="'+esc(s.nickName)+'"></label>'+
       '<label>Pronunciation<input id="dirSay" maxlength="90" value="'+esc(s.pronunciation)+'"></label>'+
       '<label>Temporary need<select id="dirAccess"><option value="">None</option><option value="front">Required front seat</option><option value="ada">Accessible desk</option><option value="aisle">Aisle preference</option></select></label>'+
       '<label>From (blank for today)<input type="date" id="dirFrom" value="'+esc(s.accessFrom)+'"></label>'+
       '<label>Through<input type="date" id="dirUntil" value="'+esc(s.accessUntil)+'"></label><p>'+esc(due(s))+'</p></article>'+
       '<article><h3>Permanent needs</h3>'+general.map(k=>'<label>'+needsLabels[k]+'<select data-general="'+k+'">'+choices(k)+'</select></label>').join('')+'</article></div>'+
-      (peers.length?'<details><summary>Preferred and avoided peers</summary><p>Changing Keep apart updates both students’ lists in this period. Prefer nearby applies only to this student. Group rules still apply.</p><div class="hubCards">'+peerControls+'</div></details>':'')+
+      '<div id="dirPeers" class="peerChoices"></div>'+
       reasonField+
       (linked.length>1?'<label><input type="checkbox" id="dirSync"> Copy pronunciation and preferred name to linked periods</label>'+
       '<label><input type="checkbox" id="dirNeeds"> Replace general permanent needs in linked periods. Keep zones, peer rules and notes.</label>'+
@@ -377,22 +375,10 @@ const StudentDirectory=(()=>{
       const k=input.dataset.general;
       input.value=choice[k]?s.requirements[k]:s.requirements[k]?'yes':'no';
     }
-    const stored=PeerRules.current(s,c);
-    for(const input of panel.querySelectorAll('[data-peer]')){
-      const key=peers[input.dataset.peer].id;
-      input.value=stored.minDistanceStudentIds.includes(key)?'avoid':stored.preferredStudentIds.includes(key)?'prefer':'';
-    }
+    const readPeers=PeerRules.chooser(el('dirPeers'),s,peers,c);
     function plan(){
       const unlink=el('dirUnlink')?.checked,sync=!unlink&&el('dirSync')?.checked,needs=!unlink&&el('dirNeeds')?.checked;
       const k=el('dirAccess').value;
-      const selected=(value,current)=>{
-        const ids=Array.from(panel.querySelectorAll('[data-peer]')).filter(x=>x.value===value).map(x=>peers[x.dataset.peer].id);
-        // Peers omitted from this view (for example, a guest) must not lose a
-        // stored rule. Preserve the existing order if no choice was changed.
-        const available=new Set(peers.map(peer=>peer.id));
-        ids.push(...current.filter(id=>!available.has(id)));
-        return ids.length===current.length&&current.every(id=>ids.includes(id))?current:ids;
-      };
       const req=Object.fromEntries(Array.from(panel.querySelectorAll('[data-general]'),input=>[input.dataset.general,read(input.dataset.general,input)]));
       return linked.filter(x=>x.s===s||needs||sync).map(x=>{
         const next={...x.s,requirements:{...x.s.requirements}};
@@ -401,8 +387,7 @@ const StudentDirectory=(()=>{
         if(x.s===s){
           Object.assign(next,{temporaryAccess:k,accessFrom:k?el('dirFrom').value:'',accessUntil:k?el('dirUntil').value:''});
           if(unlink)next.personKey='';
-          next.requirements.preferredStudentIds=selected('prefer',stored.preferredStudentIds);
-          next.requirements.minDistanceStudentIds=selected('avoid',stored.minDistanceStudentIds);
+          Object.assign(next.requirements,readPeers());
         }
         return {...x,next,editsPeers:x.s===s};
       });

@@ -2,6 +2,8 @@
 
 ## Release evidence
 
+For 13.4, [sample rules](../tests/browser/sample-rules.spec.mjs) checks the original Mia and Ethan move in an existing room, valid group restrictions, recovery and generation. [Preference matching](../tests/browser/preference-matching.spec.mjs) checks single and coordinated moves, locks, separation and one count per pair. The fill tests below check spacing in all room orientations and compare capacity with generator and review results. Exercise a rejected stale plan and undo an accepted plan with protected notes enabled. The previous-release test now includes 13.3.0.
+
 For changes to seating and peer rules, run the following checks on both desktop and mobile. The numbers refer to [the permanent requirements](../AGENTS.md).
 
 | Checks | Evidence to verify |

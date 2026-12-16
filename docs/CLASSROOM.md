@@ -1,4 +1,4 @@
-# Classroom Seating Planner · 13.3.0
+# Classroom Seating Planner · 13.4.0
 
 ## Rank needs and review a move
 
@@ -7,6 +7,14 @@
 3. When more than one arrangement fits, choose **Compare options**. Review each student’s old and new seat, the number of moves and any unmet needs. **Preview this option** selects an arrangement without changing the room.
 4. Choose **Save & move** to apply the preview, or **Save needs** when everyone can stay in place. **Cancel** leaves the class unchanged. **Undo** restores the previous seats and needs together.
 5. After saving, open **Resolution options** to review remaining issues and other arrangements. Applying a different option shows the moves from the current chart and has its own Undo. **Review seats**, **Edit needs**, **Room designer** and **Seating priorities** help resolve conflicts. After correcting the room, reopen **Needs** and use **Recheck seat**.
+
+### Classmates and group rules
+
+Open **Needs** on the chart or a student’s record. Search **Find a classmate** by name, school ID or grade. Select one or more classmates under **Prefer to sit near**. Both profiles show the choice after saving. Clear it from either profile to remove it for both. Older one-sided preferences appear on both lists when the file opens.
+
+Nearby means sharing a table or sitting within 2.5 seat widths. This is a preference. You can still move the students apart. The planner can move one or both students to get closer, subject to required placements, locks, spacing and the order under **Seating priorities**. **Keep apart from** takes precedence and clears a conflicting nearby preference.
+
+Check the group rules in **Needs** if a move is blocked. **Front Support** in the sample reserves desks. Its members can sit apart. A **Keep nearby** group with importance 8 or higher requires members to stay within four seat widths. Review membership and requirements in **Groups & rules**.
 
 ### Keep students apart
 
@@ -37,9 +45,12 @@ On **Seating**, set **Fill order** next to **Shuffle seats** or in **Seat option
 | Random | The default. Desks are shuffled without a preferred row order. |
 | Front to back | Start at the classroom front and fill each row before the next, avoiding gaps. |
 | Back to front | Start at the back and work toward the front. |
-| Every other seat | Use the first, third and subsequent odd positions in each row first. Use skipped desks as needed so more students can sit. |
+| Every other seat | Use desks 1, 3, 5 and so on in every row. Leave the gaps open. |
+| Zigzag | Use desks 1, 3, 5 and so on in the first row, then 2, 4, 6 in the second. Repeat from the front. |
 
-The front follows the room’s orientation. Check the result for gaps or students still waiting. Accommodations, class priorities, required separation, locks and reserved seats can change the pattern. Every other seat is a preference for spacing. Use **Keep apart from** when two specific students must be separated.
+Both spacing patterns follow the classroom front. A desk keeps its position in the row even if it is locked or reserved. For example, Zigzag in three rows of nine desks seats five students in the first row, four in the second and five in the third.
+
+If the pattern leaves students waiting, review the counts before applying. **Keep spacing** leaves skipped desks open. **Use skipped seats once** appears when relaxing the pattern can seat more students. It leaves the class setting unchanged. Existing locked or held assignments stay put. **Seat waiting** preserves everyone already seated. Use **Keep apart from** for a required separation between two particular students.
 
 ## Review a change
 

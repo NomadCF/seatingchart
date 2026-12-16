@@ -97,6 +97,9 @@
     if (!candidate) { detail.innerHTML = ''; return; }
     const metrics = candidate.metrics;
     const moved = candidateMovedStudents(candidate);
+    const assigned=candidateAssignmentByStudent(candidate);
+    const waiting=seatingStudents().filter(s=>!assigned.has(s.id)).map(s=>escapeHtml(studentDisplay(s)));
+    const spacing=FillOrder.spaced()?'Skipped desks stay open. Change Fill order or add more desks to fit more students. ':'';
     const groupDetails = metrics.groupRules?.details || [];
     const failedNeeds = metrics.requirements?.issues || [];
     const seats=uiState.seatingGeneratorSeats||[];
@@ -112,6 +115,7 @@
             <div><span class="candidate-option-kicker">Option ${selectedCandidateIndex + 1}</span><h3>${escapeHtml(candidateBadges(candidate, selectedCandidateIndex)[0] || 'Seating option')}</h3><p>${metrics.hard ? `${metrics.hard} required conflict${metrics.hard === 1 ? '' : 's'} need attention.` : 'No required conflicts were found.'} ${differenceFromBest ? `${differenceFromBest} student placement${differenceFromBest === 1 ? '' : 's'} differ from Option 1.` : ''}</p></div>
             <div class="candidate-fit"><strong>${metrics.fit}</strong><span>Fit out of 100</span></div>
           </section>
+          ${waiting.length?'<p class="notice" role="status"><strong>'+waiting.length+' waiting after applying this option</strong> · '+waiting.join(', ')+'. '+spacing+'Undo restores the current seats.</p>':''}
           <div class="candidate-detail-grid">
             <section><h4>Visual room preview</h4>${renderCandidateRoomPreview(candidate)}<div class="candidate-preview-legend"><span><i class="moved"></i>Changed from current chart</span><span><i class="locked"></i>Locked seat</span></div></section>
             <section><h4>What changes</h4>${moved.length ? `<ul class="candidate-change-list">${moved.slice(0, 10).map(item => `<li><strong>${escapeHtml(studentDisplay(item.student))}</strong><span>${escapeHtml(candidateSeatLabel(item.from))} → ${escapeHtml(candidateSeatLabel(item.to))}</span></li>`).join('')}</ul>${moved.length > 10 ? `<p class="muted">And ${moved.length - 10} more student changes.</p>` : ''}` : '<div class="successbox">This option keeps every current student placement.</div>'}</section>

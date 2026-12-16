@@ -62,7 +62,8 @@ const SeatReview=(()=>{
   function shortage(room,roster,byId,unavailable){
     const E=ClassroomEngine,places=E.seats(room),present=new Set(roster.map(s=>s.id));
     const reserved=FillOrder.heldIds();
-    const held=s=>s.id===unavailable||E.fixed(room,s)||reserved.has(s.id)||s.assignedStudentId&&!present.has(s.assignedStudentId);
+    const skipped=FillOrder.skipped([...byId.values()],FillOrder.current(),room.canvas.frontSide);
+    const held=s=>skipped.has(s.id)||s.id===unavailable||E.fixed(room,s)||reserved.has(s.id)||s.assignedStudentId&&!present.has(s.assignedStudentId);
     const fixed=new Set(places.filter(s=>E.fixed(room,s)||reserved.has(s.id)).map(s=>s.assignedStudentId));
     const open=places.filter(s=>!held(s)),options=new Map();
     for(const s of roster)if(!fixed.has(s.id)){
@@ -164,6 +165,7 @@ const SeatReview=(()=>{
     const number=i=>i===undefined?'Waiting':'#'+(i+1);
     const eligible=(id,i)=>E.eligible(getStudent(id),descriptors.get(before[i].id));
     const info=E.rules(original),ranks=FillOrder.ranks(info,FillOrder.current(),original.canvas.frontSide);
+    const skipped=FillOrder.skipped(info,FillOrder.current(),original.canvas.frontSide);
     const descriptors=new Map(freeformObjectsSorted(before.slice()).map((s,i)=>[s.id,info[i]]));
     let proposed=null,choices=[],comparison=null,recordRound=false;
     const counts=roster.map(s=>[s,info.filter(d=>E.eligible(s,d)).length]);
@@ -259,7 +261,7 @@ const SeatReview=(()=>{
       }
       if(current&&fixed(current)){region.append(reserved.has(current.id)?'Another editor is holding this seat.':'Unlock this seat to move the student.');return;}
       const history=activeClassRecord().rotationHistory||[];
-      const candidates=before.map((s,i)=>({s,i})).filter(({s,i})=>!s.assignedStudentId&&!fixed(s)&&eligible(id,i));
+      const candidates=before.map((s,i)=>({s,i})).filter(({s,i})=>!s.assignedStudentId&&!fixed(s)&&!skipped.has(s.id)&&eligible(id,i));
       const trials=info.map(s=>({...s}));
       const old=trials.find(s=>s.assignedStudentId===id);
       if(old)old.assignedStudentId=null;
@@ -275,7 +277,7 @@ const SeatReview=(()=>{
       }
       choices.sort((a,b)=>NeedPriority.compareChart(a,b)||a.problems.length-b.problems.length||a.fill-b.fill||a.repeats-b.repeats);
       region.innerHTML+=choices.length?'<h3>Open alternatives</h3>'+choices.slice(0,3).map(({i,problems,repeats,proximity},j)=>
-        '<article class="seatChoice"><button class="secondary" data-hub="candidate" data-i="'+j+'">Preview seat '+number(i)+'</button><small>'+(proximity?esc(proximity)+' · ':'')+esc(problems.map(p=>p.message).join(' ')||'No rule warnings')+' · '+repeats+' prior rotations here</small></article>').join(''):'<p>No eligible open alternative. Review locks, capacity and required seating needs.</p>';
+        '<article class="seatChoice"><button class="secondary" data-hub="candidate" data-i="'+j+'">Preview seat '+number(i)+'</button><small>'+(proximity?esc(proximity)+' · ':'')+esc(problems.map(p=>p.message).join(' ')||'No rule warnings')+' · '+repeats+' prior rotations here</small></article>').join(''):'<p>No eligible open alternative. Review fill order, locks, capacity and required seating needs.</p>';
     }
     function preview(room,proposal=false){
       recordRound=proposal&&!activeClassRecord().temporarySeats&&!todaySessionActive();

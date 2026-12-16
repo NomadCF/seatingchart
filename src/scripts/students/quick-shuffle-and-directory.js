@@ -24,11 +24,12 @@
     result.scrollTop=0;
   }
   function rosterRows(){
+    const {groupsByStudent}=buildLookupMaps();
     const match=rosterMatcher(query),seats=seatList(),byStudent=new Map(seats.map(a=>[a.assignedStudentId,a]));
     return state.students.map((s,i)=>{
       if(!match(s))return '';
-      const r=effectiveStudentRequirements(s),a=byStudent.get(s.id);
-      const notes=[r.ada?'Accessible':'',r.surface==='high'?'High top':r.surface==='standard'?'Standard':'',r.front!=='none'?'Front':'',r.aisle?'Aisle':'',r.nearTeacher?'Near teacher':'',r.side!=='none'?r.side:'',r.awayDoor?'Away from door':'',r.awayWindow?'Away from window':'',r.preferredZoneIds.length||r.excludedZoneIds.length?'Zones':'',r.minDistanceStudentIds.length?'Spacing':'',r.preferredStudentIds.length?'Preferred peers':''].filter(Boolean);
+      const a=byStudent.get(s.id);
+      const notes=seatingNeedLabels(s,groupsByStudent.get(s.id));
       return `<tr><td><div class="cp-person"><i>${esc((s.firstName[0]||'')+(s.lastName[0]||'')||'•')}</i><div><strong>${esc(studentDisplay(s))}</strong>${/^student-[a-f0-9-]{32,}$/i.test(s.schoolId||s.id)?'':'<small>'+esc(s.schoolId||s.id)+'</small>'}</div></div></td><td>${esc(s.grade||'—')}</td>
         <td>${a?esc((E.tableOf(room,a)?.label||a.label||'Desk')+' · #'+(seats.indexOf(a)+1)):(s.archived?'Archived':'Unseated')}</td>
         <td class="${notes.length?'':'cp-noNeeds'}">${esc(notes.join(' · ')||'—')}</td><td><div class="cp-actions">${btn('needs-'+i,'Needs')}${btn('edit-'+i,'Edit')}</div></td></tr>`;

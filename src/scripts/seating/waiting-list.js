@@ -16,18 +16,20 @@
       ${tables.map(t=>option('t'+t.id,E.title(t)+' · '+spaces(E.chairs(room,t))+' open')).join('')}
       ${room.zones.map(z=>option('z'+z.id,z.name+' · '+spaces(seatList().filter(s=>s.zoneIds.includes(z.id)))+' open')).join('')}
       </select></label>
-      ${fillControl('WaitingFillOrder','Fill order for this placement only')}
+      ${fillControl('WaitingFillOrder','Fill order for this placement only')}${spacingSlot}
       <small>Needs, restrictions and locks come first. Students without a suitable place will stay on the waiting list.</small>
       ${btn('fillNow','Seat students','shuffle','primary')}`);
-  }
-  function fillNow(){
-    guard();
     const select=$('WaitingFillOrder');
-    ClassroomState.assertCurrent(select.dataset.version,'seating');
+    const update=()=>showSpacing(select.value,room,waitingFilter());
+    select.onchange=update;
+    $('Destination').onchange=update;
+    update();
+  }
+  function waitingFilter(){
     const dest=$('Destination').value,ids=new Set(waitingMatches().map(s=>s.id));
     const target=new Set(seatList().filter(s=>!dest||'t'+s.tableRef===dest||s.zoneIds.some(z=>'z'+z===dest)).map(s=>s.id));
-    const waiting=E.arrange(room,{ids,target},null,select.value);
-    if(waiting===ids.size)throw Error('No suitable open places here. Choose another area or check the requirements.');
-    chosen='';saveEdit('Seat waiting students',false);dismiss();
-    notify((ids.size-waiting)+' placed · '+waiting+' still waiting.');
+    return {ids,target};
+  }
+  function fillNow(){
+    return placeStudents($('WaitingFillOrder'),room,waitingFilter());
   }

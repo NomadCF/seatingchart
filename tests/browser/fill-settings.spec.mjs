@@ -18,7 +18,7 @@ const occupied=page=>page.evaluate(()=>ClassroomEngine.seats(state.freeformLayou
 test('Fill order belongs to one class and survives undo, redo, encryption and sanitized sharing',async({page})=>{
   const select=page.getByRole('combobox',{name:'Fill order',exact:true});
   await expect(select).toHaveValue('random');
-  await expect(select.locator('option')).toHaveText(['Random','Front to back','Back to front','Every other seat']);
+  await expect(select.locator('option')).toHaveText(['Random','Front to back','Back to front','Every other seat','Zigzag']);
   const signature=await page.evaluate(()=>seatingInputSignature());
   await select.selectOption('alternate');
   expect(await page.locator('.cp-heading').evaluate(n=>n.scrollWidth-n.clientWidth)).toBeLessThanOrEqual(1);
@@ -61,6 +61,13 @@ test('Seat options sets the default, one-time fills keep it and a full shuffle r
   await expect(page.locator('#cpFillOrder')).toHaveValue('front');
   await page.selectOption('#cpFillOrder','alternate');
   await page.click('[data-cp=assign]');
+  await expect(page.locator('#cpPopover')).toContainText('6 of 7 seated · 1 waiting');
+  await expect(page.locator('#cpPopover')).toContainText('Moving to the waiting list');
+  expect(await occupied(page)).toEqual([0,6,7,8,9,10,11]);
+  await page.click('#cpCancelFill');
+  expect(await occupied(page)).toEqual([0,6,7,8,9,10,11]);
+  await page.click('[data-cp=assign]');
+  await page.click('#cpUseSkipped');
   await expect(page.locator('#cpNotice')).toContainText('Used 1 skipped seat');
   expect(await occupied(page)).toEqual([0,1,2,4,6,8,10]);
 });
@@ -89,4 +96,71 @@ test('Stale or read-only fill changes cannot overwrite a newer setting or seat w
   await expect(page.locator('#cpError')).toContainText('Classroom changed');
   expect(await occupied(page)).toEqual([11]);
   expect(await page.evaluate(()=>FillOrder.current())).toBe('front');
+});
+
+test('Zigzag shifts alternate rows and spacing decisions are guarded against stale changes',async({page})=>{
+  await page.selectOption('#cpFillOrder','zigzag');
+  await page.click('[data-cp=assign]');
+  expect(await occupied(page)).toEqual([0,2,4,7]);
+  await page.click('[data-cp=add]');
+  await page.fill('#cpPaste','Em Lee\nFin Kim\nGia Roy');
+  await page.click('[data-cp=append-assign]');
+  await expect(page.locator('#cpPopover')).toContainText('6 of 7 seated · 1 waiting');
+  expect(await page.evaluate(()=>state.students.length)).toBe(4);
+  await page.click('#cpCancelFill');
+  await expect(page.locator('#cpPaste')).toHaveValue('Em Lee\nFin Kim\nGia Roy');
+  await page.click('[data-cp=append-assign]');
+  await page.evaluate(()=>{activeClassRecord().fillOrder='front';});
+  await page.click('#cpUseSkipped');
+  await expect(page.locator('#cpError')).toContainText('Classroom changed');
+  expect(await page.evaluate(()=>state.students.length)).toBe(4);
+  expect(await occupied(page)).toEqual([0,2,4,7]);
+});
+
+test('Keep spacing leaves gaps, adds students and seats them in one undo even with protected notes',async({page})=>{
+  await page.evaluate(async()=>{
+    activeClassRecord().protectedNotes=await encryptTextWithSecret('[]','sample-private-password','private-notes');
+  });
+  await page.click('[data-cp=add]');
+  await page.fill('#cpPaste','Em Lee\nFin Kim\nGia Roy');
+  await page.selectOption('#cpAddFillOrder','alternate');
+  await expect(page.locator('#cpSpacing')).toContainText('6 seats in the pattern · 6 skipped');
+  await page.click('[data-cp=append-assign]');
+  await page.click('#cpKeepSpacing');
+  expect(await occupied(page)).toEqual([0,2,4,6,8,10]);
+  expect(await page.evaluate(()=>[
+    state.students.length,ClassroomEngine.seats(state.freeformLayout).filter(s=>s.assignedStudentId&&!getStudent(s.assignedStudentId)).length,
+    FillOrder.current()
+  ])).toEqual([7,0,'random']);
+  await page.click('.cp-heading [data-cp=undo]');
+  expect(await occupied(page)).toEqual([11]);
+  expect(await page.evaluate(()=>state.students.length)).toBe(4);
+});
+
+test('Seat waiting counts gaps within its selected zone and keeps every existing assignment',async({page})=>{
+  await page.evaluate(()=>{
+    const E=ClassroomEngine,r=E.fresh();
+    r.zones.push(normalizeZoneRecord({id:'test-zone',name:'Test area'},0));
+    E.seats(r).slice(0,3).forEach(s=>s.zoneIds=['test-zone']);
+    E.commit(r,'Choose first three desks',true);
+    Classroom.navigate('chart');
+  });
+  await page.click('[data-cp=fill]');
+  await page.selectOption('#cpWaitingFillOrder','alternate');
+  await expect(page.locator('#cpSpacing')).toContainText('1 occupied seat stays outside the pattern');
+  await page.selectOption('#cpDestination','ztest-zone');
+  await expect(page.locator('#cpSpacing')).toContainText('2 open seats in the pattern · 1 skipped');
+  await page.click('[data-cp=fillNow]');
+  await expect(page.locator('#cpPopover')).toContainText('2 placed · 1 still waiting');
+  await page.click('#cpKeepSpacing');
+  expect(await occupied(page)).toEqual([0,2,11]);
+  await page.click('[data-cp=fill]');
+  await page.selectOption('#cpWaitingFillOrder','alternate');
+  await page.selectOption('#cpDestination','ztest-zone');
+  await page.click('[data-cp=fillNow]');
+  await expect(page.locator('#cpKeepSpacing')).toHaveCount(0);
+  await page.click('#cpUseSkipped');
+  expect(await occupied(page)).toEqual([0,1,2,11]);
+  expect(await page.evaluate(()=>ClassroomEngine.seats(state.freeformLayout)[11].assignedStudentId)).toBe('Avery');
+  await expect(page.locator('#cpNotice')).toContainText('Used 1 skipped seat');
 });
