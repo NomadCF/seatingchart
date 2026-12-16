@@ -22,10 +22,6 @@ window.StationRotationsV702 = (() => {
   const nowIso = isoTimestamp;
   const clone = deepClone;
   const esc = escapeHtml;
-  const makeId = prefix => {
-    try { if (typeof uid === 'function') return uid(prefix); } catch (_) { /* fallback below */ }
-    return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
-  };
 
   const activeLayout = currentRoomLayout;
 
@@ -67,7 +63,7 @@ window.StationRotationsV702 = (() => {
   function normalizeTeam(team, index = 0) {
     const source = team && typeof team === 'object' ? team : {};
     return {
-      id:source.id ? String(source.id) : makeId('rotation-team'),
+      id:source.id ? String(source.id) : makeRecordId('rotation-team'),
       name:String(source.name || `Team ${index + 1}`).trim().slice(0, 60) || `Team ${index + 1}`,
       studentIds:[...new Set(list(source.studentIds).map(String).filter(Boolean))]
     };
@@ -87,7 +83,7 @@ window.StationRotationsV702 = (() => {
     const createdAt = String(source.createdAt || nowIso());
     const phase = ['stopped', 'round', 'transition'].includes(source.phase) ? source.phase : 'stopped';
     return {
-      id:source.id ? String(source.id) : makeId('station-rotation'),
+      id:source.id ? String(source.id) : makeRecordId('station-rotation'),
       name:String(source.name || `Station Rotation ${index + 1}`).trim().slice(0, 80) || `Station Rotation ${index + 1}`,
       activityLayoutId:String(source.activityLayoutId || ''),
       durationMinutes:clamp(source.durationMinutes, 1, 180, DEFAULT_DURATION),
@@ -158,7 +154,7 @@ window.StationRotationsV702 = (() => {
   function balancedTeams(students, requestedCount) {
     const roster = list(students).slice().sort((a, b) => studentLabel(a).localeCompare(studentLabel(b)));
     const count = Math.max(1, Math.min(Math.floor(number(requestedCount, 1)), roster.length || 1));
-    const teams = Array.from({ length:count }, (_, index) => ({ id:makeId('rotation-team'), name:`Team ${index + 1}`, studentIds:[] }));
+    const teams = Array.from({ length:count }, (_, index) => ({ id:makeRecordId('rotation-team'), name:`Team ${index + 1}`, studentIds:[] }));
     roster.forEach((student, index) => {
       const cycle = Math.floor(index / count);
       const offset = index % count;
@@ -178,9 +174,9 @@ window.StationRotationsV702 = (() => {
       const members = list(group?.studentIds).map(String).filter(id => unassigned.has(id));
       if (!members.length) return;
       members.forEach(id => unassigned.delete(id));
-      teams.push({ id:makeId('rotation-team'), name:String(group.name || `Team ${teams.length + 1}`).slice(0, 60), studentIds:members });
+      teams.push({ id:makeRecordId('rotation-team'), name:String(group.name || `Team ${teams.length + 1}`).slice(0, 60), studentIds:members });
     });
-    while (teams.length < count) teams.push({ id:makeId('rotation-team'), name:`Team ${teams.length + 1}`, studentIds:[] });
+    while (teams.length < count) teams.push({ id:makeRecordId('rotation-team'), name:`Team ${teams.length + 1}`, studentIds:[] });
     [...unassigned].forEach(studentId => {
       teams.sort((a, b) => a.studentIds.length - b.studentIds.length || a.name.localeCompare(b.name));
       teams[0].studentIds.push(studentId);
@@ -218,7 +214,7 @@ window.StationRotationsV702 = (() => {
     const teamCount = Math.max(1, Math.min(Math.floor(number(options.teamCount, selected.length)), selected.length, students.length));
     const teamSource = options.teamSource === 'classroom-groups' ? 'classroom-groups' : 'balanced';
     const plan = normalizePlan({
-      id:makeId('station-rotation'),
+      id:makeRecordId('station-rotation'),
       name:uniquePlanName(options.name || 'Station Rotation', store),
       activityLayoutId:activityLayoutId(),
       durationMinutes:options.durationMinutes ?? DEFAULT_DURATION,
@@ -265,7 +261,7 @@ window.StationRotationsV702 = (() => {
     if (!source) return null;
     const copy = normalizePlan({
       ...clone(source),
-      id:makeId('station-rotation'),
+      id:makeRecordId('station-rotation'),
       name:uniquePlanName(`${source.name} Copy`, store),
       phase:'stopped',
       phaseStartedAt:'',

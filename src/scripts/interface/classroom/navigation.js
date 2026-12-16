@@ -69,7 +69,12 @@
   function openWorkspace(workflow='setup',section=''){
     if(!live||!visible()||!allowed()||!tasks[workflow])return;
     if(workflow==='setup' && section==='manager')return openGroupManagerModal();
-    ProductExperience.setWorkflow(workflow);
+    // The normal room navigation intentionally enters the simple designer.
+    // An explicit advanced-editor request must enter the detailed workflow instead.
+    if(workflow==='room'){
+      ProductExperience.setWorkflow(workflow,{silent:true});
+      showTask(workflow);
+    }else ProductExperience.setWorkflow(workflow);
     if(section)ClassSetupWorkspaceV54.setSection(section);
     syncDetail();
     renderAll();

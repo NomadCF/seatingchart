@@ -2,9 +2,9 @@
     return {
       teacher: { hideClassActions:false, hideWizard:false, hideSaveLoad:false, hideSettings:false, hidePrint:false, hideLayoutTools:false, hideStudentsPanel:true, hideStatusPanel:false, hideChartActions:false, forceNamesOnly:false, hideGroupDetails:false, disableSeatEditing:false, disableRoomEditing:false, disableStudentEditing:false, disableGroupEditing:false },
       substitute: { hideClassActions:true, hideWizard:true, hideSaveLoad:true, hideSettings:true, hidePrint:false, hideLayoutTools:true, hideStudentsPanel:true, hideStatusPanel:false, hideChartActions:true, forceNamesOnly:true, hideGroupDetails:false, disableSeatEditing:true, disableRoomEditing:true, disableStudentEditing:true, disableGroupEditing:true },
-      student: { hideClassActions:true, hideWizard:true, hideSaveLoad:true, hideSettings:true, hidePrint:true, hideLayoutTools:true, hideStudentsPanel:true, hideStatusPanel:true, hideChartActions:true, forceNamesOnly:true, hideGroupDetails:true, disableSeatEditing:true, disableRoomEditing:true, disableStudentEditing:true, disableGroupEditing:true },
+      student: { ...DEFAULT_PAGE_SETTINGS.visibility },
       admin: { hideClassActions:false, hideWizard:true, hideSaveLoad:false, hideSettings:false, hidePrint:false, hideLayoutTools:false, hideStudentsPanel:true, hideStatusPanel:false, hideChartActions:false, forceNamesOnly:false, hideGroupDetails:false, disableSeatEditing:true, disableRoomEditing:true, disableStudentEditing:false, disableGroupEditing:false },
-      privacy: { hideClassActions:true, hideWizard:true, hideSaveLoad:true, hideSettings:true, hidePrint:true, hideLayoutTools:true, hideStudentsPanel:true, hideStatusPanel:true, hideChartActions:true, forceNamesOnly:true, hideGroupDetails:true, disableSeatEditing:true, disableRoomEditing:true, disableStudentEditing:true, disableGroupEditing:true }
+      privacy: { ...DEFAULT_PAGE_SETTINGS.visibility }
     }[mode] || null;
   }
 

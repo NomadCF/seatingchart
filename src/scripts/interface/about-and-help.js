@@ -23,7 +23,6 @@ function renderFeatureList(targetId) {
 }
 
 function renderAllFeatureLists() {
-  renderFeatureList('aboutFeatureList');
   renderFeatureList('settingsFeatureList');
 }
 
@@ -79,17 +78,6 @@ async function initializePayPalDonationButtons() {
   }
 }
 
-function installPayPalDonationSupport() {
-  const aboutModal = el('aboutModal');
-  if (!aboutModal || aboutModal.dataset.paypalDonationObserver === 'true') return;
-  aboutModal.dataset.paypalDonationObserver = 'true';
-  if (typeof MutationObserver !== 'function') return;
-  const observer = new MutationObserver(() => {
-    if (aboutModal.classList.contains('show')) initializePayPalDonationButtons();
-  });
-  observer.observe(aboutModal, { attributes: true, attributeFilter: ['class'] });
-}
-
 function openChangeLogModal() {
   renderChangeLog();
   const modal = el('changeLogModal');
@@ -102,7 +90,6 @@ function closeChangeLogModal() {
 }
 
 function updateLicenseInfo() {
-  if (el('aboutLicenseSummary')) el('aboutLicenseSummary').textContent = APP_LICENSE.shortText;
   if (el('settingsLicenseSummary')) el('settingsLicenseSummary').textContent = APP_LICENSE.shortText;
   if (el('licenseName')) el('licenseName').textContent = APP_LICENSE.name;
   if (el('licenseSpdx')) el('licenseSpdx').textContent = APP_LICENSE.spdx || 'MIT';
@@ -134,8 +121,6 @@ function appLicenseMetadata() {
 }
 
 function updateAboutInfo() {
-  if (el('aboutRevision')) el('aboutRevision').textContent = APP_REVISION;
-  if (el('aboutUpdated')) el('aboutUpdated').textContent = APP_LAST_UPDATED;
   if (el('settingsRevision')) el('settingsRevision').textContent = APP_REVISION;
   if (el('settingsUpdated')) el('settingsUpdated').textContent = APP_LAST_UPDATED;
   updateLicenseInfo();

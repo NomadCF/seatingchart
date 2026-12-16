@@ -56,7 +56,11 @@ test('Screen and dialog geometry',async({browser,baseURL},info)=>{
    Classroom.openWorkspace('setup',section);scan('setup-'+section);Classroom.navigate('chart');
   }
   for(const task of ['seating','room','review','share']){
-   Classroom.openWorkspace(task);scan('advanced-'+task);Classroom.navigate('chart');
+   Classroom.openWorkspace(task);scan('advanced-'+task);
+   if(task==='room'){
+    const tools=el('freeformAdvancedTools');tools.open=true;scan('advanced-room-expanded',tools);tools.open=false;
+   }
+   Classroom.navigate('chart');
   }
   openSettingsModalCore();
   for(const k of SETTINGS_PAGE_IDS){setSettingsPage(k);scan('settings-'+k,el('settingsModal'));}

@@ -219,8 +219,8 @@ const ProductionReadinessV50 = (() => {
   function updateAboutBuildInfo() {
     const build = `${APP_CONFIG.buildDate} · ${APP_CONFIG.commit} · ${APP_CONFIG.environment}`;
     const schema = `Schema ${DATA_SCHEMA_VERSION} · Encryption envelope ${ENCRYPTION_ENVELOPE_VERSION}`;
-    ['aboutBuildInfo', 'settingsBuildInfo'].forEach(id => { if (el(id)) el(id).textContent = build; });
-    ['aboutSchemaInfo', 'settingsSchemaInfo'].forEach(id => { if (el(id)) el(id).textContent = schema; });
+    if (el('settingsBuildInfo')) el('settingsBuildInfo').textContent = build;
+    if (el('settingsSchemaInfo')) el('settingsSchemaInfo').textContent = schema;
   }
 
   function installErrorBoundary() {
@@ -279,11 +279,6 @@ const ProductionReadinessV50 = (() => {
       }
     });
     el('v50DismissUpdateBtn')?.addEventListener('click', () => { if (el('v50UpdateBanner')) el('v50UpdateBanner').hidden = true; });
-    el('aboutGettingStartedBtn')?.addEventListener('click', () => {
-      el('closeAboutBtn')?.click();
-      setTimeout(() => window.GuidedLearning?.startLesson?.('quick-start', 'explain'), 0);
-    });
-    el('aboutHelpBtn')?.addEventListener('click', () => openHelpFromModal('closeAboutBtn', 'helpGuideBtn'));
     el('settingsAboutGettingStartedBtn')?.addEventListener('click', () => {
       el('closeSettingsBtn')?.click();
       setTimeout(() => window.GuidedLearning?.startLesson?.('quick-start', 'explain'), 0);

@@ -28,10 +28,6 @@ window.ActivityLayoutsV701 = (() => {
   const clamp = clampNumber;
   const clone = deepClone;
   const esc = escapeHtml;
-  const makeId = prefix => {
-    try { if (typeof uid === 'function') return uid(prefix); } catch (_) { /* use fallback */ }
-    return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`;
-  };
   const nowIso = isoTimestamp;
 
   const activeLayout = currentRoomLayout;
@@ -51,7 +47,7 @@ window.ActivityLayoutsV701 = (() => {
     const source = object && typeof object === 'object' ? object : {};
     return {
       ...clone(source),
-      id: source.id ? String(source.id) : makeId('freeform-object'),
+      id: source.id ? String(source.id) : makeRecordId('freeform-object'),
       type: String(source.type || 'seat'),
       x: number(source.x, 40 + index * 18),
       y: number(source.y, 40 + index * 18),
@@ -65,7 +61,7 @@ window.ActivityLayoutsV701 = (() => {
   function normalizeGroup(group, index = 0) {
     const source = group && typeof group === 'object' ? group : {};
     return {
-      id: source.id ? String(source.id) : makeId('freeform-group'),
+      id: source.id ? String(source.id) : makeRecordId('freeform-group'),
       name: String(source.name || `Group ${index + 1}`).trim().slice(0, 60) || `Group ${index + 1}`,
       color: String(source.color || '#2f6fed').slice(0, 32),
       locked: Boolean(source.locked)
@@ -89,7 +85,7 @@ window.ActivityLayoutsV701 = (() => {
     const groups = Array.isArray(source.groups) ? source.groups : fallbackArrangement.groups;
     const createdAt = String(source.createdAt || nowIso());
     return {
-      id: source.id ? String(source.id) : makeId('activity-layout'),
+      id: source.id ? String(source.id) : makeRecordId('activity-layout'),
       name: String(source.name || (index === 0 ? 'Current Classroom' : `Activity Layout ${index + 1}`)).trim().slice(0, 80) || `Activity Layout ${index + 1}`,
       preset,
       description: String(source.description || '').trim().slice(0, 500),
@@ -111,7 +107,7 @@ window.ActivityLayoutsV701 = (() => {
     }
     const seen = new Set();
     layouts.forEach((entry, index) => {
-      if (!entry.id || seen.has(entry.id)) entry.id = makeId(`activity-layout-${index + 1}`);
+      if (!entry.id || seen.has(entry.id)) entry.id = makeRecordId(`activity-layout-${index + 1}`);
       seen.add(entry.id);
     });
     const activeId = layouts.some(entry => entry.id === source.activeId) ? String(source.activeId) : layouts[0].id;
@@ -434,7 +430,7 @@ window.ActivityLayoutsV701 = (() => {
     const base = captureArrangement(layout);
     const requested = String(options.name || '').trim();
     const entry = normalizeEntry({
-      id:makeId('activity-layout'),
+      id:makeRecordId('activity-layout'),
       name:uniqueName(requested || preset.name, store),
       preset:preset.id,
       description:preset.description,
@@ -461,7 +457,7 @@ window.ActivityLayoutsV701 = (() => {
     if (!source) return null;
     const entry = normalizeEntry({
       ...clone(source),
-      id:makeId('activity-layout'),
+      id:makeRecordId('activity-layout'),
       name:uniqueName(String(options.name || '').trim() || `${source.name} Copy`, store),
       createdAt:nowIso(),
       updatedAt:nowIso()

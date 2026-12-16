@@ -34,6 +34,7 @@
       step('design','multi','Move items together','Select multiple items to work with a set. Select one table and nearby furniture, then Attach. Chairs and attached items move and rotate with the table. Detach an item to move it separately.'),
       step('design','snap','Fine-tune the floor','Toggle Snap to grid for even spacing. Select furniture to change size or rotation. Arrow keys nudge a selection. Use Undo if you move the wrong piece.'),
       step('design','roomTools','Measure or try a draft','Use Room tools for dimensions, the front of the room, zones, saved rooms and spacing checks. Arrange a draft lets you try bulk changes. Apply room keeps them and Cancel discards the draft.'),
+      step('design','advanced-room','Advanced room editing','Open the advanced room editor for detailed editing using the current room. Return to the simple designer without replacing the layout.'),
       step('design','nav-chart','Return to the chart','Choose Done. The chart uses the room you just edited. Switch between names and numbers or fit the room to the screen.')
     ]],
     ['manual-seating','Seating chart','Place, swap and lock students','Use the roster and the floor together.',[
