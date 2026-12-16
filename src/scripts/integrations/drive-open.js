@@ -267,9 +267,6 @@ async function openDriveDocument(file, options) {
     return true;
   }
   closeGoogleDriveFileChooser({ returnToWelcome: false });
-  if (options.fromWelcome) {
-    closeWelcomeSecurityModal();
-  }
   if (!options.direct) {
     await importStateFromText(text, `Google Drive save ${file.name || ''}`.trim());
     return true;
@@ -320,13 +317,14 @@ async function openDriveDocument(file, options) {
   } else await DriveRecovery.store(file.id,text);
   DrivePollingV66.join(file, options.live === true);
   ClassroomHome.visit(file.id,true);
+  await SharedDriveCollaborationV64.refreshCurrentUserAccess(false);
   if (options.fromWelcome) {
     if (typeof StartupRecoveryV45 !== 'undefined') StartupRecoveryV45.completeExternalLoad();
     safeStorageSet('localStorage', WELCOME_SETUP_STORAGE_KEY, 'true');
     uiState.appReady = true;
     uiState.linkedSaveLastSignature = currentSaveSignature();
+    closeWelcomeSecurityModal();
   }
-  await SharedDriveCollaborationV64.refreshCurrentUserAccess(false);
   clearTimeout(uiState.pageSettingsPersistTimer);
   if (uiState.appReady && !uiState.pageLocked && SharedDriveCollaborationV64.matchesLocalBase()) {
     if (!await writeLocalBrowserSave({ reason: 'google-drive-load', announce: false, skipDurablePrompt: true })) setSaveFallbackWarning('Classroom opened, but the browser recovery copy could not be written.');

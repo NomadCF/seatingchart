@@ -52,7 +52,7 @@ test('Screen and dialog geometry',async({browser,baseURL},info)=>{
    if(!popup)throw Error('No popup for '+a);
    scan('popover-'+a,popup);Classroom.dailyAction('dismiss');
   }
-  for(const section of ['overview','students','rules','manager','zones','requirements','import','review']){
+  for(const section of ['students','rules','zones','requirements','import','review']){
    Classroom.openWorkspace('setup',section);scan('setup-'+section);Classroom.navigate('chart');
   }
   for(const task of ['seating','room','review','share']){

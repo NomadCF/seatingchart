@@ -27,7 +27,7 @@ function createStudioSeating({root, draft, change, draw, say, locked}) {
         <span>${escapeHtml(name)}</span><small>${status}</small></button>`);
     });
     $('Progress').textContent=seated+' of '+roster.length+' seated';
-    $('Roster').innerHTML=rows.join('') || '<p>'+(roster.length?'No matches. Check the filters.':'Add students in Class Setup first.')+'</p>';
+    $('Roster').innerHTML=rows.join('') || '<p>'+(roster.length?'No matches. Check the filters.':'Add students under Students first.')+'</p>';
     $('Unseat').disabled=!current()||locked(current());
     $('Chosen').textContent=chosen?studentDisplay(chosen):'Choose a student';
     $('Dest').disabled=!chosen;

@@ -302,11 +302,6 @@
   #cpPaper .drop-here>rect:first-of-type {stroke:#1474bc;stroke-width:8;fill:#2488ff15}
   #classroom .cp-side .cp-person {padding:6px 0}
   body.product-v4[data-theme=default] .v4-topbar {background:var(--cp-nav)}
-  body.product-v4[data-theme=default] #v4SetupDashboard .studio-summary {background:var(--cp-sea)}
-  body.product-v4[data-theme=default] #v4SetupDashboard .studio-label {color:#e4f7ff}
-  body.product-v4[data-theme=default] #v4SetupDashboard .studio-tools button i {color:#18578f;background:#e4f1ff}
-  body.product-v4[data-theme=default] #v4SetupDashboard #studioNext {background:var(--cp-steel);color:#193d60;border-color:#cee8ff}
-  body.product-v4[data-theme=default] #studioDesign {background:var(--cp-blue);color:white}
   body.product-v4[data-theme=default] :is(#roomStudio,#teamBuilder) .rs-head {background:var(--cp-nav)}
   body.product-v4[data-theme=default] :is(#roomStudio,#teamBuilder) .rs-primary {background:var(--cp-steel);color:#123959}
   @media(max-width:700px){

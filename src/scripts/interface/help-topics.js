@@ -502,7 +502,7 @@ const HELP_GUIDE_SECTIONS = [
       "Reset Closed Hints restores hint boxes that were individually dismissed."
     ],
     "examples": [
-      "Collapse the Seating roster and Review status panels on load while leaving Class Setup fully available."
+      "Collapse the Seating roster and Review status panels on load. Roster tools stay available under Students."
     ]
   },
   {
@@ -609,7 +609,7 @@ const HELP_GUIDE_SECTIONS = [
     "items": [
       {
         "title": "Create a Zone",
-        "text": "Name and color a zone during Class Setup. Assign visible seats to that zone later during Room Design."
+        "text": "Name and color a zone under Students → Roster tools → Seating zones. Use Room designer to assign seats."
       },
       {
         "title": "Apply Zone",
@@ -880,7 +880,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "CSV Mapping Wizard",
-        "text": "Open Class Setup > Import Roster > Mapped CSV. Map columns, preview rows, choose duplicate handling, optionally create a snapshot, and then apply the import. Canceling before Apply leaves the class unchanged."
+        "text": "Open Students → Import → Mapped CSV Import. Map columns, preview rows, choose duplicate handling, optionally create a snapshot, and then apply the import. Canceling before Apply leaves the class unchanged."
       },
       {
         "title": "Roster Reconciliation",

@@ -56,7 +56,8 @@
       step('review','advanced-review','Read the full report','Use Full report for details on assignments and rules. Return to the chart to move students or change their needs.')
     ]],
     ['groups-rules-zones','Groups & rules','Groups, rules and zones','Keep students together or apart and reserve areas.',[
-      step('groups','groups','Manage groups','Choose members and a rule, such as sitting together or apart. Give each group a recognizable name and check for conflicting rules.'),
+      step('groups','section-rules','Edit group rules','Choose members and a rule, such as sitting together or apart. Give each group a recognizable name and check for conflicting rules.'),
+      step('groups','section-manager','Groups & zones','Open the membership editor to move students into groups and connect groups to seating zones.'),
       step('groups','zones','Define seating zones','Create a named area and assign seats to it. Use zones to reserve places for groups or set individual preferences and exclusions.'),
       step('groups','split','Split into groups','Choose a class or subgroup, set the group size or number, and check the proposed teams before using them.'),needs,review
     ]],

@@ -42,10 +42,6 @@ body.visibility-mode .presentation-exit-button:focus-visible{background:#7f1d1d;
 .seat-edit-modal.batch-edit #seatEditLockBtn{display:none
 }@media (max-width: 560px){.presentation-exit-button{top:max(7px, env(safe-area-inset-top, 0px));right:max(7px, env(safe-area-inset-right, 0px));min-height:38px;padding:7px 10px;font-size:11px
   }
-}@media (min-width: 901px) and (max-width: 1100px){.class-setup-top-nav{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:4px;overflow:visible;padding:6px 8px
-  }.class-setup-top-nav button{min-width:0;min-height:42px;padding:7px 8px;border:1px solid var(--border);border-radius:8px;white-space:normal
-  }.class-setup-top-nav button.active{border-color:var(--accent)
-  }
 }.mobile-room-mode-bar,
 .mobile-layout-tools-header-actions,
 .mobile-layout-options-backdrop,

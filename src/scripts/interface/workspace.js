@@ -1,4 +1,4 @@
-// Derive the overview from the current room, never from hidden counters or a stale grid mirror.
+// Derive plan progress from the current room, never from hidden counters or a stale grid mirror.
 const PlannerWorkspace = (() => {
   function snapshot() {
     const freeform = state.layoutMode === 'freeform';
@@ -25,7 +25,7 @@ const PlannerWorkspace = (() => {
   }
 
   function recommendation(data) {
-    if (!data.studentCount) return ['Start with your roster', 'Add a student or bring in a class list. You can change the room at any time.', 'Add student', 'setup'];
+    if (!data.studentCount) return ['Add students to start', 'Add one student at a time or choose Import roster to bring in a class list.', 'Add student', 'setup'];
     if (!data.required) return ['No students to seat today', 'Check attendance or return to the regular class list.', 'Open seating', 'seating'];
     if (!data.roomReady) {
       const missing = data.required - data.seatCount;
@@ -51,7 +51,7 @@ const PlannerWorkspace = (() => {
     ctx.translate((canvas.width - width * scale) / 2, (canvas.height - height * scale) / 2);
     ctx.scale(scale, scale);
     if (data.freeform) {
-      // No labels, names, notes or photos are copied to the dashboard.
+      // The preview omits names, notes, labels and photos.
       const colors={carpet:'#9cd8c8',board:'#42686b',table:'#f1ca90',teacher:'#ceb281',station:'#398f96',wall:'#6f839e'};
       for(const o of state.freeformLayout.objects){
         if(o.type==='seat'||o.type==='empty')continue;
@@ -86,81 +86,44 @@ const PlannerWorkspace = (() => {
     ctx.restore();
   }
 
-  function mount(panel, icon, navigate) {
-    const actions = [
-      ['review', 'Groups & rules', 'Keep students together or apart', 'rules'],
-      ['setup', 'Student needs', 'Set individual seating preferences', 'requirements'],
-      ['room', 'Room zones', 'Define areas such as the front row', 'zones'],
-      ['share', 'Reuse a class', 'Bring forward a roster, room or rules', 'rollover']
-    ];
+  function mountReview(panel) {
     panel.innerHTML = `
-      <div class="v4-dashboard-header studio-summary">
-        <div class="studio-intro">
-          <span class="studio-label" id="studioStep"></span>
-          <h2 id="studioTitle"></h2><p id="studioHint"></p>
-          <div class="studio-buttons">
-            <button type="button" id="studioNext"></button>
-            <button type="button" class="secondary" data-studio-section="import">${icon('save')} Import roster</button>
-          </div>
-        </div>
-        <button type="button" class="studio-map" id="studioRoom" aria-label="Open Room Design">
-          <span><b id="studioRoomType"></b>${icon('arrow')}</span>
-          <canvas id="studioDesks" width="600" height="348" aria-hidden="true"></canvas>
-          <span id="studioCapacity"></span>
-        </button>
+      <div>
+        <span id="setupProgress"></span>
+        <h3 id="setupSuggestion"></h3>
+        <p id="setupHint"></p>
+        <button type="button" id="setupNext"></button>
       </div>
-      <div class="studio-metrics">
-        ${[['Students','Students','students'], ['Seats','Seats','room'], ['Rules','Groups & needs','rules'], ['Zones','Zones','zones']].map(([id,title,target]) =>
-          `<button type="button" data-studio-section="${target}"><strong id="v4Setup${id}">0</strong><span>${title}</span>${icon('chevron')}</button>`).join('')}
-      </div>
-      <div class="studio-links"><h3 class="studio-subtitle">Customize your plan</h3>
-        <button type="button" class="secondary" id="studioTeams">Split into groups</button>
-        <button type="button" id="studioDesign">Room designer ${icon('arrow')}</button>
-      </div>
-      <div class="studio-tools">${actions.map(([symbol,name,detail,target]) =>
-        `<button type="button" data-studio-section="${target}"><i>${icon(symbol)}</i><span><b>${name}</b><small>${detail}</small></span>${icon('chevron')}</button>`).join('')}
-      </div>`;
-    panel.querySelector('#studioTeams').onclick = TeamBuilder.open;
-    panel.querySelector('#studioDesign').onclick = () => ProductExperience.setWorkflow('room');
-    panel.querySelector('#studioRoom').onclick = () => navigate('room');
-    panel.querySelector('#studioNext').onclick = () => {
+      <button type="button" id="setupRoom" class="secondary" aria-label="Open room designer">
+        <canvas width="600" height="348" aria-hidden="true"></canvas>
+        <span id="setupCapacity"></span>
+      </button>`;
+    panel.querySelector('#setupRoom').onclick = () => ProductExperience.setWorkflow('room');
+    panel.querySelector('#setupNext').onclick = () => {
       const target = recommendation(snapshot())[3];
       if (target === 'setup') ProductExperience.runAction('focus-add-student');
-      else navigate(target);
+      else if (target !== 'review' || !window.Classroom?.navigate('review')) ProductExperience.setWorkflow(target);
     };
-    panel.addEventListener('click', event => {
-      const section = event.target.closest('[data-studio-section]')?.dataset.studioSection;
-      if (!section) return;
-      if (section === 'room') return navigate('room');
-      if (section === 'rollover') return ProductExperience.runAction('class-tools');
-      ClassSetupWorkspaceV54.setSection(section);
-      document.getElementById('classSetupTitle')?.focus({ preventScroll: true });
-    });
   }
 
-  function update(data) {
-    const panel = document.getElementById('v4SetupDashboard');
-    if (!panel) return;
-    const [title, hint, action] = recommendation(data);
-    const fields = {
-      studioTitle: title, studioHint: hint, studioNext: action,
-      studioStep: 'Plan progress · ' + data.percent + '%',
-      studioRoomType: 'Current classroom',
-      studioCapacity: data.seatCount + (data.seatCount === 1 ? ' seat  ·  ' : ' seats  ·  ') + data.placedCount + ' seated',
-      v4SetupStudents: data.studentCount, v4SetupSeats: data.seatCount, v4SetupRules: data.rules, v4SetupZones: data.zoneCount
-    };
-    for (const [key,value] of Object.entries(fields)) {
-      const field = document.getElementById(key);
-      if (field && field.textContent !== String(value)) field.textContent = value;
-    }
-    const canvas = panel.querySelector('canvas');
-    if (uiState.pageLocked || document.body.dataset.collabRoom === 'none') {
-      canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-      canvas.parentNode.hidden = true;
-    } else {
-      canvas.parentNode.hidden = false;
+  function updateReview(data, readiness) {
+    const [title, hint, action, target] = recommendation(data);
+    const panel = document.getElementById('setupProgressPanel');
+    panel.querySelector('#setupProgress').textContent = `Plan progress ${data.percent}% · Roster readiness ${readiness}%`;
+    panel.querySelector('#setupSuggestion').textContent = title;
+    panel.querySelector('#setupHint').textContent = hint;
+    const next = panel.querySelector('#setupNext');
+    next.textContent = action;
+    const canView = area => SharedDriveCollaborationV64.currentInterfaceMode(area) !== 'none';
+    next.hidden = target === 'setup' ? !SharedDriveCollaborationV64.currentUserCanEdit('setup') : !canView(target);
+    const map = panel.querySelector('#setupRoom');
+    const canvas = map.querySelector('canvas');
+    map.hidden = uiState.pageLocked || !canView('setup') || !canView('room');
+    if (map.hidden) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    else {
+      panel.querySelector('#setupCapacity').textContent = data.seatCount + (data.seatCount === 1 ? ' seat · ' : ' seats · ') + data.placedCount + ' seated';
       drawRoom(canvas, data);
     }
   }
-  return Object.freeze({ snapshot, mount, update });
+  return Object.freeze({ snapshot, mountReview, updateReview });
 })();

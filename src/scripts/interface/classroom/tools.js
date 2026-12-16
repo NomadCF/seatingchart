@@ -13,9 +13,9 @@
     if(page==='shuffle')return '<div class="cp-panel cp-fill">'+quick()+'</div>';
     if(page==='students')return stats()+students();
     if(page==='groups')return cards([
-      ['groups','Manage groups','Keep students together, apart or near a fixture.','groups'],
+      ['section-rules','Edit group rules','Keep students together, apart or near a fixture.','groups'],
       ['zones','Seating zones','Define areas, reserve places and assign groups.','design'],
-      ['nav-students','Individual needs','Edit access, height, distance and preferences.','students']
+      ['section-requirements','Student needs','Review access, height, distance and preferences.','students']
     ])+`<div class="cp-panel cp-fill"><h2>Class groups</h2>${state.groups.map(g=>`<div class="cp-line"><strong>${esc(g.name)}</strong><small>${esc(typeLabel(g.type))} · ${g.studentIds.length} students</small><p>${g.studentIds.map(getStudent).filter(Boolean).map(s=>esc(studentDisplay(s))).join(', ')}</p></div>`).join('')||'<p>Split the class into smaller groups or create a group to set a seating rule.</p>'}
       <h2>Zones</h2>${room.zones.map(z=>`<p>${esc(z.name)} · ${seatList().filter(s=>s.zoneIds.includes(z.id)).length} places</p>`).join('')||'<p>Select desks or tables in Room designer and choose Create zone.</p>'}</div>`;
     if(page==='review'){
@@ -56,7 +56,6 @@
       ['daily','Daily classroom','Partners, jobs, desk labels and substitute sheets.','list','display spotlight'],
       ['directory','Student directory','Review profiles, links, needs and transfers.','students','person enrollments transfer'],
       ['periods','Periods & schedules','Link rooms, start a school year or rotate seats.','room','rollover temporary history calendar fairness'],
-      ['advanced-setup','Class setup','See progress and next steps.','list','overview'],
       ['import','Import roster','Map columns and reconcile changes.','share','csv upload student file'],
       ['section-students','Roster tools','Search by grade, edit or archive students.','students','pupil names filters'],
       ['section-requirements','Student needs','Review individual seating requirements.','review','ada height accessible accommodation preferences'],
@@ -64,8 +63,8 @@
       ['section-rules','Groups & rules','Keep students together or apart.','groups','separate proximity'],
       ['section-manager','Groups & zones','Drag students into groups and areas.','move','membership'],
       ['split','Split into groups','Create teams and subgroups.','shuffle','divide'],
-      ['section-review','Review setup','Check for missing or conflicting details.','check','issues'],
-      ['classes','Manage classes','Create, rename or copy a class.','copy','delete duplicate'],
+      ['section-review','Review setup','Check roster issues, room capacity and next steps.','check','class setup overview progress duplicates'],
+      ['classes','Manage classes','Create, rename or reuse a class.','copy','delete duplicate rollover archive term'],
       ['connections','Roster connections','Import OneRoster, Microsoft Education or SIS data.','share','excel csv district'],
       ['nav-shuffle','Quick shuffle','Pick a name, seats or teams.','shuffle','random selector'],
       ['add','Add students','Paste names or start a new list.','plus','new class list']

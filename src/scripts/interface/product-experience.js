@@ -222,15 +222,6 @@ const ProductExperience = (() => {
     return ({ setup: 'Roster & rules', room: 'Layout & objects', seating: 'Place & generate', review: 'Validate & refine', share: 'Protect & distribute' })[key];
   }
 
-  function buildSetupDashboard() {
-    const main = document.querySelector('main.app');
-    if (!main || document.getElementById('v4SetupDashboard')) return;
-    const panel = createElement('section', 'panel v4-dashboard v4-setup-dashboard');
-    panel.id = 'v4SetupDashboard';
-    PlannerWorkspace.mount(panel, svg, setWorkflow);
-    main.appendChild(panel);
-  }
-
   function buildShareDashboard() {
     const main = document.querySelector('main.app');
     if (!main || document.getElementById('v4ShareDashboard')) return;
@@ -299,7 +290,9 @@ const ProductExperience = (() => {
       ['Groups and rules', 'Keep students together or apart', 'setup', () => runAction('open-rules'), 'setup'],
       ['Room zones', 'Create named areas and seating preferences', 'setup', () => runAction('open-zones'), 'setup'],
 
-      ['Go to Class Setup', 'Roster, students, rules, and zones', 'setup', () => setWorkflow('setup'), 'setup'],
+      ['Go to Students', 'Class setup, roster, students, rules and zones', 'setup', () => Classroom.navigate('students') || setWorkflow('setup'), 'setup'],
+      ['Review setup', 'Plan progress, room capacity and roster checks', 'setup', () => { setWorkflow('setup'); ClassSetupWorkspaceV54.setSection('review'); }, 'setup'],
+      ['Reuse a class', 'Copy a roster, rules or room into another term', 'classes', () => runAction('class-tools'), 'classes'],
       ['Go to Room Design', 'classroom layout tools', 'room', () => setWorkflow('room'), 'room'],
       ['Go to Seat Students', 'Manual placement and generated seating options', 'seating', () => setWorkflow('seating'), 'seating'],
       ['Go to Review', 'Rule report and assignment status', 'review', () => setWorkflow('review'), 'review'],
@@ -503,7 +496,6 @@ const ProductExperience = (() => {
 
   function updateExperience() {
     const data = PlannerWorkspace.snapshot();
-    PlannerWorkspace.update(data);
     const completion = {
       setup: data.setupReady, room: data.roomReady, seating: data.seatingReady,
       review: data.reviewReady, share: document.getElementById('inlineSaveStatus')?.classList.contains('durable')
@@ -899,7 +891,6 @@ const ProductExperience = (() => {
     document.body.classList.remove('left-collapsed', 'right-collapsed', 'header-collapsed');
     buildTopbar();
     buildWorkflowNavigation();
-    buildSetupDashboard();
     document.getElementById('openStudio').onclick = () => RoomStudio.open(activeWorkflow === "seating" ? "seat" : "build");
     document.getElementById('teamBuilderBtn').onclick = TeamBuilder.open;
     buildShareDashboard();

@@ -210,11 +210,21 @@ async function attemptPageUnlock() {
       deactivatePageLock();
       importState(decrypted);
       setLiveStatusMessage('Page unlocked and encrypted chart data restored.');
-      return;
+    } else {
+      deactivatePageLock();
+      const saved = safeStorageGet('localStorage', STORAGE_KEY);
+      if (saved) await importStateDirectFromText(saved, 'encrypted local save');
     }
-    deactivatePageLock();
-    const saved = safeStorageGet('localStorage', STORAGE_KEY);
-    if (saved) await importStateDirectFromText(saved, 'encrypted local save');
+    // A reload while locked stops initialization before the classroom is started.
+    if (!uiState.appReady && !uiState.startupRecoveryPending) {
+      document.body.classList.add('cp-boot');
+      try {
+        await finishPlannerStartup();
+        Classroom.enter();
+      } finally {
+        document.body.classList.remove('cp-boot');
+      }
+    }
   } catch (err) {
     showPageLockError(err.message || 'Could not unlock this page.');
   }

@@ -26,7 +26,7 @@
     drawer=false;root.classList.remove('cp-open');$('DetailMenu').setAttribute('aria-expanded','false');
     if($('Popover')?.querySelector('.cp-menu-tools'))dismiss();
     if(a.startsWith('nav-'))return navigate(a.slice(4));
-    if(a.startsWith('advanced-'))return openWorkspace(a.slice(9),a==='advanced-setup'?'overview':'');
+    if(a.startsWith('advanced-'))return openWorkspace(a.slice(9));
     if(a.startsWith('section-'))return openWorkspace('setup',a.slice(8));
     if(a.startsWith('filterTools-')||a==='clearTools'){
       toolGroup=a==='clearTools'?'':a.slice(12);
@@ -46,7 +46,7 @@
     if(a.startsWith('edit-'))return openStudentEditModal(state.students[Number(a.slice(5))].id);
     if(a.startsWith('kit-')){armed=armed===a.slice(4)?'':a.slice(4);return render();}
     const native={undo:'undoBtn',redo:'redoBtn',settings:'settingsBtn',lock:'pageLockBtn',export:'openExportSupportBtn',
-      newClass:'newClassBtn',renameClass:'renameClassBtn',copyClass:'duplicateClassBtn',deleteClass:'deleteClassBtn'};
+      newClass:'newClassBtn',renameClass:'renameClassBtn',copyClass:'duplicateClassBtn',reuseClass:'classToolsBtn',deleteClass:'deleteClassBtn'};
     if(native[a]){
       dismiss();el(native[a]).click();
       if(['undo','redo'].includes(a)){reset();refresh();}
@@ -106,7 +106,7 @@
       case 'recovery':return RecoveryCenter.open();
       case 'workspace':return WorkspaceOptions.open();
       case 'home':return ClassroomHome.open();
-      case 'classes':return modal('Manage classes','<p>'+esc(state.classes.find(c=>c.id===state.activeClassId)?.name||'')+'</p><div class="cp-duo">'+btn('newClass','New class','plus','primary')+btn('renameClass','Rename','design')+btn('copyClass','Duplicate','copy')+btn('deleteClass','Delete','trash','cp-danger')+'</div>');
+      case 'classes':return modal('Manage classes','<p>'+esc(state.classes.find(c=>c.id===state.activeClassId)?.name||'')+'</p><div class="cp-duo">'+btn('newClass','New class','plus','primary')+btn('renameClass','Rename','design')+btn('copyClass','Duplicate','copy')+btn('reuseClass','Reuse a class','list')+btn('deleteClass','Delete','trash','cp-danger')+'</div>');
       case 'sample':return loadLayout('teams',true);
       case 'templates':return modal('Choose a layout',layouts(false));
       case 'add':return addNames();

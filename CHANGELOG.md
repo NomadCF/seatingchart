@@ -1,3 +1,9 @@
+## 13.4.2 - 2026-12-15
+
+- New classes open with room choices after password setup, including after Start Fresh. Restoring an encrypted class or unlocking a reloaded planner returns to the chart.
+- Removed the separate Class Setup overview and numbered sidebar. **Students → Roster tools** opens the editor. **Review setup** includes plan progress, a room preview and roster checks.
+- Open **Manage classes → Reuse a class** to bring forward a roster, rules or layout. **Groups & zones** opens the membership editor directly.
+
 ## 13.4.1 - 2026-12-15
 
 - Reduced the space between names in Prefer to sit near and Keep apart from in the student editor and Directory. The full row remains selectable and longer names wrap.

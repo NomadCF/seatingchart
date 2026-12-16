@@ -19,9 +19,8 @@
     const key=document.body.dataset.workflow;
     if(tasks[key])detail=key;
     const section=detail==='setup'?el('classSetupMobileSectionSelect')?.value:'';
-    const titles={import:'Import roster',students:'Roster tools',rules:'Groups & rules',requirements:'Student needs',zones:'Seating zones',manager:'Groups & zones',review:'Review setup'};
-    const parent=['rules','manager','zones'].includes(section)?'groups':tasks[detail][0];
-    const title=titles[section]||tasks[detail][1];
+    const parent=['rules','zones'].includes(section)?'groups':tasks[detail][0];
+    const title=section ? el('classSetupTitle').textContent : tasks[detail][1];
     page=parent;
     $('DetailTitle').textContent=title;
     $('FitRoom').hidden=key!=='review';
@@ -69,6 +68,7 @@
   }
   function openWorkspace(workflow='setup',section=''){
     if(!live||!visible()||!allowed()||!tasks[workflow])return;
+    if(workflow==='setup' && section==='manager')return openGroupManagerModal();
     ProductExperience.setWorkflow(workflow);
     if(section)ClassSetupWorkspaceV54.setSection(section);
     syncDetail();

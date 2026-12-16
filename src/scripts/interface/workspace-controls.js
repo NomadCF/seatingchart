@@ -151,9 +151,10 @@ function refreshAddStudentCollapse() {
   const body = el('addStudentBody');
   const btn = el('toggleAddStudentBtn');
   if (!body || !btn) return;
-  if (!state.students.length && !isMobileViewport()) uiState.addStudentCollapsed = false;
+  if (!state.students.length) uiState.addStudentCollapsed = false;
   if (typeof uiState.addStudentCollapsed !== 'boolean') uiState.addStudentCollapsed = !!pageSettings().addStudentCollapsed;
-  const collapsed = !!uiState.addStudentCollapsed && (state.students.length > 0 || isMobileViewport());
+  const collapsed = !!uiState.addStudentCollapsed;
+  btn.hidden = !state.students.length;
   body.classList.toggle('collapsed', collapsed);
   const section = body.closest('.class-setup-student-form-card');
   const workspace = body.closest('.class-setup-students-main');

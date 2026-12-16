@@ -124,6 +124,8 @@ async function completeWelcomeSecuritySetupCore() {
     await ensureAppSnapshotsLoaded({ force: true });
     if (input) input.value = '';
     if (confirmInput) confirmInput.value = '';
+    // A new password also completes Start Fresh and Factory Reset, which pause editing.
+    uiState.appReady = true;
     closeWelcomeSecurityModal();
     setLiveStatusMessage('Secure setup complete. Your browser autosaves are encrypted. Additional security options are available in Settings.');
   } catch (err) {
@@ -144,10 +146,10 @@ function chooseExistingSaveFromWelcome() {
 async function importExistingSaveFromWelcome(event) {
   const file = event?.target?.files?.[0];
   if (!file) return;
-  closeWelcomeSecurityModal();
   try {
     const text = await readTextFileWithinLimits(file, 'uploaded save or backup', IMPORT_LIMITS.saveBytes);
     await importStateDirectFromText(text, 'uploaded save or backup');
+    await SharedDriveCollaborationV64.refreshCurrentUserAccess(false);
     if (typeof StartupRecoveryV45 !== 'undefined') StartupRecoveryV45.completeExternalLoad();
     uiState.linkedSaveLastSignature = currentSaveSignature();
     uiState.appReady = true;
@@ -158,6 +160,7 @@ async function importExistingSaveFromWelcome(event) {
       return;
     }
     safeStorageSet('localStorage', WELCOME_SETUP_STORAGE_KEY, 'true');
+    closeWelcomeSecurityModal();
     setLiveStatusMessage('Loaded existing encrypted save/backup. Continue working from the restored data.');
   } catch (err) {
     openWelcomeSecurityModal();

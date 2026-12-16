@@ -40,7 +40,7 @@ const InterfaceSystemV51 = (() => {
     newClassBtn: ['classNew', 'New class', 'Create a separate class workspace.'],
     renameClassBtn: ['rename', 'Rename class', 'Change the current class name.'],
     duplicateClassBtn: ['duplicate', 'Duplicate class', 'Copy the current class into a new workspace.'],
-    classToolsBtn: ['tools', 'Class tools', 'Rollover, copy, import, and class-management options.'],
+    classToolsBtn: ['tools', 'Reuse a class', 'Copy a roster, rules or room. Manage terms and archives.'],
     deleteClassBtn: ['trash', 'Delete class', 'Permanently remove the current class from this save.']
   });
 

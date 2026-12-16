@@ -322,7 +322,7 @@ function renderGroupManager() {
 
   studentList.innerHTML = '';
   if (!state.students.length) {
-    studentList.innerHTML = '<div class="group-manager-empty">No students yet. Add students from Class Setup > Students or use Import Roster.</div>';
+    studentList.innerHTML = '<div class="group-manager-empty">No students yet. Open Students to add names or import a roster.</div>';
   } else {
     [...state.students]
       .sort((a, b) => studentDisplay(a).localeCompare(studentDisplay(b)))
@@ -350,7 +350,7 @@ function renderGroupManager() {
 
   groupList.innerHTML = '';
   if (!state.groups.length) {
-    groupList.innerHTML = '<div class="group-manager-empty">No groups or rules yet. Create one from Class Setup > Groups & Rules first.</div>';
+    groupList.innerHTML = '<div class="group-manager-empty">No groups or rules yet. Choose Groups & rules → Edit group rules to create one.</div>';
   } else {
     [...state.groups]
       .sort((a, b) => b.priority - a.priority || a.name.localeCompare(b.name))

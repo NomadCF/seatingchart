@@ -18,9 +18,6 @@ body.product-v4.left-collapsed.right-collapsed .app{display:grid;gap:14px;height
 body.product-v4 .right-panel,
 body.product-v4 .center-panel,
 body.product-v4 .v4-dashboard{display:none
-}body.product-v4[data-workflow="setup"] .app{grid-template-columns:minmax(320px, 370px) minmax(0, 1fr)
-}body.product-v4[data-workflow="setup"] .left-panel,
-body.product-v4[data-workflow="setup"] .v4-setup-dashboard{display:flex
 }body.product-v4[data-workflow="room"] .app{grid-template-columns:minmax(0, 1fr)
 }body.product-v4[data-workflow="room"] .center-panel{display:flex
 }body.product-v4[data-workflow="seating"] .app{grid-template-columns:minmax(300px, 342px) minmax(0, 1fr)
@@ -62,16 +59,13 @@ body.product-v4.print-preview-active .v4-dashboard{display:none
   body.product-v4.left-collapsed .app,
   body.product-v4.right-collapsed .app,
   body.product-v4.left-collapsed.right-collapsed .app{height:calc(100dvh - var(--v4-topbar-height) - var(--v4-context-height) - var(--v4-workflow-nav-height) - env(safe-area-inset-bottom, 0px));padding:7px
-  }body.product-v4[data-workflow="setup"] .app,
-  body.product-v4[data-workflow="seating"] .app,
+  }body.product-v4[data-workflow="seating"] .app,
   body.product-v4[data-workflow="review"] .app,
   body.product-v4[data-workflow="room"] .app,
   body.product-v4[data-workflow="share"] .app{grid-template-columns:minmax(0, 1fr)
-  }body.product-v4[data-workflow="setup"] .v4-setup-dashboard,
-  body.product-v4[data-workflow="seating"] .left-panel,
+  }body.product-v4[data-workflow="seating"] .left-panel,
   body.product-v4[data-workflow="review"] .center-panel{display:none
-  }body.product-v4[data-workflow="setup"] .left-panel,
-  body.product-v4[data-workflow="seating"] .center-panel,
+  }body.product-v4[data-workflow="seating"] .center-panel,
   body.product-v4[data-workflow="review"] .right-panel,
   body.product-v4[data-workflow="room"] .center-panel,
   body.product-v4[data-workflow="share"] .v4-share-dashboard{display:flex
@@ -130,10 +124,8 @@ body.product-v4[data-workflow="room"] #layoutNamesOnlyBtn{display:none
   body.product-v4[data-workflow="review"] main.app > .v4-dashboard,
   body.product-v4[data-workflow="share"] main.app > .left-panel,
   body.product-v4[data-workflow="share"] main.app > .center-panel,
-  body.product-v4[data-workflow="share"] main.app > .right-panel,
-  body.product-v4[data-workflow="share"] main.app > .v4-setup-dashboard{display:none
-  }body.product-v4[data-workflow="setup"] main.app > .left-panel,
-  body.product-v4[data-workflow="room"] main.app > .center-panel,
+  body.product-v4[data-workflow="share"] main.app > .right-panel{display:none
+  }body.product-v4[data-workflow="room"] main.app > .center-panel,
   body.product-v4[data-workflow="seating"] main.app > .center-panel,
   body.product-v4[data-workflow="review"] main.app > .right-panel,
   body.product-v4[data-workflow="share"] main.app > .v4-share-dashboard{display:flex;position:relative;inset:auto;width:100%;height:100%;min-height:0

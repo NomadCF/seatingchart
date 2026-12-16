@@ -23,6 +23,7 @@ const StartupRecoveryV45 = (() => {
   }
 
   function clearPending() {
+    mode = 'fresh';
     pendingPayload = '';
     pendingParseError = '';
     uiState.startupRecoveryPending = false;
@@ -194,6 +195,7 @@ const StartupRecoveryV45 = (() => {
     safeStorageSet('localStorage', WELCOME_SETUP_STORAGE_KEY, 'true');
     uiState.welcomeSecurityJustCompleted = false;
     uiState.suppressEncryptionPromptUntil = Date.now() + 120000;
+    await SharedDriveCollaborationV64.refreshCurrentUserAccess(false);
     clearPending();
     uiState.appReady = true;
     uiState.linkedSaveLastSignature = currentSaveSignature();
@@ -235,7 +237,6 @@ const StartupRecoveryV45 = (() => {
           await clearPersistedPlannerData();
           resetInMemoryAppToFactory();
           clearPending();
-          mode = 'fresh';
           uiState.welcomeSecurityJustCompleted = false;
           uiState.suppressEncryptionPromptUntil = 0;
           safeStorageRemove('localStorage', WELCOME_SETUP_STORAGE_KEY);
@@ -274,7 +275,6 @@ const StartupRecoveryV45 = (() => {
 
   function completeExternalLoad() {
     clearPending();
-    mode = 'fresh';
   }
 
   function install() {

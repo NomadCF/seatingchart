@@ -79,39 +79,14 @@ body.product-v4.product-v43[data-theme="prismatic"] .group-card:hover{border-col
   body.product-v4.product-v43[data-theme="prismatic"] .stat,
   body.product-v4.product-v43[data-theme="prismatic"] .security-status-card{animation:none;background-position:50% 50%
   }
-}body.product-v4[data-workflow="setup"] main.app{grid-template-columns:minmax(210px, 238px) minmax(0, 1fr)
-}body.product-v4[data-workflow="setup"] main.app > .left-panel,
-body.product-v4[data-workflow="setup"] main.app > .class-setup-workspace{display:flex
-}body.product-v4[data-workflow="setup"] main.app > .v4-setup-dashboard,
-body.product-v4[data-workflow="setup"] .left-panel .side-tabs,
-body.product-v4[data-workflow="setup"] .left-panel .side-tab-panels,
-body.product-v4[data-workflow="setup"] .left-panel .panel-title-actions{display:none
-}#classSetupOverviewPanel > .v4-setup-dashboard{display:flex
-}@media (max-width: 1180px){body.product-v4[data-workflow="setup"] main.app{grid-template-columns:minmax(188px, 210px) minmax(0, 1fr)
-  }
-}@media (max-width: 980px){body.product-v4[data-workflow="setup"] main.app > .left-panel{display:none
-  }body.product-v4[data-workflow="setup"] main.app > .class-setup-workspace{display:flex
-  }
-}body.product-v4.workspace-v41.product-v42[data-workflow="setup"] main.app,
-body.product-v4.workspace-v41[data-workflow="setup"] main.app,
-body.product-v4[data-workflow="setup"] main.app{grid-template-columns:minmax(210px, 238px) minmax(0, 1fr)
-}body.product-v4[data-workflow="setup"] main.app > .left-panel{min-width:0;width:auto
+}body.product-v4[data-workflow="setup"] main.app{grid-template-columns:minmax(0, 1fr)
+}body.product-v4[data-workflow="setup"] main.app > .left-panel{display:none
+}body.product-v4[data-workflow="setup"] main.app > .class-setup-workspace{display:flex
 }.class-setup-header h2,
 .class-setup-title-block h2{color:var(--text)
-}body.product-v4 .class-setup-top-nav button,
-body.product-v4 .class-setup-rail-nav button{border-color:transparent;background:transparent;color:var(--text);box-shadow:none
-}body.product-v4 .class-setup-top-nav button:hover,
-body.product-v4 .class-setup-rail-nav button:hover{border-color:var(--border);background:#f8fafc;color:var(--text)
+}body.product-v4 .class-setup-top-nav button{border-color:transparent;background:transparent;color:var(--text);box-shadow:none
+}body.product-v4 .class-setup-top-nav button:hover{border-color:var(--border);background:#f8fafc;color:var(--text)
 }body.product-v4 .class-setup-top-nav button.active{border-bottom-color:var(--accent);background:#eff6ff;color:var(--accent-dark)
-}body.product-v4 .class-setup-rail-nav button.active{border-color:rgba(37, 99, 235, .28);background:#eff6ff;color:var(--accent-dark);box-shadow:inset 3px 0 0 var(--accent)
-}body.product-v4 .class-setup-rail-nav button small{color:var(--muted)
-}@media (max-width: 1180px){body.product-v4.workspace-v41.product-v42[data-workflow="setup"] main.app,
-  body.product-v4.workspace-v41[data-workflow="setup"] main.app,
-  body.product-v4[data-workflow="setup"] main.app{grid-template-columns:minmax(188px, 210px) minmax(0, 1fr)
-  }
-}body.product-v4[data-workflow="setup"] main.app{grid-template-columns:minmax(232px, 260px) minmax(0, 1fr);gap:8px
-}body.product-v4[data-workflow="setup"] .left-panel .panel-body{padding:10px
-}.class-setup-rail-nav button{text-align:left
 }.class-setup-editor-card{padding:14px;border-radius:14px
 }.class-setup-student-list-card #studentListContextHint{margin:8px 0 10px
 }.class-setup-rule-form-card{border-top:4px solid var(--accent)
@@ -123,10 +98,6 @@ body.product-v4 .class-setup-rail-nav button:hover{border-color:var(--border);ba
 .class-setup-zone-form-card #applyZoneToSelectionBtn,
 .class-setup-zone-form-card #clearZonesFromSelectionBtn,
 body:not([data-workflow="setup"]) .class-setup-zone-create-only{display:none
-}@media (max-width: 1320px){body.product-v4[data-workflow="setup"] main.app{grid-template-columns:minmax(210px, 232px) minmax(0, 1fr)
-  }
-}@media (max-width: 980px){body.product-v4[data-workflow="setup"] main.app{display:block
-  }
 }.rule-card-header{background:transparent;color:var(--text);box-shadow:none
 }.freeform-canvas-stage > .seat-grid.freeform-canvas{margin:0;transform-origin:top left
 }body.freeform-marquee-mode .seat-grid.freeform-canvas,

@@ -1017,7 +1017,7 @@ window.InteroperabilityV69 = (() => {
       if (typeof setLiveStatusMessage === 'function') setLiveStatusMessage('Google Classroom roster review now uses the V6.9 interoperability workflow. Choose a course and review its roster here.');
       return true;
     }
-    if (typeof setLiveStatusMessage === 'function') setLiveStatusMessage('Open Class Setup or Google Settings to connect Google Classroom, then review a course roster.');
+    if (typeof setLiveStatusMessage === 'function') setLiveStatusMessage('Open Students → Import or Google Settings to connect Google Classroom, then review a course roster.');
     return false;
   }
 

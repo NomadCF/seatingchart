@@ -3,7 +3,12 @@ const WorkspaceOptions=(()=>{
   function read(){
     try{return JSON.parse(safeStorageGet('localStorage',key)||'{}')||{};}catch{return {};}
   }
-  function pins(){return Array.isArray(read().pins)?read().pins.slice(0,6):[];}
+  function pins(){
+    const saved=read().pins;
+    if(!Array.isArray(saved))return [];
+    // Older shortcuts to the setup overview now open the combined progress and roster checks.
+    return [...new Set(saved.map(id=>id==='advanced-setup'?'section-review':id))].slice(0,6);
+  }
   function apply(){
     const prefs=read();
     document.body.dataset.classroomView=['contrast','night','light'].includes(prefs.theme)?prefs.theme:'standard';

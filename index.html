@@ -6,11 +6,11 @@
   <meta name="license" content="MIT License" />
   <meta name="spdx-license-identifier" content="MIT" />
   <meta name="copyright" content="Copyright (c) 2026 Chris L. Franklin" />
-  <meta name="app-version" content="13.4.1" />
+  <meta name="app-version" content="13.4.2" />
   <meta name="description" content="Create a seating chart, design your classroom, assign students to desks and tables, and plan groups and daily activities." />
   <meta name="build-channel" content="Classroom edition" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MHKI8K4sPAvqQ0bnc9sS/0boTxl2DRxO7NSgDrtDoVE=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BvxMHmlv8w0j8Wn0JDsSU66H6acjGJ3xehpyxFxf+rA=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
   <meta name="application-name" content="Classroom Seating Planner" />
   <meta name="theme-color" content="#1e3a8a" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -1277,9 +1277,7 @@ body.product-v4 .warning,
 body.product-v4 .warningbox,
 body.product-v4 .successbox,
 body.product-v4 .violation{border-radius:10px;box-shadow:none;font-size:11.5px
-}body.product-v4[data-workflow="setup"] .left-panel,
-body.product-v4[data-workflow="setup"] .v4-setup-dashboard,
-body.product-v4[data-workflow="room"] .center-panel,
+}body.product-v4[data-workflow="room"] .center-panel,
 body.product-v4[data-workflow="seating"] .left-panel,
 body.product-v4[data-workflow="seating"] .center-panel,
 body.product-v4[data-workflow="review"] .center-panel,
@@ -2260,32 +2258,15 @@ summary{min-width:0
 .freeform-group-chip,
 .zone-tag{max-width:100%
 }.class-setup-workspace{display:none;min-width:0;min-height:0;overflow:hidden;background:#f8fafc
-}body.product-v4[data-workflow="setup"] main.app > .left-panel,
-body.product-v4[data-workflow="setup"] main.app > .class-setup-workspace{flex-direction:column
-}body.product-v4[data-workflow="setup"] .left-panel .panel-header{min-height:48px
-}body.product-v4[data-workflow="setup"] .left-panel .panel-header h2{font-size:15px
-}.class-setup-rail{display:none;gap:10px;min-width:0
-}body.product-v4[data-workflow="setup"] .class-setup-rail{display:grid
-}.class-setup-rail-summary{grid-template-columns:1fr auto;gap:3px 8px;align-items:baseline;padding:11px;border:1px solid var(--border);border-radius:12px;background:linear-gradient(150deg, #eff6ff 0%, #ffffff 72%)
-}.class-setup-rail-summary .class-setup-eyebrow{grid-column:1
-}.class-setup-rail-summary strong{grid-column:2;grid-row:1 / span 2;align-self:center;font-size:22px;letter-spacing:-.04em;color:var(--accent-dark)
-}.class-setup-rail-summary > span:last-child{grid-column:1 / -1;min-width:0;color:var(--muted);overflow-wrap:anywhere
+}body.product-v4[data-workflow="setup"] main.app > .class-setup-workspace{flex-direction:column
 }.class-setup-eyebrow{color:var(--accent-dark);font-size:9px;font-weight:900;letter-spacing:.08em;text-transform:uppercase
-}.class-setup-rail-nav{display:grid;gap:4px
-}.class-setup-rail-nav button{display:grid;gap:2px;width:100%;min-width:0;min-height:50px;padding:8px 10px;border:1px solid transparent;border-radius:10px;background:transparent;color:var(--text);text-align:left;box-shadow:none
-}.class-setup-rail-nav button:hover{border-color:var(--border);background:#ffffff
-}.class-setup-rail-nav button.active{border-color:rgba(37, 99, 235, .28);background:#eff6ff;color:#1d4ed8;box-shadow:inset 3px 0 0 #2563eb
-}.class-setup-rail-nav button span{min-width:0;font-size:12px;font-weight:850;line-height:1.15;overflow-wrap:anywhere
-}.class-setup-rail-nav button small{min-width:0;color:var(--muted);font-size:9.5px;line-height:1.25;overflow-wrap:anywhere
-}.class-setup-rail-actions{display:grid;gap:6px;margin-top:2px
-}.class-setup-rail-actions button{width:100%;min-width:0;white-space:normal
 }.class-setup-header{display:flex;align-items:center;justify-content:space-between;gap:16px;min-width:0;padding:14px 18px 12px;border-bottom:1px solid var(--border);background:#ffffff
 }.class-setup-title-block{min-width:0
 }.class-setup-title-block h2{margin:2px 0 3px;font-size:clamp(19px, 2vw, 25px);line-height:1.1;letter-spacing:-.035em;overflow-wrap:anywhere
 }.class-setup-title-block p{max-width:780px;margin:0;color:var(--muted);font-size:11px;line-height:1.4;overflow-wrap:anywhere
 }.class-setup-header-actions{display:flex;flex-wrap:wrap;gap:7px;flex:0 0 auto
-}.class-setup-top-nav{display:flex;gap:3px;min-width:0;padding:7px 12px 0;overflow-x:auto;scrollbar-width:thin;border-bottom:1px solid var(--border);background:#ffffff
-}.class-setup-top-nav button{flex:0 0 auto;min-height:36px;padding:7px 11px 8px;border:0;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;background:transparent;color:var(--muted);box-shadow:none;font-weight:800;white-space:nowrap
+}.class-setup-top-nav{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);flex:none;gap:4px;min-width:0;padding:6px 10px 0;border-bottom:1px solid var(--border);background:#fff
+}.class-setup-top-nav button{min-width:0;min-height:42px;padding:7px 6px;border:0;border-bottom:3px solid transparent;border-radius:8px 8px 0 0;background:transparent;color:var(--muted);box-shadow:none;font-size:13px;font-weight:750;line-height:1.2;white-space:normal;overflow-wrap:anywhere
 }.class-setup-top-nav button:hover{background:#f8fafc;color:var(--text)
 }.class-setup-top-nav button.active{border-bottom-color:var(--accent);background:#eff6ff;color:var(--accent-dark)
 }.class-setup-content{min-height:0;overflow:auto;padding:14px
@@ -2365,12 +2346,6 @@ body.product-v4[data-workflow="setup"] main.app > .class-setup-workspace{flex-di
 }.class-setup-review-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px;padding-top:2px
 }.class-setup-empty{display:grid;justify-items:start;gap:6px;padding:18px;border:1px dashed var(--border);border-radius:12px;background:#ffffff
 }.class-setup-empty span{color:var(--muted);font-size:11px;line-height:1.4
-}#classSetupOverviewPanel > .v4-setup-dashboard{width:100%;min-height:0;border:0;border-radius:0;background:transparent;box-shadow:none
-}#classSetupOverviewPanel .v4-dashboard-header,
-#classSetupOverviewPanel .v4-dashboard-grid,
-#classSetupOverviewPanel .v4-metric-grid{border-left:1px solid var(--border);border-right:1px solid var(--border)
-}#classSetupOverviewPanel .v4-dashboard-header{border-top:1px solid var(--border);border-radius:13px 13px 0 0
-}#classSetupOverviewPanel .v4-dashboard-grid{border-bottom:1px solid var(--border);border-radius:0 0 13px 13px
 }body[data-theme="aurora"] .class-setup-workspace,
 body[data-theme="linux"] .class-setup-workspace{background:var(--bg)
 }body[data-theme="aurora"] .class-setup-header,
@@ -2409,30 +2384,12 @@ body[data-theme="linux"] .class-setup-review-row{background:var(--panel-bg, #0f1
 }@media (max-width: 620px){.class-setup-header{display:grid
   }.class-setup-header-actions{grid-template-columns:repeat(2, minmax(0, 1fr))
   }.class-setup-header-actions button{min-width:0;white-space:normal
-  }.class-setup-top-nav button{min-height:42px
   }.class-setup-students-main #studentList,
   .class-setup-requirements-list{grid-template-columns:1fr
   }.class-setup-review-actions{display:grid;grid-template-columns:1fr
   }.class-setup-review-actions button{width:100%
   }
-}body.product-v4[data-workflow="setup"] .left-panel .panel-body{overflow:auto
 }.class-setup-workspace{border-radius:14px;background:#f6f8fb
-}.class-setup-rail{gap:12px
-}.class-setup-rail-summary{display:grid;gap:8px;padding:13px;border-radius:13px;background:linear-gradient(145deg, #eff6ff 0%, #ffffff 78%)
-}.class-setup-rail-summary > div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:10px;min-width:0
-}.class-setup-rail-summary strong{position:static;grid-column:auto;grid-row:auto;font-size:23px;line-height:1
-}.class-setup-progress-track{height:7px;overflow:hidden;border-radius:999px;background:#dbeafe
-}.class-setup-progress-track span{display:block;width:0;height:100%;border-radius:inherit;background:var(--accent);transition:width .2s ease
-}.class-setup-rail-summary > span:last-child{grid-column:auto;font-size:10.5px;line-height:1.35
-}.class-setup-rail-nav{gap:5px
-}.class-setup-rail-nav button{grid-template-columns:28px minmax(0, 1fr) 20px;grid-template-rows:auto;align-items:center;gap:9px;min-height:58px;padding:8px 9px;border-radius:11px
-}.class-setup-step-number{display:grid;place-items:center;width:26px;height:26px;border:1px solid var(--border);border-radius:999px;background:#fff;color:var(--muted);font-size:10px;font-weight:900
-}.class-setup-nav-copy{display:grid;gap:2px;min-width:0;text-align:left
-}.class-setup-nav-copy strong{min-width:0;font-size:11.5px;line-height:1.15;overflow-wrap:anywhere
-}.class-setup-nav-copy small{min-width:0;color:var(--muted);font-size:9.5px;line-height:1.2;overflow-wrap:anywhere
-}.class-setup-nav-state{display:grid;place-items:center;width:20px;height:20px;color:var(--accent-dark);font-size:11px;font-weight:900
-}body.product-v4 .class-setup-rail-nav button.active .class-setup-step-number{border-color:var(--accent);background:var(--accent);color:#fff
-}.class-setup-rail-actions{margin-top:auto;padding-top:2px
 }.class-setup-header{align-items:flex-start;padding:16px 20px 14px
 }.class-setup-title-block{display:grid;gap:2px
 }.class-setup-title-block h2,
@@ -2444,8 +2401,6 @@ body[data-theme="linux"] .class-setup-review-row{background:var(--panel-bg, #0f1
 }.class-setup-title-block h2{margin:0;font-size:clamp(22px, 2vw, 28px);line-height:1.12
 }.class-setup-title-block p{margin:2px 0 0;font-size:11.5px;line-height:1.45
 }.class-setup-header-actions{align-items:center
-}.class-setup-top-nav{gap:4px;padding:6px 14px 0
-}.class-setup-top-nav button{min-height:38px;padding:8px 12px 9px;font-size:11px;line-height:1.1
 }.class-setup-content{padding:16px
 }.class-setup-section-panel.active{gap:14px
 }.class-setup-section-heading{align-items:center;padding:14px 16px;border-radius:14px
@@ -2551,7 +2506,6 @@ body[data-theme="linux"] .class-setup-review-row{background:var(--panel-bg, #0f1
 .class-setup-review-row{text-align:left
 }.class-setup-empty.compact{padding:12px
 }.class-setup-workspace *,
-.class-setup-rail *,
 .rule-card *,
 .group-member-option *,
 .zone-list-card *,
@@ -3664,9 +3618,6 @@ body.product-v4.left-collapsed.right-collapsed .app{display:grid;gap:14px;height
 body.product-v4 .right-panel,
 body.product-v4 .center-panel,
 body.product-v4 .v4-dashboard{display:none
-}body.product-v4[data-workflow="setup"] .app{grid-template-columns:minmax(320px, 370px) minmax(0, 1fr)
-}body.product-v4[data-workflow="setup"] .left-panel,
-body.product-v4[data-workflow="setup"] .v4-setup-dashboard{display:flex
 }body.product-v4[data-workflow="room"] .app{grid-template-columns:minmax(0, 1fr)
 }body.product-v4[data-workflow="room"] .center-panel{display:flex
 }body.product-v4[data-workflow="seating"] .app{grid-template-columns:minmax(300px, 342px) minmax(0, 1fr)
@@ -3708,16 +3659,13 @@ body.product-v4.print-preview-active .v4-dashboard{display:none
   body.product-v4.left-collapsed .app,
   body.product-v4.right-collapsed .app,
   body.product-v4.left-collapsed.right-collapsed .app{height:calc(100dvh - var(--v4-topbar-height) - var(--v4-context-height) - var(--v4-workflow-nav-height) - env(safe-area-inset-bottom, 0px));padding:7px
-  }body.product-v4[data-workflow="setup"] .app,
-  body.product-v4[data-workflow="seating"] .app,
+  }body.product-v4[data-workflow="seating"] .app,
   body.product-v4[data-workflow="review"] .app,
   body.product-v4[data-workflow="room"] .app,
   body.product-v4[data-workflow="share"] .app{grid-template-columns:minmax(0, 1fr)
-  }body.product-v4[data-workflow="setup"] .v4-setup-dashboard,
-  body.product-v4[data-workflow="seating"] .left-panel,
+  }body.product-v4[data-workflow="seating"] .left-panel,
   body.product-v4[data-workflow="review"] .center-panel{display:none
-  }body.product-v4[data-workflow="setup"] .left-panel,
-  body.product-v4[data-workflow="seating"] .center-panel,
+  }body.product-v4[data-workflow="seating"] .center-panel,
   body.product-v4[data-workflow="review"] .right-panel,
   body.product-v4[data-workflow="room"] .center-panel,
   body.product-v4[data-workflow="share"] .v4-share-dashboard{display:flex
@@ -3776,10 +3724,8 @@ body.product-v4[data-workflow="room"] #layoutNamesOnlyBtn{display:none
   body.product-v4[data-workflow="review"] main.app > .v4-dashboard,
   body.product-v4[data-workflow="share"] main.app > .left-panel,
   body.product-v4[data-workflow="share"] main.app > .center-panel,
-  body.product-v4[data-workflow="share"] main.app > .right-panel,
-  body.product-v4[data-workflow="share"] main.app > .v4-setup-dashboard{display:none
-  }body.product-v4[data-workflow="setup"] main.app > .left-panel,
-  body.product-v4[data-workflow="room"] main.app > .center-panel,
+  body.product-v4[data-workflow="share"] main.app > .right-panel{display:none
+  }body.product-v4[data-workflow="room"] main.app > .center-panel,
   body.product-v4[data-workflow="seating"] main.app > .center-panel,
   body.product-v4[data-workflow="review"] main.app > .right-panel,
   body.product-v4[data-workflow="share"] main.app > .v4-share-dashboard{display:flex;position:relative;inset:auto;width:100%;height:100%;min-height:0
@@ -3823,11 +3769,9 @@ body.product-v4.workspace-v41 .v41-dashboard-summary-collapsed .v4-readiness-rin
 body.product-v4.workspace-v41 .v41-dashboard-summary-collapsed .v4-security-badge,
 body.product-v4.workspace-v41 .v41-dashboard-summary-collapsed .v4-metric-grid,
 body.product-v4.workspace-v41 .v41-dashboard-summary-collapsed .v4-share-summary{display:none
-}body.product-v4.workspace-v41[data-workflow="setup"] .app{grid-template-columns:minmax(290px, 330px) minmax(0, 1fr)
 }body.product-v4.workspace-v41[data-workflow="seating"] .app{grid-template-columns:minmax(275px, 310px) minmax(0, 1fr)
 }body.product-v4.workspace-v41[data-workflow="review"] .app{grid-template-columns:minmax(0, 1fr) minmax(285px, 320px)
-}body.product-v4.workspace-v41.v41-left-panel-collapsed[data-workflow="setup"] .app,
-body.product-v4.workspace-v41.v41-left-panel-collapsed[data-workflow="seating"] .app{grid-template-columns:var(--v41-panel-rail) minmax(0, 1fr)
+}body.product-v4.workspace-v41.v41-left-panel-collapsed[data-workflow="seating"] .app{grid-template-columns:var(--v41-panel-rail) minmax(0, 1fr)
 }body.product-v4.workspace-v41.v41-right-panel-collapsed[data-workflow="review"] .app{grid-template-columns:minmax(0, 1fr) var(--v41-panel-rail)
 }body.product-v4.workspace-v41.v41-left-panel-collapsed .left-panel .panel-body,
 body.product-v4.workspace-v41.v41-left-panel-collapsed .left-panel .panel-title-actions,
@@ -3897,8 +3841,7 @@ body.product-v4.workspace-v41.v41-focus-mode .v4-utility-dock > #settingsBtn{dis
   }
 }body.product-v4.workspace-v41 .v41-block-toggle{width:26px;min-width:26px;height:26px;min-height:26px;padding:0;box-shadow:none
 }body.product-v4.workspace-v41 .v4-privacy-checklist.v41-block-collapsed ul{display:none
-}@media (max-width: 900px){body.product-v4.workspace-v41[data-workflow="setup"] .app,
-  body.product-v4.workspace-v41[data-workflow="room"] .app,
+}@media (max-width: 900px){body.product-v4.workspace-v41[data-workflow="room"] .app,
   body.product-v4.workspace-v41[data-workflow="seating"] .app,
   body.product-v4.workspace-v41[data-workflow="review"] .app,
   body.product-v4.workspace-v41[data-workflow="share"] .app{grid-template-columns:minmax(0, 1fr)
@@ -3917,7 +3860,6 @@ body.product-v4.workspace-v41.product-v42 .v41-guidance-toggle{color:#40506b;bac
 body.product-v4.workspace-v41.product-v42.left-collapsed .app,
 body.product-v4.workspace-v41.product-v42.right-collapsed .app,
 body.product-v4.workspace-v41.product-v42.left-collapsed.right-collapsed .app{height:calc(100vh - var(--v4-topbar-height) - var(--v41-shell-height));gap:8px;padding:8px
-}body.product-v4.workspace-v41.product-v42[data-workflow="setup"] .app{grid-template-columns:minmax(276px, 312px) minmax(0, 1fr)
 }body.product-v4.workspace-v41.product-v42[data-workflow="seating"] .app{grid-template-columns:minmax(264px, 296px) minmax(0, 1fr)
 }body.product-v4.workspace-v41.product-v42[data-workflow="review"] .app{grid-template-columns:minmax(0, 1fr) minmax(272px, 306px)
 }body.product-v4.workspace-v41.product-v42 .save-inline-status{display:inline-flex;min-height:28px;height:28px;padding:3px 8px;border-radius:999px;box-shadow:none
@@ -3939,8 +3881,7 @@ body.product-v4.workspace-v41.product-v42.left-collapsed.right-collapsed .app{he
 }@media (max-width: 620px){#welcomeSecurityModal .welcome-security-modal{width:calc(100vw - 12px);max-height:calc(100dvh - 12px)
   }#welcomeSecurityModal .welcome-password-grid{grid-template-columns:1fr
   }
-}body.product-v4.workspace-v41.product-v42.v41-left-panel-collapsed[data-workflow="setup"] .app,
-body.product-v4.workspace-v41.product-v42.v41-left-panel-collapsed[data-workflow="seating"] .app{grid-template-columns:var(--v41-panel-rail) minmax(0, 1fr)
+}body.product-v4.workspace-v41.product-v42.v41-left-panel-collapsed[data-workflow="seating"] .app{grid-template-columns:var(--v41-panel-rail) minmax(0, 1fr)
 }body.product-v4.workspace-v41.product-v42.v41-right-panel-collapsed[data-workflow="review"] .app{grid-template-columns:minmax(0, 1fr) var(--v41-panel-rail)
 }body.product-v4.workspace-v41.product-v42 .v4-quick-dock > .save-inline-status{width:auto;min-width:84px;flex:0 1 auto;flex-basis:auto;padding:3px 8px
 }@media (max-width: 900px){body.product-v4.workspace-v41.product-v42 .v4-quick-dock > .save-inline-status{width:auto;min-width:68px;max-width:104px;flex:0 1 auto
@@ -4100,7 +4041,6 @@ body.product-v4.workspace-v41.product-v42.product-v43[data-theme="aurora"] .mobi
   body.product-v4.workspace-v41.product-v42[data-workflow="seating"] main.app,
   body.product-v4.workspace-v41.product-v42[data-workflow="review"] main.app,
   body.product-v4.workspace-v41.product-v42[data-workflow="share"] main.app,
-  body.product-v4.workspace-v41.product-v42.v41-left-panel-collapsed[data-workflow="setup"] main.app,
   body.product-v4.workspace-v41.product-v42.v41-left-panel-collapsed[data-workflow="seating"] main.app,
   body.product-v4.workspace-v41.product-v42.v41-right-panel-collapsed[data-workflow="review"] main.app{grid-template-columns:minmax(0, 1fr);width:100%;max-width:100%
   }body.product-v4.workspace-v41.product-v42[data-workflow="room"] main.app > .center-panel,
@@ -4287,39 +4227,14 @@ body.product-v4.product-v43[data-theme="prismatic"] .group-card:hover{border-col
   body.product-v4.product-v43[data-theme="prismatic"] .stat,
   body.product-v4.product-v43[data-theme="prismatic"] .security-status-card{animation:none;background-position:50% 50%
   }
-}body.product-v4[data-workflow="setup"] main.app{grid-template-columns:minmax(210px, 238px) minmax(0, 1fr)
-}body.product-v4[data-workflow="setup"] main.app > .left-panel,
-body.product-v4[data-workflow="setup"] main.app > .class-setup-workspace{display:flex
-}body.product-v4[data-workflow="setup"] main.app > .v4-setup-dashboard,
-body.product-v4[data-workflow="setup"] .left-panel .side-tabs,
-body.product-v4[data-workflow="setup"] .left-panel .side-tab-panels,
-body.product-v4[data-workflow="setup"] .left-panel .panel-title-actions{display:none
-}#classSetupOverviewPanel > .v4-setup-dashboard{display:flex
-}@media (max-width: 1180px){body.product-v4[data-workflow="setup"] main.app{grid-template-columns:minmax(188px, 210px) minmax(0, 1fr)
-  }
-}@media (max-width: 980px){body.product-v4[data-workflow="setup"] main.app > .left-panel{display:none
-  }body.product-v4[data-workflow="setup"] main.app > .class-setup-workspace{display:flex
-  }
-}body.product-v4.workspace-v41.product-v42[data-workflow="setup"] main.app,
-body.product-v4.workspace-v41[data-workflow="setup"] main.app,
-body.product-v4[data-workflow="setup"] main.app{grid-template-columns:minmax(210px, 238px) minmax(0, 1fr)
-}body.product-v4[data-workflow="setup"] main.app > .left-panel{min-width:0;width:auto
+}body.product-v4[data-workflow="setup"] main.app{grid-template-columns:minmax(0, 1fr)
+}body.product-v4[data-workflow="setup"] main.app > .left-panel{display:none
+}body.product-v4[data-workflow="setup"] main.app > .class-setup-workspace{display:flex
 }.class-setup-header h2,
 .class-setup-title-block h2{color:var(--text)
-}body.product-v4 .class-setup-top-nav button,
-body.product-v4 .class-setup-rail-nav button{border-color:transparent;background:transparent;color:var(--text);box-shadow:none
-}body.product-v4 .class-setup-top-nav button:hover,
-body.product-v4 .class-setup-rail-nav button:hover{border-color:var(--border);background:#f8fafc;color:var(--text)
+}body.product-v4 .class-setup-top-nav button{border-color:transparent;background:transparent;color:var(--text);box-shadow:none
+}body.product-v4 .class-setup-top-nav button:hover{border-color:var(--border);background:#f8fafc;color:var(--text)
 }body.product-v4 .class-setup-top-nav button.active{border-bottom-color:var(--accent);background:#eff6ff;color:var(--accent-dark)
-}body.product-v4 .class-setup-rail-nav button.active{border-color:rgba(37, 99, 235, .28);background:#eff6ff;color:var(--accent-dark);box-shadow:inset 3px 0 0 var(--accent)
-}body.product-v4 .class-setup-rail-nav button small{color:var(--muted)
-}@media (max-width: 1180px){body.product-v4.workspace-v41.product-v42[data-workflow="setup"] main.app,
-  body.product-v4.workspace-v41[data-workflow="setup"] main.app,
-  body.product-v4[data-workflow="setup"] main.app{grid-template-columns:minmax(188px, 210px) minmax(0, 1fr)
-  }
-}body.product-v4[data-workflow="setup"] main.app{grid-template-columns:minmax(232px, 260px) minmax(0, 1fr);gap:8px
-}body.product-v4[data-workflow="setup"] .left-panel .panel-body{padding:10px
-}.class-setup-rail-nav button{text-align:left
 }.class-setup-editor-card{padding:14px;border-radius:14px
 }.class-setup-student-list-card #studentListContextHint{margin:8px 0 10px
 }.class-setup-rule-form-card{border-top:4px solid var(--accent)
@@ -4331,10 +4246,6 @@ body.product-v4 .class-setup-rail-nav button:hover{border-color:var(--border);ba
 .class-setup-zone-form-card #applyZoneToSelectionBtn,
 .class-setup-zone-form-card #clearZonesFromSelectionBtn,
 body:not([data-workflow="setup"]) .class-setup-zone-create-only{display:none
-}@media (max-width: 1320px){body.product-v4[data-workflow="setup"] main.app{grid-template-columns:minmax(210px, 232px) minmax(0, 1fr)
-  }
-}@media (max-width: 980px){body.product-v4[data-workflow="setup"] main.app{display:block
-  }
 }.rule-card-header{background:transparent;color:var(--text);box-shadow:none
 }.freeform-canvas-stage > .seat-grid.freeform-canvas{margin:0;transform-origin:top left
 }body.freeform-marquee-mode .seat-grid.freeform-canvas,
@@ -4595,10 +4506,6 @@ body.visibility-mode #layoutToolsPanel{display:none
   body.product-v4[data-workflow="seating"].mobile-view-people main.app > .left-panel,
   body.product-v4[data-workflow="review"].mobile-view-layout main.app > .center-panel,
   body.product-v4[data-workflow="review"].mobile-view-status main.app > .right-panel{position:relative;inset:auto;display:flex;width:100%;height:100%;min-width:0;min-height:0
-  }body.product-v4[data-workflow="setup"] main.app,
-  body.product-v4.workspace-v41[data-workflow="setup"] main.app,
-  body.product-v4.workspace-v41.product-v42[data-workflow="setup"] main.app{grid-template-columns:minmax(0, 1fr)
-  }body.product-v4[data-workflow="setup"] main.app > .left-panel{display:none
   }body.product-v4[data-workflow="setup"] main.app > .class-setup-workspace{position:relative;inset:auto;display:flex;width:100%;height:100%;min-width:0;min-height:0
   }body.product-v4 .class-manager select,
   body.product-v4.workspace-v41 .class-manager select,
@@ -4626,8 +4533,6 @@ body.visibility-mode #layoutToolsPanel{display:none
   }.class-setup-title-block h2{font-size:20px;overflow-wrap:normal;word-break:normal
   }.class-setup-title-block p{font-size:11px
   }.class-setup-header-actions{width:100%
-  }.class-setup-top-nav{padding-inline:7px;scroll-snap-type:x proximity
-  }.class-setup-top-nav button{scroll-snap-align:start
   }.class-setup-content{padding:7px
   }.class-setup-section-heading{padding:10px
   }
@@ -4674,8 +4579,13 @@ body.grid-resize-mode #colsInput{border-color:var(--accent);box-shadow:0 0 0 3px
 }.seat-edit-lock-notice[hidden]{display:none
 }.seat-edit-lock-notice span{font-size:11px;line-height:1.4
 }.seat-edit-locked .modal-body .section{border-style:dashed
-}.class-setup-mobile-nav,
-.mobile-collapse-toggle,
+}.class-setup-mobile-nav{display:none
+}@media (max-width: 760px){.class-setup-mobile-nav{display:grid;flex:none;grid-template-columns:auto minmax(0, 1fr);align-items:center;gap:8px;padding:7px 9px;border-bottom:1px solid var(--border);background:var(--panel, #fff)
+  }.class-setup-mobile-nav label{margin:0;font-size:12px;white-space:nowrap
+  }.class-setup-mobile-nav select{min-width:0;min-height:38px
+  }.class-setup-top-nav{display:none
+  }
+}.mobile-collapse-toggle,
 #toggleClassSetupHeaderBtn{display:none
 }@media (max-width: 900px){body.product-v4.workspace-v41.product-v42 .v4-topbar .v4-icon-button,
   body.product-v4.workspace-v41.product-v42 .v4-topbar .v4-action-button,
@@ -4706,10 +4616,6 @@ body.grid-resize-mode #colsInput{border-color:var(--accent);box-shadow:0 0 0 3px
   }.grid-resize-actions{grid-template-columns:minmax(0, 1fr) auto;width:100%;min-width:0
   }.grid-resize-actions #buildGridBtn{min-width:0
   }.grid-resize-status{grid-column:1 / -1
-  }.class-setup-mobile-nav{display:grid;grid-template-columns:auto minmax(0, 1fr);align-items:center;gap:8px;padding:7px 9px;border-bottom:1px solid var(--border);background:var(--panel, #fff)
-  }.class-setup-mobile-nav label{margin:0;font-size:9px;white-space:nowrap
-  }.class-setup-mobile-nav select{min-width:0;min-height:38px
-  }.class-setup-top-nav{display:none
   }#toggleClassSetupHeaderBtn,
   .mobile-collapse-toggle{display:inline-flex;align-items:center;justify-content:center
   }.class-setup-header{display:grid;grid-template-columns:minmax(0, 1fr);gap:7px;padding:9px 10px
@@ -4786,10 +4692,6 @@ body.visibility-mode .presentation-exit-button:focus-visible{background:#7f1d1d;
 .seat-edit-modal.batch-edit #seatEditTypeSection,
 .seat-edit-modal.batch-edit #seatEditLockBtn{display:none
 }@media (max-width: 560px){.presentation-exit-button{top:max(7px, env(safe-area-inset-top, 0px));right:max(7px, env(safe-area-inset-right, 0px));min-height:38px;padding:7px 10px;font-size:11px
-  }
-}@media (min-width: 901px) and (max-width: 1100px){.class-setup-top-nav{display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:4px;overflow:visible;padding:6px 8px
-  }.class-setup-top-nav button{min-width:0;min-height:42px;padding:7px 8px;border:1px solid var(--border);border-radius:8px;white-space:normal
-  }.class-setup-top-nav button.active{border-color:var(--accent)
   }
 }.mobile-room-mode-bar,
 .mobile-layout-tools-header-actions,
@@ -4913,7 +4815,7 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
     --v4-text:var(--text); --v4-muted:var(--muted); --v4-border:var(--border);
     --v4-accent:var(--accent); --v4-primary:var(--accent);
   }
-  body[data-theme="default"] button:not(.secondary,.ghost,.danger,.icon-button,.v4-workflow-step,[class*="studio-"],[data-class-setup-section],[role="tab"]):is(#addStudentBtn,#welcomeSecurityStartBtn,#classSetupTopContinueBtn,#v4ContextPrimary,#classSetupContinueRoomBtn,.v4-share-card button) {
+  body[data-theme="default"] button:not(.secondary,.ghost,.danger,.icon-button,.v4-workflow-step,[class*="studio-"],[data-class-setup-section],[role="tab"]):is(#addStudentBtn,#welcomeSecurityStartBtn,#classSetupTopContinueBtn,#v4ContextPrimary,.v4-share-card button) {
     background:linear-gradient(175deg,#3875ea,#2054c3);color:white;border:1px solid #2354bb;
     box-shadow:inset 0 1px #ffffff3d,0 3px 7px #1a4bac22;
   }
@@ -4937,7 +4839,7 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
   #welcomeSecurityModal .welcome-security-modal {
     border:0;border-radius:22px;box-shadow:0 32px 80px #19386335,0 3px 12px #102d5120;
   }
-  #welcomeSecurityModal [hidden], #studentEntryError[hidden], #v4SetupDashboard [hidden] {display:none}
+  #welcomeSecurityModal [hidden], #studentEntryError[hidden] {display:none}
   #welcomeSecurityModal .welcome-security-header {border:0;padding:24px 26px 10px}
   #welcomeSecurityTitle {font-size:25px;letter-spacing:-.04em;line-height:1.15;margin-top:5px}
   #welcomeSecurityModal .welcome-security-body {gap:16px;padding:10px 26px 22px;background:var(--v4-surface,#fff)}
@@ -5006,71 +4908,16 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
   body[data-theme="default"] #mainWorkspace {background:#edf2f8}
   #studentEntryError {padding:10px;color:#a12427;background:#fff1ef;border-radius:9px;font-size:14px}
   @media (min-width:981px) {
-    body[data-workflow="setup"]:not(.left-collapsed):not(.v41-focus-mode) #classSetupTopNav {display:none}
     body[data-workflow="setup"]:not(.v41-focus-mode) {--v41-shell-height:var(--v4-workflow-nav-height)}
     body[data-workflow="setup"] #v4WorkflowContext {display:none}
     body[data-workflow="setup"] .v4-workflow-shell {min-height:0;height:var(--v41-shell-height);grid-template-rows:1fr}
-    body[data-workflow="setup"] #classSetupWorkspace:has(#classSetupOverviewPanel.active) .class-setup-header {display:none}
     #classSetupWorkspace .class-setup-header {padding:16px 24px;justify-content:space-between}
     #classSetupWorkspace .class-setup-title-block {flex:1}
     #classSetupTitle {font-size:23px}
     #classSetupContent {padding:20px}
     #mainWorkspace {gap:14px;padding:14px}
-    body[data-theme="default"] #classSetupRailNav button.active {
-      background:#eaf2ff;border-color:transparent;box-shadow:inset 3px 0 #2b6bdf
-    }
-    #classSetupRailNav button {border-radius:10px;padding:9px 11px}
-    #classSetupRailNav .class-setup-nav-copy strong {font-size:14px}
-    #classSetupRailNav .class-setup-nav-copy small {font-size:12px}
     body:not(.v41-focus-mode,.visibility-mode) {--v4-topbar-height:58px}
   }
-  /* Class overview */
-  #v4SetupDashboard {border:none;box-shadow:none;background:transparent;gap:0;overflow:visible;width:100%;max-width:1250px;margin:auto}
-  #v4SetupDashboard .studio-summary {
-    display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,36%);gap:28px;
-    padding:clamp(22px,3vw,44px);border-radius:19px;border:0;align-items:center;
-    background:radial-gradient(ellipse at 105% 115%,#168f99,transparent 53%),linear-gradient(116deg,#112f60,#234f9c);
-    color:#fff;position:relative;
-  }
-  #v4SetupDashboard .studio-label {color:#90f0de;font-weight:750;font-size:12px;text-transform:uppercase;letter-spacing:.08em}
-  #v4SetupDashboard .studio-summary h2 {font-size:clamp(26px,2.5vw,38px);line-height:1.12;color:white;letter-spacing:-.045em;margin:14px 0 10px}
-  #v4SetupDashboard .studio-summary p {font-size:16px;line-height:1.55;color:#daebff;max-width:48ch;margin:0}
-  .studio-buttons {display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}
-  #v4SetupDashboard .studio-buttons button {display:inline-flex;align-items:center;gap:8px;padding:12px 18px;border-radius:10px;min-height:44px;
-    background:#ffffff10;color:white;border:1px solid #ffffff60;font-size:14px;box-shadow:none}
-  #v4SetupDashboard #studioNext {background:linear-gradient(#99f7df,#63e6ca);color:#0b3750;border-color:#a7ffeb;box-shadow:0 3px 10px #071b4938}
-  #v4SetupDashboard .studio-map:not([hidden]) {
-    background:radial-gradient(#97acc843 .9px,transparent 1px) 0 0/14px 14px,#e9f3ff;color:#21416e;
-    display:grid;width:100%;min-width:0;padding:12px 16px;gap:6px;
-    border-radius:15px;border:1px solid #fff;box-shadow:0 5px #aac6eb,0 13px 28px #071e4b42
-  }
-  .studio-map canvas {width:100%;max-height:186px;object-fit:contain}
-  .studio-map span {display:flex;align-items:center;justify-content:space-between;font-size:14px}
-  #studioCapacity {font-size:12px;justify-content:center;font-weight:600;white-space:normal}
-  #v4SetupDashboard.v41-dashboard-summary-collapsed .studio-summary {display:block;padding:20px}
-  #v4SetupDashboard.v41-dashboard-summary-collapsed :is(.studio-label,.studio-map,.studio-intro p) {display:none}
-  #v4SetupDashboard.v41-dashboard-summary-collapsed h2 {font-size:20px;margin:0}
-  #v4SetupDashboard.v41-dashboard-summary-collapsed .studio-buttons {margin-top:12px}
-  #v4SetupDashboard .studio-metrics {display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--border);border-radius:14px;margin:20px 0}
-  #v4SetupDashboard :is(.studio-tools,.studio-metrics) button {
-    display:flex;align-items:center;gap:12px;text-align:left;white-space:normal;
-    border:0;box-shadow:none;background:transparent;color:var(--text);font-size:14px;padding:20px;min-width:0;
-  }
-  #v4SetupDashboard .studio-metrics button+button {border-left:1px solid var(--border);border-radius:0}
-  #v4SetupDashboard .studio-metrics strong {font-size:26px;letter-spacing:-.035em}
-  #v4SetupDashboard .studio-metrics span {font-weight:550;color:var(--muted)}
-  #v4SetupDashboard :is(.studio-tools,.studio-metrics) button > svg {margin-left:auto;color:var(--muted);flex:none}
-  .studio-subtitle {font-size:19px;letter-spacing:-.03em;margin:6px 0 14px}
-  .studio-tools {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  #v4SetupDashboard .studio-tools button {border-radius:14px;border:1px solid var(--border);padding:18px}
-  #v4SetupDashboard :is(.studio-tools,.studio-metrics) button:hover {background:var(--v4-surface-subtle,#edf5ff)}
-  .studio-tools i {flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:#e6f0ff;color:#215bcb}
-  .studio-tools i svg {width:23px;height:23px}
-  .studio-tools button:nth-child(2) i {color:#7646bd;background:#f0eaff}
-  .studio-tools button:nth-child(3) i {color:#007f70;background:#d7f7ef}
-  .studio-tools button:nth-child(4) i {color:#ad5712;background:#fff0d9}
-  .studio-tools b,.studio-tools small {display:block;font-size:15px}
-  .studio-tools small {font-size:13px;color:var(--muted);line-height:1.4;margin-top:5px;font-weight:450}
   /* Canvas and handoff */
   body[data-theme="default"]:not(.visibility-mode) .grid-wrap {background:radial-gradient(#c5d1e6 1px,transparent 1px) 0 0/18px 18px,#f3f7fc}
   body[data-theme="default"]:not(.visibility-mode) #seatGrid .seat.unassigned-seat:not(.multi-selected):not(:hover) {
@@ -5081,28 +4928,11 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
   body[data-theme="default"] #v4ShareDashboard .v4-share-card {border-radius:15px;padding:18px;gap:10px}
   body[data-theme="default"] #v4ShareDashboard .v4-share-card h3 {font-size:17px}
   body[data-theme="default"] #v4ShareDashboard .v4-share-card p {font-size:14px;line-height:1.45}
-  @media (max-width:1100px) {
-    #v4SetupDashboard :is(.studio-tools,.studio-metrics) button {padding:14px;gap:8px}
-    #v4SetupDashboard .studio-summary {gap:16px}
-  }
   @media (max-width:760px) {
-    #v4SetupDashboard .studio-summary {grid-template-columns:1fr;gap:22px;padding:20px}
-    #v4SetupDashboard .studio-summary p {font-size:14px}
-    #v4SetupDashboard .studio-summary h2 {font-size:25px}
-    #v4SetupDashboard .studio-label {font-size:10px}
-    #v4SetupDashboard .studio-buttons {margin-top:16px;gap:7px}
-    #v4SetupDashboard .studio-buttons button {padding:9px;font-size:13px;flex:auto;justify-content:center}
-    #v4SetupDashboard .studio-metrics {grid-template-columns:1fr 1fr;margin:16px 0}
-    #v4SetupDashboard .studio-metrics button {padding:10px;font-size:12px}
-    #v4SetupDashboard .studio-metrics strong {font-size:21px}
-    #v4SetupDashboard .studio-metrics button:nth-child(odd) {border:0}
-    .studio-tools {grid-template-columns:1fr}
-    .studio-map canvas {max-height:110px}
     #welcomeSecurityModal .welcome-security-header {padding:16px 16px 6px}
     #welcomeSecurityModal .welcome-security-body {padding:8px 16px 18px;gap:12px}
     #welcomeSecurityTitle {font-size:21px}
     #v4WorkflowNav .v4-workflow-step {min-width:0}
-    #classSetupWorkspace:has(#classSetupOverviewPanel.active) .class-setup-header {display:none}
   }
 }
 @media screen {
@@ -5158,21 +4988,12 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
   .v4-topbar #v4CommandButton {min-width:36px;width:auto}
 }
 @media screen and (min-width:901px) and (max-height:800px) {
-  #v4SetupDashboard .studio-summary {padding:24px 38px 24px 26px}
-  .studio-map canvas {max-height:133px}
-  #v4SetupDashboard .studio-metrics {margin:12px 0}
-  #v4SetupDashboard :is(.studio-tools,.studio-metrics) button {padding:12px}
-  #classSetupRailNav button {padding:6px 10px;min-height:0}
-  #classSetupRailNav {gap:2px}
-  #classSetupRail .class-setup-rail-summary {padding:10px}
   #classSetupContent {padding:14px}
 }
 </style>
   <style>@media screen {
-  .studio-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-  .studio-links h3{margin:0 auto 0 0}
-  #studioDesign,#openStudio{display:inline-flex;align-items:center;gap:6px;color:#fff;background:linear-gradient(#197e87,#11656e);border:1px solid #106b73;white-space:nowrap}
-  body:not([data-workflow="room"]) #openStudio,body.visibility-mode #openStudio,body[data-collab-room="none"] :is(#openStudio,#studioDesign){display:none}
+  #openStudio{display:inline-flex;align-items:center;gap:6px;color:#fff;background:linear-gradient(#197e87,#11656e);border:1px solid #106b73;white-space:nowrap}
+  body:not([data-workflow="room"]) #openStudio,body.visibility-mode #openStudio,body[data-collab-room="none"] #openStudio{display:none}
   #roomStudio,#teamBuilder{padding:12px;background:#0c2039ac;backdrop-filter:blur(5px)}
   #roomStudio[hidden],:is(#roomStudio,#teamBuilder) [hidden]{display:none}
   :is(#roomStudio,#teamBuilder) .modal{
@@ -5265,7 +5086,6 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
     .tb-body section{padding:14px}
     #tbList{max-height:190px}
     #tbPreview{overflow:visible}
-    .studio-links h3{width:100%;font-size:16px}
     #v4WorkflowContext #openStudio{padding:5px;font-size:11px}
   }
 }
@@ -5640,11 +5460,6 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
   #cpPaper .drop-here>rect:first-of-type {stroke:#1474bc;stroke-width:8;fill:#2488ff15}
   #classroom .cp-side .cp-person {padding:6px 0}
   body.product-v4[data-theme=default] .v4-topbar {background:var(--cp-nav)}
-  body.product-v4[data-theme=default] #v4SetupDashboard .studio-summary {background:var(--cp-sea)}
-  body.product-v4[data-theme=default] #v4SetupDashboard .studio-label {color:#e4f7ff}
-  body.product-v4[data-theme=default] #v4SetupDashboard .studio-tools button i {color:#18578f;background:#e4f1ff}
-  body.product-v4[data-theme=default] #v4SetupDashboard #studioNext {background:var(--cp-steel);color:#193d60;border-color:#cee8ff}
-  body.product-v4[data-theme=default] #studioDesign {background:var(--cp-blue);color:white}
   body.product-v4[data-theme=default] :is(#roomStudio,#teamBuilder) .rs-head {background:var(--cp-nav)}
   body.product-v4[data-theme=default] :is(#roomStudio,#teamBuilder) .rs-primary {background:var(--cp-steel);color:#123959}
   @media(max-width:700px){
@@ -5720,7 +5535,6 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
   body.cp-detail header.v4-topbar {grid-template-areas:none!important;grid-template-rows:auto!important;background:transparent!important;box-shadow:none!important;border:none!important;grid-template-columns:minmax(0,1fr) auto auto!important;gap:10px!important;padding-inline:16px!important}
   body.cp-detail header.v4-topbar .v4-brand {display:none!important}
   body.cp-detail header.v4-topbar :is(.v4-quick-dock,.v4-utility-dock,.v4-class-dock) {grid-area:auto!important;max-width:none!important}
-  body.cp-detail #v4SetupDashboard .studio-metrics strong {white-space:nowrap}
   body.cp-detail #cpFitRoom {padding:5px 8px!important;min-height:30px;gap:5px;align-items:center}
   body.cp-detail #cpFitRoom[hidden] {display:none!important}
   body.cp-detail #cpFitRoom:not([hidden]) {display:inline-flex!important}
@@ -5776,9 +5590,6 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
     body.cp-detail #v4CommandButton :is(span,kbd) {display:none!important}
   }
   @media (min-width:1021px) and (max-width:1220px) {
-    body.cp-detail #v4SetupDashboard .studio-metrics {grid-template-columns:1fr 1fr}
-    body.cp-detail #v4SetupDashboard .studio-metrics button {padding:10px;gap:8px}
-    body.cp-detail #v4SetupDashboard .studio-metrics button:nth-child(odd) {border-left:0}
     body.cp-detail #v4WorkflowNav .v4-workflow-step {font-size:12px!important;gap:4px!important;padding-inline:6px!important}
   }
   @media (max-width:1220px) {
@@ -6124,7 +5935,6 @@ body.cp-detail .v4-workflow-shell {display:none!important}
 #globalSearchModal #globalSearchInput{min-width:0;width:100%;padding:8px 12px;border:1px solid #94afc8;border-radius:9px}
 #globalSearchModal button:is(:hover,:focus,.active) :is(small,span){color:inherit}
 #inlineSaveStatus{white-space:normal!important;line-height:1.15!important;height:auto!important;min-width:110px;overflow-wrap:anywhere;text-align:center;padding-block:4px!important}
-#v4SetupDashboard .studio-summary:has(#v41SetupDashboardToggle){padding-right:60px!important}
 #classroomHub :is(input,textarea,select,fieldset,article,button,label){max-width:100%;min-width:0;box-sizing:border-box}
 #classroomHub :is(article,button,label,h2,h3,p){overflow-wrap:anywhere}
 #classroomHub input[type=file]{white-space:normal}
@@ -6238,6 +6048,44 @@ body.cp-detail .v4-workflow-shell {display:none!important}
 .peerChoices small:not(:empty) {display:block;font-size:12px;color:#5c5364}
 .peerChoices .hint {margin-top:7px;line-height:1.45}
 #studentEditModal #editRoomZones[hidden] {display:none!important}
+
+/* The classroom header already provides the title, class menu and navigation. */
+@media screen {
+  body.cp-detail #classSetupWorkspace > .class-setup-header {display:none!important}
+  #toggleAddStudentBtn[hidden] {display:none!important}
+  @media (max-width:1120px) {
+    #classSetupStudentsMain.add-student-panel-collapsed .section-header-row h3 {display:block}
+    #classSetupStudentsMain.add-student-panel-collapsed .section-header-row {justify-content:space-between}
+  }
+  #setupProgressPanel {
+    display:flex; gap:20px; align-items:center; justify-content:space-between;
+    padding:16px 20px; border:1px solid var(--border); border-radius:12px; background:var(--panel,#fff)
+  }
+  #setupProgress {font-size:13px; font-weight:650; color:var(--accent-dark)}
+  #setupProgressPanel h3 {margin:6px 0; font-size:21px; line-height:1.25}
+  #setupProgressPanel p {margin:0 0 12px; font-size:14px; line-height:1.45; color:var(--muted)}
+  #setupRoom:not([hidden]) {
+    display:grid; gap:6px; justify-items:center; flex:0 0 200px;
+    color:#184872; background:#edf6ff; border:1px solid #bfd3e6; border-radius:10px; font-size:13px
+  }
+  #setupRoom canvas {width:100%; max-height:88px; object-fit:contain}
+  #driveReadOnlyBanner, #collaborationAccessBanner {pointer-events:none}
+  @media (max-width:900px) {
+    #driveReadOnlyBanner, #collaborationAccessBanner {
+      bottom:calc(var(--v4-workflow-nav-height,58px) + 8px + env(safe-area-inset-bottom,0px));
+      width:max-content; text-align:center
+    }
+  }
+  .v4-workflow-step[hidden], .class-setup-header-actions [hidden],
+  #setupProgressPanel [hidden] {display:none!important}
+  #classSetupReviewPanel :is(.class-setup-review-summary small,.class-setup-review-summary span,.class-setup-review-row > div > span) {font-size:13px}
+  @media (max-width:640px) {
+    #setupProgressPanel {padding:14px; flex-direction:column; align-items:stretch; gap:12px}
+    #setupRoom:not([hidden]) {flex:auto; grid-template-columns:minmax(68px,1fr) auto; align-items:center}
+    #setupRoom canvas {max-height:62px}
+    #classSetupReviewSummary {grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+}
 </style>
 </head>
 <body class="left-collapsed cp-boot">
@@ -8068,12 +7916,12 @@ const DISTRICT_DEFAULTS=Object.freeze({
 const APP_CONFIG = Object.freeze({
   name: 'Classroom Seating Planner',
   shortName: 'Seating Planner',
-  version: '13.4.1',
+  version: '13.4.2',
   copyrightHolder: 'Chris L. Franklin',
   copyrightYear: '2026',
   releaseDate: '2026-12-15',
   releaseDateDisplay: 'December 15, 2026',
-  buildDate: '2026-12-16T02:01:00Z',
+  buildDate: '2026-12-16T03:53:00Z',
   district: DISTRICT_DEFAULTS,
   commit: 'local',
   environment: 'production',
@@ -8376,8 +8224,13 @@ const RELEASE_HISTORY = [
   {
     version: APP_REVISION,
     date: APP_LAST_UPDATED,
-    title: 'One classroom · Compact classmate lists',
+    title: 'One classroom · Simpler setup',
     current: true,
+    changes: ['After password setup, choose a room or reopen your saved chart.', 'Open Students → Roster tools to work on enrollment. Review setup now includes progress, the room preview and roster checks.', 'Choose Manage classes → Reuse a class to copy selected parts of a class.']
+  },
+  {
+    version:'13.4.1',
+    title: 'One classroom · Compact classmate lists',
     changes: ['See more names at once in Prefer to sit near and Keep apart from. Select a classmate anywhere on the row.']
   },
   {
@@ -10088,9 +9941,10 @@ function refreshAddStudentCollapse() {
   const body = el('addStudentBody');
   const btn = el('toggleAddStudentBtn');
   if (!body || !btn) return;
-  if (!state.students.length && !isMobileViewport()) uiState.addStudentCollapsed = false;
+  if (!state.students.length) uiState.addStudentCollapsed = false;
   if (typeof uiState.addStudentCollapsed !== 'boolean') uiState.addStudentCollapsed = !!pageSettings().addStudentCollapsed;
-  const collapsed = !!uiState.addStudentCollapsed && (state.students.length > 0 || isMobileViewport());
+  const collapsed = !!uiState.addStudentCollapsed;
+  btn.hidden = !state.students.length;
   body.classList.toggle('collapsed', collapsed);
   const section = body.closest('.class-setup-student-form-card');
   const workspace = body.closest('.class-setup-students-main');
@@ -10916,11 +10770,21 @@ async function attemptPageUnlock() {
       deactivatePageLock();
       importState(decrypted);
       setLiveStatusMessage('Page unlocked and encrypted chart data restored.');
-      return;
+    } else {
+      deactivatePageLock();
+      const saved = safeStorageGet('localStorage', STORAGE_KEY);
+      if (saved) await importStateDirectFromText(saved, 'encrypted local save');
     }
-    deactivatePageLock();
-    const saved = safeStorageGet('localStorage', STORAGE_KEY);
-    if (saved) await importStateDirectFromText(saved, 'encrypted local save');
+    // A reload while locked stops initialization before the classroom is started.
+    if (!uiState.appReady && !uiState.startupRecoveryPending) {
+      document.body.classList.add('cp-boot');
+      try {
+        await finishPlannerStartup();
+        Classroom.enter();
+      } finally {
+        document.body.classList.remove('cp-boot');
+      }
+    }
   } catch (err) {
     showPageLockError(err.message || 'Could not unlock this page.');
   }
@@ -15945,7 +15809,7 @@ function renderGroupManager() {
 
   studentList.innerHTML = '';
   if (!state.students.length) {
-    studentList.innerHTML = '<div class="group-manager-empty">No students yet. Add students from Class Setup > Students or use Import Roster.</div>';
+    studentList.innerHTML = '<div class="group-manager-empty">No students yet. Open Students to add names or import a roster.</div>';
   } else {
     [...state.students]
       .sort((a, b) => studentDisplay(a).localeCompare(studentDisplay(b)))
@@ -15973,7 +15837,7 @@ function renderGroupManager() {
 
   groupList.innerHTML = '';
   if (!state.groups.length) {
-    groupList.innerHTML = '<div class="group-manager-empty">No groups or rules yet. Create one from Class Setup > Groups & Rules first.</div>';
+    groupList.innerHTML = '<div class="group-manager-empty">No groups or rules yet. Choose Groups & rules → Edit group rules to create one.</div>';
   } else {
     [...state.groups]
       .sort((a, b) => b.priority - a.priority || a.name.localeCompare(b.name))
@@ -18211,6 +18075,8 @@ async function completeWelcomeSecuritySetupCore() {
     await ensureAppSnapshotsLoaded({ force: true });
     if (input) input.value = '';
     if (confirmInput) confirmInput.value = '';
+    // A new password also completes Start Fresh and Factory Reset, which pause editing.
+    uiState.appReady = true;
     closeWelcomeSecurityModal();
     setLiveStatusMessage('Secure setup complete. Your browser autosaves are encrypted. Additional security options are available in Settings.');
   } catch (err) {
@@ -18231,10 +18097,10 @@ function chooseExistingSaveFromWelcome() {
 async function importExistingSaveFromWelcome(event) {
   const file = event?.target?.files?.[0];
   if (!file) return;
-  closeWelcomeSecurityModal();
   try {
     const text = await readTextFileWithinLimits(file, 'uploaded save or backup', IMPORT_LIMITS.saveBytes);
     await importStateDirectFromText(text, 'uploaded save or backup');
+    await SharedDriveCollaborationV64.refreshCurrentUserAccess(false);
     if (typeof StartupRecoveryV45 !== 'undefined') StartupRecoveryV45.completeExternalLoad();
     uiState.linkedSaveLastSignature = currentSaveSignature();
     uiState.appReady = true;
@@ -18245,6 +18111,7 @@ async function importExistingSaveFromWelcome(event) {
       return;
     }
     safeStorageSet('localStorage', WELCOME_SETUP_STORAGE_KEY, 'true');
+    closeWelcomeSecurityModal();
     setLiveStatusMessage('Loaded existing encrypted save/backup. Continue working from the restored data.');
   } catch (err) {
     openWelcomeSecurityModal();
@@ -20107,9 +19974,6 @@ async function openDriveDocument(file, options) {
     return true;
   }
   closeGoogleDriveFileChooser({ returnToWelcome: false });
-  if (options.fromWelcome) {
-    closeWelcomeSecurityModal();
-  }
   if (!options.direct) {
     await importStateFromText(text, `Google Drive save ${file.name || ''}`.trim());
     return true;
@@ -20160,13 +20024,14 @@ async function openDriveDocument(file, options) {
   } else await DriveRecovery.store(file.id,text);
   DrivePollingV66.join(file, options.live === true);
   ClassroomHome.visit(file.id,true);
+  await SharedDriveCollaborationV64.refreshCurrentUserAccess(false);
   if (options.fromWelcome) {
     if (typeof StartupRecoveryV45 !== 'undefined') StartupRecoveryV45.completeExternalLoad();
     safeStorageSet('localStorage', WELCOME_SETUP_STORAGE_KEY, 'true');
     uiState.appReady = true;
     uiState.linkedSaveLastSignature = currentSaveSignature();
+    closeWelcomeSecurityModal();
   }
-  await SharedDriveCollaborationV64.refreshCurrentUserAccess(false);
   clearTimeout(uiState.pageSettingsPersistTimer);
   if (uiState.appReady && !uiState.pageLocked && SharedDriveCollaborationV64.matchesLocalBase()) {
     if (!await writeLocalBrowserSave({ reason: 'google-drive-load', announce: false, skipDurablePrompt: true })) setSaveFallbackWarning('Classroom opened, but the browser recovery copy could not be written.');
@@ -21795,7 +21660,7 @@ const HELP_GUIDE_SECTIONS = [
       "Reset Closed Hints restores hint boxes that were individually dismissed."
     ],
     "examples": [
-      "Collapse the Seating roster and Review status panels on load while leaving Class Setup fully available."
+      "Collapse the Seating roster and Review status panels on load. Roster tools stay available under Students."
     ]
   },
   {
@@ -21902,7 +21767,7 @@ const HELP_GUIDE_SECTIONS = [
     "items": [
       {
         "title": "Create a Zone",
-        "text": "Name and color a zone during Class Setup. Assign visible seats to that zone later during Room Design."
+        "text": "Name and color a zone under Students → Roster tools → Seating zones. Use Room designer to assign seats."
       },
       {
         "title": "Apply Zone",
@@ -22173,7 +22038,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "CSV Mapping Wizard",
-        "text": "Open Class Setup > Import Roster > Mapped CSV. Map columns, preview rows, choose duplicate handling, optionally create a snapshot, and then apply the import. Canceling before Apply leaves the class unchanged."
+        "text": "Open Students → Import → Mapped CSV Import. Map columns, preview rows, choose duplicate handling, optionally create a snapshot, and then apply the import. Canceling before Apply leaves the class unchanged."
       },
       {
         "title": "Roster Reconciliation",
@@ -29704,7 +29569,7 @@ function createStudioSeating({root, draft, change, draw, say, locked}) {
         <span>${escapeHtml(name)}</span><small>${status}</small></button>`);
     });
     $('Progress').textContent=seated+' of '+roster.length+' seated';
-    $('Roster').innerHTML=rows.join('') || '<p>'+(roster.length?'No matches. Check the filters.':'Add students in Class Setup first.')+'</p>';
+    $('Roster').innerHTML=rows.join('') || '<p>'+(roster.length?'No matches. Check the filters.':'Add students under Students first.')+'</p>';
     $('Unseat').disabled=!current()||locked(current());
     $('Chosen').textContent=chosen?studentDisplay(chosen):'Choose a student';
     $('Dest').disabled=!chosen;
@@ -30604,7 +30469,7 @@ const TeamBuilder = (() => {
   }
   return {open,close};
 })();
-// Derive the overview from the current room, never from hidden counters or a stale grid mirror.
+// Derive plan progress from the current room, never from hidden counters or a stale grid mirror.
 const PlannerWorkspace = (() => {
   function snapshot() {
     const freeform = state.layoutMode === 'freeform';
@@ -30631,7 +30496,7 @@ const PlannerWorkspace = (() => {
   }
 
   function recommendation(data) {
-    if (!data.studentCount) return ['Start with your roster', 'Add a student or bring in a class list. You can change the room at any time.', 'Add student', 'setup'];
+    if (!data.studentCount) return ['Add students to start', 'Add one student at a time or choose Import roster to bring in a class list.', 'Add student', 'setup'];
     if (!data.required) return ['No students to seat today', 'Check attendance or return to the regular class list.', 'Open seating', 'seating'];
     if (!data.roomReady) {
       const missing = data.required - data.seatCount;
@@ -30657,7 +30522,7 @@ const PlannerWorkspace = (() => {
     ctx.translate((canvas.width - width * scale) / 2, (canvas.height - height * scale) / 2);
     ctx.scale(scale, scale);
     if (data.freeform) {
-      // No labels, names, notes or photos are copied to the dashboard.
+      // The preview omits names, notes, labels and photos.
       const colors={carpet:'#9cd8c8',board:'#42686b',table:'#f1ca90',teacher:'#ceb281',station:'#398f96',wall:'#6f839e'};
       for(const o of state.freeformLayout.objects){
         if(o.type==='seat'||o.type==='empty')continue;
@@ -30692,83 +30557,46 @@ const PlannerWorkspace = (() => {
     ctx.restore();
   }
 
-  function mount(panel, icon, navigate) {
-    const actions = [
-      ['review', 'Groups & rules', 'Keep students together or apart', 'rules'],
-      ['setup', 'Student needs', 'Set individual seating preferences', 'requirements'],
-      ['room', 'Room zones', 'Define areas such as the front row', 'zones'],
-      ['share', 'Reuse a class', 'Bring forward a roster, room or rules', 'rollover']
-    ];
+  function mountReview(panel) {
     panel.innerHTML = `
-      <div class="v4-dashboard-header studio-summary">
-        <div class="studio-intro">
-          <span class="studio-label" id="studioStep"></span>
-          <h2 id="studioTitle"></h2><p id="studioHint"></p>
-          <div class="studio-buttons">
-            <button type="button" id="studioNext"></button>
-            <button type="button" class="secondary" data-studio-section="import">${icon('save')} Import roster</button>
-          </div>
-        </div>
-        <button type="button" class="studio-map" id="studioRoom" aria-label="Open Room Design">
-          <span><b id="studioRoomType"></b>${icon('arrow')}</span>
-          <canvas id="studioDesks" width="600" height="348" aria-hidden="true"></canvas>
-          <span id="studioCapacity"></span>
-        </button>
+      <div>
+        <span id="setupProgress"></span>
+        <h3 id="setupSuggestion"></h3>
+        <p id="setupHint"></p>
+        <button type="button" id="setupNext"></button>
       </div>
-      <div class="studio-metrics">
-        ${[['Students','Students','students'], ['Seats','Seats','room'], ['Rules','Groups & needs','rules'], ['Zones','Zones','zones']].map(([id,title,target]) =>
-          `<button type="button" data-studio-section="${target}"><strong id="v4Setup${id}">0</strong><span>${title}</span>${icon('chevron')}</button>`).join('')}
-      </div>
-      <div class="studio-links"><h3 class="studio-subtitle">Customize your plan</h3>
-        <button type="button" class="secondary" id="studioTeams">Split into groups</button>
-        <button type="button" id="studioDesign">Room designer ${icon('arrow')}</button>
-      </div>
-      <div class="studio-tools">${actions.map(([symbol,name,detail,target]) =>
-        `<button type="button" data-studio-section="${target}"><i>${icon(symbol)}</i><span><b>${name}</b><small>${detail}</small></span>${icon('chevron')}</button>`).join('')}
-      </div>`;
-    panel.querySelector('#studioTeams').onclick = TeamBuilder.open;
-    panel.querySelector('#studioDesign').onclick = () => ProductExperience.setWorkflow('room');
-    panel.querySelector('#studioRoom').onclick = () => navigate('room');
-    panel.querySelector('#studioNext').onclick = () => {
+      <button type="button" id="setupRoom" class="secondary" aria-label="Open room designer">
+        <canvas width="600" height="348" aria-hidden="true"></canvas>
+        <span id="setupCapacity"></span>
+      </button>`;
+    panel.querySelector('#setupRoom').onclick = () => ProductExperience.setWorkflow('room');
+    panel.querySelector('#setupNext').onclick = () => {
       const target = recommendation(snapshot())[3];
       if (target === 'setup') ProductExperience.runAction('focus-add-student');
-      else navigate(target);
+      else if (target !== 'review' || !window.Classroom?.navigate('review')) ProductExperience.setWorkflow(target);
     };
-    panel.addEventListener('click', event => {
-      const section = event.target.closest('[data-studio-section]')?.dataset.studioSection;
-      if (!section) return;
-      if (section === 'room') return navigate('room');
-      if (section === 'rollover') return ProductExperience.runAction('class-tools');
-      ClassSetupWorkspaceV54.setSection(section);
-      document.getElementById('classSetupTitle')?.focus({ preventScroll: true });
-    });
   }
 
-  function update(data) {
-    const panel = document.getElementById('v4SetupDashboard');
-    if (!panel) return;
-    const [title, hint, action] = recommendation(data);
-    const fields = {
-      studioTitle: title, studioHint: hint, studioNext: action,
-      studioStep: 'Plan progress · ' + data.percent + '%',
-      studioRoomType: 'Current classroom',
-      studioCapacity: data.seatCount + (data.seatCount === 1 ? ' seat  ·  ' : ' seats  ·  ') + data.placedCount + ' seated',
-      v4SetupStudents: data.studentCount, v4SetupSeats: data.seatCount, v4SetupRules: data.rules, v4SetupZones: data.zoneCount
-    };
-    for (const [key,value] of Object.entries(fields)) {
-      const field = document.getElementById(key);
-      if (field && field.textContent !== String(value)) field.textContent = value;
-    }
-    const canvas = panel.querySelector('canvas');
-    if (uiState.pageLocked || document.body.dataset.collabRoom === 'none') {
-      canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
-      canvas.parentNode.hidden = true;
-    } else {
-      canvas.parentNode.hidden = false;
+  function updateReview(data, readiness) {
+    const [title, hint, action, target] = recommendation(data);
+    const panel = document.getElementById('setupProgressPanel');
+    panel.querySelector('#setupProgress').textContent = `Plan progress ${data.percent}% · Roster readiness ${readiness}%`;
+    panel.querySelector('#setupSuggestion').textContent = title;
+    panel.querySelector('#setupHint').textContent = hint;
+    const next = panel.querySelector('#setupNext');
+    next.textContent = action;
+    const canView = area => SharedDriveCollaborationV64.currentInterfaceMode(area) !== 'none';
+    next.hidden = target === 'setup' ? !SharedDriveCollaborationV64.currentUserCanEdit('setup') : !canView(target);
+    const map = panel.querySelector('#setupRoom');
+    const canvas = map.querySelector('canvas');
+    map.hidden = uiState.pageLocked || !canView('setup') || !canView('room');
+    if (map.hidden) canvas.getContext('2d').clearRect(0, 0, canvas.width, canvas.height);
+    else {
+      panel.querySelector('#setupCapacity').textContent = data.seatCount + (data.seatCount === 1 ? ' seat · ' : ' seats · ') + data.placedCount + ' seated';
       drawRoom(canvas, data);
     }
   }
-  return Object.freeze({ snapshot, mount, update });
+  return Object.freeze({ snapshot, mountReview, updateReview });
 })();
 // All destinations are declared in one place. Features bind their own handlers by ID.
 const SharingWorkspace = (() => {
@@ -31040,15 +30868,6 @@ const ProductExperience = (() => {
     return ({ setup: 'Roster & rules', room: 'Layout & objects', seating: 'Place & generate', review: 'Validate & refine', share: 'Protect & distribute' })[key];
   }
 
-  function buildSetupDashboard() {
-    const main = document.querySelector('main.app');
-    if (!main || document.getElementById('v4SetupDashboard')) return;
-    const panel = createElement('section', 'panel v4-dashboard v4-setup-dashboard');
-    panel.id = 'v4SetupDashboard';
-    PlannerWorkspace.mount(panel, svg, setWorkflow);
-    main.appendChild(panel);
-  }
-
   function buildShareDashboard() {
     const main = document.querySelector('main.app');
     if (!main || document.getElementById('v4ShareDashboard')) return;
@@ -31117,7 +30936,9 @@ const ProductExperience = (() => {
       ['Groups and rules', 'Keep students together or apart', 'setup', () => runAction('open-rules'), 'setup'],
       ['Room zones', 'Create named areas and seating preferences', 'setup', () => runAction('open-zones'), 'setup'],
 
-      ['Go to Class Setup', 'Roster, students, rules, and zones', 'setup', () => setWorkflow('setup'), 'setup'],
+      ['Go to Students', 'Class setup, roster, students, rules and zones', 'setup', () => Classroom.navigate('students') || setWorkflow('setup'), 'setup'],
+      ['Review setup', 'Plan progress, room capacity and roster checks', 'setup', () => { setWorkflow('setup'); ClassSetupWorkspaceV54.setSection('review'); }, 'setup'],
+      ['Reuse a class', 'Copy a roster, rules or room into another term', 'classes', () => runAction('class-tools'), 'classes'],
       ['Go to Room Design', 'classroom layout tools', 'room', () => setWorkflow('room'), 'room'],
       ['Go to Seat Students', 'Manual placement and generated seating options', 'seating', () => setWorkflow('seating'), 'seating'],
       ['Go to Review', 'Rule report and assignment status', 'review', () => setWorkflow('review'), 'review'],
@@ -31321,7 +31142,6 @@ const ProductExperience = (() => {
 
   function updateExperience() {
     const data = PlannerWorkspace.snapshot();
-    PlannerWorkspace.update(data);
     const completion = {
       setup: data.setupReady, room: data.roomReady, seating: data.seatingReady,
       review: data.reviewReady, share: document.getElementById('inlineSaveStatus')?.classList.contains('durable')
@@ -31717,7 +31537,6 @@ const ProductExperience = (() => {
     document.body.classList.remove('left-collapsed', 'right-collapsed', 'header-collapsed');
     buildTopbar();
     buildWorkflowNavigation();
-    buildSetupDashboard();
     document.getElementById('openStudio').onclick = () => RoomStudio.open(activeWorkflow === "seating" ? "seat" : "build");
     document.getElementById('teamBuilderBtn').onclick = TeamBuilder.open;
     buildShareDashboard();
@@ -31745,8 +31564,8 @@ const WorkspaceLayoutV41 = (() => {
   const DEFAULTS = Object.freeze({
     focusMode: false,
     workflowCollapsed: false,
-    panelStates: { setupLeft: false, seatingLeft: false, reviewRight: false },
-    dashboardStates: { setup: false, share: false, privacy: false },
+    panelStates: { seatingLeft: false, reviewRight: false },
+    dashboardStates: { share: false, privacy: false },
     sectionStates: {}
   });
 
@@ -31854,7 +31673,7 @@ const WorkspaceLayoutV41 = (() => {
 
   function updatePanelButtons() {
     const workflow = currentWorkflow();
-    const leftKey = workflow === 'setup' ? 'setupLeft' : workflow === 'seating' ? 'seatingLeft' : '';
+    const leftKey = workflow === 'seating' ? 'seatingLeft' : '';
     const rightKey = workflow === 'review' ? 'reviewRight' : '';
     const leftCollapsed = leftKey ? Boolean(state.panelStates[leftKey]) : false;
     const rightCollapsed = rightKey ? Boolean(state.panelStates[rightKey]) : false;
@@ -31892,7 +31711,6 @@ const WorkspaceLayoutV41 = (() => {
 
   function updateDashboardButtons() {
     const configs = [
-      ['v4SetupDashboard', 'setup', 'v41SetupDashboardToggle'],
       ['v4ShareDashboard', 'share', 'v41ShareDashboardToggle'],
       ['v4ShareDashboard', 'privacy', 'v41PrivacyChecklistToggle']
     ];
@@ -31943,7 +31761,7 @@ const WorkspaceLayoutV41 = (() => {
 
   function panelStateKey(side) {
     const workflow = currentWorkflow();
-    if (side === 'left') return workflow === 'setup' ? 'setupLeft' : workflow === 'seating' ? 'seatingLeft' : '';
+    if (side === 'left') return workflow === 'seating' ? 'seatingLeft' : '';
     if (side === 'right') return workflow === 'review' ? 'reviewRight' : '';
     return '';
   }
@@ -32046,7 +31864,6 @@ const WorkspaceLayoutV41 = (() => {
 
   function buildDashboardControls() {
     const configs = [
-      ['v4SetupDashboard', 'v41SetupDashboardToggle', 'setup'],
       ['v4ShareDashboard', 'v41ShareDashboardToggle', 'share']
     ];
     configs.forEach(([dashboardId, buttonId, key]) => {
@@ -32171,7 +31988,7 @@ const WorkspaceLayoutV41 = (() => {
       }
       if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'b') {
         const workflow = currentWorkflow();
-        if (workflow === 'setup' || workflow === 'seating') {
+        if (workflow === 'seating') {
           event.preventDefault();
           togglePanel('left');
         } else if (workflow === 'review') {
@@ -32746,6 +32563,7 @@ const StartupRecoveryV45 = (() => {
   }
 
   function clearPending() {
+    mode = 'fresh';
     pendingPayload = '';
     pendingParseError = '';
     uiState.startupRecoveryPending = false;
@@ -32917,6 +32735,7 @@ const StartupRecoveryV45 = (() => {
     safeStorageSet('localStorage', WELCOME_SETUP_STORAGE_KEY, 'true');
     uiState.welcomeSecurityJustCompleted = false;
     uiState.suppressEncryptionPromptUntil = Date.now() + 120000;
+    await SharedDriveCollaborationV64.refreshCurrentUserAccess(false);
     clearPending();
     uiState.appReady = true;
     uiState.linkedSaveLastSignature = currentSaveSignature();
@@ -32958,7 +32777,6 @@ const StartupRecoveryV45 = (() => {
           await clearPersistedPlannerData();
           resetInMemoryAppToFactory();
           clearPending();
-          mode = 'fresh';
           uiState.welcomeSecurityJustCompleted = false;
           uiState.suppressEncryptionPromptUntil = 0;
           safeStorageRemove('localStorage', WELCOME_SETUP_STORAGE_KEY);
@@ -32997,7 +32815,6 @@ const StartupRecoveryV45 = (() => {
 
   function completeExternalLoad() {
     clearPending();
-    mode = 'fresh';
   }
 
   function install() {
@@ -33398,7 +33215,7 @@ const InterfaceSystemV51 = (() => {
     newClassBtn: ['classNew', 'New class', 'Create a separate class workspace.'],
     renameClassBtn: ['rename', 'Rename class', 'Change the current class name.'],
     duplicateClassBtn: ['duplicate', 'Duplicate class', 'Copy the current class into a new workspace.'],
-    classToolsBtn: ['tools', 'Class tools', 'Rollover, copy, import, and class-management options.'],
+    classToolsBtn: ['tools', 'Reuse a class', 'Copy a roster, rules or room. Manage terms and archives.'],
     deleteClassBtn: ['trash', 'Delete class', 'Permanently remove the current class from this save.']
   });
 
@@ -34464,7 +34281,7 @@ const ClassroomWorkflowV53 = (() => {
 
   function scheduleJournal(){clearTimeout(scheduleJournal.timer);scheduleJournal.timer=setTimeout(async()=>{if(!uiState.appReady||uiState.pageLocked)return;try{const plain=exportState('current');const payload=currentSessionEncryptionKey()?await encryptTextWithSecret(plain,currentSessionEncryptionKey(),'editing-journal',{journal:true,createdAt:new Date().toISOString()}):plain;safeStorageSet('localStorage',JOURNAL_KEY,JSON.stringify({createdAt:new Date().toISOString(),encrypted:Boolean(currentSessionEncryptionKey()),payload}));}catch(_){ }},1200);}
 
-  function updateContextHint(){const hint=el('studentListContextHint');if(!hint)return;const workflow=document.body.dataset.workflow||'setup';if(workflow==='setup')hint.innerHTML='Use this list to manage roster records, notes, rules, and today\'s attendance. Seat placement happens in the <strong>Seat Students</strong> stage, where the chart is visible.';else if(workflow==='seating')hint.innerHTML='Select or drag a student from the visible seating workspace, then place them on a seat. Locked placements stay in place when generating new options.';else hint.textContent='Use this list to review roster details. Open Class Setup to edit students or Seat Students to place them.';}
+  function updateContextHint(){const hint=el('studentListContextHint');if(!hint)return;const workflow=document.body.dataset.workflow||'setup';if(workflow==='setup')hint.innerHTML='Manage records and notes here. Open <strong>Seating</strong> to place students on the chart.';else if(workflow==='seating')hint.innerHTML='Select or drag a student from the visible seating workspace, then place them on a seat. Locked placements stay in place when generating new options.';else hint.textContent='Use this list to review roster details. Open Students to edit records or Seating to place students.';}
 
   function decorateTodayUi(){const today=activeToday(),enabled=todaySessionActive();document.body.classList.toggle('today-mode-active',enabled);el('todayModeBtn')?.setAttribute('aria-pressed',enabled?'true':'false');if(el('todayModeBtn'))el('todayModeBtn').textContent=enabled?`Today (${today.absentStudentIds.length} absent)`:'Today';const absent=new Set(today.absentStudentIds.map(String)),guests=new Set(today.guestStudentIds.map(String));document.querySelectorAll('[data-student-id]').forEach(node=>{const id=String(node.dataset.studentId||'');node.classList.toggle('today-absent-student',enabled&&absent.has(id));node.classList.toggle('today-guest-student',enabled&&guests.has(id));});}
 
@@ -34546,19 +34363,17 @@ const ClassroomWorkflowV53 = (() => {
 const ClassSetupWorkspaceV54 = (() => {
   let installed = false;
   let ready = false;
-  let activeSection = 'overview';
+  let activeSection = 'students';
   let movedRecords = [];
   let observer = null;
   const STORAGE_KEY = 'classroomSeatingPlannerClassSetupV6';
   const SECTIONS = [
-    { id: 'overview', label: 'Overview', short: 'Overview', description: 'Your roster, room and next steps.' },
-    { id: 'import', label: 'Import Roster', short: 'Import', description: 'Upload, map, preview, and reconcile roster files.' },
-    { id: 'students', label: 'Students', short: 'Students', description: 'Add, edit, search, archive, and manage the roster.' },
-    { id: 'rules', label: 'Groups & Rules', short: 'Groups & Rules', description: 'Create together, apart, location, and support rules.' },
-    { id: 'requirements', label: 'Student Needs', short: 'Student Needs', description: 'Review student-specific seating requirements.' },
-    { id: 'zones', label: 'Zones', short: 'Zones', description: 'Name room areas and connect students or groups to them.' },
-    { id: 'manager', label: 'Groups & Zones Manager', short: 'Manager', description: 'Manage memberships and zone links with drag and drop.' },
-    { id: 'review', label: 'Review Setup', short: 'Review', description: 'Check setup quality before designing the room.' }
+    { id: 'students', label: 'Roster tools', description: 'Add, edit, search and archive students.' },
+    { id: 'import', label: 'Import roster', description: 'Upload, map, preview and reconcile roster files.' },
+    { id: 'rules', label: 'Groups & rules', description: 'Create rules for groups of students.' },
+    { id: 'requirements', label: 'Student needs', description: 'Review individual seating requirements.' },
+    { id: 'zones', label: 'Seating zones', description: 'Name room areas and connect students or groups to them.' },
+    { id: 'review', label: 'Review setup', description: 'Check the roster, room and seating progress.' }
   ];
   const RULE_TYPE_HELP = {
     together: ['Keep nearby', GROUP_TYPE_DESCRIPTIONS.together],
@@ -34688,16 +34503,10 @@ const ClassSetupWorkspaceV54 = (() => {
     return ['notesPrivate', 'notesSubstitute', 'notesPublic'].reduce((sum, key) => sum + (String(student?.[key] || '').trim() ? 1 : 0), 0);
   }
 
-  function seatCount() {
-    if (state.layoutMode === 'freeform') return (state.freeformLayout?.objects || []).filter(item => item.type === 'seat').length;
-    return Object.values(state.cells || {}).filter(cell => cell.type === 'seat').length;
-  }
-
   function setupSnapshot() {
     const students = state.students || [];
     const groups = state.groups || [];
     const zones = state.zones || [];
-    const requirements = students.reduce((sum, student) => sum + seatingNeedCount(student), 0);
     const studentsWithRequirements = students.filter(student => seatingNeedCount(student) > 0).length;
     const missingNames = students.filter(student => !String(student.firstName || student.lastName || student.nickName || '').trim());
     const duplicateNames = new Map();
@@ -34708,10 +34517,9 @@ const ClassSetupWorkspaceV54 = (() => {
     });
     const duplicateNameCount = [...duplicateNames.values()].filter(count => count > 1).reduce((sum, count) => sum + count, 0);
     const emptyRules = groups.filter(item => !(item.studentIds || item.memberStudentIds || item.members || []).length);
-    const seats = seatCount();
     return {
-      students, groups, zones, requirements, studentsWithRequirements, missingNames,
-      duplicateNameCount, emptyRules, seats, ready: students.length > 0,
+      students, groups, zones, studentsWithRequirements, missingNames,
+      duplicateNameCount, emptyRules,
       completion: students.length ? Math.min(100, 50 + (missingNames.length ? 0 : 20) + (duplicateNameCount ? 0 : 15) + (emptyRules.length ? 0 : 15)) : 0
     };
   }
@@ -34720,25 +34528,7 @@ const ClassSetupWorkspaceV54 = (() => {
     if (node('classSetupWorkspace')) return;
     const main = document.querySelector('main.app');
     const center = document.querySelector('main.app > .center-panel');
-    const leftPanel = document.querySelector('main.app > .left-panel');
-    const leftBody = leftPanel?.querySelector('.panel-body');
-    if (!main || !leftPanel || !leftBody) return;
-
-    const nav = document.createElement('div');
-    nav.id = 'classSetupRail';
-    nav.className = 'class-setup-rail no-print';
-    nav.innerHTML = `
-          <div class="class-setup-rail-summary">
-            <div><span class="class-setup-eyebrow">Roster readiness</span><strong id="classSetupRailPercent">0%</strong></div>
-            <div class="class-setup-progress-track" aria-hidden="true"><span id="classSetupProgressFill"></span></div>
-            <span id="classSetupRailSummary">Start with the roster</span>
-          </div>
-          <nav id="classSetupRailNav" class="class-setup-rail-nav" aria-label="Class setup subsections"></nav>
-          <div class="class-setup-rail-actions">
-            <button id="classSetupGuidedHelpBtn" class="secondary" type="button">Guided help</button>
-            <button id="classSetupContinueRoomBtn" type="button">Continue to Room Design</button>
-          </div>`;
-    leftBody.prepend(nav);
+    if (!main) return;
 
     const workspace = document.createElement('section');
     workspace.id = 'classSetupWorkspace';
@@ -34747,8 +34537,8 @@ const ClassSetupWorkspaceV54 = (() => {
           <header class="class-setup-header">
             <div class="class-setup-title-block">
               <span class="class-setup-eyebrow">Class Setup</span>
-              <h2 id="classSetupTitle" tabindex="-1">Overview</h2>
-              <p id="classSetupDescription">Your roster, room and next steps.</p>
+              <h2 id="classSetupTitle" tabindex="-1">Roster tools</h2>
+              <p id="classSetupDescription">Add, edit, search and archive students.</p>
             </div>
             <div class="class-setup-header-actions no-print">
               <button id="toggleClassSetupHeaderBtn" class="secondary class-setup-collapse-button" type="button" aria-expanded="false">Show details</button>
@@ -34758,17 +34548,15 @@ const ClassSetupWorkspaceV54 = (() => {
           </header>
           <nav id="classSetupTopNav" class="class-setup-top-nav no-print" aria-label="Class setup pages"></nav>
           <div id="classSetupMobileNav" class="class-setup-mobile-nav no-print">
-            <label for="classSetupMobileSectionSelect">Setup section</label>
-            <select id="classSetupMobileSectionSelect" aria-label="Choose Class Setup section"></select>
+            <label for="classSetupMobileSectionSelect">Student tools</label>
+            <select id="classSetupMobileSectionSelect" aria-label="Choose student tool"></select>
           </div>
           <div id="classSetupContent" class="class-setup-content">
-            <section id="classSetupOverviewPanel" class="class-setup-section-panel active" data-class-setup-panel="overview"></section>
             <section id="classSetupImportPanel" class="class-setup-section-panel" data-class-setup-panel="import">
               <div class="class-setup-section-heading"><div><span class="class-setup-eyebrow">Roster tools</span><h3>Import Roster</h3><p>Choose a file, map its columns, preview the result, and reconcile changes before replacing or updating roster records.</p></div></div>
               <div id="classSetupImportMain" class="class-setup-import-main"></div>
             </section>
-            <section id="classSetupStudentsPanel" class="class-setup-section-panel" data-class-setup-panel="students">
-              <div class="class-setup-section-heading"><div><span class="class-setup-eyebrow">Roster</span><h3>Students</h3><p>Add and maintain roster records here. Actual seat placement happens in Seat Students, where the room and roster are visible together.</p></div><div class="class-setup-inline-status"><strong id="classSetupStudentCount">0</strong><span>Students</span></div></div>
+            <section id="classSetupStudentsPanel" class="class-setup-section-panel active" data-class-setup-panel="students">
               <div id="classSetupStudentsMain" class="class-setup-students-main"></div>
             </section>
             <section id="classSetupRulesPanel" class="class-setup-section-panel" data-class-setup-panel="rules">
@@ -34784,34 +34572,18 @@ const ClassSetupWorkspaceV54 = (() => {
               <div class="class-setup-section-heading"><div><span class="class-setup-eyebrow">Named room areas</span><h3>Zones</h3><p>Name useful areas now. Assign seats from their settings popup or with the Room Design selection tools.</p></div></div>
               <div id="classSetupZonesMain" class="class-setup-zones-main"></div>
             </section>
-            <section id="classSetupManagerPanel" class="class-setup-section-panel" data-class-setup-panel="manager">
-              <div class="class-setup-section-heading"><div><span class="class-setup-eyebrow">Visual membership editor</span><h3>Groups &amp; Zones Manager</h3><p>Use drag and drop to organize students into groups, connect groups and students to zones, and review memberships in one workspace.</p></div></div>
-              <div class="workflow-card class-setup-manager-card">
-                <strong>Open the visual manager</strong>
-                <span>The manager uses the same saved groups and zones shown in the rest of Class Setup. Changes appear everywhere immediately.</span>
-                <button id="classSetupOpenManagerBtn" type="button">Open Groups &amp; Zones Manager</button>
-              </div>
-            </section>
             <section id="classSetupReviewPanel" class="class-setup-section-panel" data-class-setup-panel="review">
-              <div class="class-setup-section-heading"><div><span class="class-setup-eyebrow">Setup review</span><h3>Ready for Room Design?</h3><p>Check the roster and rules before building the room. Optional items remain optional and do not block the workflow.</p></div></div>
+              <div id="setupProgressPanel"></div>
               <div id="classSetupReviewSummary" class="class-setup-review-summary"></div>
               <div id="classSetupReviewList" class="class-setup-review-list"></div>
-              <div class="class-setup-review-actions no-print"><button id="classSetupReviewStudentsBtn" class="secondary" type="button">Review students</button><button id="classSetupReviewRulesBtn" class="secondary" type="button">Review groups &amp; rules</button><button id="classSetupReviewContinueBtn" type="button">Continue to Room Design</button></div>
             </section>
           </div>`;
     main.insertBefore(workspace, center || null);
 
-    node('classSetupRailNav').innerHTML = SECTIONS.map((item, index) => `
-          <button type="button" data-class-setup-section="${item.id}">
-            <span class="class-setup-step-number" aria-hidden="true">${index + 1}</span>
-            <span class="class-setup-nav-copy"><strong>${item.short}</strong><small id="classSetupNavMeta-${item.id}">${item.description}</small></span>
-            <span class="class-setup-nav-state" id="classSetupNavState-${item.id}" aria-hidden="true"></span>
-          </button>`).join('');
     node('classSetupTopNav').innerHTML = SECTIONS.map(item => `<button id="classSetup${item.id[0].toUpperCase()+item.id.slice(1)}Tab" type="button" data-class-setup-section="${item.id}" aria-selected="false">${item.label}</button>`).join('');
     node('classSetupMobileSectionSelect').innerHTML = SECTIONS.map(item => `<option value="${item.id}">${item.label}</option>`).join('');
 
-    const dashboard = node('v4SetupDashboard');
-    if (dashboard) node('classSetupOverviewPanel').appendChild(dashboard);
+    PlannerWorkspace.mountReview(node('setupProgressPanel'));
   }
 
   function rememberNode(item) {
@@ -34846,7 +34618,7 @@ const ClassSetupWorkspaceV54 = (() => {
       const heading = listSection.querySelector(':scope > h3');
       if (heading?.firstChild) heading.firstChild.textContent = 'Students ';
       const hint = node('studentListContextHint');
-      if (hint) hint.innerHTML = 'To place students on the chart, open <strong>Seat Students</strong>.';
+      if (hint) hint.innerHTML = 'To place students on the chart, open <strong>Seating</strong>.';
     }
     refreshAddStudentCollapse();
   }
@@ -34964,6 +34736,7 @@ const ClassSetupWorkspaceV54 = (() => {
   }
 
   function createZoneWithoutSeats() {
+    if (!SharedDriveCollaborationV64.currentUserCanEdit('setup')) return;
     if (eyeModeBlocksGroupEditing()) return blockEyeModeAction('group');
     const nameInput = node('zoneNameInput');
     const colorInput = node('zoneColorInput');
@@ -35034,9 +34807,11 @@ const ClassSetupWorkspaceV54 = (() => {
   }
 
   function setSection(section, options = {}) {
-    if (!SECTIONS.some(item => item.id === section)) section = 'overview';
+    // Old tabs and saved preferences can still point at the retired overview or manager.
+    if (section === 'manager') section = 'rules';
+    if (!SECTIONS.some(item => item.id === section)) section = 'students';
     activeSection = section;
-    safeStorageSet('sessionStorage', STORAGE_KEY, section)
+    safeStorageSet('sessionStorage', STORAGE_KEY, section);
     document.querySelectorAll('[data-class-setup-section]').forEach(button => {
       const active = button.dataset.classSetupSection === section;
       button.classList.toggle('active', active);
@@ -35055,9 +34830,6 @@ const ClassSetupWorkspaceV54 = (() => {
       if (body?.classList.contains('collapsed')) node('toggleCsvImportBtn')?.click();
     }
     if (section === 'rules') decorateRuleSections();
-    if (section === 'requirements') renderRequirements();
-    if (section === 'manager') node('classSetupOpenManagerBtn')?.focus({ preventScroll: true });
-    if (section === 'review') renderReview();
     updateSummary();
     if (!options.silent) {
       const tab = node(`classSetup${section[0].toUpperCase()+section.slice(1)}Tab`);
@@ -35111,37 +34883,31 @@ const ClassSetupWorkspaceV54 = (() => {
     const list = node('classSetupReviewList');
     if (!summary || !list) return;
     const data = setupSnapshot();
-    summary.innerHTML = `<article><span>Students</span><strong>${data.students.length}</strong><small>${data.students.length ? 'Roster started' : 'Required before seating'}</small></article><article><span>Groups & rules</span><strong>${data.groups.length}</strong><small>Optional unless needed</small></article><article><span>Student needs</span><strong>${data.studentsWithRequirements}</strong><small>Students with requirements</small></article><article><span>Zones</span><strong>${data.zones.length}</strong><small>Seats assigned in Room Design</small></article>`;
+    PlannerWorkspace.updateReview(PlannerWorkspace.snapshot(), data.completion);
+    const counts = [
+      ['Students', data.students.length], ['Groups & rules', data.groups.length],
+      ['Students with needs', data.studentsWithRequirements], ['Seating zones', data.zones.length]
+    ];
+    summary.innerHTML = counts.map(([label, count]) => `<article><span>${label}</span><strong>${count}</strong></article>`).join('');
     const rows = [];
-    rows.push(data.students.length ? reviewRow('good', 'Roster is present', `${data.students.length} student${data.students.length === 1 ? '' : 's'} ready for room planning.`) : reviewRow('warn', 'Roster is empty', 'Add students manually or import a roster before continuing.', 'students', 'Add students'));
-    rows.push(data.missingNames.length ? reviewRow('warn', 'Students are missing names', `${data.missingNames.length} roster record${data.missingNames.length === 1 ? '' : 's'} need a visible name.`, 'students', 'Review students') : reviewRow('good', 'Student names look complete', 'Every roster record has a visible name.'));
-    rows.push(data.duplicateNameCount ? reviewRow('warn', 'Possible duplicate names', `${data.duplicateNameCount} records share a first-and-last-name combination. Verify IDs before importing updates.`, 'students', 'Check roster') : reviewRow('good', 'No obvious duplicate names', 'No repeated first-and-last-name combinations were found.'));
-    rows.push(data.emptyRules.length ? reviewRow('warn', 'Some rules have no students', `${data.emptyRules.length} rule${data.emptyRules.length === 1 ? '' : 's'} will not affect generation until students are selected.`, 'rules', 'Review rules') : reviewRow('good', 'Groups and rules are usable', data.groups.length ? `${data.groups.length} configured rule${data.groups.length === 1 ? '' : 's'} have students.` : 'No shared rules are configured, which is perfectly valid.'));
-    rows.push(reviewRow('neutral', 'Zone seats are assigned from seat settings or Room Design', data.zones.length ? `${data.zones.length} named zone${data.zones.length === 1 ? '' : 's'} exist. Assign visible seats from the seat settings popup or Room Design after the room is built.` : 'Zones are optional. Create them now or after the room is built.', 'zones', 'Review zones'));
+    if (data.students.length) {
+      rows.push(data.missingNames.length
+        ? reviewRow('warn', 'Missing names', `${data.missingNames.length} roster record${data.missingNames.length === 1 ? ' needs' : 's need'} a visible name.`, 'students', 'Check roster')
+        : reviewRow('good', 'Names complete', 'Every student has a visible name.'));
+      rows.push(data.duplicateNameCount
+        ? reviewRow('warn', 'Possible duplicate names', `${data.duplicateNameCount} records share the same first and last name. Check IDs before importing updates.`, 'students', 'Check roster')
+        : reviewRow('good', 'No duplicate names', 'No two students share the same first and last name.'));
+    }
+    if (data.groups.length) {
+      rows.push(data.emptyRules.length
+        ? reviewRow('warn', 'Rules without students', `Select students for ${data.emptyRules.length} empty rule${data.emptyRules.length === 1 ? '' : 's'} before generating seats.`, 'rules', 'Review rules')
+        : reviewRow('good', 'Group membership complete', 'Every group rule includes students.'));
+    }
+    if (data.zones.length) rows.push(reviewRow('neutral', 'Check seating zones', 'Assign seats in Room designer or open a seat to check its zones.', 'zones', 'Review zones'));
     list.innerHTML = rows.join('');
-    node('classSetupReviewContinueBtn').disabled = !data.students.length;
   }
 
   function updateSummary() {
-    const data = setupSnapshot();
-    if (node('classSetupRailPercent')) node('classSetupRailPercent').textContent = `${data.completion}%`;
-    if (node('classSetupProgressFill')) node('classSetupProgressFill').style.width = `${data.completion}%`;
-    if (node('classSetupRailSummary')) node('classSetupRailSummary').textContent = data.students.length ? data.completion === 100 ? 'Roster checks complete.' : 'Open Review to check roster details.' : 'Start by adding or importing students.';
-    if (node('classSetupStudentCount')) node('classSetupStudentCount').textContent = String(data.students.length);
-    const navMeta = {
-      overview: 'Room and roster', students: `${data.students.length} student${data.students.length === 1 ? '' : 's'}`,
-      import: 'CSV and roster updates', rules: `${data.groups.length} rule${data.groups.length === 1 ? '' : 's'}`,
-      requirements: `${data.studentsWithRequirements} configured`, zones: `${data.zones.length} zone${data.zones.length === 1 ? '' : 's'}`,
-      manager: `${data.groups.length} groups · ${data.zones.length} zones`,
-      review: data.ready ? 'Ready to review' : 'Roster required'
-    };
-    Object.entries(navMeta).forEach(([key, value]) => { const target = node(`classSetupNavMeta-${key}`); if (target) target.textContent = value; });
-    const states = {
-      overview: data.completion >= 100 ? '✓' : '', students: data.students.length ? '✓' : '', import: '',
-      rules: data.emptyRules.length ? '!' : (data.groups.length ? '✓' : ''), requirements: data.studentsWithRequirements ? '✓' : '',
-      zones: data.zones.length ? '✓' : '', manager: (data.groups.length || data.zones.length) ? '→' : '', review: data.ready ? '→' : '!'
-    };
-    Object.entries(states).forEach(([key, value]) => { const target = node(`classSetupNavState-${key}`); if (target) target.textContent = value; });
     updateRuleMemberTools();
     filterRuleList();
     if (activeSection === 'requirements') renderRequirements();
@@ -35152,12 +34918,9 @@ const ClassSetupWorkspaceV54 = (() => {
     installDom();
     moveSetupEditorsIntoWorkspace();
     document.body.classList.add('class-setup-workspace-active');
-    const title = document.querySelector('.left-panel .panel-header h2');
-    if (title) title.textContent = 'Class Setup';
     const remembered = safeStorageGet('sessionStorage', STORAGE_KEY) || '';
-    setSection(SECTIONS.some(item => item.id === remembered) ? remembered : activeSection, { silent: true });
+    setSection(remembered || activeSection, { silent: true });
     syncResponsiveCollapsibles();
-    updateSummary();
   }
 
   function exitSetup() {
@@ -35183,7 +34946,7 @@ const ClassSetupWorkspaceV54 = (() => {
       const sideTab = event.target.closest('[data-side-tab]');
       if (sideTab && document.body.dataset.workflow === 'setup') {
         const mapping = { students: 'students', groups: 'rules', zones: 'zones' };
-        setTimeout(() => setSection(mapping[sideTab.dataset.sideTab] || 'overview'), 0);
+        setTimeout(() => setSection(mapping[sideTab.dataset.sideTab] || 'students'), 0);
       }
       if (event.target.closest('#classSetupSelectVisibleMembersBtn')) {
         node('groupMemberPicker')?.querySelectorAll('label.checkline:not([hidden]) input[type="checkbox"]').forEach(input => { input.checked = true; });
@@ -35194,7 +34957,7 @@ const ClassSetupWorkspaceV54 = (() => {
         updateRuleMemberTools();
       }
       if (event.target.closest('#classSetupCreateZoneBtn')) createZoneWithoutSeats();
-    }, true);
+    });
     document.addEventListener('input', event => {
       if (event.target.id === 'classSetupRuleMemberSearch') filterRuleMembers();
       if (event.target.id === 'classSetupRuleListSearch') filterRuleList();
@@ -35203,19 +34966,15 @@ const ClassSetupWorkspaceV54 = (() => {
       if (event.target.id === 'groupType') refreshRuleTypeHelp();
       if (event.target.closest('#groupMemberPicker')) updateRuleMemberTools();
     });
-    node('classSetupGuidedHelpBtn')?.addEventListener('click', () => node('guidedLearningBtn')?.click());
     node('toggleClassSetupHeaderBtn')?.addEventListener('click', () => {
       const collapsed = !node('classSetupWorkspace')?.classList.contains('class-setup-header-collapsed');
       setClassSetupHeaderCollapsed(collapsed);
     });
     node('classSetupMobileSectionSelect')?.addEventListener('change', event => setSection(event.target.value));
-    [node('classSetupContinueRoomBtn'), node('classSetupTopContinueBtn'), node('classSetupReviewContinueBtn')].forEach(button => button?.addEventListener('click', () => ProductExperience?.setWorkflow?.('room')));
+    node('classSetupTopContinueBtn')?.addEventListener('click', () => ProductExperience.setWorkflow('room'));
     node('classSetupClassToolsBtn')?.addEventListener('click', () => node('classToolsBtn')?.click());
     node('classSetupManageRulesBtn')?.addEventListener('click', () => node('openGroupManagerBtn')?.click());
-    node('classSetupOpenManagerBtn')?.addEventListener('click', () => node('openGroupManagerBtn')?.click());
     node('classSetupRequirementsStudentsBtn')?.addEventListener('click', () => setSection('students'));
-    node('classSetupReviewStudentsBtn')?.addEventListener('click', () => setSection('students'));
-    node('classSetupReviewRulesBtn')?.addEventListener('click', () => setSection('rules'));
     ['addStudentBtn','clearStudentsBtn','addGroupBtn','clearGroupsBtn','saveZoneFromSelectionBtn','applyZoneToSelectionBtn','clearZonesFromSelectionBtn','reconcileRosterBtn'].forEach(id => node(id)?.addEventListener('click', () => setTimeout(updateSummary, 80)));
     node('classSelect')?.addEventListener('change', () => setTimeout(updateSummary, 80));
   }
@@ -35233,21 +34992,21 @@ const ClassSetupWorkspaceV54 = (() => {
   function installHelpContent() {
     if (!Array.isArray(HELP_GUIDE_SECTIONS) || HELP_GUIDE_SECTIONS.some(section => section.id === 'class-setup-workspace')) return;
     HELP_GUIDE_SECTIONS.splice(1, 0, {
-      id: 'class-setup-workspace', category: 'Class Setup', title: 'Class Setup Workspace and Subsections',
+      id: 'class-setup-workspace', category: 'Students', title: 'Roster tools and setup checks',
       keywords: 'class setup overview import roster students groups rules requirements zones drag drop manager review center workspace navigation',
-      intro: 'Class Setup uses the center workspace for real editing. The left rail provides progress and navigation instead of squeezing forms into a narrow sidebar.',
+      intro: 'Open Students → Roster tools. Use the tabs or the student tools menu on a phone to switch editors.',
       items: [
-        { title: 'Overview', text: 'Shows readiness, class counts, and recommended next steps.' },
+        { title: 'Reuse a class', text: 'Open Manage classes → Reuse a class to copy the roster, room or rules you need.' },
         { title: 'Import Roster', text: 'Uploads a CSV, maps columns, previews changes, reconciles updates, and reuses mapping profiles. Start here when you already have a roster file.' },
-        { title: 'Students', text: 'Adds, edits, searches, archives, and manages roster records after an import or for manual entry. Student placement is handled later in Seat Students, where the chart is visible.' },
+        { title: 'Students', text: 'Adds, edits, searches, archives, and manages roster records after an import or for manual entry. Open Seating to place students on the chart.' },
         { title: 'Groups & Rules', text: 'Creates together, apart, location, support, and reserved-seat rules. Use the member search and selection tools to choose students.' },
         { title: 'Student Needs', text: 'Reviews individual needs such as front, aisle, access, zone, and distance preferences.' },
         { title: 'Zones', text: 'Creates named room areas and connects students or groups to those areas. Seat membership is assigned from the seat settings or Room Design selection tools.' },
         { title: 'Groups & Zones Manager', text: 'Opens the visual drag-and-drop manager for student memberships, groups, rules, and zone links.' },
-        { title: 'Review Setup', text: 'Checks roster completeness, possible duplicates, empty rules, and readiness before Room Design.' }
+        { title: 'Review Setup', text: 'Shows plan progress, a room preview and next steps. Check for missing or duplicate names and empty rules.' }
       ],
       tips: ['Use stable student IDs when available so roster reconciliation preserves notes and requirements.', 'Rules and zones are optional. Add only those that serve a real classroom need.'],
-      warnings: ['Do not try to place students from Class Setup. Use Seat Students so the roster and chart are visible together.']
+      warnings: ['Open Seating to place students on the chart.']
     });
   }
 
@@ -35320,7 +35079,7 @@ const DistrictIntegrationsV57 = (() => {
       ? '<button id="googleHubPickerBtn" class="secondary" type="button">Choose Another Drive File</button>'
       : '';
     panel.innerHTML = `
-          <div class="settings-page-header"><strong>Google integrations</strong>Manage Google Drive and Google Classroom from one place. Save controls remain under Saving, while roster imports also appear where they belong in Class Setup.</div>
+          <div class="settings-page-header"><strong>Google integrations</strong>Manage Google Drive and Google Classroom here. Use Students → Import for roster updates.</div>
           <div class="google-hub-status-grid" aria-live="polite">
             <div class="save-health-card"><strong>Google Drive</strong><span id="googleHubDriveStatus">Not connected.</span></div>
             <div class="save-health-card"><strong>Google Classroom</strong><span id="googleHubClassroomStatus">Not connected.</span></div>
@@ -35350,7 +35109,7 @@ const DistrictIntegrationsV57 = (() => {
             </div>
             <div class="field"><label for="googleHubClassroomCourseSelect">Course</label><select id="googleHubClassroomCourseSelect"><option value="">Connect to load courses</option></select></div>
             <div class="google-hub-action-grid"><button id="googleHubClassroomReviewBtn" type="button">Review Classroom Roster</button></div>
-            <button id="googleHubOpenClassSetupBtn" class="ghost tiny google-hub-context-link" type="button">Open Class Setup Import Roster</button>
+            <button id="googleHubOpenClassSetupBtn" class="ghost tiny google-hub-context-link" type="button">Open roster import</button>
           </section>
           <section class="section settings-section google-analytics-settings">
             <h3>Google Analytics</h3>
@@ -37620,6 +37379,12 @@ const SharedDriveCollaborationV64 = (() => {
       control.hidden = shareMode === 'none';
     });
     const classMode = currentInterfaceMode('classes');
+    const roomButton = node('classSetupTopContinueBtn');
+    if (roomButton) roomButton.hidden = currentInterfaceMode('room') === 'none';
+    const classTools = node('classSetupClassToolsBtn');
+    if (classTools) classTools.hidden = !currentUserCanEdit('classes');
+    // The review preview can stay open across an access change without a roster edit.
+    if (node('classSetupReviewPanel')?.classList.contains('active')) ClassSetupWorkspaceV54.updateSummary();
     const classManager = document.querySelector('.class-manager');
     if (classManager) classManager.hidden = classMode === 'none';
     ['newClassBtn', 'renameClassBtn', 'duplicateClassBtn', 'classToolsBtn', 'deleteClassBtn'].forEach(id => {
@@ -37645,7 +37410,7 @@ const SharedDriveCollaborationV64 = (() => {
       document.body.appendChild(banner);
     }
     const restricted = policy && policy.preset !== 'full';
-    banner.hidden = !restricted;
+    banner.hidden = !restricted || uiState.googleDriveAccessRole === 'reader';
     if (restricted) banner.textContent = `${accessSummary(policy)} access: some planner areas are hidden or view only.`;
     const activeWorkflow = String(document.body.dataset.workflow || 'setup');
     if (currentInterfaceMode(activeWorkflow) === 'none' && typeof ProductExperience !== 'undefined') {
@@ -37716,7 +37481,7 @@ const SharedDriveCollaborationV64 = (() => {
       banner.id = 'driveReadOnlyBanner';
       banner.className = 'drive-read-only-banner';
       banner.setAttribute('role', 'status');
-      banner.textContent = 'View-only Google Drive access: editing and saving are disabled for this shared file.';
+      banner.textContent = 'View only in Google Drive. Editing and saving are disabled.';
       document.body.appendChild(banner);
     }
     banner.hidden = uiState.googleDriveAccessRole !== 'reader';
@@ -38323,6 +38088,7 @@ const SharedDriveCollaborationV64 = (() => {
   function readOnlySafeTarget(target, area) {
     if (target.closest('[data-help-nav],[data-guided-start],summary,.hint-close,[data-dialog-close],.v41-section-toggle,.v41-panel-toggle,[role="tab"],.side-tab')) return true;
     if (target.matches('input[type="search"]') || target.closest('label')?.querySelector?.('input[type="search"]') === target) return true;
+    if (area === 'setup' && target.closest('#classSetupMobileSectionSelect,[data-class-setup-section],#classSetupRequirementsStudentsBtn,#toggleClassSetupHeaderBtn,#setupRoom,#setupNext,#classSetupTopContinueBtn')) return true;
     if(area==='printing'||area==='attendance'&&target.closest('#todaySearch'))return true;
     if (area === 'review' && target.closest('#printOptionsModal,#printPreviewBanner,#printBtn,[data-v4-action="print"],#analyzeBtn')) return true;
     if (area === 'share' && !target.closest('[data-drive-write-action],[data-share-role],[data-collaboration-preset],[data-collaboration-capability],[data-remove-permission],[data-save-interface-policy]')) return true;
@@ -38575,6 +38341,11 @@ async function initializeApp() {
     applyPageSettings(uiState.pageSettings, { skipRender: true, applyLoadDefaults: true });
     renderAll();
   }
+  await finishPlannerStartup(waitingForStartupUnlock);
+}
+
+// A reload behind the page lock pauses here until the saved classroom is decrypted.
+async function finishPlannerStartup(waitingForStartupUnlock = false) {
   restoreGoogleDriveTokenFromSession();
   await SharedDriveCollaborationV64.refreshCurrentUserAccess(false);
   uiState.linkedSaveLastSignature = currentSaveSignature();
@@ -41190,7 +40961,12 @@ const WorkspaceOptions=(()=>{
   function read(){
     try{return JSON.parse(safeStorageGet('localStorage',key)||'{}')||{};}catch{return {};}
   }
-  function pins(){return Array.isArray(read().pins)?read().pins.slice(0,6):[];}
+  function pins(){
+    const saved=read().pins;
+    if(!Array.isArray(saved))return [];
+    // Older shortcuts to the setup overview now open the combined progress and roster checks.
+    return [...new Set(saved.map(id=>id==='advanced-setup'?'section-review':id))].slice(0,6);
+  }
   function apply(){
     const prefs=read();
     document.body.dataset.classroomView=['contrast','night','light'].includes(prefs.theme)?prefs.theme:'standard';
@@ -47369,7 +47145,7 @@ window.InteroperabilityV69 = (() => {
       if (typeof setLiveStatusMessage === 'function') setLiveStatusMessage('Google Classroom roster review now uses the V6.9 interoperability workflow. Choose a course and review its roster here.');
       return true;
     }
-    if (typeof setLiveStatusMessage === 'function') setLiveStatusMessage('Open Class Setup or Google Settings to connect Google Classroom, then review a course roster.');
+    if (typeof setLiveStatusMessage === 'function') setLiveStatusMessage('Open Students → Import or Google Settings to connect Google Classroom, then review a course roster.');
     return false;
   }
 
@@ -52735,7 +52511,7 @@ window.Classroom=(()=>{
   const pages={chart:'Seating chart',design:'Room designer',students:'Students',groups:'Groups & rules',shuffle:'Quick shuffle',review:'Review',tools:'Today',share:'Print & share'};
   let batch=null,root,page='chart',live=false,installed=false,room,chosen='',zoom=1,showNames=true,groupFilter='',query='',onlyWaiting=false,inspected='',selected=new Set(),armed='',multi=false,drag=null,frame=0,toastTimer,activeId='',start=false,drawer=false,focus=false;
   const tasks={
-    setup:['students','Class setup'],room:['design','Room designer'],seating:['chart','Seat students'],
+    setup:['students','Roster tools'],room:['design','Room designer'],seating:['chart','Seat students'],
     review:['review','Seating report'],share:['share','Print & share']
   };
   const newRooms=new Set();
@@ -52816,9 +52592,8 @@ window.Classroom=(()=>{
     const key=document.body.dataset.workflow;
     if(tasks[key])detail=key;
     const section=detail==='setup'?el('classSetupMobileSectionSelect')?.value:'';
-    const titles={import:'Import roster',students:'Roster tools',rules:'Groups & rules',requirements:'Student needs',zones:'Seating zones',manager:'Groups & zones',review:'Review setup'};
-    const parent=['rules','manager','zones'].includes(section)?'groups':tasks[detail][0];
-    const title=titles[section]||tasks[detail][1];
+    const parent=['rules','zones'].includes(section)?'groups':tasks[detail][0];
+    const title=section ? el('classSetupTitle').textContent : tasks[detail][1];
     page=parent;
     $('DetailTitle').textContent=title;
     $('FitRoom').hidden=key!=='review';
@@ -52866,6 +52641,7 @@ window.Classroom=(()=>{
   }
   function openWorkspace(workflow='setup',section=''){
     if(!live||!visible()||!allowed()||!tasks[workflow])return;
+    if(workflow==='setup' && section==='manager')return openGroupManagerModal();
     ProductExperience.setWorkflow(workflow);
     if(section)ClassSetupWorkspaceV54.setSection(section);
     syncDetail();
@@ -52911,7 +52687,7 @@ window.Classroom=(()=>{
       '<div class="cp-seat-controls">'+fillControl('FillOrder')+btn(count?'assign':'add',count?'Shuffle seats':'Add students',count?'shuffle':'plus','primary')+'</div>';
     else if(page==='design')commands=btn('roomTools','Room tools','tools')+ib('undo','undo','Undo',!uiState.undoStack.length)+ib('redo','redo','Redo',!uiState.redoStack.length)+btn('templates','Layouts','logo')+btn('nav-chart','Done','check','primary');
     else if(page==='students')commands=btn('directory','Directory','search')+btn('section-students','Roster tools','list')+btn('import','Import','share')+btn('add','Add students','plus','primary');
-    else if(page==='groups')commands=btn('section-manager','Manage zones','move')+btn('section-requirements','Student needs','list')+btn('split','Split into groups','groups','primary');
+    else if(page==='groups')commands=btn('section-manager','Groups & zones','move')+btn('split','Split into groups','groups','primary');
     else if(page==='tools')commands=btn('daily','Daily classroom','list')+btn('global','Find planner data','search')+btn('commands','Commands','tools');
     else if(page==='review')commands=btn('intelligence','Planning tools','tools')+btn('advanced-review','Full report','review')+btn('generate','Compare plans','shuffle','primary');
     return `<div class="cp-heading"><div><h1>${start&&page==='chart'?'Your classroom':pages[page]}</h1><p>${start&&page==='chart'?'Choose a starting layout. You can change every item.':titles[page]}</p></div><div class="cp-actions">${btn('guide','Guide me','book','cp-guide')}${commands}</div></div>`;
@@ -53121,9 +52897,9 @@ window.Classroom=(()=>{
     if(page==='shuffle')return '<div class="cp-panel cp-fill">'+quick()+'</div>';
     if(page==='students')return stats()+students();
     if(page==='groups')return cards([
-      ['groups','Manage groups','Keep students together, apart or near a fixture.','groups'],
+      ['section-rules','Edit group rules','Keep students together, apart or near a fixture.','groups'],
       ['zones','Seating zones','Define areas, reserve places and assign groups.','design'],
-      ['nav-students','Individual needs','Edit access, height, distance and preferences.','students']
+      ['section-requirements','Student needs','Review access, height, distance and preferences.','students']
     ])+`<div class="cp-panel cp-fill"><h2>Class groups</h2>${state.groups.map(g=>`<div class="cp-line"><strong>${esc(g.name)}</strong><small>${esc(typeLabel(g.type))} · ${g.studentIds.length} students</small><p>${g.studentIds.map(getStudent).filter(Boolean).map(s=>esc(studentDisplay(s))).join(', ')}</p></div>`).join('')||'<p>Split the class into smaller groups or create a group to set a seating rule.</p>'}
       <h2>Zones</h2>${room.zones.map(z=>`<p>${esc(z.name)} · ${seatList().filter(s=>s.zoneIds.includes(z.id)).length} places</p>`).join('')||'<p>Select desks or tables in Room designer and choose Create zone.</p>'}</div>`;
     if(page==='review'){
@@ -53164,7 +52940,6 @@ window.Classroom=(()=>{
       ['daily','Daily classroom','Partners, jobs, desk labels and substitute sheets.','list','display spotlight'],
       ['directory','Student directory','Review profiles, links, needs and transfers.','students','person enrollments transfer'],
       ['periods','Periods & schedules','Link rooms, start a school year or rotate seats.','room','rollover temporary history calendar fairness'],
-      ['advanced-setup','Class setup','See progress and next steps.','list','overview'],
       ['import','Import roster','Map columns and reconcile changes.','share','csv upload student file'],
       ['section-students','Roster tools','Search by grade, edit or archive students.','students','pupil names filters'],
       ['section-requirements','Student needs','Review individual seating requirements.','review','ada height accessible accommodation preferences'],
@@ -53172,8 +52947,8 @@ window.Classroom=(()=>{
       ['section-rules','Groups & rules','Keep students together or apart.','groups','separate proximity'],
       ['section-manager','Groups & zones','Drag students into groups and areas.','move','membership'],
       ['split','Split into groups','Create teams and subgroups.','shuffle','divide'],
-      ['section-review','Review setup','Check for missing or conflicting details.','check','issues'],
-      ['classes','Manage classes','Create, rename or copy a class.','copy','delete duplicate'],
+      ['section-review','Review setup','Check roster issues, room capacity and next steps.','check','class setup overview progress duplicates'],
+      ['classes','Manage classes','Create, rename or reuse a class.','copy','delete duplicate rollover archive term'],
       ['connections','Roster connections','Import OneRoster, Microsoft Education or SIS data.','share','excel csv district'],
       ['nav-shuffle','Quick shuffle','Pick a name, seats or teams.','shuffle','random selector'],
       ['add','Add students','Paste names or start a new list.','plus','new class list']
@@ -53839,7 +53614,7 @@ window.Classroom=(()=>{
     drawer=false;root.classList.remove('cp-open');$('DetailMenu').setAttribute('aria-expanded','false');
     if($('Popover')?.querySelector('.cp-menu-tools'))dismiss();
     if(a.startsWith('nav-'))return navigate(a.slice(4));
-    if(a.startsWith('advanced-'))return openWorkspace(a.slice(9),a==='advanced-setup'?'overview':'');
+    if(a.startsWith('advanced-'))return openWorkspace(a.slice(9));
     if(a.startsWith('section-'))return openWorkspace('setup',a.slice(8));
     if(a.startsWith('filterTools-')||a==='clearTools'){
       toolGroup=a==='clearTools'?'':a.slice(12);
@@ -53859,7 +53634,7 @@ window.Classroom=(()=>{
     if(a.startsWith('edit-'))return openStudentEditModal(state.students[Number(a.slice(5))].id);
     if(a.startsWith('kit-')){armed=armed===a.slice(4)?'':a.slice(4);return render();}
     const native={undo:'undoBtn',redo:'redoBtn',settings:'settingsBtn',lock:'pageLockBtn',export:'openExportSupportBtn',
-      newClass:'newClassBtn',renameClass:'renameClassBtn',copyClass:'duplicateClassBtn',deleteClass:'deleteClassBtn'};
+      newClass:'newClassBtn',renameClass:'renameClassBtn',copyClass:'duplicateClassBtn',reuseClass:'classToolsBtn',deleteClass:'deleteClassBtn'};
     if(native[a]){
       dismiss();el(native[a]).click();
       if(['undo','redo'].includes(a)){reset();refresh();}
@@ -53919,7 +53694,7 @@ window.Classroom=(()=>{
       case 'recovery':return RecoveryCenter.open();
       case 'workspace':return WorkspaceOptions.open();
       case 'home':return ClassroomHome.open();
-      case 'classes':return modal('Manage classes','<p>'+esc(state.classes.find(c=>c.id===state.activeClassId)?.name||'')+'</p><div class="cp-duo">'+btn('newClass','New class','plus','primary')+btn('renameClass','Rename','design')+btn('copyClass','Duplicate','copy')+btn('deleteClass','Delete','trash','cp-danger')+'</div>');
+      case 'classes':return modal('Manage classes','<p>'+esc(state.classes.find(c=>c.id===state.activeClassId)?.name||'')+'</p><div class="cp-duo">'+btn('newClass','New class','plus','primary')+btn('renameClass','Rename','design')+btn('copyClass','Duplicate','copy')+btn('reuseClass','Reuse a class','list')+btn('deleteClass','Delete','trash','cp-danger')+'</div>');
       case 'sample':return loadLayout('teams',true);
       case 'templates':return modal('Choose a layout',layouts(false));
       case 'add':return addNames();
@@ -54179,7 +53954,7 @@ window.Classroom=(()=>{
       if(open===wasOpen)return;
       wasOpen=open;
       if(open){conceal();showCover();}
-      else{showCover();requestAnimationFrame(enter);}
+      else{showCover();enter();}
     }).observe(welcome,{attributes:true,attributeFilter:['class']});
     document.body.classList.remove('cp-boot');
     if(visible())enter();
@@ -54254,7 +54029,8 @@ const GuidedLearning = (() => {
       step('review','advanced-review','Read the full report','Use Full report for details on assignments and rules. Return to the chart to move students or change their needs.')
     ]],
     ['groups-rules-zones','Groups & rules','Groups, rules and zones','Keep students together or apart and reserve areas.',[
-      step('groups','groups','Manage groups','Choose members and a rule, such as sitting together or apart. Give each group a recognizable name and check for conflicting rules.'),
+      step('groups','section-rules','Edit group rules','Choose members and a rule, such as sitting together or apart. Give each group a recognizable name and check for conflicting rules.'),
+      step('groups','section-manager','Groups & zones','Open the membership editor to move students into groups and connect groups to seating zones.'),
       step('groups','zones','Define seating zones','Create a named area and assign seats to it. Use zones to reserve places for groups or set individual preferences and exclusions.'),
       step('groups','split','Split into groups','Choose a class or subgroup, set the group size or number, and check the proposed teams before using them.'),needs,review
     ]],

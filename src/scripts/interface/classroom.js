@@ -33,7 +33,7 @@ window.Classroom=(()=>{
   const pages={chart:'Seating chart',design:'Room designer',students:'Students',groups:'Groups & rules',shuffle:'Quick shuffle',review:'Review',tools:'Today',share:'Print & share'};
   let batch=null,root,page='chart',live=false,installed=false,room,chosen='',zoom=1,showNames=true,groupFilter='',query='',onlyWaiting=false,inspected='',selected=new Set(),armed='',multi=false,drag=null,frame=0,toastTimer,activeId='',start=false,drawer=false,focus=false;
   const tasks={
-    setup:['students','Class setup'],room:['design','Room designer'],seating:['chart','Seat students'],
+    setup:['students','Roster tools'],room:['design','Room designer'],seating:['chart','Seat students'],
     review:['review','Seating report'],share:['share','Print & share']
   };
   const newRooms=new Set();
@@ -188,7 +188,7 @@ window.Classroom=(()=>{
       if(open===wasOpen)return;
       wasOpen=open;
       if(open){conceal();showCover();}
-      else{showCover();requestAnimationFrame(enter);}
+      else{showCover();enter();}
     }).observe(welcome,{attributes:true,attributeFilter:['class']});
     document.body.classList.remove('cp-boot');
     if(visible())enter();

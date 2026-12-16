@@ -37,11 +37,9 @@ body.product-v4.workspace-v41 .v41-dashboard-summary-collapsed .v4-readiness-rin
 body.product-v4.workspace-v41 .v41-dashboard-summary-collapsed .v4-security-badge,
 body.product-v4.workspace-v41 .v41-dashboard-summary-collapsed .v4-metric-grid,
 body.product-v4.workspace-v41 .v41-dashboard-summary-collapsed .v4-share-summary{display:none
-}body.product-v4.workspace-v41[data-workflow="setup"] .app{grid-template-columns:minmax(290px, 330px) minmax(0, 1fr)
 }body.product-v4.workspace-v41[data-workflow="seating"] .app{grid-template-columns:minmax(275px, 310px) minmax(0, 1fr)
 }body.product-v4.workspace-v41[data-workflow="review"] .app{grid-template-columns:minmax(0, 1fr) minmax(285px, 320px)
-}body.product-v4.workspace-v41.v41-left-panel-collapsed[data-workflow="setup"] .app,
-body.product-v4.workspace-v41.v41-left-panel-collapsed[data-workflow="seating"] .app{grid-template-columns:var(--v41-panel-rail) minmax(0, 1fr)
+}body.product-v4.workspace-v41.v41-left-panel-collapsed[data-workflow="seating"] .app{grid-template-columns:var(--v41-panel-rail) minmax(0, 1fr)
 }body.product-v4.workspace-v41.v41-right-panel-collapsed[data-workflow="review"] .app{grid-template-columns:minmax(0, 1fr) var(--v41-panel-rail)
 }body.product-v4.workspace-v41.v41-left-panel-collapsed .left-panel .panel-body,
 body.product-v4.workspace-v41.v41-left-panel-collapsed .left-panel .panel-title-actions,
@@ -111,8 +109,7 @@ body.product-v4.workspace-v41.v41-focus-mode .v4-utility-dock > #settingsBtn{dis
   }
 }body.product-v4.workspace-v41 .v41-block-toggle{width:26px;min-width:26px;height:26px;min-height:26px;padding:0;box-shadow:none
 }body.product-v4.workspace-v41 .v4-privacy-checklist.v41-block-collapsed ul{display:none
-}@media (max-width: 900px){body.product-v4.workspace-v41[data-workflow="setup"] .app,
-  body.product-v4.workspace-v41[data-workflow="room"] .app,
+}@media (max-width: 900px){body.product-v4.workspace-v41[data-workflow="room"] .app,
   body.product-v4.workspace-v41[data-workflow="seating"] .app,
   body.product-v4.workspace-v41[data-workflow="review"] .app,
   body.product-v4.workspace-v41[data-workflow="share"] .app{grid-template-columns:minmax(0, 1fr)
@@ -131,7 +128,6 @@ body.product-v4.workspace-v41.product-v42 .v41-guidance-toggle{color:#40506b;bac
 body.product-v4.workspace-v41.product-v42.left-collapsed .app,
 body.product-v4.workspace-v41.product-v42.right-collapsed .app,
 body.product-v4.workspace-v41.product-v42.left-collapsed.right-collapsed .app{height:calc(100vh - var(--v4-topbar-height) - var(--v41-shell-height));gap:8px;padding:8px
-}body.product-v4.workspace-v41.product-v42[data-workflow="setup"] .app{grid-template-columns:minmax(276px, 312px) minmax(0, 1fr)
 }body.product-v4.workspace-v41.product-v42[data-workflow="seating"] .app{grid-template-columns:minmax(264px, 296px) minmax(0, 1fr)
 }body.product-v4.workspace-v41.product-v42[data-workflow="review"] .app{grid-template-columns:minmax(0, 1fr) minmax(272px, 306px)
 }body.product-v4.workspace-v41.product-v42 .save-inline-status{display:inline-flex;min-height:28px;height:28px;padding:3px 8px;border-radius:999px;box-shadow:none
@@ -153,8 +149,7 @@ body.product-v4.workspace-v41.product-v42.left-collapsed.right-collapsed .app{he
 }@media (max-width: 620px){#welcomeSecurityModal .welcome-security-modal{width:calc(100vw - 12px);max-height:calc(100dvh - 12px)
   }#welcomeSecurityModal .welcome-password-grid{grid-template-columns:1fr
   }
-}body.product-v4.workspace-v41.product-v42.v41-left-panel-collapsed[data-workflow="setup"] .app,
-body.product-v4.workspace-v41.product-v42.v41-left-panel-collapsed[data-workflow="seating"] .app{grid-template-columns:var(--v41-panel-rail) minmax(0, 1fr)
+}body.product-v4.workspace-v41.product-v42.v41-left-panel-collapsed[data-workflow="seating"] .app{grid-template-columns:var(--v41-panel-rail) minmax(0, 1fr)
 }body.product-v4.workspace-v41.product-v42.v41-right-panel-collapsed[data-workflow="review"] .app{grid-template-columns:minmax(0, 1fr) var(--v41-panel-rail)
 }body.product-v4.workspace-v41.product-v42 .v4-quick-dock > .save-inline-status{width:auto;min-width:84px;flex:0 1 auto;flex-basis:auto;padding:3px 8px
 }@media (max-width: 900px){body.product-v4.workspace-v41.product-v42 .v4-quick-dock > .save-inline-status{width:auto;min-width:68px;max-width:104px;flex:0 1 auto

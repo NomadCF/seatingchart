@@ -47,7 +47,7 @@ const DistrictIntegrationsV57 = (() => {
       ? '<button id="googleHubPickerBtn" class="secondary" type="button">Choose Another Drive File</button>'
       : '';
     panel.innerHTML = `
-          <div class="settings-page-header"><strong>Google integrations</strong>Manage Google Drive and Google Classroom from one place. Save controls remain under Saving, while roster imports also appear where they belong in Class Setup.</div>
+          <div class="settings-page-header"><strong>Google integrations</strong>Manage Google Drive and Google Classroom here. Use Students → Import for roster updates.</div>
           <div class="google-hub-status-grid" aria-live="polite">
             <div class="save-health-card"><strong>Google Drive</strong><span id="googleHubDriveStatus">Not connected.</span></div>
             <div class="save-health-card"><strong>Google Classroom</strong><span id="googleHubClassroomStatus">Not connected.</span></div>
@@ -77,7 +77,7 @@ const DistrictIntegrationsV57 = (() => {
             </div>
             <div class="field"><label for="googleHubClassroomCourseSelect">Course</label><select id="googleHubClassroomCourseSelect"><option value="">Connect to load courses</option></select></div>
             <div class="google-hub-action-grid"><button id="googleHubClassroomReviewBtn" type="button">Review Classroom Roster</button></div>
-            <button id="googleHubOpenClassSetupBtn" class="ghost tiny google-hub-context-link" type="button">Open Class Setup Import Roster</button>
+            <button id="googleHubOpenClassSetupBtn" class="ghost tiny google-hub-context-link" type="button">Open roster import</button>
           </section>
           <section class="section settings-section google-analytics-settings">
             <h3>Google Analytics</h3>

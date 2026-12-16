@@ -1,8 +1,6 @@
 @media screen {
-  .studio-links{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:14px}
-  .studio-links h3{margin:0 auto 0 0}
-  #studioDesign,#openStudio{display:inline-flex;align-items:center;gap:6px;color:#fff;background:linear-gradient(#197e87,#11656e);border:1px solid #106b73;white-space:nowrap}
-  body:not([data-workflow="room"]) #openStudio,body.visibility-mode #openStudio,body[data-collab-room="none"] :is(#openStudio,#studioDesign){display:none}
+  #openStudio{display:inline-flex;align-items:center;gap:6px;color:#fff;background:linear-gradient(#197e87,#11656e);border:1px solid #106b73;white-space:nowrap}
+  body:not([data-workflow="room"]) #openStudio,body.visibility-mode #openStudio,body[data-collab-room="none"] #openStudio{display:none}
   #roomStudio,#teamBuilder{padding:12px;background:#0c2039ac;backdrop-filter:blur(5px)}
   #roomStudio[hidden],:is(#roomStudio,#teamBuilder) [hidden]{display:none}
   :is(#roomStudio,#teamBuilder) .modal{
@@ -95,7 +93,6 @@
     .tb-body section{padding:14px}
     #tbList{max-height:190px}
     #tbPreview{overflow:visible}
-    .studio-links h3{width:100%;font-size:16px}
     #v4WorkflowContext #openStudio{padding:5px;font-size:11px}
   }
 }

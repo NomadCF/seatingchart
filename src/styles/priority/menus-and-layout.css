@@ -3,7 +3,6 @@
   body.product-v4.workspace-v41.product-v42[data-workflow="seating"] main.app,
   body.product-v4.workspace-v41.product-v42[data-workflow="review"] main.app,
   body.product-v4.workspace-v41.product-v42[data-workflow="share"] main.app,
-  body.product-v4.workspace-v41.product-v42.v41-left-panel-collapsed[data-workflow="setup"] main.app,
   body.product-v4.workspace-v41.product-v42.v41-left-panel-collapsed[data-workflow="seating"] main.app,
   body.product-v4.workspace-v41.product-v42.v41-right-panel-collapsed[data-workflow="review"] main.app{grid-template-columns:minmax(0, 1fr);width:100%;max-width:100%
   }body.product-v4.workspace-v41.product-v42[data-workflow="room"] main.app > .center-panel,

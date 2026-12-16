@@ -1,19 +1,17 @@
 const ClassSetupWorkspaceV54 = (() => {
   let installed = false;
   let ready = false;
-  let activeSection = 'overview';
+  let activeSection = 'students';
   let movedRecords = [];
   let observer = null;
   const STORAGE_KEY = 'classroomSeatingPlannerClassSetupV6';
   const SECTIONS = [
-    { id: 'overview', label: 'Overview', short: 'Overview', description: 'Your roster, room and next steps.' },
-    { id: 'import', label: 'Import Roster', short: 'Import', description: 'Upload, map, preview, and reconcile roster files.' },
-    { id: 'students', label: 'Students', short: 'Students', description: 'Add, edit, search, archive, and manage the roster.' },
-    { id: 'rules', label: 'Groups & Rules', short: 'Groups & Rules', description: 'Create together, apart, location, and support rules.' },
-    { id: 'requirements', label: 'Student Needs', short: 'Student Needs', description: 'Review student-specific seating requirements.' },
-    { id: 'zones', label: 'Zones', short: 'Zones', description: 'Name room areas and connect students or groups to them.' },
-    { id: 'manager', label: 'Groups & Zones Manager', short: 'Manager', description: 'Manage memberships and zone links with drag and drop.' },
-    { id: 'review', label: 'Review Setup', short: 'Review', description: 'Check setup quality before designing the room.' }
+    { id: 'students', label: 'Roster tools', description: 'Add, edit, search and archive students.' },
+    { id: 'import', label: 'Import roster', description: 'Upload, map, preview and reconcile roster files.' },
+    { id: 'rules', label: 'Groups & rules', description: 'Create rules for groups of students.' },
+    { id: 'requirements', label: 'Student needs', description: 'Review individual seating requirements.' },
+    { id: 'zones', label: 'Seating zones', description: 'Name room areas and connect students or groups to them.' },
+    { id: 'review', label: 'Review setup', description: 'Check the roster, room and seating progress.' }
   ];
   const RULE_TYPE_HELP = {
     together: ['Keep nearby', GROUP_TYPE_DESCRIPTIONS.together],
@@ -143,16 +141,10 @@ const ClassSetupWorkspaceV54 = (() => {
     return ['notesPrivate', 'notesSubstitute', 'notesPublic'].reduce((sum, key) => sum + (String(student?.[key] || '').trim() ? 1 : 0), 0);
   }
 
-  function seatCount() {
-    if (state.layoutMode === 'freeform') return (state.freeformLayout?.objects || []).filter(item => item.type === 'seat').length;
-    return Object.values(state.cells || {}).filter(cell => cell.type === 'seat').length;
-  }
-
   function setupSnapshot() {
     const students = state.students || [];
     const groups = state.groups || [];
     const zones = state.zones || [];
-    const requirements = students.reduce((sum, student) => sum + seatingNeedCount(student), 0);
     const studentsWithRequirements = students.filter(student => seatingNeedCount(student) > 0).length;
     const missingNames = students.filter(student => !String(student.firstName || student.lastName || student.nickName || '').trim());
     const duplicateNames = new Map();
@@ -163,10 +155,9 @@ const ClassSetupWorkspaceV54 = (() => {
     });
     const duplicateNameCount = [...duplicateNames.values()].filter(count => count > 1).reduce((sum, count) => sum + count, 0);
     const emptyRules = groups.filter(item => !(item.studentIds || item.memberStudentIds || item.members || []).length);
-    const seats = seatCount();
     return {
-      students, groups, zones, requirements, studentsWithRequirements, missingNames,
-      duplicateNameCount, emptyRules, seats, ready: students.length > 0,
+      students, groups, zones, studentsWithRequirements, missingNames,
+      duplicateNameCount, emptyRules,
       completion: students.length ? Math.min(100, 50 + (missingNames.length ? 0 : 20) + (duplicateNameCount ? 0 : 15) + (emptyRules.length ? 0 : 15)) : 0
     };
   }
@@ -175,25 +166,7 @@ const ClassSetupWorkspaceV54 = (() => {
     if (node('classSetupWorkspace')) return;
     const main = document.querySelector('main.app');
     const center = document.querySelector('main.app > .center-panel');
-    const leftPanel = document.querySelector('main.app > .left-panel');
-    const leftBody = leftPanel?.querySelector('.panel-body');
-    if (!main || !leftPanel || !leftBody) return;
-
-    const nav = document.createElement('div');
-    nav.id = 'classSetupRail';
-    nav.className = 'class-setup-rail no-print';
-    nav.innerHTML = `
-          <div class="class-setup-rail-summary">
-            <div><span class="class-setup-eyebrow">Roster readiness</span><strong id="classSetupRailPercent">0%</strong></div>
-            <div class="class-setup-progress-track" aria-hidden="true"><span id="classSetupProgressFill"></span></div>
-            <span id="classSetupRailSummary">Start with the roster</span>
-          </div>
-          <nav id="classSetupRailNav" class="class-setup-rail-nav" aria-label="Class setup subsections"></nav>
-          <div class="class-setup-rail-actions">
-            <button id="classSetupGuidedHelpBtn" class="secondary" type="button">Guided help</button>
-            <button id="classSetupContinueRoomBtn" type="button">Continue to Room Design</button>
-          </div>`;
-    leftBody.prepend(nav);
+    if (!main) return;
 
     const workspace = document.createElement('section');
     workspace.id = 'classSetupWorkspace';
@@ -202,8 +175,8 @@ const ClassSetupWorkspaceV54 = (() => {
           <header class="class-setup-header">
             <div class="class-setup-title-block">
               <span class="class-setup-eyebrow">Class Setup</span>
-              <h2 id="classSetupTitle" tabindex="-1">Overview</h2>
-              <p id="classSetupDescription">Your roster, room and next steps.</p>
+              <h2 id="classSetupTitle" tabindex="-1">Roster tools</h2>
+              <p id="classSetupDescription">Add, edit, search and archive students.</p>
             </div>
             <div class="class-setup-header-actions no-print">
               <button id="toggleClassSetupHeaderBtn" class="secondary class-setup-collapse-button" type="button" aria-expanded="false">Show details</button>
@@ -213,17 +186,15 @@ const ClassSetupWorkspaceV54 = (() => {
           </header>
           <nav id="classSetupTopNav" class="class-setup-top-nav no-print" aria-label="Class setup pages"></nav>
           <div id="classSetupMobileNav" class="class-setup-mobile-nav no-print">
-            <label for="classSetupMobileSectionSelect">Setup section</label>
-            <select id="classSetupMobileSectionSelect" aria-label="Choose Class Setup section"></select>
+            <label for="classSetupMobileSectionSelect">Student tools</label>
+            <select id="classSetupMobileSectionSelect" aria-label="Choose student tool"></select>
           </div>
           <div id="classSetupContent" class="class-setup-content">
-            <section id="classSetupOverviewPanel" class="class-setup-section-panel active" data-class-setup-panel="overview"></section>
             <section id="classSetupImportPanel" class="class-setup-section-panel" data-class-setup-panel="import">
               <div class="class-setup-section-heading"><div><span class="class-setup-eyebrow">Roster tools</span><h3>Import Roster</h3><p>Choose a file, map its columns, preview the result, and reconcile changes before replacing or updating roster records.</p></div></div>
               <div id="classSetupImportMain" class="class-setup-import-main"></div>
             </section>
-            <section id="classSetupStudentsPanel" class="class-setup-section-panel" data-class-setup-panel="students">
-              <div class="class-setup-section-heading"><div><span class="class-setup-eyebrow">Roster</span><h3>Students</h3><p>Add and maintain roster records here. Actual seat placement happens in Seat Students, where the room and roster are visible together.</p></div><div class="class-setup-inline-status"><strong id="classSetupStudentCount">0</strong><span>Students</span></div></div>
+            <section id="classSetupStudentsPanel" class="class-setup-section-panel active" data-class-setup-panel="students">
               <div id="classSetupStudentsMain" class="class-setup-students-main"></div>
             </section>
             <section id="classSetupRulesPanel" class="class-setup-section-panel" data-class-setup-panel="rules">
@@ -239,34 +210,18 @@ const ClassSetupWorkspaceV54 = (() => {
               <div class="class-setup-section-heading"><div><span class="class-setup-eyebrow">Named room areas</span><h3>Zones</h3><p>Name useful areas now. Assign seats from their settings popup or with the Room Design selection tools.</p></div></div>
               <div id="classSetupZonesMain" class="class-setup-zones-main"></div>
             </section>
-            <section id="classSetupManagerPanel" class="class-setup-section-panel" data-class-setup-panel="manager">
-              <div class="class-setup-section-heading"><div><span class="class-setup-eyebrow">Visual membership editor</span><h3>Groups &amp; Zones Manager</h3><p>Use drag and drop to organize students into groups, connect groups and students to zones, and review memberships in one workspace.</p></div></div>
-              <div class="workflow-card class-setup-manager-card">
-                <strong>Open the visual manager</strong>
-                <span>The manager uses the same saved groups and zones shown in the rest of Class Setup. Changes appear everywhere immediately.</span>
-                <button id="classSetupOpenManagerBtn" type="button">Open Groups &amp; Zones Manager</button>
-              </div>
-            </section>
             <section id="classSetupReviewPanel" class="class-setup-section-panel" data-class-setup-panel="review">
-              <div class="class-setup-section-heading"><div><span class="class-setup-eyebrow">Setup review</span><h3>Ready for Room Design?</h3><p>Check the roster and rules before building the room. Optional items remain optional and do not block the workflow.</p></div></div>
+              <div id="setupProgressPanel"></div>
               <div id="classSetupReviewSummary" class="class-setup-review-summary"></div>
               <div id="classSetupReviewList" class="class-setup-review-list"></div>
-              <div class="class-setup-review-actions no-print"><button id="classSetupReviewStudentsBtn" class="secondary" type="button">Review students</button><button id="classSetupReviewRulesBtn" class="secondary" type="button">Review groups &amp; rules</button><button id="classSetupReviewContinueBtn" type="button">Continue to Room Design</button></div>
             </section>
           </div>`;
     main.insertBefore(workspace, center || null);
 
-    node('classSetupRailNav').innerHTML = SECTIONS.map((item, index) => `
-          <button type="button" data-class-setup-section="${item.id}">
-            <span class="class-setup-step-number" aria-hidden="true">${index + 1}</span>
-            <span class="class-setup-nav-copy"><strong>${item.short}</strong><small id="classSetupNavMeta-${item.id}">${item.description}</small></span>
-            <span class="class-setup-nav-state" id="classSetupNavState-${item.id}" aria-hidden="true"></span>
-          </button>`).join('');
     node('classSetupTopNav').innerHTML = SECTIONS.map(item => `<button id="classSetup${item.id[0].toUpperCase()+item.id.slice(1)}Tab" type="button" data-class-setup-section="${item.id}" aria-selected="false">${item.label}</button>`).join('');
     node('classSetupMobileSectionSelect').innerHTML = SECTIONS.map(item => `<option value="${item.id}">${item.label}</option>`).join('');
 
-    const dashboard = node('v4SetupDashboard');
-    if (dashboard) node('classSetupOverviewPanel').appendChild(dashboard);
+    PlannerWorkspace.mountReview(node('setupProgressPanel'));
   }
 
   function rememberNode(item) {
@@ -301,7 +256,7 @@ const ClassSetupWorkspaceV54 = (() => {
       const heading = listSection.querySelector(':scope > h3');
       if (heading?.firstChild) heading.firstChild.textContent = 'Students ';
       const hint = node('studentListContextHint');
-      if (hint) hint.innerHTML = 'To place students on the chart, open <strong>Seat Students</strong>.';
+      if (hint) hint.innerHTML = 'To place students on the chart, open <strong>Seating</strong>.';
     }
     refreshAddStudentCollapse();
   }
@@ -419,6 +374,7 @@ const ClassSetupWorkspaceV54 = (() => {
   }
 
   function createZoneWithoutSeats() {
+    if (!SharedDriveCollaborationV64.currentUserCanEdit('setup')) return;
     if (eyeModeBlocksGroupEditing()) return blockEyeModeAction('group');
     const nameInput = node('zoneNameInput');
     const colorInput = node('zoneColorInput');
@@ -489,9 +445,11 @@ const ClassSetupWorkspaceV54 = (() => {
   }
 
   function setSection(section, options = {}) {
-    if (!SECTIONS.some(item => item.id === section)) section = 'overview';
+    // Old tabs and saved preferences can still point at the retired overview or manager.
+    if (section === 'manager') section = 'rules';
+    if (!SECTIONS.some(item => item.id === section)) section = 'students';
     activeSection = section;
-    safeStorageSet('sessionStorage', STORAGE_KEY, section)
+    safeStorageSet('sessionStorage', STORAGE_KEY, section);
     document.querySelectorAll('[data-class-setup-section]').forEach(button => {
       const active = button.dataset.classSetupSection === section;
       button.classList.toggle('active', active);
@@ -510,9 +468,6 @@ const ClassSetupWorkspaceV54 = (() => {
       if (body?.classList.contains('collapsed')) node('toggleCsvImportBtn')?.click();
     }
     if (section === 'rules') decorateRuleSections();
-    if (section === 'requirements') renderRequirements();
-    if (section === 'manager') node('classSetupOpenManagerBtn')?.focus({ preventScroll: true });
-    if (section === 'review') renderReview();
     updateSummary();
     if (!options.silent) {
       const tab = node(`classSetup${section[0].toUpperCase()+section.slice(1)}Tab`);
@@ -566,37 +521,31 @@ const ClassSetupWorkspaceV54 = (() => {
     const list = node('classSetupReviewList');
     if (!summary || !list) return;
     const data = setupSnapshot();
-    summary.innerHTML = `<article><span>Students</span><strong>${data.students.length}</strong><small>${data.students.length ? 'Roster started' : 'Required before seating'}</small></article><article><span>Groups & rules</span><strong>${data.groups.length}</strong><small>Optional unless needed</small></article><article><span>Student needs</span><strong>${data.studentsWithRequirements}</strong><small>Students with requirements</small></article><article><span>Zones</span><strong>${data.zones.length}</strong><small>Seats assigned in Room Design</small></article>`;
+    PlannerWorkspace.updateReview(PlannerWorkspace.snapshot(), data.completion);
+    const counts = [
+      ['Students', data.students.length], ['Groups & rules', data.groups.length],
+      ['Students with needs', data.studentsWithRequirements], ['Seating zones', data.zones.length]
+    ];
+    summary.innerHTML = counts.map(([label, count]) => `<article><span>${label}</span><strong>${count}</strong></article>`).join('');
     const rows = [];
-    rows.push(data.students.length ? reviewRow('good', 'Roster is present', `${data.students.length} student${data.students.length === 1 ? '' : 's'} ready for room planning.`) : reviewRow('warn', 'Roster is empty', 'Add students manually or import a roster before continuing.', 'students', 'Add students'));
-    rows.push(data.missingNames.length ? reviewRow('warn', 'Students are missing names', `${data.missingNames.length} roster record${data.missingNames.length === 1 ? '' : 's'} need a visible name.`, 'students', 'Review students') : reviewRow('good', 'Student names look complete', 'Every roster record has a visible name.'));
-    rows.push(data.duplicateNameCount ? reviewRow('warn', 'Possible duplicate names', `${data.duplicateNameCount} records share a first-and-last-name combination. Verify IDs before importing updates.`, 'students', 'Check roster') : reviewRow('good', 'No obvious duplicate names', 'No repeated first-and-last-name combinations were found.'));
-    rows.push(data.emptyRules.length ? reviewRow('warn', 'Some rules have no students', `${data.emptyRules.length} rule${data.emptyRules.length === 1 ? '' : 's'} will not affect generation until students are selected.`, 'rules', 'Review rules') : reviewRow('good', 'Groups and rules are usable', data.groups.length ? `${data.groups.length} configured rule${data.groups.length === 1 ? '' : 's'} have students.` : 'No shared rules are configured, which is perfectly valid.'));
-    rows.push(reviewRow('neutral', 'Zone seats are assigned from seat settings or Room Design', data.zones.length ? `${data.zones.length} named zone${data.zones.length === 1 ? '' : 's'} exist. Assign visible seats from the seat settings popup or Room Design after the room is built.` : 'Zones are optional. Create them now or after the room is built.', 'zones', 'Review zones'));
+    if (data.students.length) {
+      rows.push(data.missingNames.length
+        ? reviewRow('warn', 'Missing names', `${data.missingNames.length} roster record${data.missingNames.length === 1 ? ' needs' : 's need'} a visible name.`, 'students', 'Check roster')
+        : reviewRow('good', 'Names complete', 'Every student has a visible name.'));
+      rows.push(data.duplicateNameCount
+        ? reviewRow('warn', 'Possible duplicate names', `${data.duplicateNameCount} records share the same first and last name. Check IDs before importing updates.`, 'students', 'Check roster')
+        : reviewRow('good', 'No duplicate names', 'No two students share the same first and last name.'));
+    }
+    if (data.groups.length) {
+      rows.push(data.emptyRules.length
+        ? reviewRow('warn', 'Rules without students', `Select students for ${data.emptyRules.length} empty rule${data.emptyRules.length === 1 ? '' : 's'} before generating seats.`, 'rules', 'Review rules')
+        : reviewRow('good', 'Group membership complete', 'Every group rule includes students.'));
+    }
+    if (data.zones.length) rows.push(reviewRow('neutral', 'Check seating zones', 'Assign seats in Room designer or open a seat to check its zones.', 'zones', 'Review zones'));
     list.innerHTML = rows.join('');
-    node('classSetupReviewContinueBtn').disabled = !data.students.length;
   }
 
   function updateSummary() {
-    const data = setupSnapshot();
-    if (node('classSetupRailPercent')) node('classSetupRailPercent').textContent = `${data.completion}%`;
-    if (node('classSetupProgressFill')) node('classSetupProgressFill').style.width = `${data.completion}%`;
-    if (node('classSetupRailSummary')) node('classSetupRailSummary').textContent = data.students.length ? data.completion === 100 ? 'Roster checks complete.' : 'Open Review to check roster details.' : 'Start by adding or importing students.';
-    if (node('classSetupStudentCount')) node('classSetupStudentCount').textContent = String(data.students.length);
-    const navMeta = {
-      overview: 'Room and roster', students: `${data.students.length} student${data.students.length === 1 ? '' : 's'}`,
-      import: 'CSV and roster updates', rules: `${data.groups.length} rule${data.groups.length === 1 ? '' : 's'}`,
-      requirements: `${data.studentsWithRequirements} configured`, zones: `${data.zones.length} zone${data.zones.length === 1 ? '' : 's'}`,
-      manager: `${data.groups.length} groups · ${data.zones.length} zones`,
-      review: data.ready ? 'Ready to review' : 'Roster required'
-    };
-    Object.entries(navMeta).forEach(([key, value]) => { const target = node(`classSetupNavMeta-${key}`); if (target) target.textContent = value; });
-    const states = {
-      overview: data.completion >= 100 ? '✓' : '', students: data.students.length ? '✓' : '', import: '',
-      rules: data.emptyRules.length ? '!' : (data.groups.length ? '✓' : ''), requirements: data.studentsWithRequirements ? '✓' : '',
-      zones: data.zones.length ? '✓' : '', manager: (data.groups.length || data.zones.length) ? '→' : '', review: data.ready ? '→' : '!'
-    };
-    Object.entries(states).forEach(([key, value]) => { const target = node(`classSetupNavState-${key}`); if (target) target.textContent = value; });
     updateRuleMemberTools();
     filterRuleList();
     if (activeSection === 'requirements') renderRequirements();
@@ -607,12 +556,9 @@ const ClassSetupWorkspaceV54 = (() => {
     installDom();
     moveSetupEditorsIntoWorkspace();
     document.body.classList.add('class-setup-workspace-active');
-    const title = document.querySelector('.left-panel .panel-header h2');
-    if (title) title.textContent = 'Class Setup';
     const remembered = safeStorageGet('sessionStorage', STORAGE_KEY) || '';
-    setSection(SECTIONS.some(item => item.id === remembered) ? remembered : activeSection, { silent: true });
+    setSection(remembered || activeSection, { silent: true });
     syncResponsiveCollapsibles();
-    updateSummary();
   }
 
   function exitSetup() {
@@ -638,7 +584,7 @@ const ClassSetupWorkspaceV54 = (() => {
       const sideTab = event.target.closest('[data-side-tab]');
       if (sideTab && document.body.dataset.workflow === 'setup') {
         const mapping = { students: 'students', groups: 'rules', zones: 'zones' };
-        setTimeout(() => setSection(mapping[sideTab.dataset.sideTab] || 'overview'), 0);
+        setTimeout(() => setSection(mapping[sideTab.dataset.sideTab] || 'students'), 0);
       }
       if (event.target.closest('#classSetupSelectVisibleMembersBtn')) {
         node('groupMemberPicker')?.querySelectorAll('label.checkline:not([hidden]) input[type="checkbox"]').forEach(input => { input.checked = true; });
@@ -649,7 +595,7 @@ const ClassSetupWorkspaceV54 = (() => {
         updateRuleMemberTools();
       }
       if (event.target.closest('#classSetupCreateZoneBtn')) createZoneWithoutSeats();
-    }, true);
+    });
     document.addEventListener('input', event => {
       if (event.target.id === 'classSetupRuleMemberSearch') filterRuleMembers();
       if (event.target.id === 'classSetupRuleListSearch') filterRuleList();
@@ -658,19 +604,15 @@ const ClassSetupWorkspaceV54 = (() => {
       if (event.target.id === 'groupType') refreshRuleTypeHelp();
       if (event.target.closest('#groupMemberPicker')) updateRuleMemberTools();
     });
-    node('classSetupGuidedHelpBtn')?.addEventListener('click', () => node('guidedLearningBtn')?.click());
     node('toggleClassSetupHeaderBtn')?.addEventListener('click', () => {
       const collapsed = !node('classSetupWorkspace')?.classList.contains('class-setup-header-collapsed');
       setClassSetupHeaderCollapsed(collapsed);
     });
     node('classSetupMobileSectionSelect')?.addEventListener('change', event => setSection(event.target.value));
-    [node('classSetupContinueRoomBtn'), node('classSetupTopContinueBtn'), node('classSetupReviewContinueBtn')].forEach(button => button?.addEventListener('click', () => ProductExperience?.setWorkflow?.('room')));
+    node('classSetupTopContinueBtn')?.addEventListener('click', () => ProductExperience.setWorkflow('room'));
     node('classSetupClassToolsBtn')?.addEventListener('click', () => node('classToolsBtn')?.click());
     node('classSetupManageRulesBtn')?.addEventListener('click', () => node('openGroupManagerBtn')?.click());
-    node('classSetupOpenManagerBtn')?.addEventListener('click', () => node('openGroupManagerBtn')?.click());
     node('classSetupRequirementsStudentsBtn')?.addEventListener('click', () => setSection('students'));
-    node('classSetupReviewStudentsBtn')?.addEventListener('click', () => setSection('students'));
-    node('classSetupReviewRulesBtn')?.addEventListener('click', () => setSection('rules'));
     ['addStudentBtn','clearStudentsBtn','addGroupBtn','clearGroupsBtn','saveZoneFromSelectionBtn','applyZoneToSelectionBtn','clearZonesFromSelectionBtn','reconcileRosterBtn'].forEach(id => node(id)?.addEventListener('click', () => setTimeout(updateSummary, 80)));
     node('classSelect')?.addEventListener('change', () => setTimeout(updateSummary, 80));
   }
@@ -688,21 +630,21 @@ const ClassSetupWorkspaceV54 = (() => {
   function installHelpContent() {
     if (!Array.isArray(HELP_GUIDE_SECTIONS) || HELP_GUIDE_SECTIONS.some(section => section.id === 'class-setup-workspace')) return;
     HELP_GUIDE_SECTIONS.splice(1, 0, {
-      id: 'class-setup-workspace', category: 'Class Setup', title: 'Class Setup Workspace and Subsections',
+      id: 'class-setup-workspace', category: 'Students', title: 'Roster tools and setup checks',
       keywords: 'class setup overview import roster students groups rules requirements zones drag drop manager review center workspace navigation',
-      intro: 'Class Setup uses the center workspace for real editing. The left rail provides progress and navigation instead of squeezing forms into a narrow sidebar.',
+      intro: 'Open Students → Roster tools. Use the tabs or the student tools menu on a phone to switch editors.',
       items: [
-        { title: 'Overview', text: 'Shows readiness, class counts, and recommended next steps.' },
+        { title: 'Reuse a class', text: 'Open Manage classes → Reuse a class to copy the roster, room or rules you need.' },
         { title: 'Import Roster', text: 'Uploads a CSV, maps columns, previews changes, reconciles updates, and reuses mapping profiles. Start here when you already have a roster file.' },
-        { title: 'Students', text: 'Adds, edits, searches, archives, and manages roster records after an import or for manual entry. Student placement is handled later in Seat Students, where the chart is visible.' },
+        { title: 'Students', text: 'Adds, edits, searches, archives, and manages roster records after an import or for manual entry. Open Seating to place students on the chart.' },
         { title: 'Groups & Rules', text: 'Creates together, apart, location, support, and reserved-seat rules. Use the member search and selection tools to choose students.' },
         { title: 'Student Needs', text: 'Reviews individual needs such as front, aisle, access, zone, and distance preferences.' },
         { title: 'Zones', text: 'Creates named room areas and connects students or groups to those areas. Seat membership is assigned from the seat settings or Room Design selection tools.' },
         { title: 'Groups & Zones Manager', text: 'Opens the visual drag-and-drop manager for student memberships, groups, rules, and zone links.' },
-        { title: 'Review Setup', text: 'Checks roster completeness, possible duplicates, empty rules, and readiness before Room Design.' }
+        { title: 'Review Setup', text: 'Shows plan progress, a room preview and next steps. Check for missing or duplicate names and empty rules.' }
       ],
       tips: ['Use stable student IDs when available so roster reconciliation preserves notes and requirements.', 'Rules and zones are optional. Add only those that serve a real classroom need.'],
-      warnings: ['Do not try to place students from Class Setup. Use Seat Students so the roster and chart are visible together.']
+      warnings: ['Open Seating to place students on the chart.']
     });
   }
 

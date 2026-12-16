@@ -10,8 +10,13 @@ test.beforeEach(async({page})=>{
     renderAll();
   });
 });
+async function area(page, key) {
+  const target=page.locator('#classroom .cp-rail [data-cp=nav-'+key+']');
+  if (!await target.isVisible()) await page.locator('#cpDetailMenu').click();
+  await target.click();
+}
 async function openDraft(page) {
-  await page.click('#studioDesign');
+  await area(page, 'design');
   await page.click('#classroom [data-cp=roomTools]');
   await page.click('#cpPopover [data-cp=studio]');
   await expect(page.locator('#roomStudio')).toBeVisible();
@@ -70,7 +75,8 @@ test('drag a set, rotate, undo, redo and discard a draft',async({page})=>{
   expect(await page.evaluate(()=>[state.layoutMode,gridSeatEntriesSorted().length,gridSeatEntriesSorted()[0][1].assignedStudentId])).toEqual(['freeform',30,'S0']);
 });
 test('subdivide a grade without replacing the original teams or moving students',async({page})=>{
-  await page.click('#studioTeams');
+  await area(page, 'groups');
+  await page.click('.cp-main [data-cp=split]');
   await page.selectOption('#tbGrade','5');
   await page.selectOption('#tbNeed','aisle');
   await expect(page.locator('#tbList input')).toHaveCount(1);
@@ -195,7 +201,8 @@ test('hand-chosen membership survives a roster change and overlapping zones warn
     gridSeatEntriesSorted().slice(0,3).forEach(([,s])=>s.zoneIds=state.zones.map(z=>z.id));
     renderAll();
   });
-  await page.click('#studioTeams');
+  await area(page, 'groups');
+  await page.click('.cp-main [data-cp=split]');
   await page.selectOption('#tbGrade','5');
   await page.click('#tbSelect');
   await page.selectOption('[data-person="2"]',{value:'1'});

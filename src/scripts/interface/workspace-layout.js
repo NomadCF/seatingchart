@@ -3,8 +3,8 @@ const WorkspaceLayoutV41 = (() => {
   const DEFAULTS = Object.freeze({
     focusMode: false,
     workflowCollapsed: false,
-    panelStates: { setupLeft: false, seatingLeft: false, reviewRight: false },
-    dashboardStates: { setup: false, share: false, privacy: false },
+    panelStates: { seatingLeft: false, reviewRight: false },
+    dashboardStates: { share: false, privacy: false },
     sectionStates: {}
   });
 
@@ -112,7 +112,7 @@ const WorkspaceLayoutV41 = (() => {
 
   function updatePanelButtons() {
     const workflow = currentWorkflow();
-    const leftKey = workflow === 'setup' ? 'setupLeft' : workflow === 'seating' ? 'seatingLeft' : '';
+    const leftKey = workflow === 'seating' ? 'seatingLeft' : '';
     const rightKey = workflow === 'review' ? 'reviewRight' : '';
     const leftCollapsed = leftKey ? Boolean(state.panelStates[leftKey]) : false;
     const rightCollapsed = rightKey ? Boolean(state.panelStates[rightKey]) : false;
@@ -150,7 +150,6 @@ const WorkspaceLayoutV41 = (() => {
 
   function updateDashboardButtons() {
     const configs = [
-      ['v4SetupDashboard', 'setup', 'v41SetupDashboardToggle'],
       ['v4ShareDashboard', 'share', 'v41ShareDashboardToggle'],
       ['v4ShareDashboard', 'privacy', 'v41PrivacyChecklistToggle']
     ];
@@ -201,7 +200,7 @@ const WorkspaceLayoutV41 = (() => {
 
   function panelStateKey(side) {
     const workflow = currentWorkflow();
-    if (side === 'left') return workflow === 'setup' ? 'setupLeft' : workflow === 'seating' ? 'seatingLeft' : '';
+    if (side === 'left') return workflow === 'seating' ? 'seatingLeft' : '';
     if (side === 'right') return workflow === 'review' ? 'reviewRight' : '';
     return '';
   }
@@ -304,7 +303,6 @@ const WorkspaceLayoutV41 = (() => {
 
   function buildDashboardControls() {
     const configs = [
-      ['v4SetupDashboard', 'v41SetupDashboardToggle', 'setup'],
       ['v4ShareDashboard', 'v41ShareDashboardToggle', 'share']
     ];
     configs.forEach(([dashboardId, buttonId, key]) => {
@@ -429,7 +427,7 @@ const WorkspaceLayoutV41 = (() => {
       }
       if ((event.ctrlKey || event.metaKey) && event.shiftKey && event.key.toLowerCase() === 'b') {
         const workflow = currentWorkflow();
-        if (workflow === 'setup' || workflow === 'seating') {
+        if (workflow === 'seating') {
           event.preventDefault();
           togglePanel('left');
         } else if (workflow === 'review') {

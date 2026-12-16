@@ -54,7 +54,6 @@
   body.cp-detail header.v4-topbar {grid-template-areas:none!important;grid-template-rows:auto!important;background:transparent!important;box-shadow:none!important;border:none!important;grid-template-columns:minmax(0,1fr) auto auto!important;gap:10px!important;padding-inline:16px!important}
   body.cp-detail header.v4-topbar .v4-brand {display:none!important}
   body.cp-detail header.v4-topbar :is(.v4-quick-dock,.v4-utility-dock,.v4-class-dock) {grid-area:auto!important;max-width:none!important}
-  body.cp-detail #v4SetupDashboard .studio-metrics strong {white-space:nowrap}
   body.cp-detail #cpFitRoom {padding:5px 8px!important;min-height:30px;gap:5px;align-items:center}
   body.cp-detail #cpFitRoom[hidden] {display:none!important}
   body.cp-detail #cpFitRoom:not([hidden]) {display:inline-flex!important}
@@ -110,9 +109,6 @@
     body.cp-detail #v4CommandButton :is(span,kbd) {display:none!important}
   }
   @media (min-width:1021px) and (max-width:1220px) {
-    body.cp-detail #v4SetupDashboard .studio-metrics {grid-template-columns:1fr 1fr}
-    body.cp-detail #v4SetupDashboard .studio-metrics button {padding:10px;gap:8px}
-    body.cp-detail #v4SetupDashboard .studio-metrics button:nth-child(odd) {border-left:0}
     body.cp-detail #v4WorkflowNav .v4-workflow-step {font-size:12px!important;gap:4px!important;padding-inline:6px!important}
   }
   @media (max-width:1220px) {

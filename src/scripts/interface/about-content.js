@@ -67,8 +67,13 @@ const RELEASE_HISTORY = [
   {
     version: APP_REVISION,
     date: APP_LAST_UPDATED,
-    title: 'One classroom · Compact classmate lists',
+    title: 'One classroom · Simpler setup',
     current: true,
+    changes: ['After password setup, choose a room or reopen your saved chart.', 'Open Students → Roster tools to work on enrollment. Review setup now includes progress, the room preview and roster checks.', 'Choose Manage classes → Reuse a class to copy selected parts of a class.']
+  },
+  {
+    version:'13.4.1',
+    title: 'One classroom · Compact classmate lists',
     changes: ['See more names at once in Prefer to sit near and Keep apart from. Select a classmate anywhere on the row.']
   },
   {

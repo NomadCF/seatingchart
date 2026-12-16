@@ -153,6 +153,12 @@ const SharedDriveCollaborationV64 = (() => {
       control.hidden = shareMode === 'none';
     });
     const classMode = currentInterfaceMode('classes');
+    const roomButton = node('classSetupTopContinueBtn');
+    if (roomButton) roomButton.hidden = currentInterfaceMode('room') === 'none';
+    const classTools = node('classSetupClassToolsBtn');
+    if (classTools) classTools.hidden = !currentUserCanEdit('classes');
+    // The review preview can stay open across an access change without a roster edit.
+    if (node('classSetupReviewPanel')?.classList.contains('active')) ClassSetupWorkspaceV54.updateSummary();
     const classManager = document.querySelector('.class-manager');
     if (classManager) classManager.hidden = classMode === 'none';
     ['newClassBtn', 'renameClassBtn', 'duplicateClassBtn', 'classToolsBtn', 'deleteClassBtn'].forEach(id => {
@@ -178,7 +184,7 @@ const SharedDriveCollaborationV64 = (() => {
       document.body.appendChild(banner);
     }
     const restricted = policy && policy.preset !== 'full';
-    banner.hidden = !restricted;
+    banner.hidden = !restricted || uiState.googleDriveAccessRole === 'reader';
     if (restricted) banner.textContent = `${accessSummary(policy)} access: some planner areas are hidden or view only.`;
     const activeWorkflow = String(document.body.dataset.workflow || 'setup');
     if (currentInterfaceMode(activeWorkflow) === 'none' && typeof ProductExperience !== 'undefined') {
@@ -249,7 +255,7 @@ const SharedDriveCollaborationV64 = (() => {
       banner.id = 'driveReadOnlyBanner';
       banner.className = 'drive-read-only-banner';
       banner.setAttribute('role', 'status');
-      banner.textContent = 'View-only Google Drive access: editing and saving are disabled for this shared file.';
+      banner.textContent = 'View only in Google Drive. Editing and saving are disabled.';
       document.body.appendChild(banner);
     }
     banner.hidden = uiState.googleDriveAccessRole !== 'reader';
@@ -856,6 +862,7 @@ const SharedDriveCollaborationV64 = (() => {
   function readOnlySafeTarget(target, area) {
     if (target.closest('[data-help-nav],[data-guided-start],summary,.hint-close,[data-dialog-close],.v41-section-toggle,.v41-panel-toggle,[role="tab"],.side-tab')) return true;
     if (target.matches('input[type="search"]') || target.closest('label')?.querySelector?.('input[type="search"]') === target) return true;
+    if (area === 'setup' && target.closest('#classSetupMobileSectionSelect,[data-class-setup-section],#classSetupRequirementsStudentsBtn,#toggleClassSetupHeaderBtn,#setupRoom,#setupNext,#classSetupTopContinueBtn')) return true;
     if(area==='printing'||area==='attendance'&&target.closest('#todaySearch'))return true;
     if (area === 'review' && target.closest('#printOptionsModal,#printPreviewBanner,#printBtn,[data-v4-action="print"],#analyzeBtn')) return true;
     if (area === 'share' && !target.closest('[data-drive-write-action],[data-share-role],[data-collaboration-preset],[data-collaboration-capability],[data-remove-permission],[data-save-interface-policy]')) return true;

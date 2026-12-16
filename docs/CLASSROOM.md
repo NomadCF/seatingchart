@@ -1,4 +1,12 @@
-# Classroom Seating Planner · 13.4.1
+# Classroom Seating Planner · 13.4.2
+
+## Start or reopen a class
+
+After you create a password, choose a room or select **Add students**. Opening a saved class takes you back to its seating chart. To copy parts of an existing class, choose **Manage classes → Reuse a class** and select the roster, groups and zones, or room layout you want to keep.
+
+Under **Students → Roster tools**, use the tabs or the **Student tools** menu on a phone. **Review setup** shows the room preview, available capacity and next step. Check for missing names, possible duplicates and empty rules here. Use **Review** on the main menu for seating conflicts and repairs.
+
+Open **Groups & rules → Edit group rules** to set a rule. **Groups & zones** opens the membership editor directly.
 
 ## Rank needs and review a move
 

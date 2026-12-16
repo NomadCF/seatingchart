@@ -70,6 +70,11 @@ async function initializeApp() {
     applyPageSettings(uiState.pageSettings, { skipRender: true, applyLoadDefaults: true });
     renderAll();
   }
+  await finishPlannerStartup(waitingForStartupUnlock);
+}
+
+// A reload behind the page lock pauses here until the saved classroom is decrypted.
+async function finishPlannerStartup(waitingForStartupUnlock = false) {
   restoreGoogleDriveTokenFromSession();
   await SharedDriveCollaborationV64.refreshCurrentUserAccess(false);
   uiState.linkedSaveLastSignature = currentSaveSignature();

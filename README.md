@@ -1,6 +1,6 @@
 # Classroom Seating Planner
 
-**Classroom edition 13.4.1** · [Open the planner](https://nomadcf.github.io/seatingchart/) · [Teacher guide](docs/CLASSROOM.md) · [Offline file](dist/Classroom-Seating-Planner.html) · [What changed](CHANGELOG.md)
+**Classroom edition 13.4.2** · [Open the planner](https://nomadcf.github.io/seatingchart/) · [Teacher guide](docs/CLASSROOM.md) · [Offline file](dist/Classroom-Seating-Planner.html) · [What changed](CHANGELOG.md)
 
 Pick a student at random, make groups for a lesson, or build a seating chart that matches your classroom. The planner runs in your browser. You can try it without a Google account or a student roster.
 
@@ -11,6 +11,8 @@ Before upgrading, keep an encrypted backup. Ask co-teachers to open version 13.4
 ## Find your way around
 
 Choose **Today** for daily teaching tools, **Students** for enrollment and individual needs, **Classroom** to edit the room, **Seating** to place students, **Share** for printing and Drive, or **Settings** for preferences. **Ctrl+K** searches commands. My classrooms and Save & backup are always available from the menu.
+
+New classes start at the room choices. **Students → Roster tools** opens the editor directly. Use **Review setup** there to check roster issues, capacity and plan progress. **Manage classes → Reuse a class** lets you bring forward a roster, rules or a room.
 
 Open **Review → Preview repairs & alternatives** to compare three proposals before changing a class. See the [teacher guide](docs/CLASSROOM.md#review-a-change) for what happens when requirements, locks or linked periods conflict.
 
