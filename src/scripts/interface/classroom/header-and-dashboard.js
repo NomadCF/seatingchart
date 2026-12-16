@@ -38,7 +38,7 @@
           ${WorkspaceOptions.simple()?'':link('groups')+link('shuffle')+link('review')}
         </nav>
         <div class="cp-end">${btn('help','Help & guides','help')}
-        <div class="cp-rule"></div>${btn('save','Save & backup','save')}<small role="status" id="cpStatus">${esc(el('inlineSaveStatus')?.textContent||'')}</small>${btn('lock','Lock planner','lock')}</div>
+        <div class="cp-rule"></div>${btn('save','Save & backup','save')}<small role="status" id="cpStatus">${esc(el('inlineSaveStatus')?.textContent||'')}</small>${btn('lock','Lock planner','lock')}${btn('logout','Log out','logout')}</div>
       </aside>`;
   }
   function layouts(initial){

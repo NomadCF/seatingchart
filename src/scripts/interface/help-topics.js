@@ -405,6 +405,10 @@ const HELP_GUIDE_SECTIONS = [
         "text": "The key is remembered only for the current browser session and is not stored in exported files. During manual Lock or Presentation Mode with a PIN available, the key is stored only as an encrypted wrapped value and removed from active memory."
       },
       {
+        "title": "Keep unlocked and log out",
+        "text": "In Security & Data, Keep unlocked skips repeated Settings and Share verification while the planner is open. Choose an idle timeout or use Lock planner when you step away. Log out saves an encrypted browser copy and clears this tab’s session. Save Drive or linked file changes first."
+      },
+      {
         "title": "Settings Access",
         "text": "Requires Auto, Lock PIN, Presentation PIN, or Encryption Key before Settings opens, or can be disabled after a warning confirmation."
       },

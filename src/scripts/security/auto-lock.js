@@ -8,7 +8,7 @@ function isAutoLockTriggerEnabled() {
 }
 
 function sameTabReloadKeyAllowed(settings = pageSettings()) {
-  return !uiState.pageLocked && !uiState.visibilityMode && !autoLockTriggerEnabledForSettings(settings);
+  return !uiState.loggingOut && !uiState.pageLocked && !uiState.visibilityMode && !autoLockTriggerEnabledForSettings(settings);
 }
 
 function clearSameTabReloadSessionKey() {
@@ -41,6 +41,8 @@ async function cacheSameTabReloadSessionEncryptionKey() {
       storageScope: 'sessionStorage',
       warning: 'Convenience cache for same-tab refresh only. Cleared when auto-lock triggers are enabled, the page is locked, or the tab session ends.'
     });
+    if (!sameTabReloadKeyAllowed() || key !== currentSessionEncryptionKey() ||
+        secret !== safeStorageGet('sessionStorage', SAME_TAB_RELOAD_SECRET_SESSION_KEY)) return false;
     safeStorageSet('sessionStorage', SAME_TAB_RELOAD_WRAPPED_KEY_SESSION_KEY, wrapped);
     return true;
   } catch (err) {
@@ -88,6 +90,7 @@ function clearUnlockedPageLockSessionMarker(reason = '') {
 
 function markPageExitingForNavigation() {
   uiState.isPageExiting = true;
+  if (uiState.loggingOut) return;
   if (!uiState.pageLocked && !isAutoLockTriggerEnabled()) {
     clearUnlockedPageLockSessionMarker();
     syncSameTabReloadKeyForSettings(pageSettings());
@@ -97,22 +100,19 @@ function markPageExitingForNavigation() {
 }
 
 async function performConfiguredAutoLock(reason = 'inactivity') {
-  if (uiState.isPageExiting || uiState.pageLocked || uiState.autoLockInProgress || !isAutoLockTriggerEnabled()) return;
+  if (!uiState.appReady || uiState.loggingOut || uiState.isPageExiting || uiState.pageLocked || uiState.autoLockInProgress || !isAutoLockTriggerEnabled()) return;
   clearSameTabReloadSessionKey();
   uiState.autoLockInProgress = true;
   try {
     const keySecret = lockDataSecretFromSettings();
     const lockCredential = getLockCredential();
     const lockPinSecret = cachedPageLockSecretForAutoLock();
-    if (keySecret && lockCredential && lockPinSecret) {
-      await createAutoLockSnapshot(`Auto-lock before ${reason}`);
-      await secureLockWithSecret(lockPinSecret, `auto-page-pin-${reason}`);
-    }
-    else if (keySecret && lockCredential && !lockPinSecret) {
-      setLiveStatusMessage('Auto-lock skipped because the Lock PIN/password has not been entered in this page session. Enter it once by locking/unlocking manually or updating the Lock PIN in Settings; after that, auto-lock can unlock with the PIN without asking for the encryption key.');
-    }
-    else if (keySecret && !lockCredential) setLiveStatusMessage('Auto-lock skipped because no Lock PIN/password is set. Set a Lock PIN/password so the encrypted screen can be unlocked later.');
-    else setLiveStatusMessage('Auto-lock skipped because no encryption key is available.');
+    if (!keySecret) return;
+    try { await createAutoLockSnapshot(`Auto-lock before ${reason}`); }
+    catch { setLiveStatusMessage('Snapshot unavailable. Locking the active classroom.'); }
+    if (uiState.pageLocked || uiState.loggingOut || currentSessionEncryptionKey() !== keySecret.secret) return;
+    if (lockCredential && lockPinSecret) await secureLockWithSecret(lockPinSecret, 'auto-page-pin-' + reason);
+    else await secureLockWithSecret(keySecret.secret, 'encryption-key');
   } finally {
     uiState.autoLockInProgress = false;
   }
@@ -159,10 +159,60 @@ function installAutoLockActivityTracking() {
   window.addEventListener('beforeunload', markPageExitingForNavigation);
   window.addEventListener('pagehide', () => {
     markPageExitingForNavigation();
-    if (uiState.appReady && !uiState.pageLocked && !uiState.startupRecoveryPending && currentSaveSignature() !== uiState.linkedSaveLastSignature) {
+    if (!uiState.loggingOut && uiState.appReady && !uiState.pageLocked && !uiState.startupRecoveryPending && currentSaveSignature() !== uiState.linkedSaveLastSignature) {
       void writeLocalBrowserSave({ reason: 'pagehide-fallback', announce: false, preserveFallbackWarning: true });
     }
   });
   resetAutoLockTimer();
 }
 
+
+function requestPlannerLogout() {
+  if (!uiState.appReady || uiState.pageLocked || uiState.visibilityMode || uiState.loggingOut) return;
+  showInAppConfirm('Save all open classes in an encrypted copy on this browser, close the projected display and forget this tab’s passwords, Google connection and linked file selection? This does not update Drive or linked files. Save there first if needed. Existing files and backups stay intact.', endPlannerSession,
+    {title:'Log out of the planner?',confirmText:'Save and log out',cancelText:'Stay signed in'});
+}
+
+async function endPlannerSession() {
+  if (uiState.loggingOut || uiState.pageLocked || uiState.visibilityMode || !uiState.appReady) return;
+  if (uiState.autoLockInProgress || uiState.googleDriveBusy || uiState.linkedSaveBusy || uiState.driveOpening || uiState.autosaveInProgress) {
+    setLiveStatusMessage('A save or security operation is in progress. Try logging out again when it finishes.');
+    return;
+  }
+  uiState.loggingOut = true;
+  clearTimeout(uiState.autoLockTimer);
+  clearTimeout(uiState.pageSettingsPersistTimer);
+  clearAutosaveSchedule({keepDirty:true});
+  const signature = currentSaveSignature();
+  document.body.inert = true;
+  try {
+    if (!currentSessionEncryptionKey() || !await writeLocalBrowserSave({reason:'logout',skipDurablePrompt:true,announce:false}) ||
+        signature !== currentSaveSignature()) throw Error('Could not confirm a current encrypted browser save. Save your work and try again.');
+    if (uiState.linkedSaveHandle) {
+      await linkedSaveDbDelete(LINKED_SAVE_HANDLE_KEY);
+      updateSaveMeta({linkedFileName:'',linkedLastSavedAt:''});
+      uiState.linkedSaveHandle = null;
+    }
+    if (signature !== currentSaveSignature()) throw Error('The classroom changed. Review your work and try again.');
+    clearSameTabReloadSessionKey();
+    if (clearPlannerWebStorage('sessionStorage').failed.length) throw Error('Could not clear the planner session. Check browser storage permissions and try again.');
+    for (const key of ['seatingPlannerWorkflow','seatingPlannerMobileLayoutTools']) safeStorageRemove('sessionStorage',key);
+  } catch (err) {
+    document.body.inert = false;
+    uiState.loggingOut = false;
+    resetAutoLockTimer();
+    scheduleLinkedAutoSave('retry');
+    showInAppConfirm(err.message, null, {title:'Still signed in',confirmText:'OK',cancelText:'Close'});
+    return;
+  }
+  uiState.appReady = false;
+  uiState.browserSaveEpoch += 1;
+  uiState.encryptionKey = '';
+  clearCachedPageLockSecretForSession();
+  Audience.stop();
+  wipeInMemoryChartDataForLock();
+  uiState.googleDriveUser = null;
+  uiState.googleDriveTokenClient = null;
+  document.body.replaceChildren();
+  location.reload();
+}

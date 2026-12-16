@@ -19,6 +19,8 @@ function updatePageSettingsFormCore() {
   setControlValue('saveOptionGoogleDriveFolderName', cfg.googleDriveFolderName || APP_CONFIG.googleDriveFolderName);
   setControlValue('settingDesignCellSize', cfg.designCellSize);
   setControlValue('settingSettingsAccessMethod', cfg.settingsAccessMethod || 'auto');
+  setControlChecked('settingKeepUnlocked', cfg.keepUnlocked);
+  setControlChecked('settingProtectShare', cfg.protectShare);
   setControlValue('settingAutoLockMinutes', cfg.autoLockMinutes || 0);
   setControlChecked('settingAutoLockOnBlur', cfg.autoLockOnBlur);
   setControlChecked('settingAutoLockOnTabHidden', cfg.autoLockOnTabHidden);
@@ -74,6 +76,8 @@ function readPageSettingsFormCore() {
     googleDriveLastSavedAt: pageSettings().googleDriveLastSavedAt || '',
     designCellSize: value('settingDesignCellSize'),
     settingsAccessMethod: value('settingSettingsAccessMethod'),
+    keepUnlocked: checked('settingKeepUnlocked'),
+    protectShare: checked('settingProtectShare'),
     autoLockMinutes: value('settingAutoLockMinutes'),
     autoLockOnBlur: checked('settingAutoLockOnBlur'),
     autoLockOnTabHidden: checked('settingAutoLockOnTabHidden'),

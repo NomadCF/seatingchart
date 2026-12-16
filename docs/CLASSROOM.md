@@ -1,4 +1,4 @@
-# Classroom Seating Planner · 13.4.4
+# Classroom Seating Planner · 13.4.5
 
 ## Start or reopen a class
 
@@ -164,6 +164,14 @@ Use the sharing manager to request an expiration for a new invitation. Check the
 ## Find help while you work
 
 Select **Guide me** at the top of a page to follow the controls on screen. **Next** and **Back** move through the steps. **Exit** or Escape saves your place. Choose **Help & guides → Resume lesson** to return. Choose **Reference guide** to search by a task or button name. Practice classes use fictional students and stay in the class menu for reuse.
+
+## Lock or log out
+
+Under **Settings → Security & Data → Settings Access**, turn on **Keep unlocked** to move between Settings and Print & share without repeated prompts after signing in. Anyone using the open tab has the same access until it locks. Set **Auto-lock after inactive minutes** to a positive number for unattended devices. Zero disables that timer. **Lock planner** locks immediately in this mode. Use the lock PIN if entered this session, otherwise the planner password. Unlocking resumes navigation. Private notes, other encrypted files and Drive permissions retain their own access checks.
+
+For a prompt when entering Share, enable **Require verification to open Print & share** and leave Keep unlocked off. The prompt uses the Settings credential or automatic credential selection if the Settings prompt is off. This controls navigation and does not encrypt printed pages or restrict other applications.
+
+**Log out** ends this tab’s session and closes the classroom display. Save to Drive or your linked file first if needed. Confirm **Save and log out** to save an encrypted browser copy, forget the linked file selection and return to the password screen. The saved classes, backups, PIN settings and Google account remain. Reconnect Drive or reselect a linked file when needed. If the browser cannot save, the planner stays open so you can make a backup.
 
 ## Passwords
 

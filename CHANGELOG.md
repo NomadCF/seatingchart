@@ -1,3 +1,8 @@
+## 13.4.5 - 2026-12-16
+
+- Added Keep unlocked and optional Print & share navigation protection under Security. Idle lock can use the planner password when a lock PIN is unavailable.
+- Log out saves an encrypted browser copy, ends the current tab session and returns to the password screen.
+
 ## 13.4.4 - 2026-12-16
 
 - The Room designer toolbar uses the available canvas width. Selection and canvas actions wrap onto separate rows when needed, including with More tools open.

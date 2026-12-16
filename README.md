@@ -1,6 +1,6 @@
 # Classroom Seating Planner
 
-**Classroom edition 13.4.4** · [Open the planner](https://nomadcf.github.io/seatingchart/) · [Teacher guide](docs/CLASSROOM.md) · [Offline file](dist/Classroom-Seating-Planner.html) · [What changed](CHANGELOG.md)
+**Classroom edition 13.4.5** · [Open the planner](https://nomadcf.github.io/seatingchart/) · [Teacher guide](docs/CLASSROOM.md) · [Offline file](dist/Classroom-Seating-Planner.html) · [What changed](CHANGELOG.md)
 
 Pick a student at random, make groups for a lesson, or build a seating chart that matches your classroom. The planner runs in your browser. You can try it without a Google account or a student roster.
 

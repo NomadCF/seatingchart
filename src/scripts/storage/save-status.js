@@ -115,7 +115,7 @@ function updateSecurityStatusPanelCore() {
   const saveEncrypted = storageEnvelopeEncrypted(STORAGE_KEY);
   const snapshotRaw = safeStorageGet('localStorage', LOCAL_AUTOSAVE_SNAPSHOT_KEY);
   const snapshotsEncrypted = !snapshotRaw || snapshotRaw === '[]' || snapshotIndexStorageIsEncrypted();
-  const settingsProtected = (pageSettings().settingsAccessMethod || 'auto') !== 'none';
+  const settingsProtected = !!settingsAccessRequirement();
   setSecurityStatus('securityStatusActiveKey', activeKey, 'Present', wrappedKey ? 'Wrapped while locked/presentation mode' : 'Missing', wrappedKey);
   setSecurityStatus('securityStatusStorageEncrypted', saveEncrypted && snapshotsEncrypted, 'Encrypted', saveEncrypted ? 'Snapshot index not encrypted' : 'Local save missing/not encrypted', saveEncrypted && !snapshotsEncrypted);
   setSecurityStatus('securityStatusSettingsProtected', settingsProtected, 'Protected', 'Not protected');

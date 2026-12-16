@@ -66,8 +66,9 @@
     document.body.classList.add('cp-detail');
     syncDetail();
   }
-  function openWorkspace(workflow='setup',section=''){
+  function openWorkspace(workflow='setup',section='',verified=false){
     if(!live||!visible()||!allowed()||!tasks[workflow])return;
+    if(workflow==='share' && page!=='share' && !verified && promptForShareAccess(()=>openWorkspace(workflow,section,true)))return;
     if(workflow==='setup' && section==='manager')return openGroupManagerModal();
     // The normal room navigation intentionally enters the simple designer.
     // An explicit advanced-editor request must enter the detailed workflow instead.
@@ -81,6 +82,9 @@
   }
   function navigate(key){
     if(!live||!visible()||!allowed()||!Object.hasOwn(pages,key))return false;
+    if(key==='share' && page!=='share' && promptForShareAccess(()=>{
+      if(live && visible() && allowed()){dismiss();go(key);}
+    }))return true;
     dismiss();
     go(key);
     return true;

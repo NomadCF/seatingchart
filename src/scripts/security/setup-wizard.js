@@ -199,7 +199,7 @@
     const rows = [];
     rows.push({ kind: currentSessionEncryptionKey() ? 'good' : 'warn', text: currentSessionEncryptionKey() ? 'Active encryption key is present for save/snapshot work.' : 'No active encryption key is present. Saves and snapshot index writes will need the password.' });
     rows.push({ kind: getLockCredential() ? 'good' : 'warn', text: getLockCredential() ? 'Lock PIN/password is set.' : 'Lock PIN/password is not set.' });
-    rows.push({ kind: uiState.pageLockSecretForSession ? 'good' : 'warn', text: uiState.pageLockSecretForSession ? 'Lock PIN/password has been entered this session, so auto-lock can wrap the session key with the PIN.' : 'Lock PIN/password has not been entered this session. Auto-lock may ask you to lock/unlock once before PIN-only restore works.' });
+    rows.push({ kind: uiState.pageLockSecretForSession ? 'good' : 'warn', text: uiState.pageLockSecretForSession ? 'Lock PIN/password has been entered this session, so auto-lock can wrap the session key with the PIN.' : 'Auto-lock will use the planner password until you enter your Lock PIN this session.' });
     rows.push({ kind: (Number(cfg.autoLockMinutes || 0) || cfg.autoLockOnBlur || cfg.autoLockOnTabHidden || Number(cfg.autoLockOnReturnMinutes || 0)) ? 'good' : 'warn', text: 'Auto-lock triggers: ' + [Number(cfg.autoLockMinutes || 0) ? `${cfg.autoLockMinutes} minute inactivity` : '', cfg.autoLockOnBlur ? 'loss of focus' : '', cfg.autoLockOnTabHidden ? 'tab hidden' : '', Number(cfg.autoLockOnReturnMinutes || 0) ? `return after ${cfg.autoLockOnReturnMinutes} minutes` : ''].filter(Boolean).join(', ') || 'none enabled' });
     node.innerHTML = rows.map(row => `<div class="health-finding ${row.kind}">${escapeHtml(row.text)}</div>`).join('');
   }

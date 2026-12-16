@@ -52,6 +52,7 @@ function scrubSensitiveDomForLock() {
 }
 
 function wipeInMemoryChartDataForLock() {
+  closeSettingsAccessModal();
   uiState.pickerBrowserKey='';
   ClassroomHome.close();
   DriveRecovery.stop();
@@ -136,6 +137,7 @@ async function secureLockWithSecret(secret, source = 'page-pin') {
     uiState.pageLocked = true;
     document.body.classList.add('page-locked');
     clearPageLockError();
+    updatePageLockPrompt();
     const input = el('pageLockUnlockInput');
     if (input) {
       input.value = '';
@@ -146,7 +148,25 @@ async function secureLockWithSecret(secret, source = 'page-pin') {
   }
 }
 
+function lockUsesPlannerPassword() {
+  try {
+    return JSON.parse(uiState.lockedSnapshotEncrypted || safeStorageGet('sessionStorage', PAGE_LOCK_DATA_SESSION_KEY) || '{}').lockEncryptionSource === 'encryption-key';
+  } catch { return false; }
+}
+
+function updatePageLockPrompt() {
+  const password = lockUsesPlannerPassword();
+  el('pageLockOverlay').querySelector('p').textContent = password
+    ? 'Enter your planner password to return to your classroom.'
+    : 'Enter the Lock PIN or password to return to your classroom.';
+  document.querySelector('label[for="pageLockUnlockInput"]').textContent = password ? 'Planner password' : 'Lock PIN or password';
+}
+
 function startPageLockFlow() {
+  if (pageSettings().keepUnlocked && currentSessionEncryptionKey()) {
+    const pin = getLockCredential() && cachedPageLockSecretForAutoLock();
+    return secureLockWithSecret(pin || currentSessionEncryptionKey(), pin ? 'page-pin' : 'encryption-key');
+  }
   const credential = getLockCredential();
   if (!credential) {
     openPageLockSetupModal();
@@ -177,7 +197,9 @@ async function attemptPageUnlock() {
     return;
   }
   try {
-    const ok = await verifyPageLockSecret(secret);
+    if (!uiState.pageLocked) return;
+    const passwordLock = lockUsesPlannerPassword();
+    const ok = passwordLock || await verifyPageLockSecret(secret);
     if (!ok) {
       showPageLockError('Incorrect PIN/password.');
       if (input) {
@@ -186,7 +208,7 @@ async function attemptPageUnlock() {
       }
       return;
     }
-    cachePageLockSecretForSession(secret);
+    if (!passwordLock) cachePageLockSecretForSession(secret);
     const lockedText = uiState.lockedSnapshotEncrypted || safeStorageGet('sessionStorage', PAGE_LOCK_DATA_SESSION_KEY) || '';
     if (lockedText) {
       const envelope = JSON.parse(lockedText);
@@ -197,18 +219,13 @@ async function attemptPageUnlock() {
           showPageLockError('Could not restore the wrapped encryption key with that PIN/password.');
           return;
         }
-      } else if (envelope.lockEncryptionSource === 'encryption-key') {
-        decryptSecret = currentSessionEncryptionKey();
-        if (!decryptSecret) decryptSecret = await requestEncryptionKey('This locked page was encrypted with the Settings encryption key. Enter that key to restore the chart data.');
-        if (!decryptSecret) {
-          showPageLockError('Encryption key is required to restore the locked data.');
-          return;
-        }
       }
+      // Password locks are authenticated by decrypting the snapshot before changing any state.
       const decrypted = await decryptTextEnvelope(envelope, decryptSecret);
       if (envelope.lockEncryptionSource === 'wrapped-encryption-key' || envelope.lockEncryptionSource === 'encryption-key') setSessionEncryptionKey(decryptSecret);
       deactivatePageLock();
       importState(decrypted);
+      resetAutoLockTimer();
       setLiveStatusMessage('Page unlocked and encrypted chart data restored.');
     } else {
       deactivatePageLock();
@@ -226,7 +243,7 @@ async function attemptPageUnlock() {
       }
     }
   } catch (err) {
-    showPageLockError(err.message || 'Could not unlock this page.');
+    showPageLockError(lockUsesPlannerPassword() ? 'Could not unlock. Check your planner password.' : err.message || 'Could not unlock this page.');
   }
 }
 

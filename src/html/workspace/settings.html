@@ -208,7 +208,7 @@
                           <div class="muted">Use 0 to disable return-lock. Example: set 10 so if the tab was hidden for 10+ minutes, it locks as soon as the user returns.</div>
                         </div>
                       </div>
-                      <div class="hint">Auto-lock encrypts the current chart state, scrubs visible fields, and requires a Lock PIN/password plus an active session encryption key workflow. Set a Lock PIN/password before relying on unattended auto-lock.</div>
+                      <div class="hint">Unlock with your Lock PIN if you entered it this session. Otherwise use the planner password.</div>
                       <div class="button-row" style="margin-top:8px;"><button id="clearLocalDataBtn" class="danger" type="button">Clear All Local Data</button><button id="deploymentDiagnosticsBtn" class="secondary" type="button">Deployment &amp; Storage Diagnostics</button>
                 <button id="factoryResetEverythingBtn" class="danger" type="button">Factory Reset Everything</button></div>
                     </section>
@@ -225,6 +225,9 @@
                           <option value="none">No prompt / unlocked Settings</option>
                         </select>
                       </div>
+                      <label class="checkline"><input id="settingProtectShare" type="checkbox" /> Require verification to open Print &amp; share</label>
+                      <label class="checkline"><input id="settingKeepUnlocked" type="checkbox" /> Keep unlocked until I lock the planner or the idle timer expires</label>
+                      <div class="hint">Keep unlocked skips repeat Settings and Share prompts for anyone using this open planner. Set an idle timeout above to lock automatically. Zero disables the idle timer. Separate file and private note passwords still apply.</div>
                       <div id="settingsAccessStatus" class="hint"></div>
                     </section>
             <section class="section settings-section">
