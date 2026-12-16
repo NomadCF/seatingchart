@@ -31,7 +31,9 @@
       <aside class="cp-rail">${brand}
         ${btn('home','My classrooms','logo','cp-home')}
         ${detail?'<div class="cp-dock-slot"></div>':`<div class="cp-class"><label for="cpClass">Current class</label><select id="cpClass">${state.classes.filter(c=>!c.archived||c.id===state.activeClassId).map(c=>option(c.id,c.name,state.activeClassId)).join('')}</select>${ib('classes','settings','Manage classes')}</div>`}
-        ${googleDriveConfig().fileId && pageSettings().preferredStorage==='googleDrive' ? `<button id="driveTeamStatus" class="secondary" type="button"><strong>${esc(uiState.driveFileGroup || 'Google Drive')}</strong><span id="driveTeamActivity">${esc(uiState.driveTeamStatus || googleDriveConfig().fileName || 'Work together')}</span><span id="driveSyncLabel" role="status">${esc(uiState.driveSyncLabel || '')}</span></button>` : ''}
+        ${googleDriveConfig().fileId && pageSettings().preferredStorage==='googleDrive' ? `<button id="driveTeamStatus" type="button" aria-haspopup="dialog" aria-describedby="driveTeamContext" title="${esc(googleDriveConfig().fileName || 'Work together in Drive')}">
+          ${icon('cloud')}<span id="driveSyncLabel" role="status">${esc(uiState.driveSyncLabel || 'Google Drive')}</span>${icon('right')}
+          <span id="driveTeamContext" hidden>${esc(uiState.driveFileGroup || 'Google Drive')} <span id="driveTeamActivity">${esc(uiState.driveTeamStatus || '')}</span></span></button>` : ''}
         <nav aria-label="Classroom areas" id="cpAreas">${Object.keys(areas).map(link).join('')}${btn('settings','Settings','settings')}</nav>
         <nav aria-label="Shortcuts" class="cp-shortcuts">
           ${page==='tools'?'':btn('commands','Find tools · Ctrl+K','search')}

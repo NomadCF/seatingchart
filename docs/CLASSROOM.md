@@ -1,4 +1,5 @@
-# Classroom Seating Planner · 13.4.5
+# Classroom Seating Planner · 13.4.6
+Select the cloud in the sidebar to see the complete Drive filename, classroom group and editor activity. The sidebar shows save and reconnect messages.
 
 ## Start or reopen a class
 

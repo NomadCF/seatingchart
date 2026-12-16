@@ -172,3 +172,30 @@ test('two editors follow each other, merge independent edits and respect a downg
     expect(writes).toBe(beforeViewer);
   } finally { await Promise.all([a.close(),b.close()]); }
 });
+
+test('Drive sidebar stays compact and opens the full file details', async ({page}) => {
+  await page.goto('/index.html');
+  await page.fill('#welcomeEncryptionKeyInput','sample classroom password');
+  await page.fill('#welcomeEncryptionKeyConfirmInput','sample classroom password');
+  await page.click('#welcomeSecurityStartBtn');
+  await page.click('[data-cp=sample]');
+  const name='seating-chart-Class-1-current-encrypted-'+ 'long'.repeat(30)+'.json';
+  await page.evaluate(fileName=>{
+    Object.assign(pageSettings(),{preferredStorage:'googleDrive',googleDriveFileId:'example',googleDriveFileName:fileName});
+    Object.assign(uiState,{driveFileGroup:'My classrooms',driveSyncLabel:'Saved to Drive'});
+    Classroom.navigate('students');
+  },name);
+  const button=page.locator('#driveTeamStatus');
+  if (!await page.locator('#cpToolkit').isVisible()) await page.click('.cp-mast [data-cp=menu]');
+  await expect(button).toBeVisible();
+  await expect(button).toHaveText(/Saved to Drive/);
+  expect(await button.evaluate(b=>b.offsetHeight)).toBeLessThanOrEqual(44);
+  expect(await button.innerText()).toBe('Saved to Drive');
+  await expect(button).toHaveCSS("display","grid");
+  await button.click();
+  await expect(page.locator('#driveTeamFile')).toContainText(name);
+  await expect(page.locator('#driveTeamFile')).toContainText('My classrooms');
+  expect(await page.locator('#driveTeamFile').evaluate(p=>p.scrollWidth<=p.clientWidth)).toBe(true);
+  await page.click('#closeDrivePollingBtn');
+  await expect(page.locator('#driveTeamFile')).toBeHidden();
+});
