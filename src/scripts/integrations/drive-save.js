@@ -115,8 +115,41 @@ async function createDriveClassCopy() {
   } finally { button.disabled = false; }
 }
 
-async function uploadGoogleDriveCurrentSave(payload, folderId, etag, newFileName = '') {
+// A browser may not expose the v3 ETag header. Use the same API version
+// for the alternative JSON validator and its conditional media update.
+function strongDriveTag(tag) {
+  return typeof tag === 'string' && /^"[^"\s]+"$/.test(tag);
+}
+
+async function driveWriteRevision(latest) {
+  if (strongDriveTag(latest.etag)) return {etag:latest.etag};
+  const fields = 'id,version,headRevisionId,md5Checksum,etag,editable';
+  const url = 'https://www.googleapis.com/drive/v2/files/' + encodeURIComponent(latest.id);
+  const response = await googleDriveFetch(url + '?supportsAllDrives=true&fields=' + fields, {cache:'no-store'},false);
+  const revision = await response.json();
+  if (!latest.version || !latest.md5Checksum || revision.id !== latest.id ||
+      String(revision.version) !== String(latest.version) || revision.md5Checksum !== latest.md5Checksum ||
+      (latest.headRevisionId && revision.headRevisionId !== latest.headRevisionId)) {
+    throw Error('The Drive revision changed or could not be matched. Reopen the latest file before saving.');
+  }
+  if (!strongDriveTag(revision.etag) || revision.editable !== true)
+    throw Error('Drive did not confirm an editable revision. Check your editing access and reopen the file.');
+  return {etag:revision.etag,mediaId:latest.id};
+}
+
+async function uploadGoogleDriveCurrentSave(payload, folderId, etag, newFileName = '', mediaId = '') {
   const cfg = newFileName ? {} : googleDriveConfig();
+  if (mediaId) {
+    if (cfg.fileId !== mediaId || !strongDriveTag(etag)) throw Error('Reopen the current Drive file before saving.');
+    const fields = 'id,title,modifiedDate,version,md5Checksum,headRevisionId';
+    const response = await googleDriveFetch('https://www.googleapis.com/upload/drive/v2/files/' + encodeURIComponent(mediaId) +
+      '?supportsAllDrives=true&uploadType=media&fields=' + fields, {
+        method:'PUT',headers:{'Content-Type':'application/json','If-Match':etag},body:payload
+      },false);
+    const saved = await response.json();
+    if (saved.id !== mediaId) throw Error('Drive did not confirm the active file. Reopen it to check your changes.');
+    return {...saved,name:saved.title || cfg.fileName,modifiedTime:saved.modifiedDate};
+  }
   const fileName = newFileName || cfg.fileName || googleDriveCurrentSaveFileName();
   const metadata = {
     name: fileName,
@@ -134,7 +167,7 @@ async function uploadGoogleDriveCurrentSave(payload, folderId, etag, newFileName
   if (!cfg.fileId && folderId) metadata.parents = [folderId];
   const { boundary, body } = googleDriveMultipartBody(metadata, payload, 'application/json');
   const isUpdate = !!cfg.fileId;
-  if(isUpdate&&(!etag||etag==='*'||etag.startsWith('W/')))throw Error('Drive could not verify the revision. Your shared file was not overwritten. Download a backup and reopen the latest file.');
+  if(isUpdate && !strongDriveTag(etag))throw Error('Drive could not verify the revision. Your shared file was not overwritten. Download a backup and reopen the latest file.');
   const url = isUpdate
     ? `https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(cfg.fileId)}?supportsAllDrives=true&uploadType=multipart&fields=id,name,modifiedTime,webViewLink,version,md5Checksum,headRevisionId,capabilities(canEdit,canShare)`
     : 'https://www.googleapis.com/upload/drive/v3/files?supportsAllDrives=true&uploadType=multipart&fields=id,name,modifiedTime,webViewLink,version,md5Checksum,headRevisionId,capabilities(canEdit,canShare)';
@@ -202,7 +235,7 @@ async function writeGoogleDriveSaveFile(options = {}) {
     if(!cfg.fileId&&!uiState.googleDriveUser)await SharedDriveCollaborationV64.fetchCurrentDriveUser(false);
     const folderId = cfg.fileId ? cfg.folderId : await ensureGoogleDriveAppFolder();
     let expected = options.expectedChecksum || cfg.remoteMd5;
-    const guarded = DrivePollingV66.isLive() || reason === 'auto' || pageSettings().googleDriveConflictPolicy !== 'overwrite';
+    const guarded = options.profileSave || DrivePollingV66.isLive() || reason === 'auto' || pageSettings().googleDriveConflictPolicy !== 'overwrite';
     if (!guarded && !options.expectedChecksum) expected = '';
     SharedDriveCollaborationV64.assertCanWriteCurrentDriveFile();
     if (cfg.fileId) {
@@ -233,6 +266,7 @@ async function writeGoogleDriveSaveFile(options = {}) {
           await lease.release();
           lease = null;
           uiState.googleDriveBusy = false;
+          if (options.profileSave) throw Error('The shared classroom changed. Review the latest edits before changing access.');
           if (options.reconcile && remoteInspection && uiState.sharedDriveBaseFileId===cfg.fileId) {
             DriveRecovery.status('Review changes');
             return await SharedDriveCollaborationV64.mergeRemoteDriveChanges({reason:'reconcile'});
@@ -259,10 +293,10 @@ async function writeGoogleDriveSaveFile(options = {}) {
     preparedSave = await prepareExportPayload('all');
     if (!autosaveRequestStillCurrent(options)) return false;
     const target = googleDriveConfig().fileId;
-    let etag = '';
+    let revision = {};
     if (target) {
       if (target !== cfg.fileId) throw new Error('The active file changed. Retry the save.');
-      if (!await DriveRecovery.store(target,preparedSave.payload,true)) throw Error('Browser recovery unavailable. Download a backup before trying again.');
+      if (!await DriveRecovery.store(target,options.recoveryPayload || preparedSave.payload,true)) throw Error('Browser recovery unavailable. Download a backup before trying again.');
       DriveRecovery.status('Synchronizing…');
       const latest = await driveFileInfo(target);
       if(Number(String(latest.appProperties?.appVersion||'').split('.')[0])>Number(APP_REVISION.split('.')[0]))
@@ -271,10 +305,14 @@ async function writeGoogleDriveSaveFile(options = {}) {
       if (!latest.capabilities?.canEdit) throw new Error('This file is view only.');
       if (expected && latest.md5Checksum !== expected) throw new Error('The classroom changed while saving. Review the newer edits first.');
       if (!expected && guarded && !options.forceOverwrite && !cfg.headRevisionId && !cfg.fileVersion && !cfg.lastSavedAt) throw new Error('Reopen this Drive file to verify its content.');
-      etag = latest.etag;
+      revision = await driveWriteRevision(latest);
+      if (!lease.valid(latest)) throw Error('The Drive write reservation expired. Please retry.');
     }
     if (!autosaveRequestStillCurrent(options) || uiState.pageLocked || target !== googleDriveConfig().fileId) return false;
-    const saved = await uploadGoogleDriveCurrentSave(preparedSave.payload, folderId, etag);
+    if (options.profileSave && (!SharedDriveCollaborationV64.currentUserCanEdit('invitations') ||
+        !SharedDriveCollaborationV64.currentUserCanEdit('share') || uiState.visibilityMode))
+      throw Error('Access changed while saving. Review sharing again.');
+    const saved = await uploadGoogleDriveCurrentSave(preparedSave.payload, folderId, revision.etag, '', revision.mediaId);
     if (!autosaveRequestStillCurrent(options) || uiState.pageLocked || target !== googleDriveConfig().fileId) return false;
     if (target) await DriveRecovery.verify(target,saved);
     if (uiState.pageLocked || target !== googleDriveConfig().fileId) return false;
@@ -313,9 +351,14 @@ async function writeGoogleDriveSaveFile(options = {}) {
     return true;
   } catch (err) {
     if (!autosaveRequestStillCurrent(options)) return false;
+    if (err.driveStatus === 412) err = Error('Another edit changed the Drive revision. Reopen the latest file and review your changes.');
     updateGoogleDriveStatus(`Google Drive save failed: ${err.message}`);
+    if (options.profileSave) {
+      DriveRecovery.status('Check Drive access');
+      throw err;
+    }
     const backedUp = await writeLocalBrowserSave({ reason: 'google-drive-fallback', announce: false, preserveFallbackWarning: true, autosaveGeneration: options.autosaveGeneration });
-    const fallbackMessage = `Google Drive save failed: ${err.message}. ${backedUp ? 'Saved an encrypted browser backup.' : 'Browser backup also failed. Download a backup now.'}`;
+    const fallbackMessage = `Google Drive save failed: ${err.message.replace(/[.]$/, '')}. ${backedUp ? 'Saved an encrypted browser backup.' : 'Browser backup also failed. Download a backup now.'}`;
     setSaveFallbackWarning(fallbackMessage);
     if (announce || reason !== 'auto') {
       setLiveStatusMessage(fallbackMessage);

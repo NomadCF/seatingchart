@@ -15,6 +15,14 @@ async function openSharing(page,shared=true){
     window.invite={rows,meta,requests:[],uploads:0};
     window.googleDriveFetch=async(url,opts={})=>{
       const u=new URL(url);
+      if(u.pathname==='/drive/v2/files/main') {
+        invite.lookups=(invite.lookups||0)+1;
+        return Response.json({...meta,etag:'"body-tag"',editable:true,...invite.override});
+      }
+      if(u.pathname==='/upload/drive/v2/files/main') {
+        invite.conditional=[opts.method,opts.headers['If-Match'],JSON.parse(opts.body).encrypted,u.searchParams.get('uploadType')];
+        if(invite.stale)throw Object.assign(Error('Precondition failed'),{driveStatus:412});
+      }
       if(url.includes('/about?'))return Response.json({user:uiState.googleDriveUser});
       if(u.pathname.endsWith('/permissions')){
         if(opts.method==='POST'){
@@ -28,7 +36,7 @@ async function openSharing(page,shared=true){
       if(opts.method==='DELETE'){rows.pop();return new Response(null,{status:204});}
       if(url.includes('/upload/')){invite.uploads++;meta.md5Checksum='updated';}
       else if(opts.method==='PATCH')Object.assign(meta.appProperties,JSON.parse(opts.body).appProperties);
-      return Response.json(meta,{headers:{ETag:'"revision"'}});
+      return Response.json(meta,{headers:invite.noHeader?{}:{ETag:'"revision"'}});
     };
     SharedDriveCollaborationV64.openManager();
   },shared);
@@ -38,6 +46,7 @@ test('shared drive invitation saves the profile and lists the recipient after re
   await openSharing(page);
   await page.fill('#sharedDriveEmail','guest@example.org');
   await page.selectOption('#sharedDriveRole','writer');
+  await page.selectOption('#sharedDriveInterfacePreset','room');
   await page.click('#addSharedDrivePermissionBtn');
   await expect(page.locator('#sharedDrivePermissionList')).toContainText('guest@example.org',{timeout:12000});
   await expect(page.locator('#driveInviteResult')).toContainText('Editor');
@@ -81,6 +90,7 @@ test('My Drive invites a viewer without email and rolls back a failed profile sa
   await expect(page.locator('#sharedDrivePermissionList')).toContainText('teacher@example.org');
   await page.fill('#sharedDriveEmail','guest@example.org');
   await page.uncheck('#sharedDriveNotify');
+  await page.selectOption('#sharedDriveInterfacePreset','room');
   await page.evaluate(()=>{
     const save=window.writeGoogleDriveSaveFile;
     window.writeGoogleDriveSaveFile=async()=>{window.writeGoogleDriveSaveFile=save;return false;};
@@ -92,4 +102,47 @@ test('My Drive invites a viewer without email and rolls back a failed profile sa
   await expect(page.locator('#driveInviteResult')).toContainText('Viewer. No email sent.');
   await expect(page.locator('[data-permission-row=guest]')).toContainText('guest@example.org');
   expect(await page.evaluate(()=>[invite.requests,invite.uploads])).toEqual([['false','false'],1]);
+});
+
+for (const role of ['reader','writer']) test('standard '+role+' invitation works without a revision header or file upload',async({page})=>{
+  await openSharing(page,false);
+  await page.evaluate(()=>invite.noHeader=true);
+  await page.fill('#sharedDriveEmail','guest@example.org');
+  await page.selectOption('#sharedDriveRole',role);
+  await page.click('#addSharedDrivePermissionBtn');
+  await expect(page.locator('#driveInviteResult')).toContainText('Email notification requested');
+  await expect(page.locator('[data-permission-row=guest]')).toContainText(role);
+  expect(await page.evaluate(()=>[invite.lookups||0,invite.uploads])).toEqual([0,0]);
+});
+
+test('missing header uses matched conditional media for a custom invitation and regular save',async({page})=>{
+  await openSharing(page);
+  await page.evaluate(()=>invite.noHeader=true);
+  await page.fill('#sharedDriveEmail','guest@example.org');
+  await page.selectOption('#sharedDriveRole','writer');
+  await page.selectOption('#sharedDriveInterfacePreset','room');
+  await page.click('#addSharedDrivePermissionBtn');
+  await expect(page.locator('#driveInviteResult')).toContainText('added as a Drive Editor');
+  expect(await page.evaluate(()=>[invite.conditional,invite.uploads,state.collaborationAccess.policies.guest.preset])).toEqual([['PUT','"body-tag"',true,'media'],1,'room']);
+  await page.click('#closeSharedDriveBtn');
+  expect(await page.evaluate(async()=>[await writeGoogleDriveSaveFile({announce:false}),invite.uploads])).toEqual([true,2]);
+});
+
+test('custom invitation aborts on changed metadata, weak validators and rejected conditions',async({page})=>{
+  await openSharing(page);
+  await page.evaluate(()=>invite.noHeader=true);
+  await page.fill('#sharedDriveEmail','guest@example.org');
+  await page.selectOption('#sharedDriveRole','writer');
+  await page.selectOption('#sharedDriveInterfacePreset','room');
+  for(const [value,reason] of [[{version:'2'},'could not be matched'],[{etag:'W/"weak"'},'editable revision'],[{},'Another edit']]){
+    await page.evaluate(override=>{invite.override=override;invite.stale=true;},value);
+    await page.click('#addSharedDrivePermissionBtn');
+    await expect(page.locator('#driveInviteResult')).toContainText(reason);
+    expect(await page.evaluate(()=>[invite.rows.length,invite.uploads,!!state.collaborationAccess.policies.guest])).toEqual([1,0,false]);
+  }
+  expect(await page.evaluate(async()=>{
+    const recovery=await DriveRecovery.read('main');
+    const plain=await decryptTextEnvelope(JSON.parse(recovery.payload),currentSessionEncryptionKey());
+    return !!JSON.parse(plain).collaborationAccess?.policies?.guest;
+  })).toBe(false);
 });

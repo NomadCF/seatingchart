@@ -320,7 +320,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "Current permissions",
-        "text": "The Current Drive permissions list shows the people Google returns for the file. The owner can change Viewer/Editor access, choose a planner preset, customize all eight interface areas, save the interface profile, or remove a collaborator without creating a new save file."
+        "text": "The Current Drive permissions list shows the people Google returns for the file. The owner can change Viewer/Editor access, choose a planner preset, customize individual interface areas, save the interface profile, or remove a collaborator without creating a new save file."
       },
       {
         "title": "Concurrent edits and merge",
@@ -900,7 +900,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "Google Drive Share and Collaborate",
-        "text": "Enter the Google account email, choose Viewer or Editor and select Add person to Drive file. Read the result below the button and check Current Drive permissions. With Send Google notification off, send the file link yourself. Always send the password separately. If verification fails, refresh access before trying again."
+        "text": "Enter the Google account email, choose Viewer or Editor and select Add person to Drive file. Read the result below the button and check Current Drive permissions. With Send Google notification off, send the file link yourself. Always send the password separately. If an invitation was revoked, check Current Drive permissions. Back up unsaved edits and reopen the latest shared file if Drive reports a revision conflict."
       },
       {
         "title": "Class Compare and Merge",

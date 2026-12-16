@@ -215,11 +215,11 @@ const SharedDriveCollaborationV64 = (() => {
     return policy;
   }
 
-  async function persistCollaborationAccess(reason = 'collaboration-access') {
+  async function persistCollaborationAccess(reason = 'collaboration-access', recoveryPayload = '') {
     state.collaborationAccess = normalizeCollaborationAccess(state.collaborationAccess);
     state.collaborationAccess.updatedAt = new Date().toISOString();
-    const saved = await writeGoogleDriveSaveFile({ reason, announce: false });
-    if (!saved) throw new Error('The interface permission profile could not be saved to Google Drive.');
+    const saved = await writeGoogleDriveSaveFile({ reason, announce: false, profileSave:true, recoveryPayload });
+    if (!saved) throw new Error('The profile could not be saved. Check that this tab has editing access and no save or merge is in progress.');
     return saved;
   }
 
@@ -454,13 +454,27 @@ const SharedDriveCollaborationV64 = (() => {
       throw Error('Google did not confirm the requested expiration. The invitation was revoked.');
     }
     if (!canInvite()) {await revokeInvitation();throw Error('The classroom or access changed. Invitation revoked.');}
-    try {
-      setStoredPolicy({...requested, permissionId:created.id, displayName:created.displayName || ''});
-      await persistCollaborationAccess('add-collaborator-interface-access');
-    } catch (error) {
-      deleteStoredPolicy(created.id);
-      await revokeInvitation();
-      throw new Error(`The collaborator was not added because the interface permission profile could not be saved: ${error.message}`);
+    // A new account without a stored override already inherits this exact
+    // profile at load time. Only skip the write for a known, unchanged file.
+    const previous = state.collaborationAccess?.policies?.[created.id];
+    const standard = defaultPolicyForRole(role);
+    const inherited = !previous && meta.md5Checksum && meta.md5Checksum === googleDriveConfig().remoteMd5 &&
+      equal(requested.capabilities, standard.capabilities);
+    if (!inherited) {
+      try {
+        // Do not stage an unconfirmed grant in browser recovery.
+        const beforeInvite = await prepareExportPayload('all');
+        if (!canInvite()) throw Error('The active classroom or access changed.');
+        setStoredPolicy({...requested, permissionId:created.id, displayName:created.displayName || ''});
+        await persistCollaborationAccess('add-collaborator-interface-access',beforeInvite.payload);
+      } catch (error) {
+        if (fileId===googleDriveConfig().fileId && !uiState.pageLocked) {
+          if (previous) setStoredPolicy(previous);
+          else deleteStoredPolicy(created.id);
+        }
+        await revokeInvitation();
+        throw Error(`Invitation revoked. ${error.message}`);
+      }
     }
     node('inviteExpiry').value = node('sharedDriveEmail').value = node('sharedDriveMessage').value = '';
     if (!canInvite()) {inviteMessage('Access changed. Verify this invitation in Drive.',true);return;}
