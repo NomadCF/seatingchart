@@ -8,8 +8,10 @@ async function openSharing(page,shared=true){
   await page.click('[data-cp=sample]');
   await expect(page.locator('#cpPaper')).toBeVisible();
   await page.evaluate(shared=>{
-    updateGoogleDriveSettings({preferredStorage:'googleDrive',googleDriveFileId:'main',googleDriveFileName:'Class.json',googleDriveRemoteMd5:'abc'},{persist:false});
+    // Discard the sample roster’s pending autosave before attaching the simulated Drive file.
+    clearAutosaveSchedule();
     Object.assign(uiState,{googleDriveAccessToken:'simulated',googleDriveTokenExpiresAt:Date.now()+3600000,googleDriveUser:{permissionId:'owner',displayName:'Alex'}});
+    updateGoogleDriveSettings({preferredStorage:'googleDrive',googleDriveFileId:'main',googleDriveFileName:'Class.json',googleDriveRemoteMd5:'abc'},{persist:false});
     const rows=[{id:'owner',type:'user',role:'owner',emailAddress:'teacher@example.org'}];
     const meta={id:'main',webViewLink:'https://drive.google.com/file/d/main/view?resourcekey=example',name:'Class.json',md5Checksum:'abc',version:'1',appProperties:{},capabilities:{canEdit:true,canShare:true},...(shared?{driveId:'team'}:{permissions:rows})};
     window.invite={rows,meta,requests:[],uploads:0};

@@ -69,7 +69,14 @@ test('sharing destinations open their own dialogs',async ({page})=>{
   await page.locator('#exportSupportShareCard button').click();
   await expect(page.locator('#exportSupportModal')).toBeVisible();
   await page.keyboard.press('Escape');
-  await page.locator('#drivePollingShareCard button').click();
+  const drive=page.locator('#drivePollingShareCard button');
+  await expect(drive).toBeDisabled();
+  await page.evaluate(()=>{
+    Object.assign(uiState,{googleDriveAccessToken:'simulated',googleDriveTokenExpiresAt:Date.now()+3600000});
+    updateGoogleDriveStatus('Connected');
+  });
+  await expect(drive).toBeEnabled();
+  await drive.click();
   await expect(page.locator('#drivePollingModal')).toBeVisible();
 });
 

@@ -98,3 +98,13 @@ body.visibility-mode :is(#driveTeamStatus,#remoteDriveChangeBanner,#driveTeamDet
 body > :is(.picker-dialog,.picker-dialog-bg)[data-auxiliary-stack-z][inert] { visibility:hidden; pointer-events:none; }
 #googleDriveFileModal :is(#drivePickerShared,#drivePickerStop)[hidden],
 #sharedDriveModal #driveLinkRow[hidden] {display:none!important}
+
+/* Leave offline tools readable and distinguish actions waiting for sign-in. */
+body [data-drive-unavailable] {
+  filter:grayscale(1)!important;
+  opacity:.55!important;
+  cursor:not-allowed!important;
+  box-shadow:none!important;
+}
+body [data-drive-signin][hidden] {display:none!important}
+#classroom [data-drive-signin]:not([hidden]) {display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px;font-size:13px}

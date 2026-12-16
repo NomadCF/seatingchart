@@ -147,7 +147,7 @@ const DistrictIntegrationsV57 = (() => {
     if (node('googleHubDriveStatus')) node('googleHubDriveStatus').textContent = readableStatusText(driveStatus, uiState.googleDriveStatus || 'Not connected.');
     if (node('googleHubClassroomStatus')) node('googleHubClassroomStatus').textContent = classroomStatusMessage;
     if (node('googleHubPickerStatus')) node('googleHubPickerStatus').textContent = googlePickerConfigured()
-      ? 'Enabled by this deployment. Users can browse and authorize another Drive file.'
+      ? (googleDriveStorageConnected() ? 'Browse and authorize another Drive file.' : 'Connect Google Drive to browse files.')
       : 'Not configured. Normal Drive saving, loading, management, revisions, and Classroom import still work.';
     if (node('googleHubDeploymentStatus')) node('googleHubDeploymentStatus').textContent = googlePickerConfigured()
       ? 'OAuth and Picker credentials are supplied by this deployment. No teacher-entered cloud credentials are stored in planner data.'

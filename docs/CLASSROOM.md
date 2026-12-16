@@ -1,4 +1,6 @@
-# Classroom Seating Planner · 13.4.9
+# Classroom Seating Planner · 13.4.10
+Drive actions turn gray until you sign in. Choose **Connect Google Drive** under **Share** or **My classrooms**. On the welcome screen, **Open from Google Drive** starts sign-in. Save or open a Drive classroom before managing its access. Local backups and printing remain available if sign-in expires.
+
 Select the cloud in the sidebar to see the complete Drive filename, classroom group and editor activity. The sidebar shows save and reconnect messages.
 
 ## Start or reopen a class

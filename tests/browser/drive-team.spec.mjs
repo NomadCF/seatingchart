@@ -182,7 +182,7 @@ test('Drive sidebar stays compact and opens the full file details', async ({page
   const name='seating-chart-Class-1-current-encrypted-'+ 'long'.repeat(30)+'.json';
   await page.evaluate(fileName=>{
     Object.assign(pageSettings(),{preferredStorage:'googleDrive',googleDriveFileId:'example',googleDriveFileName:fileName});
-    Object.assign(uiState,{driveFileGroup:'My classrooms',driveSyncLabel:'Saved to Drive'});
+    Object.assign(uiState,{googleDriveAccessToken:'simulated',googleDriveTokenExpiresAt:Date.now()+3600000,driveFileGroup:'My classrooms',driveSyncLabel:'Saved to Drive'});
     Classroom.navigate('students');
   },name);
   const button=page.locator('#driveTeamStatus');

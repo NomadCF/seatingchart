@@ -288,7 +288,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "Prerequisite: an active Drive save",
-        "text": "Connect Google Drive and save or load the editable planner file first. Sharing permissions belong to that active Drive file; browser-only or downloaded JSON files do not have a Google collaborator list."
+        "text": "Gray Drive buttons mean you need to sign in or choose a file. In Share, choose Connect Google Drive, then save or open the editable planner file. Sharing permissions belong to that active Drive file; browser-only or downloaded JSON files do not have a Google collaborator list."
       },
       {
         "title": "Choose the collaborator",

@@ -23,6 +23,7 @@ async function initializeApp() {
   ensureClassSystem();
   ensureAddStudentCollapseUi();
   wireEvents();
+  DriveControls.install();
   CrossTabCoordinator.install();
   installHintDismissalSupport();
   installMobileTouchSupport();

@@ -122,7 +122,7 @@ const ClassroomHome = (() => {
         (filter==='All'||filter==='Shared by me'&&x.sharedByMe||filter==='Available offline'&&x.offline||filter===x.group||filter==='Favorites'&&x.star||filter==='Recently opened'&&x.at||filter==='Needs attention'&&x.pending)));
       if(filter==='Recently opened')shown.sort((a,b)=>b.at-a.at);
       el('hubCards').innerHTML=shown.map((x,i)=>{
-        const button=(a,label)=>'<button class="secondary" data-index="'+i+'" data-hub="'+a+'">'+label+'</button>';
+        const button=(a,label)=>'<button class="secondary" data-index="'+i+'" data-hub="'+a+'" '+(a==='open'&&!x.cls?'data-remote-class':'')+'>'+label+'</button>';
         if(x.localOnly)return '<article><h3>'+esc(x.name)+'</h3><p>'+esc(x.info)+'</p>'+button('offline','Review offline copies')+'</article>';
         const plan=x.cls?ClassroomFloor.plan(x.cls.freeformLayout,{prefix:'hub'+i}):'<strong>Drive file</strong>';
         return `<article><div class="hubPreview">${plan}</div><h3>${esc(x.name)}</h3><small>${esc(x.info)}</small>

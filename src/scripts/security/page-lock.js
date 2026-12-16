@@ -95,6 +95,7 @@ function wipeInMemoryChartDataForLock() {
   uiState.googleDriveAccessToken = '';
   uiState.googleDriveTokenExpiresAt = 0;
   clearGoogleDriveTokenSession();
+  updateGoogleDriveStatus('Google Drive is not connected.');
   scrubSensitiveDomForLock();
   hideMobileActionDrawer?.();
   updateUndoRedoButtons();

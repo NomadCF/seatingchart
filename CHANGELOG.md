@@ -1,3 +1,7 @@
+## 13.4.10 - 2026-12-16
+
+- Gray out Drive tools until connected, including after sign-in expires. Keep local tools and sign-in available. Require a linked file for access management.
+
 ## 13.4.9 - 2026-12-16
 
 - Keep Google Picker above the planner when Google updates its dialog. Recover from startup failures. Copy the active Drive link next to the invitation result.
