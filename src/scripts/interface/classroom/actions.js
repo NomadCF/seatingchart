@@ -98,6 +98,7 @@
       case 'guide':return window.GuidedLearning.forPage(page);
       case 'today':dismiss();return ClassroomWorkflowV53.openTodayMode();
       case 'plans':return ClassroomWorkflowV53.openSeatingPlans();
+      case 'drive-connect':return ensureGoogleDriveToken(true).catch(err=>setLiveStatusMessage(err.message));
       case 'drive-files':return openGoogleDriveFileChooser();
       case 'team-log':return ClassroomTeam.open();
       case 'drive-team':return DrivePollingV66.open();

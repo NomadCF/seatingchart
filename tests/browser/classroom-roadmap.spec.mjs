@@ -112,6 +112,7 @@ test('scheduled rotation waits for a closed dialog and runs once',async({page})=
 
 test('unconfirmed invitation expiration is revoked and existing access is preserved',async({page})=>{
   await page.evaluate(()=>{
+    Object.assign(uiState,{googleDriveAccessToken:'simulated',googleDriveTokenExpiresAt:Date.now()+3600000});
     updateGoogleDriveSettings({googleDriveFileId:'classroom'},{persist:false});
     window.methods=[];
     window.googleDriveFetch=async(url,options)=>{

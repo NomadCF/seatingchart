@@ -131,7 +131,7 @@ function renderGoogleDriveFileList() {
       ? 'No available save matches this search.'
       : 'No schema-compatible encrypted Classroom Seating Planner saves were found. Connecting succeeded, but there is nothing this reader can safely open under the current Drive permission.';
     list.appendChild(empty);
-    el('openGoogleDriveFileBtn').disabled = true;
+    DriveControls.setDisabled(el('openGoogleDriveFileBtn'),true);
     return;
   }
   for (const group of ['My classrooms','Shared with me','Shared drives','Other files']) {
@@ -167,21 +167,22 @@ function renderGoogleDriveFileList() {
       radio.addEventListener('change', () => {
         uiState.googleDriveSelectedFileId = file.id;
         renderGoogleDriveFileList();
-        el('openGoogleDriveFileBtn').disabled = false;
+        DriveControls.setDisabled(el('openGoogleDriveFileBtn'),false);
       });
       row.append(radio, details, badge);
       list.appendChild(row);
     });
   }
-  el('openGoogleDriveFileBtn').disabled = !uiState.googleDriveSelectedFileId || !files.some(file => file.id === uiState.googleDriveSelectedFileId);
+  DriveControls.setDisabled(el('openGoogleDriveFileBtn'),!uiState.googleDriveSelectedFileId || !files.some(file => file.id === uiState.googleDriveSelectedFileId));
 }
 
 async function refreshGoogleDriveFileChooser() {
   const status = el('googleDriveFileStatus');
   const refresh = el('refreshGoogleDriveFilesBtn');
   const open = el('openGoogleDriveFileBtn');
-  if (refresh) refresh.disabled = true;
-  if (open) open.disabled = true;
+  el('driveChooserConnect').disabled = true;
+  if (refresh) DriveControls.setDisabled(refresh,true);
+  if (open) DriveControls.setDisabled(open,true);
   if (status) status.textContent = 'Connecting to Google Drive and listing available encrypted saves…';
   try {
     uiState.googleDriveFiles = await listGoogleDriveSaveFiles();
@@ -198,7 +199,9 @@ async function refreshGoogleDriveFileChooser() {
     if (status) status.textContent = `Could not list Google Drive saves: ${err.message}`;
     renderGoogleDriveFileList();
   } finally {
-    if (refresh) refresh.disabled = false;
+    el('driveChooserConnect').disabled = false;
+    if (refresh) DriveControls.setDisabled(refresh,false);
+    updateGoogleDriveControls();
   }
 }
 
@@ -346,7 +349,7 @@ async function openSelectedGoogleDriveFile() {
   const file = (uiState.googleDriveFiles || []).find(item => item.id === uiState.googleDriveSelectedFileId);
   if (!file) return false;
   const button = el('openGoogleDriveFileBtn');
-  if (button) button.disabled = true;
+  if (button) DriveControls.setDisabled(button,true);
   try {
     return await loadGoogleDriveFileById(file, { ...context, live: el('driveLiveOpen').checked });
   } catch (err) {
@@ -375,7 +378,7 @@ async function openSelectedGoogleDriveFile() {
     }
     return false;
   } finally {
-    if (button && el('googleDriveFileModal')?.classList.contains('show')) button.disabled = false;
+    if (button && el('googleDriveFileModal')?.classList.contains('show')) DriveControls.setDisabled(button,false);
   }
 }
 

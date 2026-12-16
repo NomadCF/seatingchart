@@ -6,11 +6,11 @@
   <meta name="license" content="MIT License" />
   <meta name="spdx-license-identifier" content="MIT" />
   <meta name="copyright" content="Copyright (c) 2026 Chris L. Franklin" />
-  <meta name="app-version" content="13.4.9" />
+  <meta name="app-version" content="13.4.10" />
   <meta name="description" content="Create a seating chart, design your classroom, assign students to desks and tables, and plan groups and daily activities." />
   <meta name="build-channel" content="Classroom edition" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-d45ozpTXjKFBC5MgqatVfqAwsVytI3JFva04ggXBck8=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aLJXTqhpc7Q1j+dWHFNa9XinIZ90vyWsjwQJrf/qGxs=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
   <meta name="application-name" content="Classroom Seating Planner" />
   <meta name="theme-color" content="#1e3a8a" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -2676,7 +2676,17 @@ body.visibility-mode :is(#driveTeamStatus,#remoteDriveChangeBanner,#driveTeamDet
 .picker-dialog[data-auxiliary-stack-z] { z-index:calc(var(--auxiliary-stack-z, 69999) + 5) !important; max-width:100vw; max-height:100dvh; }
 body > :is(.picker-dialog,.picker-dialog-bg)[data-auxiliary-stack-z][inert] { visibility:hidden; pointer-events:none; }
 #googleDriveFileModal :is(#drivePickerShared,#drivePickerStop)[hidden],
-#sharedDriveModal #driveLinkRow[hidden] {display:none!important}.guided-learning-overlay[aria-hidden="true"]{display:none
+#sharedDriveModal #driveLinkRow[hidden] {display:none!important}
+
+/* Leave offline tools readable and distinguish actions waiting for sign-in. */
+body [data-drive-unavailable] {
+  filter:grayscale(1)!important;
+  opacity:.55!important;
+  cursor:not-allowed!important;
+  box-shadow:none!important;
+}
+body [data-drive-signin][hidden] {display:none!important}
+#classroom [data-drive-signin]:not([hidden]) {display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px;font-size:13px}.guided-learning-overlay[aria-hidden="true"]{display:none
 }.guided-learning-overlay.dialog-auxiliary-covered{visibility:hidden;pointer-events:none
 }.guided-learning-scrim{position:absolute;inset:0;background:transparent;pointer-events:none
 }.guided-learning-spotlight{position:fixed;z-index:1;border:3px solid #ffffff;border-radius:14px;box-shadow:0 0 0 9999px rgba(15, 23, 42, 0.46),
@@ -7652,6 +7662,7 @@ body.cp-detail .v4-workflow-shell {display:none!important}
           <div class="field" style="margin:0;"><label for="googleDriveFileSearch">Search available saves</label><input id="googleDriveFileSearch" type="search" autocomplete="off" placeholder="Search by file or owner" /></div>
           <button id="refreshGoogleDriveFilesBtn" class="secondary" type="button">Refresh List</button>
         </div>
+        <button type="button" id="driveChooserConnect" data-drive-signin hidden>Connect Google Drive</button>
         <button type="button" id="drivePickerShared" class="secondary" hidden>Browse Google Drive</button>
         <button type="button" id="drivePickerStop" class="secondary" hidden>Stop opening</button>
         <details style="margin:10px 0"><summary>Missing a shared classroom?</summary>
@@ -7914,7 +7925,7 @@ const DISTRICT_DEFAULTS=Object.freeze({
 const APP_CONFIG = Object.freeze({
   name: 'Classroom Seating Planner',
   shortName: 'Seating Planner',
-  version: '13.4.9',
+  version: '13.4.10',
   copyrightHolder: 'Chris L. Franklin',
   copyrightYear: '2026',
   releaseDate: '2026-12-16',
@@ -10663,6 +10674,7 @@ function wipeInMemoryChartDataForLock() {
   uiState.googleDriveAccessToken = '';
   uiState.googleDriveTokenExpiresAt = 0;
   clearGoogleDriveTokenSession();
+  updateGoogleDriveStatus('Google Drive is not connected.');
   scrubSensitiveDomForLock();
   hideMobileActionDrawer?.();
   updateUndoRedoButtons();
@@ -17662,6 +17674,7 @@ function setSettingsPage(page = 'chart') {
 function showSaveLoadMenu(x, y) {
   const menu = el('saveLoadMenu');
   if (!menu) return;
+  updateGoogleDriveControls();
   positionContextMenu(menu, x, y);
 }
 
@@ -17675,6 +17688,11 @@ async function handleSaveMenuAction(action, insideSaveOptions = false) {
   hideSaveLoadMenu();
   window.GuidedLearning?.closeLesson?.();
   if (action === 'open-save-options') { openSaveSetupModal(); return true; }
+  if (action === 'save-primary' && pageSettings().preferredStorage === 'googleDrive' && !googleDriveStorageConnected()) {
+    setLiveStatusMessage('Connect Google Drive to resume Drive saves.');
+    openSaveSetupModal();
+    return false;
+  }
   if (action === 'save-primary') await writeLinkedSaveFile({ reason: 'manual', announce: true });
   if (action === 'choose-linked-file') await chooseLinkedSaveFile();
   if (action === 'load-linked') await loadFromLinkedSaveFile();
@@ -19028,9 +19046,111 @@ function googlePickerConfigured() {
 }
 
 function googleDriveStorageConnected() {
-  const cfg = googleDriveConfig();
-  return googleDriveConfigured() && !!(cfg.folderId || cfg.fileId || hasUsableGoogleDriveToken());
+  return googleDriveConfigured() && hasUsableGoogleDriveToken();
 }
+
+// Keep this independent of role, selection and busy checks. Losing a Drive
+// session must never enable a control when the session returns.
+const DriveControls = (() => {
+  const fileActions = [
+    '#googleHubDriveShareBtn','#openSharedDriveManagerBtn','#openSharedDriveFromPollingBtn',
+    '[data-save-menu-action="drive-share-manager"]','[data-hub="access"]','#checkDriveNowBtn',
+    '#recordDrivePresenceBtn','#refreshSharedDriveBtn','#addSharedDrivePermissionBtn',
+    '#copySharedDriveLinkBtn','#sharedDriveLink','#driveLiveEnabled','#driveFollowEditor','#driveShareFocus',
+    '#sharedDrivePermissionList select','[data-remove-permission]','[data-save-interface-policy]'
+  ].join(',');
+  const primary = '[data-save-menu-action="save-primary"]';
+  const actions = [primary,
+    fileActions,'[data-cp="drive-files"]','[data-cp="drive-team"]','#driveTeamStatus',
+    '[data-hub="browse"]','[data-hub="follow"]','[data-hub="retry"]','[data-remote-class]',
+    '#driveClassroomsBtn','[data-open-drive-polling]','#openDrivePollingBtn',
+    '#googleHubDriveLoadBtn','#googleHubDriveSaveBtn','#googleHubDriveManageBtn','#googleHubPickerBtn',
+    '#settingsGoogleDriveSaveBtn','#settingsGoogleDriveLoadBtn','#settingsGoogleDriveManageBtn','#settingsGoogleDrivePickerBtn',
+    '[data-save-menu-action="google-drive-load"]','[data-save-menu-action="google-drive-save"]',
+    '#refreshGoogleDriveFilesBtn','#drivePickerShared','#driveFindLink','#driveSharedLink','#openGoogleDriveFileBtn',
+    '#driveLiveOpen','#driveManagerRefreshBtn','#driveManagerPickerBtn','[data-drive-action]','[data-revision-action]',
+    '#commitDriveMergeBtn','#reviewRemoteDriveChangeBtn','#createDriveClassCopy','#createDriveViewerFileBtn',
+    '#saveDrivePollingBtn','#drivePollingEnabled','#drivePollingMinutes'
+  ].join(',');
+  const disconnect = '#settingsGoogleDriveForgetBtn,#googleHubDriveDisconnectBtn,[data-save-menu-action="google-drive-disconnect"]';
+  const connect = '#settingsGoogleDriveConnectBtn,#googleHubDriveConnectBtn,[data-save-menu-action="google-drive-connect"]';
+  const all = [actions,disconnect,connect,'[data-hub="connect"]','[data-drive-signin]'].join(',');
+  const held = new WeakMap();
+  let expiry, lastExpiry;
+  const signIn = 'Connect Google Drive first.';
+  function reason(control, connected, cfg) {
+    if (control.matches(disconnect)) return connected || cfg.fileId || cfg.folderId ? '' : 'No Drive connection to forget.';
+    if (control.matches(primary) && pageSettings().preferredStorage !== 'googleDrive') return '';
+    if (!connected) return signIn;
+    return !cfg.fileId && control.matches(fileActions) ? 'Save or open a Drive classroom first.' : '';
+  }
+  function set(control,connected,cfg) {
+    if (control.matches('[data-drive-signin]')) {
+      control.hidden=connected;
+      return;
+    }
+    if (control.matches(connect+', [data-hub="connect"]')) {
+      const home=control.matches('[data-hub="connect"]');
+      const label=connected ? (home?'Refresh Drive':'Google Drive Connected') : 'Connect Google Drive';
+      if(control.textContent!==label) control.textContent=label;
+      control.disabled=connected&&!home;
+      control.setAttribute('aria-disabled',String(control.disabled));
+      control.title=connected ? (home?'Refresh Drive classrooms':'Google Drive is connected.') : 'Sign in to Google Drive to use Drive tools.';
+      return;
+    }
+    const message=reason(control,connected,cfg);
+    if(message) {
+      if(!held.has(control)) held.set(control,{title:control.title,disabled:control.disabled});
+      control.dataset.driveUnavailable=message;
+      control.title=message;
+      if(!control.disabled)control.disabled=true;
+    } else if(held.has(control)){
+      const previous=held.get(control);
+      if(control.title===control.dataset.driveUnavailable) control.title=previous.title;
+      delete control.dataset.driveUnavailable;
+      held.delete(control);
+      control.disabled=previous.disabled;
+    }
+  }
+  // Preserve changes to role, selection and busy state while sign-in is pending.
+  function setDisabled(control,disabled) {
+    const saved=held.get(control);
+    if(saved) saved.disabled=disabled;
+    control.disabled=!!saved || disabled;
+  }
+  function sync(){
+    const connected=googleDriveStorageConnected(),cfg=googleDriveConfig();
+    document.querySelectorAll(all).forEach(control=>set(control,connected,cfg));
+    const until=connected ? uiState.googleDriveTokenExpiresAt - 60000 : 0;
+    if(until!==lastExpiry){
+      clearTimeout(expiry);
+      lastExpiry=until;
+      if(until) expiry=setTimeout(()=>{
+        if(!hasUsableGoogleDriveToken())updateGoogleDriveStatus('Google Drive sign-in expired. Connect Google Drive again.');
+        else sync();
+      },Math.max(1,until-Date.now()+1));
+    }
+  }
+  function install(){
+    sync();
+    document.addEventListener('visibilitychange',sync);
+    document.addEventListener('click',event=>{
+      const control=event.target.closest(actions+', '+disconnect);
+      if(!control)return;
+      const message=reason(control,googleDriveStorageConnected(),googleDriveConfig());
+      if(message){event.preventDefault();event.stopImmediatePropagation();sync();setLiveStatusMessage(message);}
+    },true);
+    // Classroom navigation and permission rows are rebuilt on demand.
+    new MutationObserver(records=>{
+      for(const record of records) for(const item of record.addedNodes){
+        if(item.nodeType===1 && item.isConnected && (item.matches(all)||item.querySelector(all))){
+          sync();return;
+        }
+      }
+    }).observe(document.body,{childList:true,subtree:true});
+  }
+  return {install,sync,setDisabled};
+})();
 
 function setSaveFallbackWarning(message = '') {
   uiState.saveFallbackWarning = String(message || '').trim();
@@ -19052,20 +19172,7 @@ function schedulePageSettingsPersistence(reason = 'settings') {
   }, 450);
 }
 
-function updateGoogleDriveControls() {
-  const connected = googleDriveStorageConnected();
-  const label = connected ? 'Google Drive Connected' : 'Connect Google Drive';
-  const title = connected
-    ? 'Google Drive is already configured for this browser session. Use Save Encrypted Copy, Load from Google Drive, or Disconnect.'
-    : 'Connect Google Drive so encrypted saves can be stored in the user\'s Drive.';
-  [el('settingsGoogleDriveConnectBtn'), ...document.querySelectorAll('[data-save-menu-action="google-drive-connect"]')].forEach(btn => {
-    if (!btn) return;
-    btn.disabled = connected;
-    btn.textContent = label;
-    btn.title = title;
-    btn.setAttribute('aria-disabled', connected ? 'true' : 'false');
-  });
-}
+function updateGoogleDriveControls() { DriveControls.sync(); }
 
 function updateGoogleDriveSettings(updates = {}, options = {}) {
   uiState.pageSettings = mergePageSettings({ ...pageSettings(), ...updates });
@@ -19254,7 +19361,7 @@ function syncGoogleDriveInputsToSettings(source = 'settings') {
 
 function updateGoogleDriveStatus(message = '') {
   const cfg = googleDriveConfig();
-  const connected = !!uiState.googleDriveAccessToken;
+  const connected = googleDriveStorageConnected();
   const fileText = cfg.fileName ? ` File: ${cfg.fileName}.` : '';
   const base = message || uiState.googleDriveStatus || (connected ? `Connected to Google Drive.${fileText}` : 'Google Drive is not connected.');
   uiState.googleDriveStatus = base;
@@ -19321,7 +19428,7 @@ async function ensureGoogleDriveToken(interactive = true, forceConsent = false) 
   if (!forceConsent && (hasUsableGoogleDriveToken() || restoreGoogleDriveTokenFromSession())) return uiState.googleDriveAccessToken;
   const cfg = googleDriveConfig();
   if (!cfg.clientId) throw new Error('Google Drive is not configured for this build. Contact the app publisher.');
-  if (!interactive) throw new Error('Google Drive needs a fresh sign-in token. Use Connect Google Drive or Save to Google Drive.');
+  if (!interactive) throw new Error('Google Drive needs a fresh sign-in token. Use Connect Google Drive.');
   await loadGoogleIdentityServicesScript();
   return new Promise((resolve, reject) => {
     try {
@@ -19329,6 +19436,7 @@ async function ensureGoogleDriveToken(interactive = true, forceConsent = false) 
         client_id: cfg.clientId,
         scope: GOOGLE_DRIVE_SCOPE,
         prompt: '',
+        error_callback: () => reject(new Error('Google sign-in was closed or blocked. Connect Google Drive to retry.')),
         callback: response => {
           if (!response || response.error) {
             reject(new Error(response?.error_description || response?.error || 'Google authorization was canceled or failed.'));
@@ -19350,6 +19458,13 @@ async function ensureGoogleDriveToken(interactive = true, forceConsent = false) 
   });
 }
 
+function clearRejectedDriveSession() {
+  uiState.googleDriveAccessToken = '';
+  uiState.googleDriveTokenExpiresAt = 0;
+  clearGoogleDriveTokenSession();
+  updateGoogleDriveStatus('Google Drive needs a fresh sign-in.');
+}
+
 async function googleDriveFetch(url, options = {}, interactive = true) {
   let token = await ensureGoogleDriveToken(interactive);
   const { timeoutMs = NETWORK_TIMEOUT_MS, ...requestOptions } = options;
@@ -19361,14 +19476,14 @@ async function googleDriveFetch(url, options = {}, interactive = true) {
     }
   }, timeoutMs);
   let response = await send();
-  if (response.status === 401 && interactive) {
-    uiState.googleDriveAccessToken = '';
-    uiState.googleDriveTokenExpiresAt = 0;
-    clearGoogleDriveTokenSession();
+  if (response.status === 401) {
+    clearRejectedDriveSession();
+    if (!interactive) throw Object.assign(Error('Connect Google Drive again.'),{driveStatus:401});
     token = await ensureGoogleDriveToken(true);
     if(!['GET','HEAD'].includes((options.method||'GET').toUpperCase()))throw Error('Drive sign-in changed. Review the account and retry the save.');
     response = await send();
   }
+  if (response.status===401) clearRejectedDriveSession();
   if (!response.ok) {
     let detail = '';
     try { detail = (await response.json())?.error?.message || ''; } catch {   }
@@ -19894,7 +20009,7 @@ function renderGoogleDriveFileList() {
       ? 'No available save matches this search.'
       : 'No schema-compatible encrypted Classroom Seating Planner saves were found. Connecting succeeded, but there is nothing this reader can safely open under the current Drive permission.';
     list.appendChild(empty);
-    el('openGoogleDriveFileBtn').disabled = true;
+    DriveControls.setDisabled(el('openGoogleDriveFileBtn'),true);
     return;
   }
   for (const group of ['My classrooms','Shared with me','Shared drives','Other files']) {
@@ -19930,21 +20045,22 @@ function renderGoogleDriveFileList() {
       radio.addEventListener('change', () => {
         uiState.googleDriveSelectedFileId = file.id;
         renderGoogleDriveFileList();
-        el('openGoogleDriveFileBtn').disabled = false;
+        DriveControls.setDisabled(el('openGoogleDriveFileBtn'),false);
       });
       row.append(radio, details, badge);
       list.appendChild(row);
     });
   }
-  el('openGoogleDriveFileBtn').disabled = !uiState.googleDriveSelectedFileId || !files.some(file => file.id === uiState.googleDriveSelectedFileId);
+  DriveControls.setDisabled(el('openGoogleDriveFileBtn'),!uiState.googleDriveSelectedFileId || !files.some(file => file.id === uiState.googleDriveSelectedFileId));
 }
 
 async function refreshGoogleDriveFileChooser() {
   const status = el('googleDriveFileStatus');
   const refresh = el('refreshGoogleDriveFilesBtn');
   const open = el('openGoogleDriveFileBtn');
-  if (refresh) refresh.disabled = true;
-  if (open) open.disabled = true;
+  el('driveChooserConnect').disabled = true;
+  if (refresh) DriveControls.setDisabled(refresh,true);
+  if (open) DriveControls.setDisabled(open,true);
   if (status) status.textContent = 'Connecting to Google Drive and listing available encrypted saves…';
   try {
     uiState.googleDriveFiles = await listGoogleDriveSaveFiles();
@@ -19961,7 +20077,9 @@ async function refreshGoogleDriveFileChooser() {
     if (status) status.textContent = `Could not list Google Drive saves: ${err.message}`;
     renderGoogleDriveFileList();
   } finally {
-    if (refresh) refresh.disabled = false;
+    el('driveChooserConnect').disabled = false;
+    if (refresh) DriveControls.setDisabled(refresh,false);
+    updateGoogleDriveControls();
   }
 }
 
@@ -20109,7 +20227,7 @@ async function openSelectedGoogleDriveFile() {
   const file = (uiState.googleDriveFiles || []).find(item => item.id === uiState.googleDriveSelectedFileId);
   if (!file) return false;
   const button = el('openGoogleDriveFileBtn');
-  if (button) button.disabled = true;
+  if (button) DriveControls.setDisabled(button,true);
   try {
     return await loadGoogleDriveFileById(file, { ...context, live: el('driveLiveOpen').checked });
   } catch (err) {
@@ -20138,7 +20256,7 @@ async function openSelectedGoogleDriveFile() {
     }
     return false;
   } finally {
-    if (button && el('googleDriveFileModal')?.classList.contains('show')) button.disabled = false;
+    if (button && el('googleDriveFileModal')?.classList.contains('show')) DriveControls.setDisabled(button,false);
   }
 }
 
@@ -20595,7 +20713,10 @@ function updateSaveHealthPanel(statusOverride = '') {
     inline.classList.toggle('durable', !!hasDurableSave);
     inline.classList.toggle('browser-only', !hasDurableSave && !!localActive);
     inline.classList.toggle('needs-attention', !hasDurableSave && !localActive);
-    if (hasDurableSave) {
+    if (googleDrivePreferred && !googleDriveConnected) {
+      inline.textContent = 'Reconnect Drive';
+      inline.title = 'Sign in to resume Drive saves. Select to review save options.';
+    } else if (hasDurableSave) {
       inline.textContent = last ? `Saved • ${formatSaveDate(last)}` : `Save ready`;
       inline.title = googleDrivePreferred
         ? `Saved to Google Drive. Folder: ${pageSettings().googleDriveFolderName || 'Classroom Seating Planner Saves'}. Select to review save options.`
@@ -20609,7 +20730,7 @@ function updateSaveHealthPanel(statusOverride = '') {
     }
   }
   const menuStatus = el('saveMenuStatus');
-  if (menuStatus) menuStatus.textContent = googleDrivePreferred ? `Using: Google Drive • ${pageSettings().googleDriveFileName || pageSettings().googleDriveFolderName || 'configured'} • Last save: ${formatSaveDate(pageSettings().googleDriveLastSavedAt || meta.googleDriveLastSavedAt)}` : linked ? `Using: ${uiState.linkedSaveFileName || meta.linkedFileName || 'Linked save file'} • Last save: ${formatSaveDate(meta.linkedLastSavedAt)}` : `Browser local autosave active • Last save: ${formatSaveDate(meta.localLastSavedAt)}`;
+  if (menuStatus) menuStatus.textContent = googleDrivePreferred && !googleDriveConnected ? 'Connect Google Drive to resume Drive saves.' : googleDrivePreferred ? `Using: Google Drive • ${pageSettings().googleDriveFileName || pageSettings().googleDriveFolderName || 'configured'} • Last save: ${formatSaveDate(pageSettings().googleDriveLastSavedAt || meta.googleDriveLastSavedAt)}` : linked ? `Using: ${uiState.linkedSaveFileName || meta.linkedFileName || 'Linked save file'} • Last save: ${formatSaveDate(meta.linkedLastSavedAt)}` : `Browser local autosave active • Last save: ${formatSaveDate(meta.localLastSavedAt)}`;
   updateLocalSaveBanner();
   updateSecurityStatusPanel();
 }
@@ -21511,7 +21632,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "Prerequisite: an active Drive save",
-        "text": "Connect Google Drive and save or load the editable planner file first. Sharing permissions belong to that active Drive file; browser-only or downloaded JSON files do not have a Google collaborator list."
+        "text": "Gray Drive buttons mean you need to sign in or choose a file. In Share, choose Connect Google Drive, then save or open the editable planner file. Sharing permissions belong to that active Drive file; browser-only or downloaded JSON files do not have a Google collaborator list."
       },
       {
         "title": "Choose the collaborator",
@@ -24454,6 +24575,7 @@ function wireEvents() {
   el('welcomeLoadGoogleDriveBtn')?.addEventListener('click', () => { loadGoogleDriveSaveFromWelcome().catch(err => { showWelcomeSecurityError(err.message || 'Could not list Google Drive saves.'); }); });
   el('closeGoogleDriveFileBtn')?.addEventListener('click', () => closeGoogleDriveFileChooser());
   el('cancelGoogleDriveFileBtn')?.addEventListener('click', () => closeGoogleDriveFileChooser());
+  el('driveChooserConnect')?.addEventListener('click', () => void refreshGoogleDriveFileChooser());
   el('refreshGoogleDriveFilesBtn')?.addEventListener('click', () => { void refreshGoogleDriveFileChooser(); });
   el('driveFindLink')?.addEventListener('click', findSharedClassroom);
   el('drivePickerShared')?.addEventListener('click', () => DistrictIntegrationsV57.openGooglePicker({ ...uiState.googleDriveChooserContext, live: el('driveLiveOpen').checked }));
@@ -35265,7 +35387,7 @@ const DistrictIntegrationsV57 = (() => {
     if (node('googleHubDriveStatus')) node('googleHubDriveStatus').textContent = readableStatusText(driveStatus, uiState.googleDriveStatus || 'Not connected.');
     if (node('googleHubClassroomStatus')) node('googleHubClassroomStatus').textContent = classroomStatusMessage;
     if (node('googleHubPickerStatus')) node('googleHubPickerStatus').textContent = googlePickerConfigured()
-      ? 'Enabled by this deployment. Users can browse and authorize another Drive file.'
+      ? (googleDriveStorageConnected() ? 'Browse and authorize another Drive file.' : 'Connect Google Drive to browse files.')
       : 'Not configured. Normal Drive saving, loading, management, revisions, and Classroom import still work.';
     if (node('googleHubDeploymentStatus')) node('googleHubDeploymentStatus').textContent = googlePickerConfigured()
       ? 'OAuth and Picker credentials are supplied by this deployment. No teacher-entered cloud credentials are stored in planner data.'
@@ -37593,12 +37715,13 @@ const SharedDriveCollaborationV64 = (() => {
     const saveMode = currentInterfaceMode('save');
     document.querySelectorAll('[data-save-menu-action="save-primary"],[data-save-menu-action="google-drive-save"],[data-save-menu-action="choose-linked-file"]').forEach(control => {
       control.hidden = saveMode === 'none';
-      control.disabled = saveMode !== 'edit';
+      DriveControls.setDisabled(control,saveMode !== 'edit');
     });
     document.querySelectorAll('[data-drive-write-action]').forEach(control => {
       const needsShare = control.closest('#sharedDriveModal');
-      control.disabled = uiState.googleDriveAccessRole === 'reader' || (needsShare ? shareMode !== 'edit' : saveMode !== 'edit');
-      if (control.disabled) control.title = uiState.googleDriveAccessRole === 'reader' ? 'Google Drive granted view-only access to this file.' : 'This collaborator interface profile does not allow this action.';
+      const restricted = uiState.googleDriveAccessRole === 'reader' || (needsShare ? shareMode !== 'edit' : saveMode !== 'edit');
+      DriveControls.setDisabled(control,restricted);
+      if (restricted) control.title = uiState.googleDriveAccessRole === 'reader' ? 'Google Drive granted view-only access to this file.' : 'This collaborator interface profile does not allow this action.';
     });
     let banner = node('collaborationAccessBanner');
     if (!banner) {
@@ -37671,8 +37794,9 @@ const SharedDriveCollaborationV64 = (() => {
     const badge = node('sharedDriveRoleBadge');
     if (badge) badge.textContent = uiState.googleDriveAccessRole === 'reader' ? 'View only' : uiState.googleDriveAccessRole === 'writer' ? 'Can edit' : 'Role unknown';
     document.querySelectorAll('[data-drive-write-action]').forEach(button => {
-      button.disabled = uiState.googleDriveAccessRole === 'reader';
-      button.title = button.disabled ? 'Google Drive granted view-only access to this file.' : '';
+      const restricted = uiState.googleDriveAccessRole === 'reader';
+      DriveControls.setDisabled(button,restricted);
+      button.title = restricted ? 'Google Drive granted view-only access to this file.' : '';
     });
     let banner = node('driveReadOnlyBanner');
     if (!banner) {
@@ -38606,6 +38730,7 @@ async function initializeApp() {
   ensureClassSystem();
   ensureAddStudentCollapseUi();
   wireEvents();
+  DriveControls.install();
   CrossTabCoordinator.install();
   installHintDismissalSupport();
   installMobileTouchSupport();
@@ -44676,7 +44801,7 @@ const ClassroomHome = (() => {
         (filter==='All'||filter==='Shared by me'&&x.sharedByMe||filter==='Available offline'&&x.offline||filter===x.group||filter==='Favorites'&&x.star||filter==='Recently opened'&&x.at||filter==='Needs attention'&&x.pending)));
       if(filter==='Recently opened')shown.sort((a,b)=>b.at-a.at);
       el('hubCards').innerHTML=shown.map((x,i)=>{
-        const button=(a,label)=>'<button class="secondary" data-index="'+i+'" data-hub="'+a+'">'+label+'</button>';
+        const button=(a,label)=>'<button class="secondary" data-index="'+i+'" data-hub="'+a+'" '+(a==='open'&&!x.cls?'data-remote-class':'')+'>'+label+'</button>';
         if(x.localOnly)return '<article><h3>'+esc(x.name)+'</h3><p>'+esc(x.info)+'</p>'+button('offline','Review offline copies')+'</article>';
         const plan=x.cls?ClassroomFloor.plan(x.cls.freeformLayout,{prefix:'hub'+i}):'<strong>Drive file</strong>';
         return `<article><div class="hubPreview">${plan}</div><h3>${esc(x.name)}</h3><small>${esc(x.info)}</small>
@@ -53222,7 +53347,7 @@ window.Classroom=(()=>{
         <div class="cp-between"><h2>Room check</h2>${btn('nav-design','Edit room','design')}</div>
         <p>${E.hits(room).size} items overlap. Check walking space and accessibility in the actual classroom.</p></div>`;
     }
-    if(page==='share')return cards([
+    if(page==='share')return '<div data-drive-signin><button type="button" data-cp="drive-connect" class="secondary">Connect Google Drive</button> Sign in to open Drive classrooms and work together.</div>'+cards([
       ['audience','Project & substitute','Preview a separate window or encrypted copy.','share'],
       ['drive-files','Drive classrooms','Open my classrooms and files shared with me.','save'],
       ['team-log','Team activity','Comments, suggestions, room reservations and seating history.','list'],
@@ -53997,6 +54122,7 @@ window.Classroom=(()=>{
       case 'guide':return window.GuidedLearning.forPage(page);
       case 'today':dismiss();return ClassroomWorkflowV53.openTodayMode();
       case 'plans':return ClassroomWorkflowV53.openSeatingPlans();
+      case 'drive-connect':return ensureGoogleDriveToken(true).catch(err=>setLiveStatusMessage(err.message));
       case 'drive-files':return openGoogleDriveFileChooser();
       case 'team-log':return ClassroomTeam.open();
       case 'drive-team':return DrivePollingV66.open();

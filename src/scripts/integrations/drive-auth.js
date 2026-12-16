@@ -9,7 +9,7 @@ function syncGoogleDriveInputsToSettings(source = 'settings') {
 
 function updateGoogleDriveStatus(message = '') {
   const cfg = googleDriveConfig();
-  const connected = !!uiState.googleDriveAccessToken;
+  const connected = googleDriveStorageConnected();
   const fileText = cfg.fileName ? ` File: ${cfg.fileName}.` : '';
   const base = message || uiState.googleDriveStatus || (connected ? `Connected to Google Drive.${fileText}` : 'Google Drive is not connected.');
   uiState.googleDriveStatus = base;
@@ -76,7 +76,7 @@ async function ensureGoogleDriveToken(interactive = true, forceConsent = false) 
   if (!forceConsent && (hasUsableGoogleDriveToken() || restoreGoogleDriveTokenFromSession())) return uiState.googleDriveAccessToken;
   const cfg = googleDriveConfig();
   if (!cfg.clientId) throw new Error('Google Drive is not configured for this build. Contact the app publisher.');
-  if (!interactive) throw new Error('Google Drive needs a fresh sign-in token. Use Connect Google Drive or Save to Google Drive.');
+  if (!interactive) throw new Error('Google Drive needs a fresh sign-in token. Use Connect Google Drive.');
   await loadGoogleIdentityServicesScript();
   return new Promise((resolve, reject) => {
     try {
@@ -84,6 +84,7 @@ async function ensureGoogleDriveToken(interactive = true, forceConsent = false) 
         client_id: cfg.clientId,
         scope: GOOGLE_DRIVE_SCOPE,
         prompt: '',
+        error_callback: () => reject(new Error('Google sign-in was closed or blocked. Connect Google Drive to retry.')),
         callback: response => {
           if (!response || response.error) {
             reject(new Error(response?.error_description || response?.error || 'Google authorization was canceled or failed.'));
@@ -105,6 +106,13 @@ async function ensureGoogleDriveToken(interactive = true, forceConsent = false) 
   });
 }
 
+function clearRejectedDriveSession() {
+  uiState.googleDriveAccessToken = '';
+  uiState.googleDriveTokenExpiresAt = 0;
+  clearGoogleDriveTokenSession();
+  updateGoogleDriveStatus('Google Drive needs a fresh sign-in.');
+}
+
 async function googleDriveFetch(url, options = {}, interactive = true) {
   let token = await ensureGoogleDriveToken(interactive);
   const { timeoutMs = NETWORK_TIMEOUT_MS, ...requestOptions } = options;
@@ -116,14 +124,14 @@ async function googleDriveFetch(url, options = {}, interactive = true) {
     }
   }, timeoutMs);
   let response = await send();
-  if (response.status === 401 && interactive) {
-    uiState.googleDriveAccessToken = '';
-    uiState.googleDriveTokenExpiresAt = 0;
-    clearGoogleDriveTokenSession();
+  if (response.status === 401) {
+    clearRejectedDriveSession();
+    if (!interactive) throw Object.assign(Error('Connect Google Drive again.'),{driveStatus:401});
     token = await ensureGoogleDriveToken(true);
     if(!['GET','HEAD'].includes((options.method||'GET').toUpperCase()))throw Error('Drive sign-in changed. Review the account and retry the save.');
     response = await send();
   }
+  if (response.status===401) clearRejectedDriveSession();
   if (!response.ok) {
     let detail = '';
     try { detail = (await response.json())?.error?.message || ''; } catch {   }

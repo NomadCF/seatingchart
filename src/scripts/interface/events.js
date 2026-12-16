@@ -10,6 +10,7 @@ function wireEvents() {
   el('welcomeLoadGoogleDriveBtn')?.addEventListener('click', () => { loadGoogleDriveSaveFromWelcome().catch(err => { showWelcomeSecurityError(err.message || 'Could not list Google Drive saves.'); }); });
   el('closeGoogleDriveFileBtn')?.addEventListener('click', () => closeGoogleDriveFileChooser());
   el('cancelGoogleDriveFileBtn')?.addEventListener('click', () => closeGoogleDriveFileChooser());
+  el('driveChooserConnect')?.addEventListener('click', () => void refreshGoogleDriveFileChooser());
   el('refreshGoogleDriveFilesBtn')?.addEventListener('click', () => { void refreshGoogleDriveFileChooser(); });
   el('driveFindLink')?.addEventListener('click', findSharedClassroom);
   el('drivePickerShared')?.addEventListener('click', () => DistrictIntegrationsV57.openGooglePicker({ ...uiState.googleDriveChooserContext, live: el('driveLiveOpen').checked }));

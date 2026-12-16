@@ -52,6 +52,7 @@ function setSettingsPage(page = 'chart') {
 function showSaveLoadMenu(x, y) {
   const menu = el('saveLoadMenu');
   if (!menu) return;
+  updateGoogleDriveControls();
   positionContextMenu(menu, x, y);
 }
 
@@ -65,6 +66,11 @@ async function handleSaveMenuAction(action, insideSaveOptions = false) {
   hideSaveLoadMenu();
   window.GuidedLearning?.closeLesson?.();
   if (action === 'open-save-options') { openSaveSetupModal(); return true; }
+  if (action === 'save-primary' && pageSettings().preferredStorage === 'googleDrive' && !googleDriveStorageConnected()) {
+    setLiveStatusMessage('Connect Google Drive to resume Drive saves.');
+    openSaveSetupModal();
+    return false;
+  }
   if (action === 'save-primary') await writeLinkedSaveFile({ reason: 'manual', announce: true });
   if (action === 'choose-linked-file') await chooseLinkedSaveFile();
   if (action === 'load-linked') await loadFromLinkedSaveFile();

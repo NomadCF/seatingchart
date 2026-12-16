@@ -193,12 +193,13 @@ const SharedDriveCollaborationV64 = (() => {
     const saveMode = currentInterfaceMode('save');
     document.querySelectorAll('[data-save-menu-action="save-primary"],[data-save-menu-action="google-drive-save"],[data-save-menu-action="choose-linked-file"]').forEach(control => {
       control.hidden = saveMode === 'none';
-      control.disabled = saveMode !== 'edit';
+      DriveControls.setDisabled(control,saveMode !== 'edit');
     });
     document.querySelectorAll('[data-drive-write-action]').forEach(control => {
       const needsShare = control.closest('#sharedDriveModal');
-      control.disabled = uiState.googleDriveAccessRole === 'reader' || (needsShare ? shareMode !== 'edit' : saveMode !== 'edit');
-      if (control.disabled) control.title = uiState.googleDriveAccessRole === 'reader' ? 'Google Drive granted view-only access to this file.' : 'This collaborator interface profile does not allow this action.';
+      const restricted = uiState.googleDriveAccessRole === 'reader' || (needsShare ? shareMode !== 'edit' : saveMode !== 'edit');
+      DriveControls.setDisabled(control,restricted);
+      if (restricted) control.title = uiState.googleDriveAccessRole === 'reader' ? 'Google Drive granted view-only access to this file.' : 'This collaborator interface profile does not allow this action.';
     });
     let banner = node('collaborationAccessBanner');
     if (!banner) {
@@ -271,8 +272,9 @@ const SharedDriveCollaborationV64 = (() => {
     const badge = node('sharedDriveRoleBadge');
     if (badge) badge.textContent = uiState.googleDriveAccessRole === 'reader' ? 'View only' : uiState.googleDriveAccessRole === 'writer' ? 'Can edit' : 'Role unknown';
     document.querySelectorAll('[data-drive-write-action]').forEach(button => {
-      button.disabled = uiState.googleDriveAccessRole === 'reader';
-      button.title = button.disabled ? 'Google Drive granted view-only access to this file.' : '';
+      const restricted = uiState.googleDriveAccessRole === 'reader';
+      DriveControls.setDisabled(button,restricted);
+      button.title = restricted ? 'Google Drive granted view-only access to this file.' : '';
     });
     let banner = node('driveReadOnlyBanner');
     if (!banner) {

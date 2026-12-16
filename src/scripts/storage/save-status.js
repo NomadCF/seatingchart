@@ -72,7 +72,10 @@ function updateSaveHealthPanel(statusOverride = '') {
     inline.classList.toggle('durable', !!hasDurableSave);
     inline.classList.toggle('browser-only', !hasDurableSave && !!localActive);
     inline.classList.toggle('needs-attention', !hasDurableSave && !localActive);
-    if (hasDurableSave) {
+    if (googleDrivePreferred && !googleDriveConnected) {
+      inline.textContent = 'Reconnect Drive';
+      inline.title = 'Sign in to resume Drive saves. Select to review save options.';
+    } else if (hasDurableSave) {
       inline.textContent = last ? `Saved • ${formatSaveDate(last)}` : `Save ready`;
       inline.title = googleDrivePreferred
         ? `Saved to Google Drive. Folder: ${pageSettings().googleDriveFolderName || 'Classroom Seating Planner Saves'}. Select to review save options.`
@@ -86,7 +89,7 @@ function updateSaveHealthPanel(statusOverride = '') {
     }
   }
   const menuStatus = el('saveMenuStatus');
-  if (menuStatus) menuStatus.textContent = googleDrivePreferred ? `Using: Google Drive • ${pageSettings().googleDriveFileName || pageSettings().googleDriveFolderName || 'configured'} • Last save: ${formatSaveDate(pageSettings().googleDriveLastSavedAt || meta.googleDriveLastSavedAt)}` : linked ? `Using: ${uiState.linkedSaveFileName || meta.linkedFileName || 'Linked save file'} • Last save: ${formatSaveDate(meta.linkedLastSavedAt)}` : `Browser local autosave active • Last save: ${formatSaveDate(meta.localLastSavedAt)}`;
+  if (menuStatus) menuStatus.textContent = googleDrivePreferred && !googleDriveConnected ? 'Connect Google Drive to resume Drive saves.' : googleDrivePreferred ? `Using: Google Drive • ${pageSettings().googleDriveFileName || pageSettings().googleDriveFolderName || 'configured'} • Last save: ${formatSaveDate(pageSettings().googleDriveLastSavedAt || meta.googleDriveLastSavedAt)}` : linked ? `Using: ${uiState.linkedSaveFileName || meta.linkedFileName || 'Linked save file'} • Last save: ${formatSaveDate(meta.linkedLastSavedAt)}` : `Browser local autosave active • Last save: ${formatSaveDate(meta.localLastSavedAt)}`;
   updateLocalSaveBanner();
   updateSecurityStatusPanel();
 }
