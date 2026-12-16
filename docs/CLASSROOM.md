@@ -1,4 +1,4 @@
-# Classroom Seating Planner · 13.4.3
+# Classroom Seating Planner · 13.4.4
 
 ## Start or reopen a class
 
