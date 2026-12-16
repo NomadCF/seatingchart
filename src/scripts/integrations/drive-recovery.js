@@ -17,7 +17,7 @@ const DriveRecovery = (() => {
   let retry, pendingId = '';
   function status(message) {
     uiState.driveSyncLabel = message;
-    if (el('driveSyncLabel')) el('driveSyncLabel').textContent = message;
+    if (el('driveSyncLabel')) el('driveSyncLabel').textContent = message || 'Google Drive';
   }
   function stop() { clearTimeout(retry); pendingId=''; status(''); }
   function queue(id) {

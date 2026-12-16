@@ -66,13 +66,11 @@
 }.guided-learning-overlay{position:fixed;inset:0;z-index:var(--auxiliary-stack-z, 69990);display:block;pointer-events:none
 }
 
-#classroom #driveTeamStatus { display:block; flex:none; width:100%; text-align:left; font-size:12px; line-height:1.4; color:#12544c; background:#ecfdf5; border:1px solid #a7dfcc; border-radius:9px; padding:8px; overflow-wrap:anywhere; max-height:8em; overflow:auto; }
-#driveTeamActivity { display:block; font-weight:500; margin-top:2px; }
+#driveTeamFile,#driveTeamDetails {overflow-wrap:anywhere}
 #googleDriveFileModal .modal-body { overflow:auto; }
 #googleDriveFileList .google-drive-file-details span { overflow-wrap:anywhere; }
 
 #classroom .cp-home {background:#224b71;color:white;border:1px solid #7395b5;flex:none}
-#driveSyncLabel{display:block;font-weight:700;margin-top:4px}
 #classroomHub{width:min(1000px,95vw);max-height:90dvh;padding:0;border:0;border-radius:18px;color:#183650;background:#f4f8fc;box-shadow:0 24px 80px #09274855}
 #classroomHub::backdrop{background:#091d37a6}
 #classroomHub header{display:flex;align-items:center;justify-content:space-between;padding:16px 22px;background:#153b5e;color:white;position:sticky;top:0;z-index:1}

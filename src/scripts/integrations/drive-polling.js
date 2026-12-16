@@ -231,7 +231,7 @@ window.DrivePollingV66 = (() => {
     showFocus(true);
     const summary = [others.length ? others.join(', ') : 'No other active editors', lastEdit].filter(Boolean).join(' · ');
     report(summary);
-    const activity=el('driveTeamActivity');
+    const activity=el('driveTeamDetails');
     if(activity) {
       activity.replaceChildren();
       for(const person of others){
