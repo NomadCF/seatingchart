@@ -2,7 +2,7 @@
 
 - Consolidated shared record IDs, database writes, menu positioning and privacy defaults. Removed the duplicate About dialog and redundant room and roster controls.
 - Added a direct Advanced room editor entry without replacing the current room. Expanded room tools now fit the available workspace on desktop and mobile.
-- Planner Pack cards wrap long names and publishers without clipping at narrow widths.
+- Planner Pack cards wrap long names and publishers without clipping at narrow widths. Rule membership controls flow onto additional rows when space is limited.
 - Added consolidation regression tests and expanded the geometry and previous-release migration checks.
 
 ## 13.4.2 - 2026-12-15

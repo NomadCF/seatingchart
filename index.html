@@ -2458,7 +2458,9 @@ body[data-theme="linux"] .class-setup-review-row{background:var(--panel-bg, #0f1
 }.class-setup-rule-type-help span{color:#475569;font-size:9.5px;line-height:1.35
 }.class-setup-rule-form-card .field:has(#groupZoneSelect){display:none
 }.class-setup-rule-form-card .field:has(#groupZoneSelect).rule-zone-field-active{display:block
-}.class-setup-rule-member-tools{display:grid;grid-template-columns:minmax(140px, 1fr) auto auto auto;gap:6px;align-items:center;margin:5px 0 7px
+}.class-setup-rule-member-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:5px 0 7px
+}.class-setup-rule-member-search{flex:1 1 140px;min-width:0
+}.class-setup-rule-member-tools button{flex:0 0 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere
 }.class-setup-rule-member-tools input{min-height:32px
 }.class-setup-rule-member-tools .pill{white-space:nowrap
 }.class-setup-rule-form-card .group-members{display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:5px;max-height:250px;padding:6px;overflow:auto;border:1px solid var(--border);border-radius:10px;background:#f8fafc
@@ -2548,6 +2550,7 @@ body[data-theme="linux"] .class-setup-review-row{background:var(--panel-bg, #0f1
   .class-setup-rule-member-tools,
   .class-setup-rules-main #groupList,
   .class-setup-zone-list-card #zoneList{grid-template-columns:1fr
+  }.class-setup-rule-member-tools{display:grid
   }.class-setup-rule-member-tools .pill,
   .class-setup-rule-member-tools button{justify-self:start
   }.rule-card-footer{display:grid

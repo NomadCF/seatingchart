@@ -53,7 +53,15 @@ test('Screen and dialog geometry',async({browser,baseURL},info)=>{
    scan('popover-'+a,popup);Classroom.dailyAction('dismiss');
   }
   for(const section of ['students','rules','zones','requirements','import','review']){
-   Classroom.openWorkspace('setup',section);scan('setup-'+section);Classroom.navigate('chart');
+   Classroom.openWorkspace('setup',section);scan('setup-'+section);
+   if(section==='rules'){
+    const tools=el('classSetupRuleMemberTools');
+    const original=tools.style.width;
+    tools.style.width='min(100%, 260px)';
+    scan('setup-rules-compact-member-tools',tools);
+    tools.style.width=original;
+   }
+   Classroom.navigate('chart');
   }
   for(const task of ['seating','room','review','share']){
    Classroom.openWorkspace(task);scan('advanced-'+task);
