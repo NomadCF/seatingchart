@@ -1,3 +1,7 @@
+## 13.4.7 - 2026-12-16
+
+- Fixed Drive invitation checks for missing file permissions and shared drives. Show the result beside Add and verify the new role. Reflow collaborator controls on smaller screens.
+
 ## 13.4.6 - 2026-12-16
 
 - The sidebar shows a compact Drive status. Select it to view the full filename, classroom group and editor activity.
