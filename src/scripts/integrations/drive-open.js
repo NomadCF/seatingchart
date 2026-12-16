@@ -93,16 +93,25 @@ async function findSharedClassroom() {
     if (!id || !/^[\w-]+$/.test(id)) throw new Error('Enter a Drive file link.');
     await ensureGoogleDriveToken(true);
     const file = await driveFileInfo(id);
-    if (file.appProperties?.app !== GOOGLE_DRIVE_APP_PROPERTY) throw new Error('Choose a planner save.');
-    uiState.googleDriveFiles = [file, ...(uiState.googleDriveFiles || []).filter(f => f.id !== id)];
-    uiState.googleDriveSelectedFileId = id;
-    el('googleDriveFileSearch').value = '';
-    renderGoogleDriveFileList();
-    listSelectedDriveFile();
+    selectAuthorizedDriveFile(file);
     status.textContent = 'Found ' + file.name + '. Check the owner and open the selected file.';
   } catch (err) {
     status.textContent = 'Could not open that link. Check your Google account and file access. Newly shared files may need Google Picker authorization. ' + err.message;
   }
+}
+
+function selectAuthorizedDriveFile(file) {
+  if (file.mimeType !== 'application/json' || (file.appProperties?.app && file.appProperties.app !== GOOGLE_DRIVE_APP_PROPERTY)) {
+    throw new Error('Choose an encrypted Classroom Seating Planner save (.json).');
+  }
+  if (file.appProperties?.kind !== 'shared-viewer' && file.appProperties?.dataSchemaVersion) {
+    readSchemaCompatibility(file.appProperties, 'Selected Google Drive save');
+  }
+  uiState.googleDriveFiles = [file, ...(uiState.googleDriveFiles || []).filter(f => f.id !== file.id)];
+  uiState.googleDriveSelectedFileId = file.id;
+  el('googleDriveFileSearch').value = '';
+  renderGoogleDriveFileList();
+  listSelectedDriveFile();
 }
 
 function listSelectedDriveFile() {

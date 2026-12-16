@@ -182,7 +182,13 @@ If **Create a Safer Save File?** appears, you can check **Don’t remind me agai
 5. Keep Drive autosave enabled or save manually. The planner checks for changes every 15 seconds in a visible tab. It waits while you type, drag or use a dialog. The sidebar shows recent editors and the latest incoming change. Click the status to check now or turn off collaboration. Editor indicators expire after roughly 90 seconds without an update.
 6. If you have unsaved edits, choose **Review and merge**. Independent edits combine. For overlapping edits, compare the values and choose which to keep. If either copy changes again during review, start a fresh review. Coordinate major room rearrangements, since two simultaneous uploads can still race.
 
-**Missing a file?** Check the Google account and ask the owner to verify Drive access. Try **Missing a shared classroom?** with the Drive link. The planner can only see files Google has authorized for it. A link alone cannot grant that access. Some files require Google Picker, which needs a [configured browser key](OAUTH_DEPLOYMENT.md). Keep the original shared file for editing. A downloaded copy has its own history.
+**Missing a file?**
+1. Confirm the Google account and ask the owner to verify Drive access.
+2. In **Share → Drive classrooms**, click **Browse Google Drive**. Browse your own files, files shared with you, or Shared drives. Select the planner JSON file.
+3. Back in the planner, verify the file name and Editor or View only access. Check **Work together** for collaboration, then click **Open classroom** and enter the classroom password.
+4. If the browser does not open, use the hosted planner in a normal browser tab, not an embedded preview. **Missing a shared classroom?** also checks a Drive link, but a link alone cannot grant new per-file access.
+
+Keep the original shared file for editing. A downloaded copy has its own history. Teachers do not need to enter API credentials. For deployment troubleshooting, see [Google OAuth and Picker](OAUTH_DEPLOYMENT.md).
 
 
 ## Daily classroom

@@ -170,6 +170,14 @@ test('sidebar previews fit, viewer edits are blocked and Picker key stays in thi
     window.googleDriveFetch=async()=>Response.json({files:[]});
     await openGoogleDriveFileChooser();
   });
+  await expect(page.locator('#drivePickerShared')).toBeVisible();
+  await expect(page.locator('#driveKeySetup')).toBeHidden();
+  // Exercise the fallback for deployments which have no configured browser key.
+  await page.evaluate(async()=>{
+    const original=googleDriveConfig;
+    window.googleDriveConfig=()=>({...original(),pickerApiKey:uiState.pickerBrowserKey||''});
+    await openGoogleDriveFileChooser();
+  });
   await page.getByText('Missing a shared classroom?',{exact:true}).click();
   await page.locator('#driveKeySetup summary').click();
   await page.fill('#pickerBrowserKey','invalid');

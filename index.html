@@ -10,7 +10,7 @@
   <meta name="description" content="Create a seating chart, design your classroom, assign students to desks and tables, and plan groups and daily activities." />
   <meta name="build-channel" content="Classroom edition" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-BvxMHmlv8w0j8Wn0JDsSU66H6acjGJ3xehpyxFxf+rA=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-W3rQ6i6dfDHNoCQPTCYfh0lI3PD4cKzoo1JTsFxavn0=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
   <meta name="application-name" content="Classroom Seating Planner" />
   <meta name="theme-color" content="#1e3a8a" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -2668,7 +2668,12 @@ body[data-theme="linux"] .class-setup-review-row{background:var(--panel-bg, #0f1
 #hubStatus{color:#794910;overflow-wrap:anywhere}
 body.visibility-mode :is(#driveTeamStatus,#remoteDriveChangeBanner,#driveTeamDetails,#driveCollaborationLedger){display:none!important}
 #cpPaper .teamChanged{animation:teamFlash 5s ease-out}
-@keyframes teamFlash{0%,65%{filter:drop-shadow(0 0 15px #00856e) brightness(1.15)}100%{filter:none}}.guided-learning-overlay[aria-hidden="true"]{display:none
+@keyframes teamFlash{0%,65%{filter:drop-shadow(0 0 15px #00856e) brightness(1.15)}100%{filter:none}}
+
+/* Google Picker uses provider-managed body-level surfaces. */
+.picker-dialog-bg.dialog-auxiliary-surface { z-index:69999 !important; z-index:var(--auxiliary-stack-z, 69999) !important; }
+.picker-dialog.dialog-auxiliary-surface { z-index:calc(var(--auxiliary-stack-z, 69999) + 5) !important; max-width:100vw; max-height:100dvh; }
+.picker-dialog.dialog-auxiliary-covered, .picker-dialog-bg.dialog-auxiliary-covered { visibility:hidden; pointer-events:none; }.guided-learning-overlay[aria-hidden="true"]{display:none
 }.guided-learning-overlay.dialog-auxiliary-covered{visibility:hidden;pointer-events:none
 }.guided-learning-scrim{position:absolute;inset:0;background:transparent;pointer-events:none
 }.guided-learning-spotlight{position:fixed;z-index:1;border:3px solid #ffffff;border-radius:14px;box-shadow:0 0 0 9999px rgba(15, 23, 42, 0.46),
@@ -7655,14 +7660,14 @@ body.cp-detail .v4-workflow-shell {display:none!important}
           <div class="field" style="margin:0;"><label for="googleDriveFileSearch">Search available saves</label><input id="googleDriveFileSearch" type="search" autocomplete="off" placeholder="Search by file or owner" /></div>
           <button id="refreshGoogleDriveFilesBtn" class="secondary" type="button">Refresh List</button>
         </div>
+        <button type="button" id="drivePickerShared" class="secondary" hidden>Browse Google Drive</button>
         <details style="margin:10px 0"><summary>Missing a shared classroom?</summary>
-          <p class="hint">Only files authorized for this planner appear here. Paste a Drive file link to check access. A link alone cannot grant permission.</p>
+          <p class="hint">Use Browse Google Drive to authorize a newly shared file. You can also paste a Drive link to check access. A link alone cannot grant permission.</p>
           <div class="google-drive-file-toolbar"><input id="driveSharedLink" type="url" aria-label="Shared Google Drive link" placeholder="https://drive.google.com/…"><button type="button" id="driveFindLink">Find file</button></div>
           <details id="driveKeySetup"><summary>Configure Google Picker for this tab</summary>
             <p class="hint">Use only a restricted browser API key for this planner’s Google Cloud project. Never enter an OAuth secret or a classroom password here.</p>
             <input type="password" id="pickerBrowserKey" aria-label="Picker browser key" autocomplete="off"><button type="button" id="usePickerKey">Use browser key</button>
           </details>
-          <button type="button" id="drivePickerShared"  hidden>Choose in Google Drive</button>
         </details>
         <div id="googleDriveFileList" class="google-drive-file-list" role="radiogroup" aria-label="Available Google Drive saves"></div>
         <p class="hint">Opening replaces the current planner and browser recovery copy. Save your work first. Editors share the entire file, including notes and snapshots.</p>
@@ -7931,7 +7936,7 @@ const APP_CONFIG = Object.freeze({
   googleDriveClientId: '288395515246-7u19cjdqqqfmlp8bjs92c9tl6jvd8usk.apps.googleusercontent.com',
   googleDriveFolderName: 'Classroom Seating Planner Saves',
   googleDriveAppProperty: 'classroom-seating-planner',
-  googlePickerApiKey: "",
+  googlePickerApiKey: "AIzaSyBxFZJA9y5ELqkl-2BAGZsVEO_5Aiz-ZQE",
   googlePickerAppId: '288395515246',
   supportUrl: 'https://github.com/NomadCF/seatingchart/issues',
   repositoryUrl: 'https://github.com/NomadCF/seatingchart'
@@ -18990,7 +18995,7 @@ function googleDriveConfig() {
     fileVersion: String(cfg.googleDriveFileVersion || '').trim(),
     headRevisionId: String(cfg.googleDriveHeadRevisionId || '').trim(),
     remoteMd5: String(cfg.googleDriveRemoteMd5 || '').trim(),
-    pickerApiKey: GOOGLE_PICKER_API_KEY || uiState.pickerBrowserKey || '',
+    pickerApiKey: uiState.pickerBrowserKey || GOOGLE_PICKER_API_KEY || '',
     pickerAppId: GOOGLE_PICKER_APP_ID
   };
 }
@@ -19007,6 +19012,7 @@ function googlePickerConfigurationStatus() {
   if (!cfg.clientId) missing.push('OAuth client ID');
   if (!cfg.pickerApiKey) missing.push('Browser API key');
   if (!cfg.pickerAppId) missing.push('Cloud project number');
+  if (cfg.clientId && cfg.pickerAppId && !cfg.clientId.startsWith(cfg.pickerAppId + '-')) missing.push('OAuth client from the Picker Cloud project');
   return { ready: missing.length === 0, missing, hostedOrigin };
 }
 
@@ -19800,16 +19806,25 @@ async function findSharedClassroom() {
     if (!id || !/^[\w-]+$/.test(id)) throw new Error('Enter a Drive file link.');
     await ensureGoogleDriveToken(true);
     const file = await driveFileInfo(id);
-    if (file.appProperties?.app !== GOOGLE_DRIVE_APP_PROPERTY) throw new Error('Choose a planner save.');
-    uiState.googleDriveFiles = [file, ...(uiState.googleDriveFiles || []).filter(f => f.id !== id)];
-    uiState.googleDriveSelectedFileId = id;
-    el('googleDriveFileSearch').value = '';
-    renderGoogleDriveFileList();
-    listSelectedDriveFile();
+    selectAuthorizedDriveFile(file);
     status.textContent = 'Found ' + file.name + '. Check the owner and open the selected file.';
   } catch (err) {
     status.textContent = 'Could not open that link. Check your Google account and file access. Newly shared files may need Google Picker authorization. ' + err.message;
   }
+}
+
+function selectAuthorizedDriveFile(file) {
+  if (file.mimeType !== 'application/json' || (file.appProperties?.app && file.appProperties.app !== GOOGLE_DRIVE_APP_PROPERTY)) {
+    throw new Error('Choose an encrypted Classroom Seating Planner save (.json).');
+  }
+  if (file.appProperties?.kind !== 'shared-viewer' && file.appProperties?.dataSchemaVersion) {
+    readSchemaCompatibility(file.appProperties, 'Selected Google Drive save');
+  }
+  uiState.googleDriveFiles = [file, ...(uiState.googleDriveFiles || []).filter(f => f.id !== file.id)];
+  uiState.googleDriveSelectedFileId = file.id;
+  el('googleDriveFileSearch').value = '';
+  renderGoogleDriveFileList();
+  listSelectedDriveFile();
 }
 
 function listSelectedDriveFile() {
@@ -21470,7 +21485,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "How the recipient opens the shared save",
-        "text": "The recipient opens the same hosted Classroom Seating Planner deployment, connects Google Drive, and uses Load from Drive or Manage Saves & Revisions. If the file is not visible under the narrow per-file scope, use Choose Another Drive File through Google Picker when the deployment provides it."
+        "text": "The recipient opens the hosted planner with the Google account that received access. In Share → Drive classrooms, choose Browse Google Drive if the file is not listed. Select it from My Drive, Shared with me, or Shared drives. Back in the planner, check the access label, enable Work together if desired, and choose Open classroom. Enter the classroom password."
       },
       {
         "title": "Reloading the planner",
@@ -22120,7 +22135,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "A collaborator cannot find the shared file",
-        "text": "Confirm the same Google account received access, then use Load from Drive or Manage Saves & Revisions. Under the narrow per-file scope, Choose Another Drive File through Google Picker may be required when the deployment provides it."
+        "text": "Confirm the same Google account received access. In Share → Drive classrooms, choose Browse Google Drive, select the shared JSON save, then choose Open classroom. A link alone cannot authorize a newly shared file. If the browser blocks the picker, open the hosted planner in a separate tab."
       },
       {
         "title": "The shared file is view only or reports a conflict",
@@ -35223,8 +35238,6 @@ const DistrictIntegrationsV57 = (() => {
       if (pickerReady) driveButtons.insertAdjacentHTML('beforeend','<button id="settingsGoogleDrivePickerBtn" class="secondary" type="button">Choose another Drive file</button>');
       driveButtons.insertAdjacentHTML('beforeend','<button id="openGoogleSettingsFromSavingBtn" class="ghost" type="button">Open Google Settings</button>');
     }
-    const chooserButtons = node('openGoogleDriveFileBtn')?.closest('.button-row');
-    if (pickerReady && chooserButtons && !node('googleDrivePickerBtn')) chooserButtons.insertAdjacentHTML('afterbegin','<button id="googleDrivePickerBtn" class="secondary" type="button">Choose another Drive file</button>');
     const safeBody = node('safeSharePreview')?.parentElement;
     if (safeBody && !node('downloadReadOnlyClassroomBtn')) {
       const section = document.createElement('section');
@@ -35254,75 +35267,118 @@ const DistrictIntegrationsV57 = (() => {
     });
   }
 
+  // The provider creates its own body-level dialog. Register it with the same
+  // stack as the planner dialogs so it is neither obscured nor made inert.
+  function mountPickerSurfaces() {
+    const surfaces = new Map();
+    const sync = () => {
+      for (const el of document.body.children) {
+        if (!el.matches('.picker-dialog, .picker-dialog-bg') || surfaces.has(el)) continue;
+        surfaces.set(el, DialogManager.registerAuxiliarySurface(el));
+      }
+    };
+    const observer = new MutationObserver(sync);
+    observer.observe(document.body, {childList:true});
+    return {
+      sync,
+      dispose() {
+        observer.disconnect();
+        for (const surface of surfaces.values()) surface?.unregister();
+      }
+    };
+  }
+
+  let pickerBusy = false;
   async function openGooglePicker(options = {}) {
+    if (pickerBusy) return false;
     const cfg = googleDriveConfig();
+    const context = uiState.googleDriveChooserContext;
+    const inChooser = !!context && node('googleDriveFileModal').classList.contains('show');
+    const status = inChooser ? node('googleDriveFileStatus') : node('driveManagerModal')?.classList.contains('show') ? node('driveManagerStatus') : null;
+    const announce = message => {
+      if (status) status.textContent = message;
+      setLiveStatusMessage(message);
+    };
     if (!googlePickerConfigured()) {
-      const pickerStatus = googlePickerConfigurationStatus();
-      if (!options.silent) setLiveStatusMessage(`Google Picker is not ready for this deployment. Missing: ${pickerStatus.missing.join(', ')}. Use the planner Drive save list until deployment configuration is complete.`);
+      if (!options.silent) announce('Google Picker is unavailable: ' + googlePickerConfigurationStatus().missing.join(', ') + '. Use the hosted planner or the available saves list.');
       return false;
     }
+    pickerBusy = true;
+    const button = node('drivePickerShared');
+    if (button && inChooser) button.disabled = true;
+    let surfaces, picker;
     try {
+      if (appIsEmbeddedFrame()) throw new Error('Open the hosted planner directly in a browser tab, not inside an embedded preview.');
+      announce('Opening Google Drive file browser…');
       const token = await ensureGoogleDriveToken(true);
       await loadGooglePickerScript();
       await new Promise((resolve, reject) => window.gapi.load('picker', {
         callback: resolve,
-        onerror: () => reject(new Error('Google Picker library did not initialize.'))
+        onerror: () => reject(new Error('Google Picker library did not initialize.')),
+        timeout: 20000,
+        ontimeout: () => reject(new Error('Google Picker initialization timed out.'))
       }));
-      return await new Promise(resolve => {
-        const view = new window.google.picker.DocsView(window.google.picker.ViewId.DOCS)
-          .setMimeTypes('application/json')
-          .setIncludeFolders(false)
-          .setSelectFolderEnabled(false);
-        const builder = new window.google.picker.PickerBuilder()
+      const stillCurrent = () => token === uiState.googleDriveAccessToken && hasUsableGoogleDriveToken()
+        && cfg.clientId === googleDriveConfig().clientId
+        && (!inChooser || (context === uiState.googleDriveChooserContext && node('googleDriveFileModal').classList.contains('show')))
+        && (!uiState.pageLocked || options.fromWelcome);
+      if (!stillCurrent()) throw new Error('Drive session changed. Reopen the file browser.');
+      const api = window.google.picker;
+      const view = () => new api.DocsView(api.ViewId.DOCS)
+        .setMode(api.DocsViewMode.LIST)
+        .setMimeTypes('application/json')
+        .setIncludeFolders(true)
+        .setSelectFolderEnabled(false);
+      const doc = await new Promise((resolve, reject) => {
+        const builder = new api.PickerBuilder()
           .setOAuthToken(token)
           .setDeveloperKey(cfg.pickerApiKey)
           .setAppId(cfg.pickerAppId)
+          .setOrigin(location.origin)
           .setTitle('Choose a Classroom Seating Planner save')
-          .addView(view)
-          .setCallback(async data => {
-            if (data.action === window.google.picker.Action.PICKED) {
-              const doc = data.docs?.[0];
-              if (!doc?.id) { resolve(false); return; }
-              try {
-                await loadGoogleDriveFileById({ id: doc.id, name: doc.name || 'Selected Drive file' }, options);
-                resolve(true);
-              } catch (err) {
-                WorkflowRecoveryV62.reportFailure({
-                  operation: 'Load Google Drive File From Picker',
-                  source: doc.name || 'Selected Drive file',
-                  error: err,
-                  dataChanged: false,
-                  snapshotCreated: false,
-                  remedy: 'Reconnect Google Drive, verify access to the selected planner save, and retry.',
-                  retry: () => loadGoogleDriveFileById({ id: doc.id, name: doc.name || 'Selected Drive file' }, options)
-                });
-                resolve(false);
-              }
-            } else if (data.action === window.google.picker.Action.CANCEL) {
-              resolve(false);
-            }
+          .addView(view().setOwnedByMe(true))
+          .addView(view().setOwnedByMe(false))
+          .addView(view().setEnableDrives(true))
+          .setCallback(data => {
+            if (data.action === api.Action.PICKED) resolve(data.docs?.[0] || null);
+            else if (data.action === api.Action.CANCEL) resolve(null);
+            else if (data.action === 'error' || (api.Action.ERROR && data.action === api.Action.ERROR)) reject(new Error('Google Picker reported an error. Check browser key restrictions and Google account access.'));
           });
-        if (location.protocol === 'https:' && typeof builder.setOrigin === 'function') builder.setOrigin(location.origin);
-        if (window.google.picker.Feature?.SUPPORT_DRIVES && typeof builder.enableFeature === 'function') builder.enableFeature(window.google.picker.Feature.SUPPORT_DRIVES);
-        builder.build().setVisible(true);
+        surfaces = mountPickerSurfaces();
+        picker = builder.build();
+        picker.setVisible(true);
+        surfaces.sync();
       });
-    } catch (err) {
-      if (!options.silent) {
-        WorkflowRecoveryV62.reportFailure({
-          operation: 'Open Google Drive Picker',
-          source: 'Google Picker',
-          error: err,
-          dataChanged: false,
-          snapshotCreated: false,
-          remedy: 'Confirm the deployment has a valid Picker API key and App ID, allow the Google API script in the content security policy, reconnect, and retry.',
-          retry: () => openGooglePicker(options)
-        });
+      picker?.setVisible(false);
+      picker?.dispose?.();
+      picker = null;
+      surfaces?.dispose();
+      surfaces = null;
+      if (!doc?.id) { announce('No file selected. Your classroom has not changed.'); return false; }
+      if (!stillCurrent()) throw new Error('Drive session changed. Choose the file again.');
+      const file = await driveFileInfo(doc.id);
+      if (!stillCurrent()) throw new Error('Drive session changed. Choose the file again.');
+      if (inChooser) {
+        selectAuthorizedDriveFile(file);
+        announce('Selected ' + file.name + '. Check access, choose Work together if needed, then Open classroom.');
+        return true;
       }
+      // Keep the existing Settings/Save Manager import behavior. File selection
+      // within the classroom chooser instead uses the direct linked-open path.
+      if (file.mimeType !== 'application/json' || (file.appProperties?.app && file.appProperties.app !== GOOGLE_DRIVE_APP_PROPERTY)) throw new Error('Choose an encrypted Classroom Seating Planner save (.json).');
+      return await loadGoogleDriveFileById(file, options);
+    } catch (err) {
+      if (!options.silent) announce('Google Drive file browser: ' + err.message + ' Check your Google account and access, then retry.');
       return false;
+    } finally {
+      picker?.setVisible(false);
+      picker?.dispose?.();
+      surfaces?.dispose();
+      pickerBusy = false;
+      if (button) button.disabled = false;
+      if (inChooser && context === uiState.googleDriveChooserContext) button?.focus();
     }
   }
-
-
 
   async function fetchDriveFileMetadata(fileId) {
     const response=await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?fields=id,name,modifiedTime,createdTime,size,mimeType,appProperties,webViewLink,version,md5Checksum,headRevisionId,ownedByMe,capabilities(canEdit,canTrash,canRename,canCopy)`,{method:'GET'});
@@ -36034,7 +36090,7 @@ const DistrictIntegrationsV57 = (() => {
     node('classSetupGoogleClassroomImportBtn')?.addEventListener('click',()=>void loadClassroomRoster(node('classSetupGoogleClassroomCourseSelect')?.value));
     bindClassroomSelect(node('googleHubClassroomCourseSelect'));
     bindClassroomSelect(node('classSetupGoogleClassroomCourseSelect'));
-    node('settingsGoogleDrivePickerBtn')?.addEventListener('click',()=>void openGooglePicker({direct:false}));node('googleDrivePickerBtn')?.addEventListener('click',()=>void openGooglePicker(uiState.googleDriveChooserContext||{}));
+    node('settingsGoogleDrivePickerBtn')?.addEventListener('click',()=>void openGooglePicker({direct:false}));
     node('settingsGoogleDriveManageBtn')?.addEventListener('click',()=>void openDriveManager());node('closeDriveManagerBtn')?.addEventListener('click',closeDriveManager);node('driveManagerRefreshBtn')?.addEventListener('click',()=>void refreshDriveManager());node('driveManagerPickerBtn')?.addEventListener('click',()=>void openGooglePicker({direct:false}));
     node('closeDriveRevisionBtn')?.addEventListener('click',()=>node('driveRevisionModal')?.classList.remove('show'));
     node('closeDistrictRosterBtn')?.addEventListener('click',()=>node('districtRosterModal')?.classList.remove('show'));node('cancelDistrictRosterBtn')?.addEventListener('click',()=>node('districtRosterModal')?.classList.remove('show'));node('applyDistrictRosterBtn')?.addEventListener('click',applyRosterDraft);

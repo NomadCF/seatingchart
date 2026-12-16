@@ -10,7 +10,7 @@ function googleDriveConfig() {
     fileVersion: String(cfg.googleDriveFileVersion || '').trim(),
     headRevisionId: String(cfg.googleDriveHeadRevisionId || '').trim(),
     remoteMd5: String(cfg.googleDriveRemoteMd5 || '').trim(),
-    pickerApiKey: GOOGLE_PICKER_API_KEY || uiState.pickerBrowserKey || '',
+    pickerApiKey: uiState.pickerBrowserKey || GOOGLE_PICKER_API_KEY || '',
     pickerAppId: GOOGLE_PICKER_APP_ID
   };
 }
@@ -27,6 +27,7 @@ function googlePickerConfigurationStatus() {
   if (!cfg.clientId) missing.push('OAuth client ID');
   if (!cfg.pickerApiKey) missing.push('Browser API key');
   if (!cfg.pickerAppId) missing.push('Cloud project number');
+  if (cfg.clientId && cfg.pickerAppId && !cfg.clientId.startsWith(cfg.pickerAppId + '-')) missing.push('OAuth client from the Picker Cloud project');
   return { ready: missing.length === 0, missing, hostedOrigin };
 }
 

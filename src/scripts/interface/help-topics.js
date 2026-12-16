@@ -312,7 +312,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "How the recipient opens the shared save",
-        "text": "The recipient opens the same hosted Classroom Seating Planner deployment, connects Google Drive, and uses Load from Drive or Manage Saves & Revisions. If the file is not visible under the narrow per-file scope, use Choose Another Drive File through Google Picker when the deployment provides it."
+        "text": "The recipient opens the hosted planner with the Google account that received access. In Share → Drive classrooms, choose Browse Google Drive if the file is not listed. Select it from My Drive, Shared with me, or Shared drives. Back in the planner, check the access label, enable Work together if desired, and choose Open classroom. Enter the classroom password."
       },
       {
         "title": "Reloading the planner",
@@ -962,7 +962,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "A collaborator cannot find the shared file",
-        "text": "Confirm the same Google account received access, then use Load from Drive or Manage Saves & Revisions. Under the narrow per-file scope, Choose Another Drive File through Google Picker may be required when the deployment provides it."
+        "text": "Confirm the same Google account received access. In Share → Drive classrooms, choose Browse Google Drive, select the shared JSON save, then choose Open classroom. A link alone cannot authorize a newly shared file. If the browser blocks the picker, open the hosted planner in a separate tab."
       },
       {
         "title": "The shared file is view only or reports a conflict",

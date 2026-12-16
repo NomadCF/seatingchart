@@ -44,7 +44,7 @@ Open **Review → Preview repairs & alternatives** to compare three proposals be
 
 ## Work together in Google Drive
 
-Under **Share**, choose **Drive classrooms** to open a personal or shared file. Turn on **Work together** to follow saved changes every 15 seconds while the planner is visible. To collaborate on just one class, [create a separate class file](docs/CLASSROOM.md#work-together-in-google-drive) before inviting editors.
+Under **Share**, choose **Drive classrooms** to open a personal or shared file. If it is missing, choose **Browse Google Drive** and select it from My Drive, Shared with me, or Shared drives. Review the selected file and access label, then choose **Open classroom**. Turn on **Work together** to follow saved changes every 15 seconds while the planner is visible. To collaborate on just one class, [create a separate class file](docs/CLASSROOM.md#work-together-in-google-drive) before inviting editors.
 
 ## Make the chart fit your room
 

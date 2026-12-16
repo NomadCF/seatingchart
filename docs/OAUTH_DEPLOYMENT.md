@@ -14,7 +14,7 @@ The optional native Google Picker UI additionally requires:
 - a Google Cloud project number used as the Picker App ID
 - a browser API key enabled for Google Picker API and Google Drive API
 
-The current project number is configured in the application. The browser API key remains intentionally blank until a real restricted key is created.
+The deployment is configured with Cloud project number **288395515246**, matching the project-number prefix of the existing OAuth client ID. The restricted browser API key is set in the application config; it must belong to this same project. The authorized JavaScript origin in Google Cloud must be `https://nomadcf.github.io` (no path). Drive remains on the per-file `https://www.googleapis.com/auth/drive.file` scope.
 
 Recommended browser-key restrictions for the hosted GitHub Pages deployment:
 
@@ -39,8 +39,8 @@ After changing Google credentials, verify all of the following in a fresh browse
 1. ordinary Drive connection succeeds
 2. encrypted planner save and load succeeds
 3. an existing Drive planner file can be updated
-4. Google Picker either opens successfully or reports its specific missing configuration
+4. Google Picker opens above the planner on desktop and mobile; My Drive, Shared with me, and Shared drives each allow selection. Cancel leaves the active classroom unchanged. Selecting a file returns it to the planner for access review and explicit opening.
 5. disconnect/reconnect does not expose or retain stale tokens in diagnostics
 6. Analytics preference remains independent of Google authorization
 
-On the hosted planner, expand **Missing a shared classroom?** to enter a restricted browser key for the current tab. Reloading the page or disconnecting clears it. To configure a deployment, set `APP_CONFIG.googlePickerApiKey` before building. The repository ships with this field empty. Test with a second account and a shared planner file that this app has never opened.
+On the hosted planner, click **Browse Google Drive** in the Drive classrooms dialog. Teachers do not need to enter credentials. A deployment without a key can still use the restricted-key tab setup under **Missing a shared classroom?**. Reloading or disconnecting clears the tab override. To configure another deployment, set the OAuth client, Picker project number and restricted `APP_CONFIG.googlePickerApiKey` together before building. Test with a second account and a shared planner file that this app has never opened. Test both editor and view-only access, reconnect, saving, recovery, and live updates; automated mocks do not verify real Google authentication.

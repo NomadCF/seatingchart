@@ -18,7 +18,7 @@ const APP_CONFIG = Object.freeze({
   googleDriveClientId: '288395515246-7u19cjdqqqfmlp8bjs92c9tl6jvd8usk.apps.googleusercontent.com',
   googleDriveFolderName: 'Classroom Seating Planner Saves',
   googleDriveAppProperty: 'classroom-seating-planner',
-  googlePickerApiKey: "",
+  googlePickerApiKey: "AIzaSyBxFZJA9y5ELqkl-2BAGZsVEO_5Aiz-ZQE",
   googlePickerAppId: '288395515246',
   supportUrl: 'https://github.com/NomadCF/seatingchart/issues',
   repositoryUrl: 'https://github.com/NomadCF/seatingchart'
