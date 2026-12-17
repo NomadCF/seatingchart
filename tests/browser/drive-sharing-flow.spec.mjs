@@ -104,6 +104,7 @@ test('local and signed-in history records changes without storing note text or l
   expect(entries[1].text).toContain('notes');
   expect(JSON.stringify(entries)).not.toContain('DO NOT LOG');
   await page.click('[data-cp=team-log]');
+  await expect(page.locator('#teamMessage')).toBeHidden();
   await page.fill('#teamSearch','Taylor');
   await expect(page.locator('#teamEntries article:visible')).toHaveCount(1);
 });

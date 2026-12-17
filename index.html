@@ -10,7 +10,7 @@
   <meta name="description" content="Create a seating chart, design your classroom, assign students to desks and tables, and plan groups and daily activities." />
   <meta name="build-channel" content="Classroom edition" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wWDx5ufcyhC7WjruT2bXy3Nzd8Crff5Ld39tqcSG/JY=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-t+AeciQtiQOcauHvww9RuvnF38Pzmntyocm5aE0g56g=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
   <meta name="application-name" content="Classroom Seating Planner" />
   <meta name="theme-color" content="#1e3a8a" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -2686,7 +2686,7 @@ body [data-drive-unavailable] {
   box-shadow:none!important;
 }
 body [data-drive-signin][hidden] {display:none!important}
-#classroom [data-drive-signin]:not([hidden]) {display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px;font-size:13px}.guided-learning-overlay[aria-hidden="true"]{display:none
+#classroom [data-drive-signin]:not([hidden]) {display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px;font-size:14px;background:#f1f7fc;color:#143551;padding:9px 12px;border-radius:10px;overflow-wrap:anywhere}.guided-learning-overlay[aria-hidden="true"]{display:none
 }.guided-learning-overlay.dialog-auxiliary-covered{visibility:hidden;pointer-events:none
 }.guided-learning-scrim{position:absolute;inset:0;background:transparent;pointer-events:none
 }.guided-learning-spotlight{position:fixed;z-index:1;border:3px solid #ffffff;border-radius:14px;box-shadow:0 0 0 9999px rgba(15, 23, 42, 0.46),
@@ -44673,17 +44673,18 @@ const ClassroomTeam=(()=>{
     return '<details><summary>Compare '+entry.changes.length+' places</summary><table><thead><tr><th>Seat</th><th>Before</th><th>After</th></tr></thead><tbody>'+
       entry.changes.map(p=>'<tr><th>'+(seats.findIndex(s=>s.id===p.id)+1||'Removed')+'</th><td>'+name(p.from)+'</td><td>'+name(p.to)+'</td></tr>').join('')+'</tbody></table></details>';
   }
-  function open(){
+  function open(historyFirst=false){
     const cls=activeClassRecord();
     const groups=[['Room',state.freeformLayout.objects.map((o,i)=>[o.id,o.label||o.type+' '+(i+1)])],['Student',state.students.map(s=>[s.id,studentDisplay(s)])],['Group',state.groups.map(g=>[g.id,g.name])]];
     const targets=[['class',cls.name],...groups.flatMap(([kind,list])=>list.map(([id,label])=>[kind+':'+id,kind+' · '+label]))];
     const items=[...log()].reverse();
     const lock=cls.teamReservation?.until>Date.now()?cls.teamReservation:null;
-    const node=ClassroomHome.panel('Team activity',`<h3>${esc(cls.name)}</h3>
+    const node=ClassroomHome.panel(historyFirst?'History & team activity':'Team activity',`<h3>${esc(cls.name)}</h3>
       <p>${esc(googleDriveConfig().fileName||'Local planner')} · ${esc(uiState.driveSyncLabel||'No active transfer')} · ${esc(uiState.driveVersionNotice||APP_REVISION)}</p>
       <div class="hubBar"><button class="secondary" data-hub="access">Sharing & permissions</button><button class="secondary" data-hub="follow">Work together</button></div>
       ${cls.protectedNotes?'<button data-hub="notes">Protected notes</button>':''}
       <p>History includes the last 300 entries in this classroom. Search by editor, date or change below. Offline edits appear as This device.</p>
+      <details ${historyFirst?'':'open'}><summary>Comments, suggestions and room reservations</summary>
       <p>Editing access · ${['classes','setup','room','seating','save'].filter(k=>SharedDriveCollaborationV64.currentUserCanEdit(k)).join(', ')||'View only'}. Decisions record agreement. Apply agreed changes in the chart.</p>
       <p>${lock?'Room reserved by '+esc(lock.author)+' until '+new Date(lock.until).toLocaleTimeString():'Reserve the layout for 10 minutes during a redesign. Other editors see the reservation after syncing.'}</p>
       <button data-hub="reserve">${lock?'Release reservation':'Reserve room'}</button>
@@ -44692,8 +44693,9 @@ const ClassroomTeam=(()=>{
       <p>${held(cls).map(h=>esc(h.author)+' · '+esc(targets.find(([k])=>k==='Room:'+h.id)?.[1]||'Item')+' until '+new Date(h.until).toLocaleTimeString()).join(' / ')||'Select a Room item above to reserve it for 10 minutes. Reservations follow saved changes.'}</p>
       <textarea id="teamMessage" maxlength="500" placeholder="Leave a comment for the teaching team"></textarea>
       <div class="hubBar"><button data-hub="comment">Post comment</button><button class="secondary" data-hub="suggestion">Suggest a change</button></div>
-      <p>Comments are included in the encrypted planner. Save to Drive to share them.</p>
+      <p>Comments are included in the encrypted planner. Save to Drive to share them.</p></details>
       <div class="hubBar"><input id="teamSearch" type="search" placeholder="Search team activity" aria-label="Search team activity"><label><input type="checkbox" id="teamOpenOnly"> Unresolved discussions</label></div>
+      ${items.length?'':'<p>No changes recorded yet. Classroom changes will appear here.</p>'}
       <div class="hubCards" id="teamEntries">${items.map((e,i)=>`<article><strong style="color:${color(String(e.author))}">${esc(e.author)}${e.by===token()?" · You":""}</strong><small>${new Date(e.at).toLocaleString()}</small><b>${esc(e.subject||'Chart')}</b><span>${esc(e.text)}</span>
       ${e.text.startsWith('Suggestion · ')&&!e.resolved?'<button data-hub="accept" data-index="'+i+'">Accept</button><button class="secondary" data-hub="decline" data-index="'+i+'">Decline</button>':''}
       ${comparison(e)}${e.changes?.length?'<button class="secondary" data-hub="undo" data-index="'+i+'">Undo this move</button>':''}
@@ -44741,7 +44743,7 @@ const ClassroomTeam=(()=>{
         if(!text)throw Error('Enter a message first.');
         add({target,subject:label,text:(a==='suggestion'?'Suggestion · ':'')+text});
       }
-      renderAll();scheduleLinkedAutoSave();open();
+      renderAll();scheduleLinkedAutoSave();open(historyFirst);
     });
     const filter=()=>{
       const query=el('teamSearch').value.trim().toLowerCase();
@@ -53446,7 +53448,7 @@ window.Classroom=(()=>{
         <div class="cp-between"><h2>Room check</h2>${btn('nav-design','Edit room','design')}</div>
         <p>${E.hits(room).size} items overlap. Check walking space and accessibility in the actual classroom.</p></div>`;
     }
-    if(page==='share')return '<div data-drive-signin><button type="button" data-cp="drive-connect" class="secondary">Connect Google Drive</button> Sign in to open Drive classrooms and work together.</div>'+cards([
+    if(page==='share')return '<div data-drive-signin><button type="button" data-cp="drive-connect" class="secondary">Connect Google Drive</button> Sign in here to open a classroom without uploading your planner.</div>'+cards([
       ['audience','Project & substitute','Preview a separate window or encrypted copy.','share'],
       ['drive-shared','Open a shared classroom','Find a Drive invitation by owner, browse shared files or paste a link.','share'],
       ['drive-files','Drive classrooms','Open your own saves or browse all accessible files.','save'],
@@ -54226,7 +54228,7 @@ window.Classroom=(()=>{
       case 'drive-shared':return openGoogleDriveFileChooser({shared:true});
       case 'drive-copy':return DrivePollingV66.openCopy();
       case 'drive-files':return openGoogleDriveFileChooser();
-      case 'team-log':return ClassroomTeam.open();
+      case 'team-log':return ClassroomTeam.open(true);
       case 'drive-team':return DrivePollingV66.open();
       case 'safe':return ModernizationSuite.openSafeShare();
       case 'packs':return window.PlannerPacksV720.open();

@@ -102,7 +102,7 @@
       case 'drive-shared':return openGoogleDriveFileChooser({shared:true});
       case 'drive-copy':return DrivePollingV66.openCopy();
       case 'drive-files':return openGoogleDriveFileChooser();
-      case 'team-log':return ClassroomTeam.open();
+      case 'team-log':return ClassroomTeam.open(true);
       case 'drive-team':return DrivePollingV66.open();
       case 'safe':return ModernizationSuite.openSafeShare();
       case 'packs':return window.PlannerPacksV720.open();

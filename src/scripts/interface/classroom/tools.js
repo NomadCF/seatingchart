@@ -27,7 +27,7 @@
         <div class="cp-between"><h2>Room check</h2>${btn('nav-design','Edit room','design')}</div>
         <p>${E.hits(room).size} items overlap. Check walking space and accessibility in the actual classroom.</p></div>`;
     }
-    if(page==='share')return '<div data-drive-signin><button type="button" data-cp="drive-connect" class="secondary">Connect Google Drive</button> Sign in to open Drive classrooms and work together.</div>'+cards([
+    if(page==='share')return '<div data-drive-signin><button type="button" data-cp="drive-connect" class="secondary">Connect Google Drive</button> Sign in here to open a classroom without uploading your planner.</div>'+cards([
       ['audience','Project & substitute','Preview a separate window or encrypted copy.','share'],
       ['drive-shared','Open a shared classroom','Find a Drive invitation by owner, browse shared files or paste a link.','share'],
       ['drive-files','Drive classrooms','Open your own saves or browse all accessible files.','save'],
