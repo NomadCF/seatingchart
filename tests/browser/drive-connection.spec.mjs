@@ -40,6 +40,7 @@ test('Drive actions require a session even with a remembered classroom and expir
 
 test('Drive rejection disables remote actions and keeps local tools usable',async({page})=>{
   await openShare(page);
+  await page.route('**/drive/v3/about*',route=>route.fulfill({json:{user:{permissionId:'teacher',displayName:'Sam',emailAddress:'teacher@example.org'}}}));
   await page.evaluate(()=>{
     window.google={accounts:{oauth2:{initTokenClient:options=>({
       requestAccessToken:()=>options.callback({access_token:'simulated',expires_in:3600})
@@ -47,6 +48,7 @@ test('Drive rejection disables remote actions and keeps local tools usable',asyn
   });
   const storage=await page.evaluate(()=>pageSettings().preferredStorage);
   await page.click('[data-cp=drive-connect]');
+  await expect.poll(()=>page.evaluate(()=>uiState.googleDriveUser?.displayName)).toBe('Sam');
   await expect(page.locator('[data-cp=drive-connect]')).toBeHidden();
   expect(await page.evaluate(()=>pageSettings().preferredStorage)).toBe(storage);
   await expect(page.locator('#googleHubDriveShareBtn')).toBeDisabled();
