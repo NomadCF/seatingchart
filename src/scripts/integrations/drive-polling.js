@@ -104,7 +104,7 @@ window.DrivePollingV66 = (() => {
   let lastEdit = '';
   let pointerDown = false;
   const presenceKey = 'cp8_' + crypto.getRandomValues(new Uint32Array(2)).join('');
-  const interval = 15000;
+  const interval = 5000;
 
   function isLive(id = googleDriveConfig().fileId) {
     return !!liveId && liveId === id && pageSettings().preferredStorage === 'googleDrive';
@@ -403,9 +403,11 @@ window.DrivePollingV66 = (() => {
   function previewClassCopy(){
     const privateText={omit:'Private notes excluded',seal:'Private notes locked separately',include:'Private notes visible to editors'};
     const extras=el('copyExtra').checked;
+    const classes=driveCopyClasses();
+    el('driveCopyName').textContent=classes.map(c=>c.name).join(', ');
     el('copyPreview').textContent=[
       'Preview for everyone who unlocks the new file',
-      state.students.filter(s=>!s.archived&&(extras||!s.todayGuest&&!state.todaySession.guestStudentIds.includes(s.id))).length+' students with names, grades and needs',
+      classes.reduce((count,c)=>count+c.students.filter(s=>!s.archived&&(extras||!s.todayGuest&&!c.todaySession.guestStudentIds.includes(s.id))).length,0)+' students with names, grades and needs',
       'Groups, current seats, room, artwork and labels',
       extras?'Today’s attendance, guests, pronunciation, public and substitute notes, saved seating plans and plan notes':'No attendance, guests, public notes, substitute notes or saved plans',
       privateText[el('copyNotes').value],
@@ -424,13 +426,14 @@ window.DrivePollingV66 = (() => {
     modal.setAttribute('aria-modal', 'true');
     modal.setAttribute('aria-labelledby', 'drivePollingTitle');
     modal.innerHTML = `
-      <div class="modal drive-polling-modal"><div class="panel-header"><div><span class="v44-modal-eyebrow">Collaboration without a server</span><h2 id="drivePollingTitle">Work together in Drive</h2></div><button id="closeDrivePollingBtn" class="secondary mobile-compact-close" type="button" aria-label="Close">Close</button></div><div class="modal-body"><p id="driveTeamFile" class="hint"></p><div class="warningbox"><label class="checkline"><input type="checkbox" id="driveLiveEnabled"> Follow this classroom every 15 seconds</label>Editors share their display name and current tool in Drive metadata. Saved changes appear when you finish editing. Conflicting edits require review. Enable Drive autosave or save manually.<p id="driveTeamDetails" role="status"></p>
+      <div class="modal drive-polling-modal"><div class="panel-header"><div><span class="v44-modal-eyebrow">Collaboration without a server</span><h2 id="drivePollingTitle">Work together in Drive</h2></div><button id="closeDrivePollingBtn" class="secondary mobile-compact-close" type="button" aria-label="Close">Close</button></div><div class="modal-body"><p id="driveTeamFile" class="hint"></p><div class="warningbox"><label class="checkline"><input type="checkbox" id="driveLiveEnabled"> Follow this classroom every 5 seconds</label>Editors share their display name and current tool in Drive metadata. Saved changes appear when you finish editing. Conflicting edits require review. Enable Drive autosave or save manually.<p id="driveTeamDetails" role="status"></p>
       <div id="driveFocusTools" hidden>
         <label class="checkline"><input type="checkbox" id="driveShareFocus"> Share selected roster and furniture positions with this file’s editors</label>
         <p>Selections update on the next check and expire after inactivity. Only positions in the same saved revision are matched. A dashed border marks a collaborator’s selection.</p>
         <label>Keep a selection in view on this chart<select id="driveFollowEditor"><option value="">No one</option></select></label>
-      </div></div><section class="section"><label class="checkline"><input id="drivePollingEnabled" type="checkbox"> Use slower alerts only when collaboration is off</label><div class="field"><label for="drivePollingMinutes">Check interval</label><select id="drivePollingMinutes"><option value="2">Every 2 minutes</option><option value="5">Every 5 minutes</option><option value="10">Every 10 minutes</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option></select></div><div class="button-row"><button id="saveDrivePollingBtn" type="button">Save collaboration checks</button><button id="checkDriveNowBtn" class="secondary" type="button">Check now</button><button id="openSharedDriveFromPollingBtn" class="secondary" type="button">Open sharing manager</button></div><p id="drivePollingStatus" class="hint">Checks are disabled.</p></section><details class="section" id="driveClassCopy"><summary>Create a separate file for this class</summary>
-          <p>Copy <strong id="driveCopyName"></strong> to My Drive with a new password. This includes the current roster, seat assignments, student needs, groups and room. Other classes, snapshots, archived students and room templates stay behind. You choose who to invite later.</p>
+      </div></div><section class="section"><label class="checkline"><input id="drivePollingEnabled" type="checkbox"> Use slower alerts only when collaboration is off</label><div class="field"><label for="drivePollingMinutes">Check interval</label><select id="drivePollingMinutes"><option value="2">Every 2 minutes</option><option value="5">Every 5 minutes</option><option value="10">Every 10 minutes</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option></select></div><div class="button-row"><button id="saveDrivePollingBtn" type="button">Save collaboration checks</button><button id="checkDriveNowBtn" class="secondary" type="button">Check now</button><button id="openSharedDriveFromPollingBtn" class="secondary" type="button">Open sharing manager</button></div><p id="drivePollingStatus" class="hint">Checks are disabled.</p></section><details class="section" id="driveClassCopy"><summary>Create a password-protected classroom copy</summary>
+          <label>Classrooms to share<select id="driveCopyScope"></select></label>
+          <p>Copy <strong style="overflow-wrap:anywhere" id="driveCopyName"></strong> to My Drive with a new password. This includes the current roster, seat assignments, student needs, groups and room. Unselected classes, snapshots, archived students and room templates stay behind. The new file is independent. Open it to invite people and work together. Send its password separately. Your account email appears in the filename.</p>
           <label>Private student notes (Leave out also excludes separately protected notes) <select id="copyNotes"><option value="omit">Leave out</option><option value="seal">Protect with a separate password</option><option value="include">Include for everyone with file access</option></select></label>
           <div id="copySecret" hidden><p>Edit these notes separately in Team activity → Protected notes. Any new notes entered later in the regular editor will be shared.</p><label>Notes password<input type="password" id="copyNotesPassword" autocomplete="new-password"></label><label>Confirm notes password<input type="password" id="copyNotesConfirm" autocomplete="new-password"></label></div>
           <label class="checkline"><input type="checkbox" id="copyExtra"> Include attendance, public and substitute notes, and saved seating plans</label>
@@ -468,7 +471,7 @@ window.DrivePollingV66 = (() => {
       el('driveFocusTools').hidden=!isLive();showFocus();
       saveSettings();
       schedule();
-      el('drivePollingStatus').textContent = live ? "Following saved edits every 15 seconds." : settings.enabled ? `Remote changes will be checked every ${settings.minutes} minutes while this page is open.` : 'Checks are disabled.';
+      el('drivePollingStatus').textContent = live ? "Following saved edits every 5 seconds." : settings.enabled ? `Remote changes will be checked every ${settings.minutes} minutes while this page is open.` : 'Checks are disabled.';
     });
     el('checkDriveNowBtn')?.addEventListener('click', () => void checkNow());
     el('openSharedDriveFromPollingBtn')?.addEventListener('click', () => {
@@ -488,7 +491,14 @@ window.DrivePollingV66 = (() => {
   function open() {
     loadSettings();
     ensureModal().classList.add('show');
-    el('driveCopyName').textContent = activeClassName();
+    persistActiveClass();
+    const scope=el('driveCopyScope');
+    scope.replaceChildren(new Option('Current classroom · '+activeClassName(),'current'));
+    if(SharedDriveCollaborationV64.currentUserCanEdit('classes')){
+      for(const cls of state.classes) if(!cls.archived && cls.id!==state.activeClassId)
+        scope.add(new Option(cls.name,'class:'+cls.id));
+      if(state.classes.filter(c=>!c.archived).length>1) scope.add(new Option('All active classrooms','all'));
+    }
     el('driveTeamFile').textContent = [uiState.driveFileGroup,googleDriveConfig().fileName].filter(Boolean).join(' · ') || 'Open a Drive classroom to follow changes.';
     el('driveClassCopy').hidden=!ClassPrivacy.mayCopy();
     el('copyExtra').disabled=!ClassPrivacy.mayCopy(true);
@@ -505,11 +515,20 @@ window.DrivePollingV66 = (() => {
     if (el('drivePollingEnabled')) el('drivePollingEnabled').checked = settings.enabled;
     if (el('drivePollingMinutes')) el('drivePollingMinutes').value = String(settings.minutes);
     const last = safeStorageGet('sessionStorage', 'classroom-seating-planner-drive-last-check-v1');
-    if (el('drivePollingStatus')) el('drivePollingStatus').textContent = isLive() ? 'Following saved edits every 15 seconds.' : settings.enabled
+    if (el('drivePollingStatus')) el('drivePollingStatus').textContent = isLive() ? 'Following saved edits every 5 seconds.' : settings.enabled
       ? `Checks run every ${settings.minutes} minutes.${last ? ` Last checked ${new Date(last).toLocaleString()}.` : ''}`
       : 'Checks are disabled.';
     renderLedger();
     DialogManager.synchronize();
+  }
+
+  function openCopy(){
+    if(!ClassPrivacy.mayCopy())return setLiveStatusMessage('This classroom does not allow copying.');
+    open();
+    const copy=el('driveClassCopy');
+    copy.open=true;
+    copy.scrollIntoView({block:'start'});
+    el('driveCopyScope').focus({preventScroll:true});
   }
 
   function close() {
@@ -562,7 +581,7 @@ window.DrivePollingV66 = (() => {
     if (settings.enabled) setTimeout(() => void checkNow({ announce: false }), 3000);
   }
 
-  return Object.freeze({ install, afterReady, open, join, leave, isLive, checkNow, updatePresence, appendLedger });
+  return Object.freeze({ install, afterReady, open, openCopy, join, leave, isLive, checkNow, updatePresence, appendLedger });
 })();
 
 'use strict';

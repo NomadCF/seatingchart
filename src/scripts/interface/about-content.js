@@ -158,7 +158,7 @@ const RELEASE_HISTORY = [
     title: 'One classroom with shared Drive editing',
     changes: [
       'Find your own classrooms and those shared with you under Print & share → Drive classrooms.',
-      'Use Work together to create a separate file for one class and follow saved changes every 15 seconds.',
+      'Use Work together to create a separate file for one class and follow saved changes every 5 seconds.',
       'See recent editors, merge independent changes and review conflicting edits before saving.'
     ]
   },

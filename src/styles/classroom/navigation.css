@@ -165,7 +165,7 @@
 }
 @media screen {
   #classroom .cp-mast #cpMobileStatus {font-size:11px;color:#e3f2ff;line-height:1.3}
-  #classroom .cp-mast .cp-brand .cp-icon {height:27px;width:27px}
+  #classroom .cp-mast .cp-brand .cp-icon {height:17px;width:17px}
   #classroom .cp-rail {gap:12px}
   #classroom .cp-directory .cp-cards {display:flex;flex-wrap:wrap}
   #classroom .cp-directory .cp-cards button.cp-tile {flex:1 1 calc(33.333% - 1px);min-width:0}

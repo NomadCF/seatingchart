@@ -85,7 +85,7 @@ function normalizeClassRecord(record, index = 0) {
     rotationHistory:Array.isArray(cls.rotationHistory)?cls.rotationHistory.filter(r=>Array.isArray(r?.places)).slice(-12):[],
     temporarySeats:Array.isArray(cls.temporarySeats?.places)?deepClone(cls.temporarySeats):null,
     protectedNotes: typeof cls.protectedNotes==='string'?cls.protectedNotes:'',
-    teamLog: Array.isArray(cls.teamLog)?cls.teamLog.filter(e=>e&&typeof e.text==='string'&&typeof e.author==='string').slice(-80):[],
+    teamLog: Array.isArray(cls.teamLog)?cls.teamLog.filter(e=>e&&typeof e.text==='string'&&typeof e.author==='string').slice(-300):[],
     itemHolds:(Array.isArray(cls.itemHolds)?cls.itemHolds:[]).filter(h=>h&&typeof h.id==='string'&&h.until>Date.now()&&h.until<=Date.now()+600000),
     teamReservation: cls.teamReservation?.until>Date.now()?cls.teamReservation:null,
     guidedPractice: Boolean(cls.guidedPractice),
@@ -166,6 +166,7 @@ function applyClassToState(classId, { restoreGeometrySession = true } = {}) {
   resetFreeformGeometryCache();
   ensureGrid();
   upgradeLegacyRoom();
+  ClassroomTeam.track(true);
   if (uiState?.selectedCellKeys) {
     uiState.selectedCellKeys.clear();
     uiState.isSelectingCells = false;

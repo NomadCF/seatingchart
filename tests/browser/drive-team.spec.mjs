@@ -63,6 +63,7 @@ test('making a team file leaves the original linked and excludes other classes a
   await page.evaluate(()=>{
     uiState.googleDriveAccessToken='simulated';
     uiState.googleDriveTokenExpiresAt=Date.now()+3600000;
+    uiState.googleDriveUser={permissionId:'teacher',emailAddress:'teacher@example.org'};
     updateGoogleDriveSettings({googleDriveFileId:'personal',googleDriveFileName:'Personal.json'},{persist:false});
     state.classes.push(createClassRecord('Other private class'));
     state.students=[normalizeStudent({id:'123',firstName:'Demo'})];

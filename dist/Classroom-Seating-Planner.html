@@ -6,11 +6,11 @@
   <meta name="license" content="MIT License" />
   <meta name="spdx-license-identifier" content="MIT" />
   <meta name="copyright" content="Copyright (c) 2026 Chris L. Franklin" />
-  <meta name="app-version" content="13.4.10" />
+  <meta name="app-version" content="13.5.0" />
   <meta name="description" content="Create a seating chart, design your classroom, assign students to desks and tables, and plan groups and daily activities." />
   <meta name="build-channel" content="Classroom edition" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-aLJXTqhpc7Q1j+dWHFNa9XinIZ90vyWsjwQJrf/qGxs=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-wWDx5ufcyhC7WjruT2bXy3Nzd8Crff5Ld39tqcSG/JY=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
   <meta name="application-name" content="Classroom Seating Planner" />
   <meta name="theme-color" content="#1e3a8a" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -5230,13 +5230,15 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
   :is(#classroom,#cpPopover) .cp-check {flex-direction:row;align-items:center;font-weight:520;gap:8px}
   :is(#classroom,#cpPopover) .cp-check input {margin:0;accent-color:#18589b;width:16px;height:16px;min-height:0}
   :is(#classroom,#cpPopover,#cpCover) .cp-muted {font-size:13px;color:var(--cp-sub);line-height:1.5}
-  .cp-brand {display:flex;align-items:center;gap:11px;color:#fff;font-size:19px;font-weight:760;letter-spacing:-.045em;line-height:1.15;text-shadow:0 2px 4px #00172a55}
+  .cp-brand {display:flex;align-items:center;gap:7px;color:#fff;font-size:16px;font-weight:760;letter-spacing:-.045em;line-height:1.15;text-shadow:0 2px 4px #00172a55}
   .cp-brand i,.cp-stats i,.cp-side i {background:linear-gradient(150deg,#f2f8ff,#c9e3ff);border-radius:11px;display:grid;place-items:center;flex:none;width:39px;height:39px;color:#154f87;box-shadow:inset 0 1px #fff,0 1px #87acd3}
-  .cp-brand i svg,.cp-stats svg {width:21px;height:21px}
-  :is(#classroom,#cpCover) .cp-brand small {font-size:10px;letter-spacing:.21em;color:#cfedff;font-weight:650;margin-top:4px}
+  .cp-brand i {width:30px;height:30px;border-radius:8px}
+  .cp-brand i svg {width:18px;height:18px}
+  .cp-stats svg {width:21px;height:21px}
+  :is(#classroom,#cpCover) .cp-brand small {font-size:10px;letter-spacing:.1em;color:#cfedff;font-weight:650;margin-top:4px}
   #classroom .cp-rail {
     position:sticky;top:0;height:100dvh;align-self:start;background:var(--cp-nav);border-right:1px solid #99d6f0aa;
-    display:flex;flex-direction:column;gap:20px;overflow:auto;padding:25px 12px 16px;color:#eef7ff;box-shadow:6px 0 18px #00132138;z-index:3
+    display:flex;flex-direction:column;gap:20px;overflow:auto;padding:14px 12px 16px;color:#eef7ff;box-shadow:6px 0 18px #00132138;z-index:3
   }
   .cp-rail .cp-brand {padding:0 6px}
   #classroom #driveTeamStatus {
@@ -5382,8 +5384,8 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
   @media (max-width:1220px) {
     body #classroom {grid-template-columns:196px minmax(0,1fr)}
     #classroom .cp-main {padding-inline:19px}
-    .cp-brand {font-size:17px;gap:7px}
-    .cp-brand i {width:32px;height:34px}
+    .cp-brand {font-size:15px;gap:6px}
+    .cp-brand i {width:26px;height:26px}
     .cp-work {gap:12px;grid-template-columns:minmax(0,1fr) 245px}
     .cp-side {padding:13px 12px;gap:10px}
     .cp-stats,.cp-layouts,.cp-cards {gap:12px}
@@ -5672,7 +5674,7 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
 }
 @media screen {
   #classroom .cp-mast #cpMobileStatus {font-size:11px;color:#e3f2ff;line-height:1.3}
-  #classroom .cp-mast .cp-brand .cp-icon {height:27px;width:27px}
+  #classroom .cp-mast .cp-brand .cp-icon {height:17px;width:17px}
   #classroom .cp-rail {gap:12px}
   #classroom .cp-directory .cp-cards {display:flex;flex-wrap:wrap}
   #classroom .cp-directory .cp-cards button.cp-tile {flex:1 1 calc(33.333% - 1px);min-width:0}
@@ -7170,6 +7172,7 @@ body.cp-detail .v4-workflow-shell {display:none!important}
                       </div>
                       <div class="field"><label for="settingGoogleDriveClientId">Google OAuth Client ID</label><input id="settingGoogleDriveClientId" autocomplete="off" placeholder="Optional deployment-specific OAuth client ID" /></div>
                       <div class="field"><label for="settingGoogleDriveFolderName">Drive folder name</label><input id="settingGoogleDriveFolderName" maxlength="120" placeholder="Classroom Seating Planner Saves" /></div>
+                      <p>Connecting saves all classes immediately. New filenames include your Google email.</p>
                       <div id="googleDriveSettingsStatus" class="hint">Google Drive is not connected.</div>
                       <div class="button-row">
                         <button id="settingsGoogleDriveConnectBtn" class="secondary" type="button">Connect Google Drive</button>
@@ -7539,7 +7542,7 @@ body.cp-detail .v4-workflow-shell {display:none!important}
           </section>
           <section class="save-options-card">
             <h3>Google Drive storage location</h3>
-            <p>Open a personal or shared classroom. Saving updates the active Drive file with every class in this planner. To create a separate file for one class, choose Print &amp; share → Work together.</p>
+            <p>Connecting here saves all classes immediately. New filenames include your Google email. To share a separate file, choose Print &amp; share → Share a classroom copy.</p>
             <div class="field"><label for="saveOptionGoogleDriveFolderName">Drive folder name</label><input id="saveOptionGoogleDriveFolderName" maxlength="120" placeholder="Classroom Seating Planner Saves" /></div>
             <div id="googleDriveSaveOptionsStatus" class="hint">Google Drive is not connected.</div>
             <div class="save-options-actions">
@@ -7675,7 +7678,7 @@ body.cp-detail .v4-workflow-shell {display:none!important}
         </details>
         <div id="googleDriveFileList" class="google-drive-file-list" role="radiogroup" aria-label="Available Google Drive saves"></div>
         <p class="hint">Opening replaces the current planner and browser recovery copy. Save your work first. Editors share the entire file, including notes and snapshots.</p>
-        <label class="checkline"><input type="checkbox" id="driveLiveOpen"> Work together every 15 seconds. Editors share their display name and current tool in Drive file metadata.</label>
+        <label class="checkline"><input type="checkbox" id="driveLiveOpen"> Work together every 5 seconds. Editors share their display name and current tool in Drive file metadata.</label>
         <div class="button-row" style="margin-top:12px; justify-content:flex-end;">
           <button id="cancelGoogleDriveFileBtn" class="secondary" type="button">Cancel</button>
           <button id="openGoogleDriveFileBtn" type="button" disabled>Open classroom</button>
@@ -7925,12 +7928,12 @@ const DISTRICT_DEFAULTS=Object.freeze({
 const APP_CONFIG = Object.freeze({
   name: 'Classroom Seating Planner',
   shortName: 'Seating Planner',
-  version: '13.4.10',
+  version: '13.5.0',
   copyrightHolder: 'Chris L. Franklin',
   copyrightYear: '2026',
-  releaseDate: '2026-12-16',
-  releaseDateDisplay: 'December 16, 2026',
-  buildDate: '2026-12-16',
+  releaseDate: '2026-12-17',
+  releaseDateDisplay: 'December 17, 2026',
+  buildDate: '2026-12-17',
   district: DISTRICT_DEFAULTS,
   commit: 'local',
   environment: 'production',
@@ -8324,7 +8327,7 @@ const RELEASE_HISTORY = [
     title: 'One classroom with shared Drive editing',
     changes: [
       'Find your own classrooms and those shared with you under Print & share → Drive classrooms.',
-      'Use Work together to create a separate file for one class and follow saved changes every 15 seconds.',
+      'Use Work together to create a separate file for one class and follow saved changes every 5 seconds.',
       'See recent editors, merge independent changes and review conflicting edits before saving.'
     ]
   },
@@ -14631,7 +14634,7 @@ function normalizeClassRecord(record, index = 0) {
     rotationHistory:Array.isArray(cls.rotationHistory)?cls.rotationHistory.filter(r=>Array.isArray(r?.places)).slice(-12):[],
     temporarySeats:Array.isArray(cls.temporarySeats?.places)?deepClone(cls.temporarySeats):null,
     protectedNotes: typeof cls.protectedNotes==='string'?cls.protectedNotes:'',
-    teamLog: Array.isArray(cls.teamLog)?cls.teamLog.filter(e=>e&&typeof e.text==='string'&&typeof e.author==='string').slice(-80):[],
+    teamLog: Array.isArray(cls.teamLog)?cls.teamLog.filter(e=>e&&typeof e.text==='string'&&typeof e.author==='string').slice(-300):[],
     itemHolds:(Array.isArray(cls.itemHolds)?cls.itemHolds:[]).filter(h=>h&&typeof h.id==='string'&&h.until>Date.now()&&h.until<=Date.now()+600000),
     teamReservation: cls.teamReservation?.until>Date.now()?cls.teamReservation:null,
     guidedPractice: Boolean(cls.guidedPractice),
@@ -14712,6 +14715,7 @@ function applyClassToState(classId, { restoreGeometrySession = true } = {}) {
   resetFreeformGeometryCache();
   ensureGrid();
   upgradeLegacyRoom();
+  ClassroomTeam.track(true);
   if (uiState?.selectedCellKeys) {
     uiState.selectedCellKeys.clear();
     uiState.isSelectingCells = false;
@@ -19061,7 +19065,7 @@ const DriveControls = (() => {
   ].join(',');
   const primary = '[data-save-menu-action="save-primary"]';
   const actions = [primary,
-    fileActions,'[data-cp="drive-files"]','[data-cp="drive-team"]','#driveTeamStatus',
+    fileActions,'[data-cp="drive-shared"]','[data-cp="drive-copy"]','[data-cp="drive-files"]','[data-cp="drive-team"]','#driveTeamStatus',
     '[data-hub="browse"]','[data-hub="follow"]','[data-hub="retry"]','[data-remote-class]',
     '#driveClassroomsBtn','[data-open-drive-polling]','#openDrivePollingBtn',
     '#googleHubDriveLoadBtn','#googleHubDriveSaveBtn','#googleHubDriveManageBtn','#googleHubPickerBtn',
@@ -19069,7 +19073,7 @@ const DriveControls = (() => {
     '[data-save-menu-action="google-drive-load"]','[data-save-menu-action="google-drive-save"]',
     '#refreshGoogleDriveFilesBtn','#drivePickerShared','#driveFindLink','#driveSharedLink','#openGoogleDriveFileBtn',
     '#driveLiveOpen','#driveManagerRefreshBtn','#driveManagerPickerBtn','[data-drive-action]','[data-revision-action]',
-    '#commitDriveMergeBtn','#reviewRemoteDriveChangeBtn','#createDriveClassCopy','#createDriveViewerFileBtn',
+    '#commitDriveMergeBtn','#reviewRemoteDriveChangeBtn','#driveCopyFromManager','#createDriveClassCopy','#createDriveViewerFileBtn',
     '#saveDrivePollingBtn','#drivePollingEnabled','#drivePollingMinutes'
   ].join(',');
   const disconnect = '#settingsGoogleDriveForgetBtn,#googleHubDriveDisconnectBtn,[data-save-menu-action="google-drive-disconnect"]';
@@ -19082,6 +19086,7 @@ const DriveControls = (() => {
     if (control.matches(disconnect)) return connected || cfg.fileId || cfg.folderId ? '' : 'No Drive connection to forget.';
     if (control.matches(primary) && pageSettings().preferredStorage !== 'googleDrive') return '';
     if (!connected) return signIn;
+    if(control.matches('[data-cp="drive-copy"]')&&!ClassPrivacy.mayCopy())return 'Your current access does not allow copies.';
     return !cfg.fileId && control.matches(fileActions) ? 'Save or open a Drive classroom first.' : '';
   }
   function set(control,connected,cfg) {
@@ -19091,11 +19096,11 @@ const DriveControls = (() => {
     }
     if (control.matches(connect+', [data-hub="connect"]')) {
       const home=control.matches('[data-hub="connect"]');
-      const label=connected ? (home?'Refresh Drive':'Google Drive Connected') : 'Connect Google Drive';
+      const label=connected ? (home?'Refresh Drive':'Google Drive Connected') : (home?'Connect Google Drive':'Connect Google Drive & save');
       if(control.textContent!==label) control.textContent=label;
       control.disabled=connected&&!home;
       control.setAttribute('aria-disabled',String(control.disabled));
-      control.title=connected ? (home?'Refresh Drive classrooms':'Google Drive is connected.') : 'Sign in to Google Drive to use Drive tools.';
+      control.title=connected ? (home?'Refresh Drive classrooms':'Google Drive is connected.') : (home?'Sign in to browse classrooms.':'Save all classes immediately. Your account email appears in new filenames.');
       return;
     }
     const message=reason(control,connected,cfg);
@@ -19552,9 +19557,17 @@ function googleDriveMultipartBody(metadata, content, contentType = 'application/
   return { boundary, body };
 }
 
-function googleDriveCurrentSaveFileName() {
-  const classPart = String(activeClassRecord()?.name || 'all-classes').replace(/[^a-z0-9._ -]+/gi, '-').replace(/\s+/g, '-').slice(0, 50) || 'all-classes';
-  return `seating-chart-${classPart}-current-encrypted.json`;
+function googleDriveCurrentSaveFileName(className = activeClassRecord()?.name) {
+  const classPart = String(className || 'all-classes').replace(/[^a-z0-9._ -]+/gi, '-').replace(/\s+/g, '-').slice(0, 50) || 'all-classes';
+  const email = String(uiState.googleDriveUser?.emailAddress || '').trim().replace(/[\\/\x00-\x1f]/g,'-');
+  return `seating-chart-${email ? email+'-' : ''}${classPart}-current-encrypted.json`;
+}
+
+function driveCopyClasses(){
+  const scope=el('driveCopyScope').value;
+  if(scope==='current') return [activeClassRecord()];
+  if(!SharedDriveCollaborationV64.currentUserCanEdit('classes')) return [];
+  return state.classes.filter(cls=>!cls.archived && (scope==='all'||scope==='class:'+cls.id));
 }
 
 // Create a separate file without changing the personal planner or its save target.
@@ -19569,7 +19582,7 @@ async function createDriveClassCopy() {
     const sourceId=googleDriveConfig().fileId;
     const sourceClass=state.activeClassId;
     const details=el('copyExtra').checked;
-    const selection=()=>JSON.stringify(['copyNotes','copyExtra','copySchoolId','copySourceId'].map(id=>el(id).type==='checkbox'?el(id).checked:el(id).value));
+    const selection=()=>JSON.stringify(['driveCopyScope','copyNotes','copyExtra','copySchoolId','copySourceId'].map(id=>el(id).type==='checkbox'?el(id).checked:el(id).value));
     const requested=selection();
     if (!ClassPrivacy.mayCopy(details))
       throw new Error('This classroom does not allow copying.');
@@ -19577,27 +19590,37 @@ async function createDriveClassCopy() {
       throw new Error('Enter the same new password twice, at least ' + MIN_PASSWORD_LENGTH + ' characters long.');
     if (password === currentSessionEncryptionKey()) throw new Error('Choose a separate password for the classroom copy.');
     const copy = JSON.parse(exportState('current', {commitIdentity:false}));
+    const selected=driveCopyClasses();
+    if (!selected.length) throw Error('Select a classroom you can share.');
+    const signature=()=>hashString(stableJsonStringify(driveCopyClasses().map(({updatedAt,...data})=>data)));
+    const original=signature();
+    const label=selected.length===1 ? selected[0].name : 'all-classes';
+    copy.classes=deepClone(selected);
+    const scope=copy.classes.length===1?'current':'all';
+    copy.exportScope=scope==='all'?'all-classes':'current-class';
     const mode=el('copyNotes').value;
     const secret=el('copyNotesPassword').value;
     if(mode==='seal' && secret!==el('copyNotesConfirm').value)throw Error('Private notes passwords do not match.');
-    await ClassPrivacy.restrict(copy.classes[0],mode,secret,password,details,{school:el('copySchoolId').checked,source:el('copySourceId').checked});
+    for(const cls of copy.classes) await ClassPrivacy.restrict(cls,mode,secret,password,details,{school:el('copySchoolId').checked,source:el('copySourceId').checked});
     copy.activeClassId=copy.classes[0].id;
     copy.pageSettings = {};
     copy.preferences = {};
     copy.collaborationAccess = normalizeCollaborationAccess(null);
     copy.saveIdentity = nextSaveIdentity(copy, {baseIdentity:{}, advanceRevision:true, commitIdentity:false});
-    const name = googleDriveCurrentSaveFileName().replace('-current-encrypted.json', '-team-' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.json');
-    result.textContent = 'Creating a separate encrypted file…';
     await ensureGoogleDriveToken(true);
-    const text = await addBackupManifest(JSON.stringify(copy), 'current');
-    const payload = await encryptTextWithSecret(text, password, 'current');
+    if(!uiState.googleDriveUser) await SharedDriveCollaborationV64.fetchCurrentDriveUser(false);
+    const name = googleDriveCurrentSaveFileName(label).replace('-current-encrypted.json', '-team-' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.json');
+    result.textContent = 'Creating a separate encrypted file…';
+    const text = await addBackupManifest(JSON.stringify(copy), scope);
+    const payload = await encryptTextWithSecret(text, password, scope);
+    persistActiveClass();
     if(sourceId&&sourceId===uiState.sharedDriveBaseFileId){
       const latest=await driveFileInfo(sourceId);
       if(latest.capabilities?.canCopy!==true||latest.capabilities?.canEdit!==true||
          (googleDriveConfig().remoteMd5&&latest.md5Checksum!==googleDriveConfig().remoteMd5))
         throw Error('The Drive file or its permissions changed. Reopen and review before copying.');
     }
-    if(sourceClass!==state.activeClassId||sourceId!==googleDriveConfig().fileId||!ClassPrivacy.mayCopy(details)||
+    if(!hasUsableGoogleDriveToken()||original!==signature()||sourceClass!==state.activeClassId||sourceId!==googleDriveConfig().fileId||!ClassPrivacy.mayCopy(details)||
        !el('drivePollingModal').classList.contains('show')||requested!==selection()||password!==el('driveClassPassword').value||
        password!==el('driveClassConfirm').value||secret!==el('copyNotesPassword').value)
       throw Error('The classroom, access or sharing choices changed. Review and retry.');
@@ -19608,7 +19631,7 @@ async function createDriveClassCopy() {
     result.textContent = 'Created ' + saved.name + ' in My Drive. Your original stays open. Open the new file before sharing it with editors.';
   } catch (error) {
     result.textContent = error.message;
-  } finally { button.disabled = false; }
+  } finally { DriveControls.setDisabled(button,false); }
 }
 
 // A browser may not expose the v3 ETag header. Use the same API version
@@ -19646,7 +19669,7 @@ async function uploadGoogleDriveCurrentSave(payload, folderId, etag, newFileName
     if (saved.id !== mediaId) throw Error('Drive did not confirm the active file. Reopen it to check your changes.');
     return {...saved,name:saved.title || cfg.fileName,modifiedTime:saved.modifiedDate};
   }
-  const fileName = newFileName || cfg.fileName || googleDriveCurrentSaveFileName();
+  const fileName = newFileName || (cfg.fileId && cfg.fileName) || googleDriveCurrentSaveFileName();
   const metadata = {
     name: fileName,
     mimeType: 'application/json',
@@ -19679,14 +19702,13 @@ async function connectGoogleDriveFromUi() {
   try {
     syncGoogleDriveInputsToSettings(document.activeElement?.id?.startsWith('saveOption') ? 'saveOptions' : 'settings');
     await ensureGoogleDriveToken(true, true);
-    const folderId = await ensureGoogleDriveAppFolder();
-    updateGoogleDriveSettings({ preferredStorage: 'googleDrive', googleDriveFolderId: folderId });
+    if (uiState.pageLocked || !hasUsableGoogleDriveToken()) return false;
+    updateGoogleDriveSettings({ preferredStorage: 'googleDrive' });
     updateSaveSetupDismissed(true);
-    updateGoogleDriveStatus('Connected to Google Drive. Folder is ready for encrypted saves.');
-    clearSaveFallbackWarning();
-    setLiveStatusMessage('Google Drive connected. Encrypted saves can now use Drive storage.');
-    await writeLocalBrowserSave({ reason: 'settings', announce: false });
-    return true;
+    updateGoogleDriveStatus('Connected. Saving the encrypted planner to Google Drive…');
+    const saved = await writeGoogleDriveSaveFile({reason:'connect',announce:true});
+    if (!saved && !uiState.pageLocked && !uiState.saveFallbackWarning) setLiveStatusMessage('Drive connected. Check save status before closing the planner.');
+    return saved;
   } catch (err) {
     updateGoogleDriveStatus(`Google Drive connection failed: ${err.message}`);
     setLiveStatusMessage(`Google Drive connection failed: ${err.message}`);
@@ -19731,7 +19753,7 @@ async function writeGoogleDriveSaveFile(options = {}) {
     if(!cfg.fileId&&!uiState.googleDriveUser)await SharedDriveCollaborationV64.fetchCurrentDriveUser(false);
     const folderId = cfg.fileId ? cfg.folderId : await ensureGoogleDriveAppFolder();
     let expected = options.expectedChecksum || cfg.remoteMd5;
-    const guarded = options.profileSave || DrivePollingV66.isLive() || reason === 'auto' || pageSettings().googleDriveConflictPolicy !== 'overwrite';
+    const guarded = reason === 'connect' || options.profileSave || DrivePollingV66.isLive() || reason === 'auto' || pageSettings().googleDriveConflictPolicy !== 'overwrite';
     if (!guarded && !options.expectedChecksum) expected = '';
     SharedDriveCollaborationV64.assertCanWriteCurrentDriveFile();
     if (cfg.fileId) {
@@ -19860,7 +19882,7 @@ async function writeGoogleDriveSaveFile(options = {}) {
       setLiveStatusMessage(fallbackMessage);
       WorkflowRecoveryV62.reportFailure({
         operation: 'Save to Google Drive',
-        source: googleDriveCurrentSaveFileName(),
+        source: 'Encrypted planner file',
         error: err,
         dataChanged: false,
         snapshotCreated: false,
@@ -19999,20 +20021,22 @@ function listSelectedDriveFile() {
 function renderGoogleDriveFileList() {
   const list = el('googleDriveFileList');
   const search = String(el('googleDriveFileSearch')?.value || '').trim().toLowerCase();
-  const files = (uiState.googleDriveFiles || []).filter(file => !search || [file.name, file.owners?.[0]?.displayName, file.owners?.[0]?.emailAddress].join(' ').toLowerCase().includes(search));
+  const shared=uiState.googleDriveChooserContext?.shared;
+  const files = (uiState.googleDriveFiles || []).filter(file=>!shared || file.ownedByMe!==true || file.driveId || uiState.googleDriveSelectedFileId===file.id).filter(file => !search || [file.name, file.owners?.[0]?.displayName, file.owners?.[0]?.emailAddress].join(' ').toLowerCase().includes(search));
   if (!list) return;
   list.innerHTML = '';
   if (!files.length) {
     const empty = document.createElement('div');
     empty.className = 'google-drive-file-empty';
-    empty.textContent = (uiState.googleDriveFiles || []).length
+    empty.textContent = shared ? 'No matching shared classroom. Choose Browse Google Drive → Shared with me, or paste the link above. Check which Google account received the invitation.' : (uiState.googleDriveFiles || []).length
       ? 'No available save matches this search.'
       : 'No schema-compatible encrypted Classroom Seating Planner saves were found. Connecting succeeded, but there is nothing this reader can safely open under the current Drive permission.';
     list.appendChild(empty);
     DriveControls.setDisabled(el('openGoogleDriveFileBtn'),true);
     return;
   }
-  for (const group of ['My classrooms','Shared with me','Shared drives','Other files']) {
+  const groups=shared?['Shared with me','Shared drives','Other files','My classrooms']:['My classrooms','Shared with me','Shared drives','Other files'];
+  for (const group of groups) {
     const rows = files.filter(f => driveFileGroup(f) === group);
     if (!rows.length) continue;
     const heading = document.createElement('h3');
@@ -20066,7 +20090,9 @@ async function refreshGoogleDriveFileChooser() {
     uiState.googleDriveFiles = await listGoogleDriveSaveFiles();
     const previous = uiState.googleDriveSelectedFileId;
     if (!uiState.googleDriveFiles.some(file => file.id === previous)) uiState.googleDriveSelectedFileId = '';
-    if (status) status.textContent = uiState.googleDriveFiles.length
+    if (status) status.textContent = uiState.googleDriveChooserContext?.shared
+      ? 'Use the invited account. Choose a shared file below or browse Shared with me, then open it with the password from the sender.'
+      : uiState.googleDriveFiles.length
       ? `${uiState.googleDriveFiles.length} available app-created save${uiState.googleDriveFiles.length === 1 ? '' : 's'} found. Choose the file to open.`
       : 'Google Drive connected successfully, but no app-created encrypted saves are available to this app.';
     updateGoogleDriveStatus('Connected to Google Drive. Choose an available save to load.');
@@ -20097,7 +20123,11 @@ async function openGoogleDriveFileChooser(options = {}) {
     el('driveKeySetup').hidden=googlePickerConfigured();
     el('googleDriveFileStatus').textContent=googlePickerConfigured()?'Choose a file in Google Drive to authorize it.':'Open the hosted planner to use Picker.';
   };
-  uiState.googleDriveChooserContext = { direct: true, fromWelcome: !!options.fromWelcome };
+  const shared=!!options.shared;
+  el('googleDriveFileTitle').textContent=shared?'Open a shared classroom':'Open a Drive classroom';
+  el('driveSharedLink').closest('details').open=shared;
+  el('googleDriveFileList').replaceChildren();
+  uiState.googleDriveChooserContext = { direct: true, shared, fromWelcome: !!options.fromWelcome };
   uiState.googleDriveSelectedFileId = '';
   const search = el('googleDriveFileSearch');
   if (search) search.value = '';
@@ -20603,7 +20633,9 @@ async function runScheduledAutoSave(trigger = 'idle') {
 }
 
 function scheduleLinkedAutoSave(reason = 'change') {
-  if (!uiState.appReady || uiState.pageLocked || uiState.startupRecoveryPending) return;
+  if (uiState.pageLocked) return;
+  ClassroomTeam.track(!uiState.appReady || uiState.startupRecoveryPending);
+  if (!uiState.appReady || uiState.startupRecoveryPending) return;
   const minutes = Number(pageSettings().autoSaveMinutes || 0);
   if (!minutes || minutes < 1) {
     clearAutosaveSchedule();
@@ -20611,7 +20643,7 @@ function scheduleLinkedAutoSave(reason = 'change') {
   }
   const now = Date.now();
   const maxWaitMs = Math.max(10000, minutes * 60 * 1000);
-  const idleWaitMs = Math.min(5000, maxWaitMs);
+  const idleWaitMs = DrivePollingV66.isLive() ? 2000 : 5000;
   if (!uiState.autosaveDirtySince) {
     const sig = currentSaveSignature();
     if (sig === uiState.linkedSaveLastSignature) {
@@ -20628,7 +20660,7 @@ function scheduleLinkedAutoSave(reason = 'change') {
   const deadlineAt = new Date(uiState.autosaveDirtySince + maxWaitMs);
   const deadlineText = deadlineAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
   if (pageSettings().preferredStorage === 'googleDrive' && googleDriveConfigured()) {
-    uiState.linkedSaveStatus = `Unsaved ${reasonLabel}; Google Drive save will run after 5 seconds of inactivity and no later than ${deadlineText}.`;
+    uiState.linkedSaveStatus = `Unsaved ${reasonLabel}; Google Drive save will run after ${idleWaitMs/1000} seconds of inactivity and no later than ${deadlineText}.`;
     updateGoogleDriveStatus(uiState.linkedSaveStatus);
   } else if (uiState.linkedSaveHandle) {
     uiState.linkedSaveStatus = `Unsaved ${reasonLabel}; linked-file save will run after 5 seconds of inactivity and no later than ${deadlineText}.`;
@@ -21628,7 +21660,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "Follow saved changes",
-        "text": "Each teacher checks Work together when opening the file. With the tab visible, the planner checks every 15 seconds and applies incoming changes when you finish editing. Keep autosave on or save manually. Editors share a short display name and current tool in Drive metadata. Select the sidebar status to see details or stop following."
+        "text": "Each teacher checks Work together when opening the file. With the tab visible, the planner checks every 5 seconds and applies incoming changes when you finish editing. Keep autosave on or save manually. Editors share a short display name and current tool in Drive metadata. Select the sidebar status to see details or stop following."
       },
       {
         "title": "Prerequisite: an active Drive save",
@@ -35295,7 +35327,7 @@ const DistrictIntegrationsV57 = (() => {
           </div>
           <section class="section settings-section">
             <h3>Google Drive saves</h3>
-            <div class="hint">Save, load, manage, and review revisions for encrypted planner files. Picker is optional and appears only when this deployment includes the project-owned API key and app ID.</div>
+            <div class="hint">Connecting here saves all classes immediately. Your Google email appears in new filenames. Picker is optional and appears only when this deployment includes the project-owned API key and app ID.</div>
             <div class="field"><label for="googleHubPreferredStorage">Preferred Save Now location</label><select id="googleHubPreferredStorage"><option value="browser">Browser local autosave / downloads</option><option value="linked">Linked save file when available</option><option value="googleDrive">Google Drive</option></select></div>
             <div class="google-hub-action-grid">
               <button id="googleHubDriveConnectBtn" class="secondary" type="button">Connect Google Drive</button>
@@ -38553,10 +38585,12 @@ const SharedDriveCollaborationV64 = (() => {
     #driveInviteResult[data-error=true]{background:#fff1ec;color:#8a3014;border-color:#bc451d}
     .shared-viewer-grid{display:grid;gap:8px}.shared-viewer-cell,.shared-viewer-object{box-sizing:border-box;border:1px solid var(--border);border-radius:10px;background:#fff;padding:8px;display:grid;place-items:center;text-align:center;min-height:72px}.shared-viewer-cell.seat{background:#dbeafe}.shared-viewer-canvas{position:relative;background:#fff;border:1px solid var(--border);overflow:auto}.shared-viewer-object{position:absolute}.drive-merge-conflict{display:grid;gap:7px;padding:9px;border:1px solid #fed7aa;border-radius:10px;background:#fffbeb}.drive-merge-conflict pre{max-height:180px;overflow:auto;white-space:pre-wrap;font-size:11px}.shared-drive-permission-identity{display:grid;gap:3px;min-width:0}.shared-drive-permission-controls{display:grid;gap:7px;min-width:min(520px,100%)}.shared-drive-capability-details{border:1px solid var(--border);border-radius:10px;background:#f8fafc;padding:7px}.shared-drive-capability-details summary{cursor:pointer;font-size:11px;font-weight:850;color:var(--text)}.shared-drive-capability-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin-top:8px}.shared-drive-capability-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(108px,140px);gap:7px;align-items:center;margin:0;padding:5px 0;border-bottom:1px solid rgba(148,163,184,.22);text-transform:none;letter-spacing:0}.shared-drive-capability-row span{font-size:11px;color:var(--text);font-weight:750}.shared-drive-capability-row select{min-width:0}.collaboration-access-banner{position:fixed;left:50%;bottom:14px;z-index:38800;transform:translateX(-50%);max-width:min(720px,calc(100vw - 28px));padding:9px 12px;border:1px solid #bfdbfe;border-radius:12px;background:#eff6ff;color:#1e3a8a;box-shadow:0 12px 34px rgba(15,23,42,.22);font-size:12px;font-weight:800}.collaboration-access-banner[hidden]{display:none}body[data-drive-access-role="reader"] [data-drive-write-action]{display:none!important}.drive-read-only-banner{position:fixed;left:50%;bottom:14px;z-index:39000;transform:translateX(-50%);max-width:min(680px,calc(100vw - 28px));padding:9px 12px;border:1px solid #f2ca83;border-radius:12px;background:#fffbeb;color:#7c2d12;box-shadow:0 12px 34px rgba(15,23,42,.22);font-size:12px;font-weight:800}.drive-read-only-banner[hidden]{display:none}body[data-drive-access-role="reader"] .app button,body[data-drive-access-role="reader"] .app input,body[data-drive-access-role="reader"] .app select,body[data-drive-access-role="reader"] .app textarea,body[data-drive-access-role="reader"] .app [draggable="true"]{cursor:not-allowed}`;
     document.head.appendChild(style);
-    document.body.insertAdjacentHTML('beforeend', `<div id="sharedDriveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sharedDriveTitle"><div class="modal shared-drive-modal"><div class="panel-header"><div><span class="v44-modal-eyebrow">Google Drive</span><h2 id="sharedDriveTitle">Share and collaborate</h2></div><div class="button-row"><button id="sharedDriveGuideBtn" type="button" class="tiny ghost" data-guided-start="drive-collaboration" data-guided-mode="explain">Guide me</button><button id="closeSharedDriveBtn" type="button" class="tiny secondary">Close</button></div></div><div class="modal-body"><div id="sharedDriveHowTo" class="shared-drive-howto"><strong>Editable multi-user setup</strong><ol><li>Save or load the master planner in Google Drive.</li><li>Enter a Google-account email, choose Drive Viewer or Editor, then choose which planner areas are hidden, view only, or editable.</li><li>Have the recipient open the same hosted planner, connect Drive, and load the shared file.</li><li>Save changes back to Drive; overlapping edits use the merge resolver.</li></ol><p>This is revision-aware shared-file editing, not live Google Docs-style cursor streaming.</p></div><div class="button-row"><span id="sharedDriveRoleBadge" class="pill">Role unknown</span><button id="refreshSharedDriveBtn" type="button" class="secondary">Refresh access</button></div><p id="sharedDriveStatus" class="hint">Connect Google Drive and save or load a file first.</p><section class="section" id="driveInviteForm"><h3>Choose who can open the editable save</h3><div class="field"><label for="sharedDriveEmail">Google account email</label><input id="sharedDriveEmail" type="email" autocomplete="off" placeholder="teacher@example.org"></div><div class="field"><label for="sharedDriveRole">Google Drive role</label><select id="sharedDriveRole"><option value="reader">Viewer — cannot save changes</option><option value="writer">Editor — may save the master when interface access allows it</option></select></div><div class="field"><label for="sharedDriveInterfacePreset">Planner interface access</label><select id="sharedDriveInterfacePreset">${presetOptionsMarkup("reviewer")}</select></div><details class="shared-drive-capability-details" open><summary>Choose which areas are hidden, view only, or editable</summary><div id="sharedDriveCapabilityGrid" class="shared-drive-capability-grid"></div></details><label>Optional access expiration (local time)<input type="datetime-local" id="inviteExpiry"></label><label class="checkline"><input id="sharedDriveNotify" type="checkbox" checked> Send Google notification</label><div class="field"><label for="sharedDriveMessage">Optional message</label><textarea id="sharedDriveMessage" rows="3" placeholder="Open the district-hosted planner, connect this Google account, then load the shared Drive save."></textarea></div><p>This shares the entire encrypted file. Anyone with its password can read all classes. For limited sharing, create a separate viewer below.</p><button id="addSharedDrivePermissionBtn" type="button" data-drive-write-action>Add person to Drive file</button></section><div id="driveInviteResult" role="status" aria-live="polite"></div><div id="driveLinkRow" hidden><div class="button-row"><input type="text" aria-label="Shared Drive file link" id="sharedDriveLink" readonly title="Click to copy the Drive file link"><button id="copySharedDriveLinkBtn" type="button" class="secondary">Copy Drive link</button></div><div id="driveLinkResult" role="status"></div></div><section class="section"><h3>Current Drive permissions</h3><div class="hint mini">Change a person's role here or remove access. Removing access does not recall a file the person already downloaded or printed.</div><div id="sharedDrivePermissionList" class="shared-drive-permission-list"></div></section><details class="section"><summary>Create a separate encrypted viewer</summary><div class="field"><label for="sharedViewerPreset">Viewer profile</label><select id="sharedViewerPreset"><option value="substitute">Substitute chart and substitute notes</option><option value="student">Student-facing names only</option><option value="anonymous">Anonymous numbered chart</option><option value="room">Room layout only</option></select></div><div class="row"><div class="field"><label for="sharedViewerPassword">Viewer password <small>(8 minimum, longer recommended)</small></label><input id="sharedViewerPassword" type="password" autocomplete="new-password" minlength="${MIN_PASSWORD_LENGTH}" maxlength="256"></div><div class="field"><label for="sharedViewerPasswordConfirm">Confirm</label><input id="sharedViewerPasswordConfirm" type="password" autocomplete="new-password" minlength="${MIN_PASSWORD_LENGTH}" maxlength="256"></div></div><div class="button-row"><button id="createDriveViewerFileBtn" type="button" data-drive-write-action>Create in Drive</button><button id="downloadEncryptedViewerHtmlBtn" type="button" class="secondary">Download encrypted HTML</button></div><p id="sharedViewerResult" class="muted">Use this for a stable read-only copy, not collaborative editing. Send the password through another channel.</p></details><details id="ownershipPanel" hidden><summary>Transfer classroom ownership</summary><p>Changing ownership of <strong id="ownershipName"></strong> transfers every class and saved record in this file. To copy just this class, use Work together in Drive → Create a separate file for this class.</p><ol><li>Make an encrypted backup. Review the recipient and their access before proceeding.</li><li>Open the file in Google Drive. In Share, choose the eligible editor and select Transfer ownership if available. Complete the confirmation in Drive.</li><li>Use Refresh to check permissions after the change. Share the file password separately with the approved recipient.</li></ol><a id="ownershipDrive" target="_blank" rel="noopener noreferrer">Open the file in Google Drive</a></details></div></div></div><div id="sharedViewerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sharedViewerModalTitle"><div class="modal shared-drive-modal"><div class="panel-header"><h2 id="sharedViewerModalTitle">Shared classroom view</h2><button id="closeSharedViewerBtn" type="button" class="tiny secondary">Close</button></div><div id="sharedViewerModalBody" class="modal-body"></div></div></div><div id="driveMergeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="driveMergeTitle"><div class="modal shared-drive-modal"><div class="panel-header"><h2 id="driveMergeTitle">Resolve Drive merge conflicts</h2><button id="cancelDriveMergeBtn" type="button" class="tiny secondary">Cancel</button></div><div class="modal-body"><div class="hint">Non-conflicting local and remote classroom changes were merged automatically. Save timestamps, revision hashes, backup manifests, and record update times are resolved automatically and are never presented as classroom conflicts. Choose which value wins only for genuine overlapping edits.</div><div id="driveMergeConflictList" class="list" style="margin-top:10px"></div><div class="button-row" style="margin-top:10px"><button id="commitDriveMergeBtn" type="button">Merge and save</button></div></div></div></div>`);
+    document.body.insertAdjacentHTML('beforeend', `<div id="sharedDriveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sharedDriveTitle"><div class="modal shared-drive-modal"><div class="panel-header"><div><span class="v44-modal-eyebrow">Google Drive</span><h2 id="sharedDriveTitle">Share and collaborate</h2></div><div class="button-row"><button id="sharedDriveGuideBtn" type="button" class="tiny ghost" data-guided-start="drive-collaboration" data-guided-mode="explain">Guide me</button><button id="closeSharedDriveBtn" type="button" class="tiny secondary">Close</button></div></div><div class="modal-body"><div id="sharedDriveHowTo" class="shared-drive-howto"><strong style="overflow-wrap:anywhere" id="driveInviteScope"></strong><p>Anyone with access and the password can read every class in this file. To keep your main password private, create a separate copy and open it before inviting people.</p><button id="driveCopyFromManager" type="button" class="secondary">Share a classroom copy</button><ol><li>Verify the file and classes above. Only invite people who should have the entire file.</li><li>Enter a Google-account email, choose Drive Viewer or Editor, then choose which planner areas are hidden, view only, or editable.</li><li>Send the link and password separately. Recipients choose Print &amp; share → Open a shared classroom.</li><li>Save changes back to Drive; overlapping edits use the merge resolver.</li></ol><p>This is revision-aware shared-file editing, not live Google Docs-style cursor streaming.</p></div><div class="button-row"><span id="sharedDriveRoleBadge" class="pill">Role unknown</span><button id="refreshSharedDriveBtn" type="button" class="secondary">Refresh access</button></div><p id="sharedDriveStatus" class="hint">Connect Google Drive and save or load a file first.</p><section class="section" id="driveInviteForm"><h3>Choose who can open the editable save</h3><div class="field"><label for="sharedDriveEmail">Google account email</label><input id="sharedDriveEmail" type="email" autocomplete="off" placeholder="teacher@example.org"></div><div class="field"><label for="sharedDriveRole">Google Drive role</label><select id="sharedDriveRole"><option value="reader">Viewer — cannot save changes</option><option value="writer">Editor — may save the master when interface access allows it</option></select></div><div class="field"><label for="sharedDriveInterfacePreset">Planner interface access</label><select id="sharedDriveInterfacePreset">${presetOptionsMarkup("reviewer")}</select></div><details class="shared-drive-capability-details" open><summary>Choose which areas are hidden, view only, or editable</summary><div id="sharedDriveCapabilityGrid" class="shared-drive-capability-grid"></div></details><label>Optional access expiration (local time)<input type="datetime-local" id="inviteExpiry"></label><label class="checkline"><input id="sharedDriveNotify" type="checkbox" checked> Send Google notification</label><div class="field"><label for="sharedDriveMessage">Optional message</label><textarea id="sharedDriveMessage" rows="3" placeholder="Open the district-hosted planner, connect this Google account, then load the shared Drive save."></textarea></div><p>This shares the entire encrypted file. Anyone with its password can read all classes. For limited sharing, create a separate viewer below.</p><button id="addSharedDrivePermissionBtn" type="button" data-drive-write-action>Add person to Drive file</button></section><div id="driveInviteResult" role="status" aria-live="polite"></div><div id="driveLinkRow" hidden><div class="button-row"><input type="text" aria-label="Shared Drive file link" id="sharedDriveLink" readonly title="Click to copy the Drive file link"><button id="copySharedDriveLinkBtn" type="button" class="secondary">Copy Drive link</button></div><div id="driveLinkResult" role="status"></div></div><section class="section"><h3>Current Drive permissions</h3><div class="hint mini">Change a person's role here or remove access. Removing access does not recall a file the person already downloaded or printed.</div><div id="sharedDrivePermissionList" class="shared-drive-permission-list"></div></section><details class="section"><summary>Create a separate encrypted viewer</summary><div class="field"><label for="sharedViewerPreset">Viewer profile</label><select id="sharedViewerPreset"><option value="substitute">Substitute chart and substitute notes</option><option value="student">Student-facing names only</option><option value="anonymous">Anonymous numbered chart</option><option value="room">Room layout only</option></select></div><div class="row"><div class="field"><label for="sharedViewerPassword">Viewer password <small>(8 minimum, longer recommended)</small></label><input id="sharedViewerPassword" type="password" autocomplete="new-password" minlength="${MIN_PASSWORD_LENGTH}" maxlength="256"></div><div class="field"><label for="sharedViewerPasswordConfirm">Confirm</label><input id="sharedViewerPasswordConfirm" type="password" autocomplete="new-password" minlength="${MIN_PASSWORD_LENGTH}" maxlength="256"></div></div><div class="button-row"><button id="createDriveViewerFileBtn" type="button" data-drive-write-action>Create in Drive</button><button id="downloadEncryptedViewerHtmlBtn" type="button" class="secondary">Download encrypted HTML</button></div><p id="sharedViewerResult" class="muted">Use this for a stable read-only copy, not collaborative editing. Send the password through another channel.</p></details><details id="ownershipPanel" hidden><summary>Transfer classroom ownership</summary><p>Changing ownership of <strong id="ownershipName"></strong> transfers every class and saved record in this file. To copy just this class, use Work together in Drive → Create a separate file for this class.</p><ol><li>Make an encrypted backup. Review the recipient and their access before proceeding.</li><li>Open the file in Google Drive. In Share, choose the eligible editor and select Transfer ownership if available. Complete the confirmation in Drive.</li><li>Use Refresh to check permissions after the change. Share the file password separately with the approved recipient.</li></ol><a id="ownershipDrive" target="_blank" rel="noopener noreferrer">Open the file in Google Drive</a></details></div></div></div><div id="sharedViewerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sharedViewerModalTitle"><div class="modal shared-drive-modal"><div class="panel-header"><h2 id="sharedViewerModalTitle">Shared classroom view</h2><button id="closeSharedViewerBtn" type="button" class="tiny secondary">Close</button></div><div id="sharedViewerModalBody" class="modal-body"></div></div></div><div id="driveMergeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="driveMergeTitle"><div class="modal shared-drive-modal"><div class="panel-header"><h2 id="driveMergeTitle">Resolve Drive merge conflicts</h2><button id="cancelDriveMergeBtn" type="button" class="tiny secondary">Cancel</button></div><div class="modal-body"><div class="hint">Non-conflicting local and remote classroom changes were merged automatically. Save timestamps, revision hashes, backup manifests, and record update times are resolved automatically and are never presented as classroom conflicts. Choose which value wins only for genuine overlapping edits.</div><div id="driveMergeConflictList" class="list" style="margin-top:10px"></div><div class="button-row" style="margin-top:10px"><button id="commitDriveMergeBtn" type="button">Merge and save</button></div></div></div></div>`);
   }
 
   function openManager() {
+    node('driveInviteScope').textContent=(googleDriveConfig().fileName||'Current file')+' · '+state.classes.length+' classroom(s) including archived classes';
+    node('driveCopyFromManager').hidden=!ClassPrivacy.mayCopy();
     displayDriveLink();
     if (!inviting) {
       inviteMessage('');
@@ -38585,6 +38619,11 @@ const SharedDriveCollaborationV64 = (() => {
     node('openSharedDriveManagerBtn')?.addEventListener('click', openManager);
     node('googleHubDriveShareBtn')?.addEventListener('click', openManager);
     node('closeSharedDriveBtn')?.addEventListener('click', () => { node('sharedDriveModal')?.classList.remove('show'); DialogManager.synchronize(); });
+    node('driveCopyFromManager').addEventListener('click',()=>{
+      if(inviting || !ClassPrivacy.mayCopy())return;
+      node('closeSharedDriveBtn').click();
+      DrivePollingV66.openCopy();
+    });
     node('refreshSharedDriveBtn')?.addEventListener('click', async () => {
       if (inviting) return;
       inviteMessage('');
@@ -40378,7 +40417,7 @@ window.DrivePollingV66 = (() => {
   let lastEdit = '';
   let pointerDown = false;
   const presenceKey = 'cp8_' + crypto.getRandomValues(new Uint32Array(2)).join('');
-  const interval = 15000;
+  const interval = 5000;
 
   function isLive(id = googleDriveConfig().fileId) {
     return !!liveId && liveId === id && pageSettings().preferredStorage === 'googleDrive';
@@ -40677,9 +40716,11 @@ window.DrivePollingV66 = (() => {
   function previewClassCopy(){
     const privateText={omit:'Private notes excluded',seal:'Private notes locked separately',include:'Private notes visible to editors'};
     const extras=el('copyExtra').checked;
+    const classes=driveCopyClasses();
+    el('driveCopyName').textContent=classes.map(c=>c.name).join(', ');
     el('copyPreview').textContent=[
       'Preview for everyone who unlocks the new file',
-      state.students.filter(s=>!s.archived&&(extras||!s.todayGuest&&!state.todaySession.guestStudentIds.includes(s.id))).length+' students with names, grades and needs',
+      classes.reduce((count,c)=>count+c.students.filter(s=>!s.archived&&(extras||!s.todayGuest&&!c.todaySession.guestStudentIds.includes(s.id))).length,0)+' students with names, grades and needs',
       'Groups, current seats, room, artwork and labels',
       extras?'Today’s attendance, guests, pronunciation, public and substitute notes, saved seating plans and plan notes':'No attendance, guests, public notes, substitute notes or saved plans',
       privateText[el('copyNotes').value],
@@ -40698,13 +40739,14 @@ window.DrivePollingV66 = (() => {
     modal.setAttribute('aria-modal', 'true');
     modal.setAttribute('aria-labelledby', 'drivePollingTitle');
     modal.innerHTML = `
-      <div class="modal drive-polling-modal"><div class="panel-header"><div><span class="v44-modal-eyebrow">Collaboration without a server</span><h2 id="drivePollingTitle">Work together in Drive</h2></div><button id="closeDrivePollingBtn" class="secondary mobile-compact-close" type="button" aria-label="Close">Close</button></div><div class="modal-body"><p id="driveTeamFile" class="hint"></p><div class="warningbox"><label class="checkline"><input type="checkbox" id="driveLiveEnabled"> Follow this classroom every 15 seconds</label>Editors share their display name and current tool in Drive metadata. Saved changes appear when you finish editing. Conflicting edits require review. Enable Drive autosave or save manually.<p id="driveTeamDetails" role="status"></p>
+      <div class="modal drive-polling-modal"><div class="panel-header"><div><span class="v44-modal-eyebrow">Collaboration without a server</span><h2 id="drivePollingTitle">Work together in Drive</h2></div><button id="closeDrivePollingBtn" class="secondary mobile-compact-close" type="button" aria-label="Close">Close</button></div><div class="modal-body"><p id="driveTeamFile" class="hint"></p><div class="warningbox"><label class="checkline"><input type="checkbox" id="driveLiveEnabled"> Follow this classroom every 5 seconds</label>Editors share their display name and current tool in Drive metadata. Saved changes appear when you finish editing. Conflicting edits require review. Enable Drive autosave or save manually.<p id="driveTeamDetails" role="status"></p>
       <div id="driveFocusTools" hidden>
         <label class="checkline"><input type="checkbox" id="driveShareFocus"> Share selected roster and furniture positions with this file’s editors</label>
         <p>Selections update on the next check and expire after inactivity. Only positions in the same saved revision are matched. A dashed border marks a collaborator’s selection.</p>
         <label>Keep a selection in view on this chart<select id="driveFollowEditor"><option value="">No one</option></select></label>
-      </div></div><section class="section"><label class="checkline"><input id="drivePollingEnabled" type="checkbox"> Use slower alerts only when collaboration is off</label><div class="field"><label for="drivePollingMinutes">Check interval</label><select id="drivePollingMinutes"><option value="2">Every 2 minutes</option><option value="5">Every 5 minutes</option><option value="10">Every 10 minutes</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option></select></div><div class="button-row"><button id="saveDrivePollingBtn" type="button">Save collaboration checks</button><button id="checkDriveNowBtn" class="secondary" type="button">Check now</button><button id="openSharedDriveFromPollingBtn" class="secondary" type="button">Open sharing manager</button></div><p id="drivePollingStatus" class="hint">Checks are disabled.</p></section><details class="section" id="driveClassCopy"><summary>Create a separate file for this class</summary>
-          <p>Copy <strong id="driveCopyName"></strong> to My Drive with a new password. This includes the current roster, seat assignments, student needs, groups and room. Other classes, snapshots, archived students and room templates stay behind. You choose who to invite later.</p>
+      </div></div><section class="section"><label class="checkline"><input id="drivePollingEnabled" type="checkbox"> Use slower alerts only when collaboration is off</label><div class="field"><label for="drivePollingMinutes">Check interval</label><select id="drivePollingMinutes"><option value="2">Every 2 minutes</option><option value="5">Every 5 minutes</option><option value="10">Every 10 minutes</option><option value="15">Every 15 minutes</option><option value="30">Every 30 minutes</option></select></div><div class="button-row"><button id="saveDrivePollingBtn" type="button">Save collaboration checks</button><button id="checkDriveNowBtn" class="secondary" type="button">Check now</button><button id="openSharedDriveFromPollingBtn" class="secondary" type="button">Open sharing manager</button></div><p id="drivePollingStatus" class="hint">Checks are disabled.</p></section><details class="section" id="driveClassCopy"><summary>Create a password-protected classroom copy</summary>
+          <label>Classrooms to share<select id="driveCopyScope"></select></label>
+          <p>Copy <strong style="overflow-wrap:anywhere" id="driveCopyName"></strong> to My Drive with a new password. This includes the current roster, seat assignments, student needs, groups and room. Unselected classes, snapshots, archived students and room templates stay behind. The new file is independent. Open it to invite people and work together. Send its password separately. Your account email appears in the filename.</p>
           <label>Private student notes (Leave out also excludes separately protected notes) <select id="copyNotes"><option value="omit">Leave out</option><option value="seal">Protect with a separate password</option><option value="include">Include for everyone with file access</option></select></label>
           <div id="copySecret" hidden><p>Edit these notes separately in Team activity → Protected notes. Any new notes entered later in the regular editor will be shared.</p><label>Notes password<input type="password" id="copyNotesPassword" autocomplete="new-password"></label><label>Confirm notes password<input type="password" id="copyNotesConfirm" autocomplete="new-password"></label></div>
           <label class="checkline"><input type="checkbox" id="copyExtra"> Include attendance, public and substitute notes, and saved seating plans</label>
@@ -40742,7 +40784,7 @@ window.DrivePollingV66 = (() => {
       el('driveFocusTools').hidden=!isLive();showFocus();
       saveSettings();
       schedule();
-      el('drivePollingStatus').textContent = live ? "Following saved edits every 15 seconds." : settings.enabled ? `Remote changes will be checked every ${settings.minutes} minutes while this page is open.` : 'Checks are disabled.';
+      el('drivePollingStatus').textContent = live ? "Following saved edits every 5 seconds." : settings.enabled ? `Remote changes will be checked every ${settings.minutes} minutes while this page is open.` : 'Checks are disabled.';
     });
     el('checkDriveNowBtn')?.addEventListener('click', () => void checkNow());
     el('openSharedDriveFromPollingBtn')?.addEventListener('click', () => {
@@ -40762,7 +40804,14 @@ window.DrivePollingV66 = (() => {
   function open() {
     loadSettings();
     ensureModal().classList.add('show');
-    el('driveCopyName').textContent = activeClassName();
+    persistActiveClass();
+    const scope=el('driveCopyScope');
+    scope.replaceChildren(new Option('Current classroom · '+activeClassName(),'current'));
+    if(SharedDriveCollaborationV64.currentUserCanEdit('classes')){
+      for(const cls of state.classes) if(!cls.archived && cls.id!==state.activeClassId)
+        scope.add(new Option(cls.name,'class:'+cls.id));
+      if(state.classes.filter(c=>!c.archived).length>1) scope.add(new Option('All active classrooms','all'));
+    }
     el('driveTeamFile').textContent = [uiState.driveFileGroup,googleDriveConfig().fileName].filter(Boolean).join(' · ') || 'Open a Drive classroom to follow changes.';
     el('driveClassCopy').hidden=!ClassPrivacy.mayCopy();
     el('copyExtra').disabled=!ClassPrivacy.mayCopy(true);
@@ -40779,11 +40828,20 @@ window.DrivePollingV66 = (() => {
     if (el('drivePollingEnabled')) el('drivePollingEnabled').checked = settings.enabled;
     if (el('drivePollingMinutes')) el('drivePollingMinutes').value = String(settings.minutes);
     const last = safeStorageGet('sessionStorage', 'classroom-seating-planner-drive-last-check-v1');
-    if (el('drivePollingStatus')) el('drivePollingStatus').textContent = isLive() ? 'Following saved edits every 15 seconds.' : settings.enabled
+    if (el('drivePollingStatus')) el('drivePollingStatus').textContent = isLive() ? 'Following saved edits every 5 seconds.' : settings.enabled
       ? `Checks run every ${settings.minutes} minutes.${last ? ` Last checked ${new Date(last).toLocaleString()}.` : ''}`
       : 'Checks are disabled.';
     renderLedger();
     DialogManager.synchronize();
+  }
+
+  function openCopy(){
+    if(!ClassPrivacy.mayCopy())return setLiveStatusMessage('This classroom does not allow copying.');
+    open();
+    const copy=el('driveClassCopy');
+    copy.open=true;
+    copy.scrollIntoView({block:'start'});
+    el('driveCopyScope').focus({preventScroll:true});
   }
 
   function close() {
@@ -40836,7 +40894,7 @@ window.DrivePollingV66 = (() => {
     if (settings.enabled) setTimeout(() => void checkNow({ announce: false }), 3000);
   }
 
-  return Object.freeze({ install, afterReady, open, join, leave, isLive, checkNow, updatePresence, appendLedger });
+  return Object.freeze({ install, afterReady, open, openCopy, join, leave, isLive, checkNow, updatePresence, appendLedger });
 })();
 
 'use strict';
@@ -44482,7 +44540,7 @@ const ClassPrivacy=(()=>{
 })();
 const ClassroomTeam=(()=>{
   const esc=escapeHtml;
-  const actor=()=>uiState.googleDriveUser?.displayName || 'This device';
+  const actor=()=>hasUsableGoogleDriveToken() && (uiState.googleDriveUser?.displayName || uiState.googleDriveUser?.emailAddress) || 'This device';
   const token=()=>uiState.googleDriveUser?.permissionId || appDeviceId();
   const color=name=>'hsl('+parseInt(hashString(name),36)%360+' 55% 35%)';
   const fields=['assignedStudentId','x','y','rotation','manual','locked'];
@@ -44490,7 +44548,47 @@ const ClassroomTeam=(()=>{
   function add(entry){
     const items=log();
     items.push({id:uid('entry'),author:actor(),by:token(),at:Date.now(),...entry});
-    if(items.length>80)items.splice(0,items.length-80);
+    if(items.length>300)items.splice(0,items.length-300);
+  }
+
+  // Only field categories and counts enter history. Keep comparison hashes in memory.
+  const baselines=new WeakMap();
+  function track(reset=false){
+    const cls=activeClassRecord();
+    if(!cls || uiState.pageLocked || uiState.visibilityMode) return;
+    const digest=value=>hashString(JSON.stringify(value??null));
+    const room=state.freeformLayout;
+    const areas={
+      Classroom:[cls.name,cls.archived,cls.term,cls.academicYear,cls.roomLink],
+      Attendance:state.todaySession,Groups:state.groups,Zones:state.zones,
+      'Seating plans':state.seatingPlans,'Rules and priorities':[state.ruleOverrides,cls.needPriority,cls.fillOrder,state.requirementPresets],
+      'Daily work':[cls.daily,cls.lessons,cls.temporarySeats,cls.rotationHistory],
+      'Room and seating':[room.objects.map(o=>[o.id,o.type,o.label,o.x,o.y,o.width,o.height,o.rotation,o.locked,o.assignedStudentId,o.accessible,o.capacity,o.surface]),state.customObjects],
+      'Protected notes':cls.protectedNotes,'Archived roster':state.rosterArchive
+    };
+    const fields=Object.fromEntries(Object.entries(areas).map(([k,v])=>[k,digest(v)]));
+    const people=new Map(state.students.map(s=>[s.id,{
+      profile:digest([s.firstName,s.lastName,s.nickName,s.grade,s.schoolId,s.pronunciation,s.accessFrom,s.accessUntil,s.archived]),
+      needs:digest(s.requirements),notes:digest([s.notesPublic,s.notesPrivate,s.notesSubstitute])
+    }]));
+    const last=baselines.get(cls);
+    const current={fields,people,entry:log().at(-1)?.id};
+    baselines.set(cls,current);
+    if(reset||!last||uiState.historyPaused||uiState.driveOpening||uiState.startupRecoveryPending)return;
+    const changes=Object.keys(fields).filter(k=>fields[k]!==last.fields[k] && !(k==='Room and seating' && current.entry!==last.entry));
+    const counts={added:0,removed:0,profile:0,needs:0,notes:0};
+    for(const [id,person] of people){
+      const old=last.people.get(id);
+      if(!old) counts.added++;
+      else for(const k of Object.keys(person)) if(old[k]!==person[k])counts[k]++;
+    }
+    for(const id of last.people.keys())if(!people.has(id))counts.removed++;
+    for(const [name,n] of Object.entries(counts))if(n)changes.push(({added:'Students added',removed:'Students removed',profile:'Student profiles',needs:'Student needs',notes:'Student notes'})[name]+' ('+n+')');
+    if(!changes.length)return;
+    const latest=log().at(-1);
+    if(current.entry!==last.entry && latest?.changes) latest.subject='Chart · '+changes.join(', ');
+    else add({subject:'Class history',text:'Updated · '+changes.join(', ')});
+    current.entry=log().at(-1)?.id;
   }
   function assertFree(cls=activeClassRecord()){
     const lock=cls?.teamReservation;
@@ -44585,6 +44683,7 @@ const ClassroomTeam=(()=>{
       <p>${esc(googleDriveConfig().fileName||'Local planner')} · ${esc(uiState.driveSyncLabel||'No active transfer')} · ${esc(uiState.driveVersionNotice||APP_REVISION)}</p>
       <div class="hubBar"><button class="secondary" data-hub="access">Sharing & permissions</button><button class="secondary" data-hub="follow">Work together</button></div>
       ${cls.protectedNotes?'<button data-hub="notes">Protected notes</button>':''}
+      <p>History includes the last 300 entries in this classroom. Search by editor, date or change below. Offline edits appear as This device.</p>
       <p>Editing access · ${['classes','setup','room','seating','save'].filter(k=>SharedDriveCollaborationV64.currentUserCanEdit(k)).join(', ')||'View only'}. Decisions record agreement. Apply agreed changes in the chart.</p>
       <p>${lock?'Room reserved by '+esc(lock.author)+' until '+new Date(lock.until).toLocaleTimeString():'Reserve the layout for 10 minutes during a redesign. Other editors see the reservation after syncing.'}</p>
       <button data-hub="reserve">${lock?'Release reservation':'Reserve room'}</button>
@@ -44675,7 +44774,7 @@ const ClassroomTeam=(()=>{
       });
     }));
   }
-  return {open,checkItems,heldByOthers,record,revert,highlight,assertFree,color};
+  return {open,track,checkItems,heldByOthers,record,revert,highlight,assertFree,color};
 })();
 const ClassroomHome = (() => {
   const esc=escapeHtml;
@@ -53349,15 +53448,16 @@ window.Classroom=(()=>{
     }
     if(page==='share')return '<div data-drive-signin><button type="button" data-cp="drive-connect" class="secondary">Connect Google Drive</button> Sign in to open Drive classrooms and work together.</div>'+cards([
       ['audience','Project & substitute','Preview a separate window or encrypted copy.','share'],
-      ['drive-files','Drive classrooms','Open my classrooms and files shared with me.','save'],
-      ['team-log','Team activity','Comments, suggestions, room reservations and seating history.','list'],
+      ['drive-shared','Open a shared classroom','Find a Drive invitation by owner, browse shared files or paste a link.','share'],
+      ['drive-files','Drive classrooms','Open your own saves or browse all accessible files.','save'],
+      ['drive-copy','Share a classroom copy','Choose one or all active classes and set a separate password.','copy'],
+      ['team-log','History & team activity','See who changed this class, review moves or leave a comment.','list'],
       ['drive-team','Work together','Follow saved changes, see editors or review a conflict.','share'],
       ...(APP_CONFIG.district.rosterPrint?[['rollCall','Emergency roster','Check names, attendance marks and guests.','list']]:[]),
       ['print','Print the room','Save the floor plan as SVG or print a copy.','print'],
       ['printOptions','All print options','Choose student details or prepare substitute notes.','list'],
       ['safe','Safe sharing','Review fields and select a sharing preset.','share'],
       ['export','Export data','Save lists, reports or images.','list'],
-      ['save','Save & backup','Protect your classes with an encrypted copy.','save'],
       ['advanced-share','Presentation & collaboration','Show the chart to students or work with colleagues.','tools']
     ]);
     return toolsPage();
@@ -54122,7 +54222,9 @@ window.Classroom=(()=>{
       case 'guide':return window.GuidedLearning.forPage(page);
       case 'today':dismiss();return ClassroomWorkflowV53.openTodayMode();
       case 'plans':return ClassroomWorkflowV53.openSeatingPlans();
-      case 'drive-connect':return ensureGoogleDriveToken(true).catch(err=>setLiveStatusMessage(err.message));
+      case 'drive-connect':return ensureGoogleDriveToken(true).then(()=>uiState.googleDriveUser || SharedDriveCollaborationV64.fetchCurrentDriveUser(false)).catch(err=>setLiveStatusMessage(err.message));
+      case 'drive-shared':return openGoogleDriveFileChooser({shared:true});
+      case 'drive-copy':return DrivePollingV66.openCopy();
       case 'drive-files':return openGoogleDriveFileChooser();
       case 'team-log':return ClassroomTeam.open();
       case 'drive-team':return DrivePollingV66.open();
@@ -54429,7 +54531,7 @@ const GuidedLearning = (() => {
   const seating = step('chart','[data-pupil]|add','Choose a student','If the roster is empty, start with Add students. Choose a name and then an open desk or a table. Dragging a student to the floor works too.');
   const review = step('review','nav-chart','Check the seating chart','Review lists students waiting and conflicting placements. Choose Assign seats to adjust the chart. Check access and walking space in the actual room.');
   const print = step('share','printOptions','Choose what to print','Open All print options. Choose the audience, fields, paper and scale. Check the preview, especially names and notes, before printing or saving a PDF.');
-  const save = step('share','save','Keep a backup','Save & backup lets you choose a file, download selected data or restore a copy. Keep the encryption key separately. Browser-only saves can disappear if the device is cleared.');
+  const save = tools('save','Keep a backup','Save & backup lets you choose a file, download selected data or restore a copy. Keep the encryption key separately. Browser-only saves can disappear if the device is cleared.');
   const plans = tools('plans','Save a seating plan','Name a plan before making changes. Compare two plans to see moves. Restore assignments to keep the current room, or restore the room as well.');
   const lessons = [
     ['quick-start','Start here','Quick Start','Follow one class from roster to backup.',[names,needs,layout,furniture,seating,review,print,save]],
@@ -54489,9 +54591,18 @@ const GuidedLearning = (() => {
     ]],
     ['save-recover','Save & backup','Save and recover','Protect changes and restore selected data.',[
       plans,tools('snapshot','Take a snapshot','Create a restore point before bulk edits. A snapshot stays with the planner data, so also keep a separate backup.'),save,
-      step('share','save','Restore or change reminders','Check the class and scope before restoring. If you turned off the safer-save prompt, select Remind me to save a copy outside this browser in Save & Backup Options to turn it back on.')
+      tools('save','Restore or change reminders','Check the class and scope before restoring. If you turned off the safer-save prompt, select Remind me to save a copy outside this browser in Save & Backup Options to turn it back on.')
     ]],
     ['print-share','Print & share','Print and share safely','Select a suitable view for each audience.',[
+      step('share','audience','Project or prepare a substitute copy','Choose the audience first. Preview the student view before projecting. For a substitute, review allowed fields and use a separate encrypted copy. Close the display when finished.'),
+      step('share','drive-connect|drive-shared','Check your Google account','Connect here to browse without changing where you save. For automatic storage use Save & backup in the navigation menu. Connecting there saves all classes immediately and puts your email in new filenames.'),
+      step('share','drive-shared','Open an invitation','Sign in with the invited account. Search by owner or paste the Drive link and choose Find file. If missing, choose Browse Google Drive → Shared with me. Check the file, save your current work, then choose Open classroom and use the password from the sender.'),
+      step('share','drive-files','Find your own planner','Search the filename or owner. Check the modified date and Viewer or Editor access. Opening replaces your current planner and browser recovery copy. Back up first.'),
+      step('share','drive-copy','Share only what you intend','Choose one classroom or all active classrooms. Review the student count, identifiers and private notes. Enter a new password twice. Create the copy, then open it from Drive classrooms. Changes to that copy stay separate from your main file.'),
+      step('share','team-log','Review class history','Search by author or activity. Check the time and affected fields. Use Undo this move only when still available. Use comments and reservations to coordinate edits. This device labels offline activity.'),
+      step('share','drive-team','Invite people and follow edits','Check the filename before opening the sharing manager. Invitations cover the entire file. Set Viewer or Editor, add the recipient and verify their entry. Copy the link and send the password separately. Enable live checks on both devices to follow saved edits every five seconds.'),
+      ...(APP_CONFIG.district.rosterPrint?[step('share','rollCall','Emergency roster','Confirm the classroom and date. Review absences and temporary guests, then print the roster and keep the paper secure.')]:[]),
+      step('share','advanced-share','Presentation and collaboration','Choose the dashboard tool for presenting, sharing or checking Drive activity. Review conflicts before accepting incoming edits. Use a restricted copy for anyone who should not see the full file.'),
       step('share','print','Print the room','Use Print the room for a floor plan. Review the names shown, print a copy or download an SVG.'),print,
       step('share','safe','Limit shared details','Choose Safe sharing and review the fields for the intended audience. Check that private information is excluded before exporting.'),
       step('share','export','Export data','Choose a list, report or image and check the selected class and fields. Keep files containing student information in an approved location.')
@@ -54502,7 +54613,9 @@ const GuidedLearning = (() => {
       step('share','advanced-share','Present to the class','Use Presentation for a classroom display. Review visible names and notes before projecting. Exit presentation before editing the roster or seating.')
     ]],
     ['drive-collaboration','Save & backup','Share a Drive file','Choose access and handle updates from colleagues.',[
-      save,step('share','advanced-share','Share with a colleague','Connect Drive first. Open collaboration, check the file and recipient, then choose viewer or editor access. Restrict available tools to what the recipient needs.'),
+      save,step('share','drive-copy','Create a separate team file','Choose a class, omit private details and use a new password. Open the resulting file from My Drive before inviting anyone. Your original is independent.'),
+      step('share','drive-shared','Accept an invitation','Connect the invited Google account. Paste the link or choose Browse Google Drive and select Shared with me. Verify the owner and save your current planner before opening. Ask the owner for the shared password separately.'),
+      step('share','drive-team','Share with a colleague','Connect Drive first. Open collaboration, check the file and recipient, then choose viewer or editor access. Restrict available tools to what the recipient needs.'),
       step('share','advanced-share','Check for conflicts','If a colleague changed the same file, compare versions, review each conflict and confirm the merge. Keep a backup before reconciling multiple changes.')
     ]],
     ['google-connections','Save & backup','Google Drive and Classroom','Connect storage or import a class when enabled.',[
@@ -54510,6 +54623,53 @@ const GuidedLearning = (() => {
       tools('import','Bring in a roster','Choose the available Classroom or file source. Select the class, compare IDs and preview changes before updating the roster.'),save
     ]]
   ];
+  // Use the same labels and actions as the directory, including its optional tools.
+  const walkthroughs={
+    lessons:'Save the current plan first. Pick a lesson, review its seating and jobs, then confirm the students and instructions before applying.',
+    daily:'Check who is present. Choose partners or jobs, preview the result and remove private fields before printing desk labels or a substitute sheet.',
+    directory:'Find a student by name or grade. Review linked enrollments before transferring or editing a profile so other classes keep the correct details.',
+    periods:'Choose the source period and a destination. Review shared room geometry separately from student assignments before linking or rolling over.',
+    import:'Select the source and map its columns. Resolve duplicate IDs in the preview and review additions and removals before accepting changes.',
+    'section-students':'Search or filter by grade. Open a profile and verify the class before editing it. Archive a student to retain a recovery path.',
+    'section-requirements':'Choose a student and set physical access requirements first. Add preferences, save and review any proposed seat changes or conflicts.',
+    needOrder:'Move the most important preferences to the top. Save the order and review unmet needs after generating seats.',
+    'section-rules':'Choose the students or group. Set who should sit together or apart, then check the chart for unresolved conflicts.',
+    'section-manager':'Choose a group or zone. Review its membership and move students into the intended area. Check capacity before placing students.',
+    split:'Choose the roster or subgroup, enter the target size and review the generated teams before using them.',
+    'section-review':'Review waiting students, duplicate entries and available seats. Return to the affected roster or room control to correct each issue.',
+    classes:'Check the active class before creating, copying or renaming a class. Back up the planner before removing a class.',
+    connections:'Choose an approved source. Check the course and enrollment mapping in the preview before syncing the roster.',
+    'nav-shuffle':'Use the current roster or type one name per line. Choose a random name, seats or teams and review the results before copying.',
+    add:'Enter one name per line. Choose Add to leave students waiting or Add & seat to place them immediately.',
+    studio:'Try a layout in the draft. Review moved objects, capacity and affected assignments before applying it to the room.',
+    savedRooms:'Choose the room template and compare dimensions. Review which existing seats will move before replacing a layout.',
+    presets:'Select a furniture arrangement and check capacity. After inserting it, move or rotate the set and check for overlap.',
+    clearances:'Set the drawing scale first. Compare aisle widths in the desired unit and verify measurements in the physical room.',
+    library:'Choose an item design and inspect artwork and labels for identifying details before exporting or importing a design file.',
+    audit:'Review flagged items. Return to the designer to separate overlapping objects and check the room again.',
+    zones:'Select a seating area, assign a group and compare available places with the number of students who need the zone.',
+    twin:'Enter the physical room dimensions. Confirm units before interpreting furniture sizes and walking distances.',
+    'advanced-review':'Review unmet needs and waiting students. Correct the roster, room or assignments, then check the report again.',
+    intelligence:'Compare scenarios against current needs. Review which students would move and keep a backup before applying a repair.',
+    'nav-design':'Add desks or tables. Attach chairs, set capacity and rotate the set. Select Done to return to the same classroom.',
+    'nav-chart':'Choose a student and an available desk. Review conflicts before swapping assignments. Lock seats that should stay fixed.',
+    'advanced-share':'Choose the display or collaboration tool for your audience. Check visible fields and file scope before sharing.',
+    printOptions:'Select the audience and choose the fields to include. Check the preview for names, notes and page breaks before printing.',
+    safe:'Choose an audience preset. Inspect each included field and remove any identifying details that the recipient does not need.',
+    export:'Confirm the class, scope and format. Preview the selected fields, then store the downloaded file in an approved location.',
+    save:'Download an encrypted backup or connect storage to save all classes now. Verify the save status. Keep the password separate.',
+    snapshot:'Capture a named restore point before a large change. Also save an external backup in case this browser is cleared.',
+    packs:'Select reusable items, inspect labels and artwork and preview the contents before importing a pack into your planner.',
+    workspace:'Pin frequently used actions and adjust the display. Check the layout at your normal screen size before leaving.',
+    recovery:'Check the class, date and pending changes. Download a backup before restoring a version or deleting old copies.',
+    settings:'Unlock settings, choose the section and review the effect of storage, password and idle-lock changes before saving.',
+    guides:'Choose a lesson or search the reference by task. Use practice mode for fictional students where available.'
+  };
+  const directorySteps=lessons.find(([id])=>id==='teaching-tools')[4];
+  for(const [,actions] of Classroom.tools())for(const [action,title,note] of actions){
+    if(!directorySteps.some(s=>s.selectors.includes('[data-cp="'+action+'"]')))
+      directorySteps.push(tools(action,title,walkthroughs[action]||note));
+  }
   const LESSONS = lessons.map(([id,category,title,summary,steps])=>({
     id,category,title,summary,
     practiceSupported:steps.some(s=>['students','groups','design','chart','review'].includes(s.page)),

@@ -55,7 +55,7 @@ const DistrictIntegrationsV57 = (() => {
           </div>
           <section class="section settings-section">
             <h3>Google Drive saves</h3>
-            <div class="hint">Save, load, manage, and review revisions for encrypted planner files. Picker is optional and appears only when this deployment includes the project-owned API key and app ID.</div>
+            <div class="hint">Connecting here saves all classes immediately. Your Google email appears in new filenames. Picker is optional and appears only when this deployment includes the project-owned API key and app ID.</div>
             <div class="field"><label for="googleHubPreferredStorage">Preferred Save Now location</label><select id="googleHubPreferredStorage"><option value="browser">Browser local autosave / downloads</option><option value="linked">Linked save file when available</option><option value="googleDrive">Google Drive</option></select></div>
             <div class="google-hub-action-grid">
               <button id="googleHubDriveConnectBtn" class="secondary" type="button">Connect Google Drive</button>

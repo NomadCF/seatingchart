@@ -1,6 +1,6 @@
 const ClassroomTeam=(()=>{
   const esc=escapeHtml;
-  const actor=()=>uiState.googleDriveUser?.displayName || 'This device';
+  const actor=()=>hasUsableGoogleDriveToken() && (uiState.googleDriveUser?.displayName || uiState.googleDriveUser?.emailAddress) || 'This device';
   const token=()=>uiState.googleDriveUser?.permissionId || appDeviceId();
   const color=name=>'hsl('+parseInt(hashString(name),36)%360+' 55% 35%)';
   const fields=['assignedStudentId','x','y','rotation','manual','locked'];
@@ -8,7 +8,47 @@ const ClassroomTeam=(()=>{
   function add(entry){
     const items=log();
     items.push({id:uid('entry'),author:actor(),by:token(),at:Date.now(),...entry});
-    if(items.length>80)items.splice(0,items.length-80);
+    if(items.length>300)items.splice(0,items.length-300);
+  }
+
+  // Only field categories and counts enter history. Keep comparison hashes in memory.
+  const baselines=new WeakMap();
+  function track(reset=false){
+    const cls=activeClassRecord();
+    if(!cls || uiState.pageLocked || uiState.visibilityMode) return;
+    const digest=value=>hashString(JSON.stringify(value??null));
+    const room=state.freeformLayout;
+    const areas={
+      Classroom:[cls.name,cls.archived,cls.term,cls.academicYear,cls.roomLink],
+      Attendance:state.todaySession,Groups:state.groups,Zones:state.zones,
+      'Seating plans':state.seatingPlans,'Rules and priorities':[state.ruleOverrides,cls.needPriority,cls.fillOrder,state.requirementPresets],
+      'Daily work':[cls.daily,cls.lessons,cls.temporarySeats,cls.rotationHistory],
+      'Room and seating':[room.objects.map(o=>[o.id,o.type,o.label,o.x,o.y,o.width,o.height,o.rotation,o.locked,o.assignedStudentId,o.accessible,o.capacity,o.surface]),state.customObjects],
+      'Protected notes':cls.protectedNotes,'Archived roster':state.rosterArchive
+    };
+    const fields=Object.fromEntries(Object.entries(areas).map(([k,v])=>[k,digest(v)]));
+    const people=new Map(state.students.map(s=>[s.id,{
+      profile:digest([s.firstName,s.lastName,s.nickName,s.grade,s.schoolId,s.pronunciation,s.accessFrom,s.accessUntil,s.archived]),
+      needs:digest(s.requirements),notes:digest([s.notesPublic,s.notesPrivate,s.notesSubstitute])
+    }]));
+    const last=baselines.get(cls);
+    const current={fields,people,entry:log().at(-1)?.id};
+    baselines.set(cls,current);
+    if(reset||!last||uiState.historyPaused||uiState.driveOpening||uiState.startupRecoveryPending)return;
+    const changes=Object.keys(fields).filter(k=>fields[k]!==last.fields[k] && !(k==='Room and seating' && current.entry!==last.entry));
+    const counts={added:0,removed:0,profile:0,needs:0,notes:0};
+    for(const [id,person] of people){
+      const old=last.people.get(id);
+      if(!old) counts.added++;
+      else for(const k of Object.keys(person)) if(old[k]!==person[k])counts[k]++;
+    }
+    for(const id of last.people.keys())if(!people.has(id))counts.removed++;
+    for(const [name,n] of Object.entries(counts))if(n)changes.push(({added:'Students added',removed:'Students removed',profile:'Student profiles',needs:'Student needs',notes:'Student notes'})[name]+' ('+n+')');
+    if(!changes.length)return;
+    const latest=log().at(-1);
+    if(current.entry!==last.entry && latest?.changes) latest.subject='Chart · '+changes.join(', ');
+    else add({subject:'Class history',text:'Updated · '+changes.join(', ')});
+    current.entry=log().at(-1)?.id;
   }
   function assertFree(cls=activeClassRecord()){
     const lock=cls?.teamReservation;
@@ -103,6 +143,7 @@ const ClassroomTeam=(()=>{
       <p>${esc(googleDriveConfig().fileName||'Local planner')} · ${esc(uiState.driveSyncLabel||'No active transfer')} · ${esc(uiState.driveVersionNotice||APP_REVISION)}</p>
       <div class="hubBar"><button class="secondary" data-hub="access">Sharing & permissions</button><button class="secondary" data-hub="follow">Work together</button></div>
       ${cls.protectedNotes?'<button data-hub="notes">Protected notes</button>':''}
+      <p>History includes the last 300 entries in this classroom. Search by editor, date or change below. Offline edits appear as This device.</p>
       <p>Editing access · ${['classes','setup','room','seating','save'].filter(k=>SharedDriveCollaborationV64.currentUserCanEdit(k)).join(', ')||'View only'}. Decisions record agreement. Apply agreed changes in the chart.</p>
       <p>${lock?'Room reserved by '+esc(lock.author)+' until '+new Date(lock.until).toLocaleTimeString():'Reserve the layout for 10 minutes during a redesign. Other editors see the reservation after syncing.'}</p>
       <button data-hub="reserve">${lock?'Release reservation':'Reserve room'}</button>
@@ -193,5 +234,5 @@ const ClassroomTeam=(()=>{
       });
     }));
   }
-  return {open,checkItems,heldByOthers,record,revert,highlight,assertFree,color};
+  return {open,track,checkItems,heldByOthers,record,revert,highlight,assertFree,color};
 })();

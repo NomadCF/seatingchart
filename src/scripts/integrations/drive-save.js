@@ -56,9 +56,17 @@ function googleDriveMultipartBody(metadata, content, contentType = 'application/
   return { boundary, body };
 }
 
-function googleDriveCurrentSaveFileName() {
-  const classPart = String(activeClassRecord()?.name || 'all-classes').replace(/[^a-z0-9._ -]+/gi, '-').replace(/\s+/g, '-').slice(0, 50) || 'all-classes';
-  return `seating-chart-${classPart}-current-encrypted.json`;
+function googleDriveCurrentSaveFileName(className = activeClassRecord()?.name) {
+  const classPart = String(className || 'all-classes').replace(/[^a-z0-9._ -]+/gi, '-').replace(/\s+/g, '-').slice(0, 50) || 'all-classes';
+  const email = String(uiState.googleDriveUser?.emailAddress || '').trim().replace(/[\\/\x00-\x1f]/g,'-');
+  return `seating-chart-${email ? email+'-' : ''}${classPart}-current-encrypted.json`;
+}
+
+function driveCopyClasses(){
+  const scope=el('driveCopyScope').value;
+  if(scope==='current') return [activeClassRecord()];
+  if(!SharedDriveCollaborationV64.currentUserCanEdit('classes')) return [];
+  return state.classes.filter(cls=>!cls.archived && (scope==='all'||scope==='class:'+cls.id));
 }
 
 // Create a separate file without changing the personal planner or its save target.
@@ -73,7 +81,7 @@ async function createDriveClassCopy() {
     const sourceId=googleDriveConfig().fileId;
     const sourceClass=state.activeClassId;
     const details=el('copyExtra').checked;
-    const selection=()=>JSON.stringify(['copyNotes','copyExtra','copySchoolId','copySourceId'].map(id=>el(id).type==='checkbox'?el(id).checked:el(id).value));
+    const selection=()=>JSON.stringify(['driveCopyScope','copyNotes','copyExtra','copySchoolId','copySourceId'].map(id=>el(id).type==='checkbox'?el(id).checked:el(id).value));
     const requested=selection();
     if (!ClassPrivacy.mayCopy(details))
       throw new Error('This classroom does not allow copying.');
@@ -81,27 +89,37 @@ async function createDriveClassCopy() {
       throw new Error('Enter the same new password twice, at least ' + MIN_PASSWORD_LENGTH + ' characters long.');
     if (password === currentSessionEncryptionKey()) throw new Error('Choose a separate password for the classroom copy.');
     const copy = JSON.parse(exportState('current', {commitIdentity:false}));
+    const selected=driveCopyClasses();
+    if (!selected.length) throw Error('Select a classroom you can share.');
+    const signature=()=>hashString(stableJsonStringify(driveCopyClasses().map(({updatedAt,...data})=>data)));
+    const original=signature();
+    const label=selected.length===1 ? selected[0].name : 'all-classes';
+    copy.classes=deepClone(selected);
+    const scope=copy.classes.length===1?'current':'all';
+    copy.exportScope=scope==='all'?'all-classes':'current-class';
     const mode=el('copyNotes').value;
     const secret=el('copyNotesPassword').value;
     if(mode==='seal' && secret!==el('copyNotesConfirm').value)throw Error('Private notes passwords do not match.');
-    await ClassPrivacy.restrict(copy.classes[0],mode,secret,password,details,{school:el('copySchoolId').checked,source:el('copySourceId').checked});
+    for(const cls of copy.classes) await ClassPrivacy.restrict(cls,mode,secret,password,details,{school:el('copySchoolId').checked,source:el('copySourceId').checked});
     copy.activeClassId=copy.classes[0].id;
     copy.pageSettings = {};
     copy.preferences = {};
     copy.collaborationAccess = normalizeCollaborationAccess(null);
     copy.saveIdentity = nextSaveIdentity(copy, {baseIdentity:{}, advanceRevision:true, commitIdentity:false});
-    const name = googleDriveCurrentSaveFileName().replace('-current-encrypted.json', '-team-' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.json');
-    result.textContent = 'Creating a separate encrypted file…';
     await ensureGoogleDriveToken(true);
-    const text = await addBackupManifest(JSON.stringify(copy), 'current');
-    const payload = await encryptTextWithSecret(text, password, 'current');
+    if(!uiState.googleDriveUser) await SharedDriveCollaborationV64.fetchCurrentDriveUser(false);
+    const name = googleDriveCurrentSaveFileName(label).replace('-current-encrypted.json', '-team-' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.json');
+    result.textContent = 'Creating a separate encrypted file…';
+    const text = await addBackupManifest(JSON.stringify(copy), scope);
+    const payload = await encryptTextWithSecret(text, password, scope);
+    persistActiveClass();
     if(sourceId&&sourceId===uiState.sharedDriveBaseFileId){
       const latest=await driveFileInfo(sourceId);
       if(latest.capabilities?.canCopy!==true||latest.capabilities?.canEdit!==true||
          (googleDriveConfig().remoteMd5&&latest.md5Checksum!==googleDriveConfig().remoteMd5))
         throw Error('The Drive file or its permissions changed. Reopen and review before copying.');
     }
-    if(sourceClass!==state.activeClassId||sourceId!==googleDriveConfig().fileId||!ClassPrivacy.mayCopy(details)||
+    if(!hasUsableGoogleDriveToken()||original!==signature()||sourceClass!==state.activeClassId||sourceId!==googleDriveConfig().fileId||!ClassPrivacy.mayCopy(details)||
        !el('drivePollingModal').classList.contains('show')||requested!==selection()||password!==el('driveClassPassword').value||
        password!==el('driveClassConfirm').value||secret!==el('copyNotesPassword').value)
       throw Error('The classroom, access or sharing choices changed. Review and retry.');
@@ -112,7 +130,7 @@ async function createDriveClassCopy() {
     result.textContent = 'Created ' + saved.name + ' in My Drive. Your original stays open. Open the new file before sharing it with editors.';
   } catch (error) {
     result.textContent = error.message;
-  } finally { button.disabled = false; }
+  } finally { DriveControls.setDisabled(button,false); }
 }
 
 // A browser may not expose the v3 ETag header. Use the same API version
@@ -150,7 +168,7 @@ async function uploadGoogleDriveCurrentSave(payload, folderId, etag, newFileName
     if (saved.id !== mediaId) throw Error('Drive did not confirm the active file. Reopen it to check your changes.');
     return {...saved,name:saved.title || cfg.fileName,modifiedTime:saved.modifiedDate};
   }
-  const fileName = newFileName || cfg.fileName || googleDriveCurrentSaveFileName();
+  const fileName = newFileName || (cfg.fileId && cfg.fileName) || googleDriveCurrentSaveFileName();
   const metadata = {
     name: fileName,
     mimeType: 'application/json',
@@ -183,14 +201,13 @@ async function connectGoogleDriveFromUi() {
   try {
     syncGoogleDriveInputsToSettings(document.activeElement?.id?.startsWith('saveOption') ? 'saveOptions' : 'settings');
     await ensureGoogleDriveToken(true, true);
-    const folderId = await ensureGoogleDriveAppFolder();
-    updateGoogleDriveSettings({ preferredStorage: 'googleDrive', googleDriveFolderId: folderId });
+    if (uiState.pageLocked || !hasUsableGoogleDriveToken()) return false;
+    updateGoogleDriveSettings({ preferredStorage: 'googleDrive' });
     updateSaveSetupDismissed(true);
-    updateGoogleDriveStatus('Connected to Google Drive. Folder is ready for encrypted saves.');
-    clearSaveFallbackWarning();
-    setLiveStatusMessage('Google Drive connected. Encrypted saves can now use Drive storage.');
-    await writeLocalBrowserSave({ reason: 'settings', announce: false });
-    return true;
+    updateGoogleDriveStatus('Connected. Saving the encrypted planner to Google Drive…');
+    const saved = await writeGoogleDriveSaveFile({reason:'connect',announce:true});
+    if (!saved && !uiState.pageLocked && !uiState.saveFallbackWarning) setLiveStatusMessage('Drive connected. Check save status before closing the planner.');
+    return saved;
   } catch (err) {
     updateGoogleDriveStatus(`Google Drive connection failed: ${err.message}`);
     setLiveStatusMessage(`Google Drive connection failed: ${err.message}`);
@@ -235,7 +252,7 @@ async function writeGoogleDriveSaveFile(options = {}) {
     if(!cfg.fileId&&!uiState.googleDriveUser)await SharedDriveCollaborationV64.fetchCurrentDriveUser(false);
     const folderId = cfg.fileId ? cfg.folderId : await ensureGoogleDriveAppFolder();
     let expected = options.expectedChecksum || cfg.remoteMd5;
-    const guarded = options.profileSave || DrivePollingV66.isLive() || reason === 'auto' || pageSettings().googleDriveConflictPolicy !== 'overwrite';
+    const guarded = reason === 'connect' || options.profileSave || DrivePollingV66.isLive() || reason === 'auto' || pageSettings().googleDriveConflictPolicy !== 'overwrite';
     if (!guarded && !options.expectedChecksum) expected = '';
     SharedDriveCollaborationV64.assertCanWriteCurrentDriveFile();
     if (cfg.fileId) {
@@ -364,7 +381,7 @@ async function writeGoogleDriveSaveFile(options = {}) {
       setLiveStatusMessage(fallbackMessage);
       WorkflowRecoveryV62.reportFailure({
         operation: 'Save to Google Drive',
-        source: googleDriveCurrentSaveFileName(),
+        source: 'Encrypted planner file',
         error: err,
         dataChanged: false,
         snapshotCreated: false,
