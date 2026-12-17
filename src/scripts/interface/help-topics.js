@@ -284,7 +284,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "Follow saved changes",
-        "text": "Each teacher checks Work together when opening the file. With the tab visible, the planner checks every 15 seconds and applies incoming changes when you finish editing. Keep autosave on or save manually. Editors share a short display name and current tool in Drive metadata. Select the sidebar status to see details or stop following."
+        "text": "Each teacher checks Work together when opening the file. With the tab visible, the planner checks every 5 seconds and applies incoming changes when you finish editing. Keep autosave on or save manually. Editors share a short display name and current tool in Drive metadata. Select the sidebar status to see details or stop following."
       },
       {
         "title": "Prerequisite: an active Drive save",

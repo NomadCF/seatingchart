@@ -107,4 +107,4 @@ body [data-drive-unavailable] {
   box-shadow:none!important;
 }
 body [data-drive-signin][hidden] {display:none!important}
-#classroom [data-drive-signin]:not([hidden]) {display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px;font-size:13px}
+#classroom [data-drive-signin]:not([hidden]) {display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px;font-size:14px;background:#f1f7fc;color:#143551;padding:9px 12px;border-radius:10px;overflow-wrap:anywhere}

@@ -98,9 +98,11 @@
       case 'guide':return window.GuidedLearning.forPage(page);
       case 'today':dismiss();return ClassroomWorkflowV53.openTodayMode();
       case 'plans':return ClassroomWorkflowV53.openSeatingPlans();
-      case 'drive-connect':return ensureGoogleDriveToken(true).catch(err=>setLiveStatusMessage(err.message));
+      case 'drive-connect':return ensureGoogleDriveToken(true).then(()=>uiState.googleDriveUser || SharedDriveCollaborationV64.fetchCurrentDriveUser(false)).catch(err=>setLiveStatusMessage(err.message));
+      case 'drive-shared':return openGoogleDriveFileChooser({shared:true});
+      case 'drive-copy':return DrivePollingV66.openCopy();
       case 'drive-files':return openGoogleDriveFileChooser();
-      case 'team-log':return ClassroomTeam.open();
+      case 'team-log':return ClassroomTeam.open(true);
       case 'drive-team':return DrivePollingV66.open();
       case 'safe':return ModernizationSuite.openSafeShare();
       case 'packs':return window.PlannerPacksV720.open();

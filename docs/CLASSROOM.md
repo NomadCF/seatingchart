@@ -1,4 +1,4 @@
-# Classroom Seating Planner · 13.4.10
+# Classroom Seating Planner · 13.5.0
 Drive actions turn gray until you sign in. Choose **Connect Google Drive** under **Share** or **My classrooms**. On the welcome screen, **Open from Google Drive** starts sign-in. Save or open a Drive classroom before managing its access. Local backups and printing remain available if sign-in expires.
 
 Select the cloud in the sidebar to see the complete Drive filename, classroom group and editor activity. The sidebar shows save and reconnect messages.
@@ -188,13 +188,18 @@ If **Create a Safer Save File?** appears, you can check **Don’t remind me agai
 
 ## Work together in Google Drive
 
+**Connect for storage.** From Save & backup or Settings, connecting immediately attempts an encrypted save of the whole planner. A new filename includes your Google account email when available. The name is visible outside the encryption. Existing files retain their names. Verify the save status before leaving. To open an invitation without uploading your planner, connect under Print & share instead.
+
+**History & team activity.** Search the current classroom by editor, time or change. The encrypted file retains up to 300 recent entries, including discussions, room changes, seating, enrollment, needs, notes, groups and attendance. Changes to notes record counts without copying text. Offline changes show This device. This is working history, which can change when you undo or restore a backup. It is not a tamper-proof audit log.
+
+
 **Choose what to share.** A Drive file can hold multiple classes. Everyone who can open it with its password can read its contents, including private notes. A planner role limits controls in this app. It cannot remove records from a file.
 
-1. Save your current work. In **Print & share → Work together**, choose **Create a separate file for this class**. Use a new password just for this classroom. The encrypted copy in My Drive includes the current roster and seating. By default it leaves out private notes, attendance, substitute notes and saved plans. Review the optional fields before creating it. Choose a separate notes password for a separately encrypted set of private notes. Any regular notes added later are readable by people with the classroom password. It excludes other classes, archived students, snapshots and room templates. Your original remains open and independent.
+1. Save your current work. In **Print & share → Share a classroom copy**, choose the current classroom, another active classroom or all active classrooms. Verify the names and student count. Use a new password just for this classroom. The encrypted copy in My Drive includes the current roster and seating. By default it leaves out private notes, attendance, substitute notes and saved plans. Review the optional fields before creating it. Choose a separate notes password for a separately encrypted set of private notes. Any regular notes added later are readable by people with the classroom password. It excludes unselected classes, classroom history, archived students, snapshots and room templates. Your original remains open and independent.
 2. Open **Print & share → Drive classrooms**. Choose the new file under **My classrooms**. Check **Work together** and open the file. Opening switches the active file and browser recovery copy. Save a separate backup first if needed.
 3. Under **Work together → Open sharing manager**, invite each teacher as a Drive editor and allow saving. Give them the classroom password separately. For someone who only needs a chart, use a limited viewer export.
-4. Other teachers open the hosted planner with the Google account that received access. Choose **Shared with me** or **Shared drives**. Search by owner or file name. Check the access label and enable **Work together** on each device.
-5. Keep Drive autosave enabled or save manually. The planner checks for changes every 15 seconds in a visible tab. It waits while you type, drag or use a dialog. The sidebar shows recent editors and the latest incoming change. Click the status to check now or turn off collaboration. Editor indicators expire after roughly 90 seconds without an update.
+4. Other teachers open the hosted planner with the Google account that received access. Choose **Print & share → Open a shared classroom**. Paste the link and click **Find file**, or use **Browse Google Drive** to authorize a file under **Shared with me** or **Shared drives**. Search by owner or file name. Check the access label and enable **Work together** on each device.
+5. Keep Drive autosave enabled or save manually. With Work together enabled, autosave waits for two idle seconds. The planner checks for changes every 5 seconds in a visible tab. It waits while you type, drag or use a dialog. The sidebar shows recent editors and the latest incoming change. Click the status to check now or turn off collaboration. Editor indicators expire after roughly 90 seconds without an update.
 6. If you have unsaved edits, choose **Review and merge**. Independent edits combine. For overlapping edits, compare the values and choose which to keep. If either copy changes again during review, start a fresh review. Coordinate major room rearrangements, since two simultaneous uploads can still race.
 
 **Missing a file?**

@@ -16,7 +16,7 @@
   const seating = step('chart','[data-pupil]|add','Choose a student','If the roster is empty, start with Add students. Choose a name and then an open desk or a table. Dragging a student to the floor works too.');
   const review = step('review','nav-chart','Check the seating chart','Review lists students waiting and conflicting placements. Choose Assign seats to adjust the chart. Check access and walking space in the actual room.');
   const print = step('share','printOptions','Choose what to print','Open All print options. Choose the audience, fields, paper and scale. Check the preview, especially names and notes, before printing or saving a PDF.');
-  const save = step('share','save','Keep a backup','Save & backup lets you choose a file, download selected data or restore a copy. Keep the encryption key separately. Browser-only saves can disappear if the device is cleared.');
+  const save = tools('save','Keep a backup','Save & backup lets you choose a file, download selected data or restore a copy. Keep the encryption key separately. Browser-only saves can disappear if the device is cleared.');
   const plans = tools('plans','Save a seating plan','Name a plan before making changes. Compare two plans to see moves. Restore assignments to keep the current room, or restore the room as well.');
   const lessons = [
     ['quick-start','Start here','Quick Start','Follow one class from roster to backup.',[names,needs,layout,furniture,seating,review,print,save]],
@@ -76,9 +76,18 @@
     ]],
     ['save-recover','Save & backup','Save and recover','Protect changes and restore selected data.',[
       plans,tools('snapshot','Take a snapshot','Create a restore point before bulk edits. A snapshot stays with the planner data, so also keep a separate backup.'),save,
-      step('share','save','Restore or change reminders','Check the class and scope before restoring. If you turned off the safer-save prompt, select Remind me to save a copy outside this browser in Save & Backup Options to turn it back on.')
+      tools('save','Restore or change reminders','Check the class and scope before restoring. If you turned off the safer-save prompt, select Remind me to save a copy outside this browser in Save & Backup Options to turn it back on.')
     ]],
     ['print-share','Print & share','Print and share safely','Select a suitable view for each audience.',[
+      step('share','audience','Project or prepare a substitute copy','Choose the audience first. Preview the student view before projecting. For a substitute, review allowed fields and use a separate encrypted copy. Close the display when finished.'),
+      step('share','drive-connect|drive-shared','Check your Google account','Connect here to browse without changing where you save. For automatic storage use Save & backup in the navigation menu. Connecting there saves all classes immediately and puts your email in new filenames.'),
+      step('share','drive-shared','Open an invitation','Sign in with the invited account. Search by owner or paste the Drive link and choose Find file. If missing, choose Browse Google Drive → Shared with me. Check the file, save your current work, then choose Open classroom and use the password from the sender.'),
+      step('share','drive-files','Find your own planner','Search the filename or owner. Check the modified date and Viewer or Editor access. Opening replaces your current planner and browser recovery copy. Back up first.'),
+      step('share','drive-copy','Share only what you intend','Choose one classroom or all active classrooms. Review the student count, identifiers and private notes. Enter a new password twice. Create the copy, then open it from Drive classrooms. Changes to that copy stay separate from your main file.'),
+      step('share','team-log','Review class history','Search by author or activity. Check the time and affected fields. Use Undo this move only when still available. Use comments and reservations to coordinate edits. This device labels offline activity.'),
+      step('share','drive-team','Invite people and follow edits','Check the filename before opening the sharing manager. Invitations cover the entire file. Set Viewer or Editor, add the recipient and verify their entry. Copy the link and send the password separately. Enable live checks on both devices to follow saved edits every five seconds.'),
+      ...(APP_CONFIG.district.rosterPrint?[step('share','rollCall','Emergency roster','Confirm the classroom and date. Review absences and temporary guests, then print the roster and keep the paper secure.')]:[]),
+      step('share','advanced-share','Presentation and collaboration','Choose the dashboard tool for presenting, sharing or checking Drive activity. Review conflicts before accepting incoming edits. Use a restricted copy for anyone who should not see the full file.'),
       step('share','print','Print the room','Use Print the room for a floor plan. Review the names shown, print a copy or download an SVG.'),print,
       step('share','safe','Limit shared details','Choose Safe sharing and review the fields for the intended audience. Check that private information is excluded before exporting.'),
       step('share','export','Export data','Choose a list, report or image and check the selected class and fields. Keep files containing student information in an approved location.')
@@ -89,7 +98,9 @@
       step('share','advanced-share','Present to the class','Use Presentation for a classroom display. Review visible names and notes before projecting. Exit presentation before editing the roster or seating.')
     ]],
     ['drive-collaboration','Save & backup','Share a Drive file','Choose access and handle updates from colleagues.',[
-      save,step('share','advanced-share','Share with a colleague','Connect Drive first. Open collaboration, check the file and recipient, then choose viewer or editor access. Restrict available tools to what the recipient needs.'),
+      save,step('share','drive-copy','Create a separate team file','Choose a class, omit private details and use a new password. Open the resulting file from My Drive before inviting anyone. Your original is independent.'),
+      step('share','drive-shared','Accept an invitation','Connect the invited Google account. Paste the link or choose Browse Google Drive and select Shared with me. Verify the owner and save your current planner before opening. Ask the owner for the shared password separately.'),
+      step('share','drive-team','Share with a colleague','Connect Drive first. Open collaboration, check the file and recipient, then choose viewer or editor access. Restrict available tools to what the recipient needs.'),
       step('share','advanced-share','Check for conflicts','If a colleague changed the same file, compare versions, review each conflict and confirm the merge. Keep a backup before reconciling multiple changes.')
     ]],
     ['google-connections','Save & backup','Google Drive and Classroom','Connect storage or import a class when enabled.',[
@@ -97,6 +108,53 @@
       tools('import','Bring in a roster','Choose the available Classroom or file source. Select the class, compare IDs and preview changes before updating the roster.'),save
     ]]
   ];
+  // Use the same labels and actions as the directory, including its optional tools.
+  const walkthroughs={
+    lessons:'Save the current plan first. Pick a lesson, review its seating and jobs, then confirm the students and instructions before applying.',
+    daily:'Check who is present. Choose partners or jobs, preview the result and remove private fields before printing desk labels or a substitute sheet.',
+    directory:'Find a student by name or grade. Review linked enrollments before transferring or editing a profile so other classes keep the correct details.',
+    periods:'Choose the source period and a destination. Review shared room geometry separately from student assignments before linking or rolling over.',
+    import:'Select the source and map its columns. Resolve duplicate IDs in the preview and review additions and removals before accepting changes.',
+    'section-students':'Search or filter by grade. Open a profile and verify the class before editing it. Archive a student to retain a recovery path.',
+    'section-requirements':'Choose a student and set physical access requirements first. Add preferences, save and review any proposed seat changes or conflicts.',
+    needOrder:'Move the most important preferences to the top. Save the order and review unmet needs after generating seats.',
+    'section-rules':'Choose the students or group. Set who should sit together or apart, then check the chart for unresolved conflicts.',
+    'section-manager':'Choose a group or zone. Review its membership and move students into the intended area. Check capacity before placing students.',
+    split:'Choose the roster or subgroup, enter the target size and review the generated teams before using them.',
+    'section-review':'Review waiting students, duplicate entries and available seats. Return to the affected roster or room control to correct each issue.',
+    classes:'Check the active class before creating, copying or renaming a class. Back up the planner before removing a class.',
+    connections:'Choose an approved source. Check the course and enrollment mapping in the preview before syncing the roster.',
+    'nav-shuffle':'Use the current roster or type one name per line. Choose a random name, seats or teams and review the results before copying.',
+    add:'Enter one name per line. Choose Add to leave students waiting or Add & seat to place them immediately.',
+    studio:'Try a layout in the draft. Review moved objects, capacity and affected assignments before applying it to the room.',
+    savedRooms:'Choose the room template and compare dimensions. Review which existing seats will move before replacing a layout.',
+    presets:'Select a furniture arrangement and check capacity. After inserting it, move or rotate the set and check for overlap.',
+    clearances:'Set the drawing scale first. Compare aisle widths in the desired unit and verify measurements in the physical room.',
+    library:'Choose an item design and inspect artwork and labels for identifying details before exporting or importing a design file.',
+    audit:'Review flagged items. Return to the designer to separate overlapping objects and check the room again.',
+    zones:'Select a seating area, assign a group and compare available places with the number of students who need the zone.',
+    twin:'Enter the physical room dimensions. Confirm units before interpreting furniture sizes and walking distances.',
+    'advanced-review':'Review unmet needs and waiting students. Correct the roster, room or assignments, then check the report again.',
+    intelligence:'Compare scenarios against current needs. Review which students would move and keep a backup before applying a repair.',
+    'nav-design':'Add desks or tables. Attach chairs, set capacity and rotate the set. Select Done to return to the same classroom.',
+    'nav-chart':'Choose a student and an available desk. Review conflicts before swapping assignments. Lock seats that should stay fixed.',
+    'advanced-share':'Choose the display or collaboration tool for your audience. Check visible fields and file scope before sharing.',
+    printOptions:'Select the audience and choose the fields to include. Check the preview for names, notes and page breaks before printing.',
+    safe:'Choose an audience preset. Inspect each included field and remove any identifying details that the recipient does not need.',
+    export:'Confirm the class, scope and format. Preview the selected fields, then store the downloaded file in an approved location.',
+    save:'Download an encrypted backup or connect storage to save all classes now. Verify the save status. Keep the password separate.',
+    snapshot:'Capture a named restore point before a large change. Also save an external backup in case this browser is cleared.',
+    packs:'Select reusable items, inspect labels and artwork and preview the contents before importing a pack into your planner.',
+    workspace:'Pin frequently used actions and adjust the display. Check the layout at your normal screen size before leaving.',
+    recovery:'Check the class, date and pending changes. Download a backup before restoring a version or deleting old copies.',
+    settings:'Unlock settings, choose the section and review the effect of storage, password and idle-lock changes before saving.',
+    guides:'Choose a lesson or search the reference by task. Use practice mode for fictional students where available.'
+  };
+  const directorySteps=lessons.find(([id])=>id==='teaching-tools')[4];
+  for(const [,actions] of Classroom.tools())for(const [action,title,note] of actions){
+    if(!directorySteps.some(s=>s.selectors.includes('[data-cp="'+action+'"]')))
+      directorySteps.push(tools(action,title,walkthroughs[action]||note));
+  }
   const LESSONS = lessons.map(([id,category,title,summary,steps])=>({
     id,category,title,summary,
     practiceSupported:steps.some(s=>['students','groups','design','chart','review'].includes(s.page)),

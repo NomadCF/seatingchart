@@ -51,7 +51,7 @@ const DriveControls = (() => {
   ].join(',');
   const primary = '[data-save-menu-action="save-primary"]';
   const actions = [primary,
-    fileActions,'[data-cp="drive-files"]','[data-cp="drive-team"]','#driveTeamStatus',
+    fileActions,'[data-cp="drive-shared"]','[data-cp="drive-copy"]','[data-cp="drive-files"]','[data-cp="drive-team"]','#driveTeamStatus',
     '[data-hub="browse"]','[data-hub="follow"]','[data-hub="retry"]','[data-remote-class]',
     '#driveClassroomsBtn','[data-open-drive-polling]','#openDrivePollingBtn',
     '#googleHubDriveLoadBtn','#googleHubDriveSaveBtn','#googleHubDriveManageBtn','#googleHubPickerBtn',
@@ -59,7 +59,7 @@ const DriveControls = (() => {
     '[data-save-menu-action="google-drive-load"]','[data-save-menu-action="google-drive-save"]',
     '#refreshGoogleDriveFilesBtn','#drivePickerShared','#driveFindLink','#driveSharedLink','#openGoogleDriveFileBtn',
     '#driveLiveOpen','#driveManagerRefreshBtn','#driveManagerPickerBtn','[data-drive-action]','[data-revision-action]',
-    '#commitDriveMergeBtn','#reviewRemoteDriveChangeBtn','#createDriveClassCopy','#createDriveViewerFileBtn',
+    '#commitDriveMergeBtn','#reviewRemoteDriveChangeBtn','#driveCopyFromManager','#createDriveClassCopy','#createDriveViewerFileBtn',
     '#saveDrivePollingBtn','#drivePollingEnabled','#drivePollingMinutes'
   ].join(',');
   const disconnect = '#settingsGoogleDriveForgetBtn,#googleHubDriveDisconnectBtn,[data-save-menu-action="google-drive-disconnect"]';
@@ -72,6 +72,7 @@ const DriveControls = (() => {
     if (control.matches(disconnect)) return connected || cfg.fileId || cfg.folderId ? '' : 'No Drive connection to forget.';
     if (control.matches(primary) && pageSettings().preferredStorage !== 'googleDrive') return '';
     if (!connected) return signIn;
+    if(control.matches('[data-cp="drive-copy"]')&&!ClassPrivacy.mayCopy())return 'Your current access does not allow copies.';
     return !cfg.fileId && control.matches(fileActions) ? 'Save or open a Drive classroom first.' : '';
   }
   function set(control,connected,cfg) {
@@ -81,11 +82,11 @@ const DriveControls = (() => {
     }
     if (control.matches(connect+', [data-hub="connect"]')) {
       const home=control.matches('[data-hub="connect"]');
-      const label=connected ? (home?'Refresh Drive':'Google Drive Connected') : 'Connect Google Drive';
+      const label=connected ? (home?'Refresh Drive':'Google Drive Connected') : (home?'Connect Google Drive':'Connect Google Drive & save');
       if(control.textContent!==label) control.textContent=label;
       control.disabled=connected&&!home;
       control.setAttribute('aria-disabled',String(control.disabled));
-      control.title=connected ? (home?'Refresh Drive classrooms':'Google Drive is connected.') : 'Sign in to Google Drive to use Drive tools.';
+      control.title=connected ? (home?'Refresh Drive classrooms':'Google Drive is connected.') : (home?'Sign in to browse classrooms.':'Save all classes immediately. Your account email appears in new filenames.');
       return;
     }
     const message=reason(control,connected,cfg);

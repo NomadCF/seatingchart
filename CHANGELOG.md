@@ -1,3 +1,8 @@
+## 13.5.0 - 2026-12-17
+
+- Save on storage connection and label new Drive saves with the account email. Open invitations directly, share a separate encrypted copy, and follow saved updates every five seconds.
+- Expand guided help and classroom history, simplify Print & share and compact the planner banner.
+
 ## 13.4.10 - 2026-12-16
 
 - Gray out Drive tools until connected, including after sign-in expires. Keep local tools and sign-in available. Require a linked file for access management.

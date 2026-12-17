@@ -121,20 +121,22 @@ function listSelectedDriveFile() {
 function renderGoogleDriveFileList() {
   const list = el('googleDriveFileList');
   const search = String(el('googleDriveFileSearch')?.value || '').trim().toLowerCase();
-  const files = (uiState.googleDriveFiles || []).filter(file => !search || [file.name, file.owners?.[0]?.displayName, file.owners?.[0]?.emailAddress].join(' ').toLowerCase().includes(search));
+  const shared=uiState.googleDriveChooserContext?.shared;
+  const files = (uiState.googleDriveFiles || []).filter(file=>!shared || file.ownedByMe!==true || file.driveId || uiState.googleDriveSelectedFileId===file.id).filter(file => !search || [file.name, file.owners?.[0]?.displayName, file.owners?.[0]?.emailAddress].join(' ').toLowerCase().includes(search));
   if (!list) return;
   list.innerHTML = '';
   if (!files.length) {
     const empty = document.createElement('div');
     empty.className = 'google-drive-file-empty';
-    empty.textContent = (uiState.googleDriveFiles || []).length
+    empty.textContent = shared ? 'No matching shared classroom. Choose Browse Google Drive → Shared with me, or paste the link above. Check which Google account received the invitation.' : (uiState.googleDriveFiles || []).length
       ? 'No available save matches this search.'
       : 'No schema-compatible encrypted Classroom Seating Planner saves were found. Connecting succeeded, but there is nothing this reader can safely open under the current Drive permission.';
     list.appendChild(empty);
     DriveControls.setDisabled(el('openGoogleDriveFileBtn'),true);
     return;
   }
-  for (const group of ['My classrooms','Shared with me','Shared drives','Other files']) {
+  const groups=shared?['Shared with me','Shared drives','Other files','My classrooms']:['My classrooms','Shared with me','Shared drives','Other files'];
+  for (const group of groups) {
     const rows = files.filter(f => driveFileGroup(f) === group);
     if (!rows.length) continue;
     const heading = document.createElement('h3');
@@ -188,7 +190,9 @@ async function refreshGoogleDriveFileChooser() {
     uiState.googleDriveFiles = await listGoogleDriveSaveFiles();
     const previous = uiState.googleDriveSelectedFileId;
     if (!uiState.googleDriveFiles.some(file => file.id === previous)) uiState.googleDriveSelectedFileId = '';
-    if (status) status.textContent = uiState.googleDriveFiles.length
+    if (status) status.textContent = uiState.googleDriveChooserContext?.shared
+      ? 'Use the invited account. Choose a shared file below or browse Shared with me, then open it with the password from the sender.'
+      : uiState.googleDriveFiles.length
       ? `${uiState.googleDriveFiles.length} available app-created save${uiState.googleDriveFiles.length === 1 ? '' : 's'} found. Choose the file to open.`
       : 'Google Drive connected successfully, but no app-created encrypted saves are available to this app.';
     updateGoogleDriveStatus('Connected to Google Drive. Choose an available save to load.');
@@ -219,7 +223,11 @@ async function openGoogleDriveFileChooser(options = {}) {
     el('driveKeySetup').hidden=googlePickerConfigured();
     el('googleDriveFileStatus').textContent=googlePickerConfigured()?'Choose a file in Google Drive to authorize it.':'Open the hosted planner to use Picker.';
   };
-  uiState.googleDriveChooserContext = { direct: true, fromWelcome: !!options.fromWelcome };
+  const shared=!!options.shared;
+  el('googleDriveFileTitle').textContent=shared?'Open a shared classroom':'Open a Drive classroom';
+  el('driveSharedLink').closest('details').open=shared;
+  el('googleDriveFileList').replaceChildren();
+  uiState.googleDriveChooserContext = { direct: true, shared, fromWelcome: !!options.fromWelcome };
   uiState.googleDriveSelectedFileId = '';
   const search = el('googleDriveFileSearch');
   if (search) search.value = '';

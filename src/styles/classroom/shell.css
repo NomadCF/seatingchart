@@ -54,13 +54,15 @@
   :is(#classroom,#cpPopover) .cp-check {flex-direction:row;align-items:center;font-weight:520;gap:8px}
   :is(#classroom,#cpPopover) .cp-check input {margin:0;accent-color:#18589b;width:16px;height:16px;min-height:0}
   :is(#classroom,#cpPopover,#cpCover) .cp-muted {font-size:13px;color:var(--cp-sub);line-height:1.5}
-  .cp-brand {display:flex;align-items:center;gap:11px;color:#fff;font-size:19px;font-weight:760;letter-spacing:-.045em;line-height:1.15;text-shadow:0 2px 4px #00172a55}
+  .cp-brand {display:flex;align-items:center;gap:7px;color:#fff;font-size:16px;font-weight:760;letter-spacing:-.045em;line-height:1.15;text-shadow:0 2px 4px #00172a55}
   .cp-brand i,.cp-stats i,.cp-side i {background:linear-gradient(150deg,#f2f8ff,#c9e3ff);border-radius:11px;display:grid;place-items:center;flex:none;width:39px;height:39px;color:#154f87;box-shadow:inset 0 1px #fff,0 1px #87acd3}
-  .cp-brand i svg,.cp-stats svg {width:21px;height:21px}
-  :is(#classroom,#cpCover) .cp-brand small {font-size:10px;letter-spacing:.21em;color:#cfedff;font-weight:650;margin-top:4px}
+  .cp-brand i {width:30px;height:30px;border-radius:8px}
+  .cp-brand i svg {width:18px;height:18px}
+  .cp-stats svg {width:21px;height:21px}
+  :is(#classroom,#cpCover) .cp-brand small {font-size:10px;letter-spacing:.1em;color:#cfedff;font-weight:650;margin-top:4px}
   #classroom .cp-rail {
     position:sticky;top:0;height:100dvh;align-self:start;background:var(--cp-nav);border-right:1px solid #99d6f0aa;
-    display:flex;flex-direction:column;gap:20px;overflow:auto;padding:25px 12px 16px;color:#eef7ff;box-shadow:6px 0 18px #00132138;z-index:3
+    display:flex;flex-direction:column;gap:20px;overflow:auto;padding:14px 12px 16px;color:#eef7ff;box-shadow:6px 0 18px #00132138;z-index:3
   }
   .cp-rail .cp-brand {padding:0 6px}
   #classroom #driveTeamStatus {
@@ -206,8 +208,8 @@
   @media (max-width:1220px) {
     body #classroom {grid-template-columns:196px minmax(0,1fr)}
     #classroom .cp-main {padding-inline:19px}
-    .cp-brand {font-size:17px;gap:7px}
-    .cp-brand i {width:32px;height:34px}
+    .cp-brand {font-size:15px;gap:6px}
+    .cp-brand i {width:26px;height:26px}
     .cp-work {gap:12px;grid-template-columns:minmax(0,1fr) 245px}
     .cp-side {padding:13px 12px;gap:10px}
     .cp-stats,.cp-layouts,.cp-cards {gap:12px}

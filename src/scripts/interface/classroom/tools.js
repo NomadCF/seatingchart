@@ -27,17 +27,18 @@
         <div class="cp-between"><h2>Room check</h2>${btn('nav-design','Edit room','design')}</div>
         <p>${E.hits(room).size} items overlap. Check walking space and accessibility in the actual classroom.</p></div>`;
     }
-    if(page==='share')return '<div data-drive-signin><button type="button" data-cp="drive-connect" class="secondary">Connect Google Drive</button> Sign in to open Drive classrooms and work together.</div>'+cards([
+    if(page==='share')return '<div data-drive-signin><button type="button" data-cp="drive-connect" class="secondary">Connect Google Drive</button> Sign in here to open a classroom without uploading your planner.</div>'+cards([
       ['audience','Project & substitute','Preview a separate window or encrypted copy.','share'],
-      ['drive-files','Drive classrooms','Open my classrooms and files shared with me.','save'],
-      ['team-log','Team activity','Comments, suggestions, room reservations and seating history.','list'],
+      ['drive-shared','Open a shared classroom','Find a Drive invitation by owner, browse shared files or paste a link.','share'],
+      ['drive-files','Drive classrooms','Open your own saves or browse all accessible files.','save'],
+      ['drive-copy','Share a classroom copy','Choose one or all active classes and set a separate password.','copy'],
+      ['team-log','History & team activity','See who changed this class, review moves or leave a comment.','list'],
       ['drive-team','Work together','Follow saved changes, see editors or review a conflict.','share'],
       ...(APP_CONFIG.district.rosterPrint?[['rollCall','Emergency roster','Check names, attendance marks and guests.','list']]:[]),
       ['print','Print the room','Save the floor plan as SVG or print a copy.','print'],
       ['printOptions','All print options','Choose student details or prepare substitute notes.','list'],
       ['safe','Safe sharing','Review fields and select a sharing preset.','share'],
       ['export','Export data','Save lists, reports or images.','list'],
-      ['save','Save & backup','Protect your classes with an encrypted copy.','save'],
       ['advanced-share','Presentation & collaboration','Show the chart to students or work with colleagues.','tools']
     ]);
     return toolsPage();
