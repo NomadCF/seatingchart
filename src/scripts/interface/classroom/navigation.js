@@ -8,6 +8,7 @@
   }
   function leaveDetail(){
     if(!detail)return;
+    ClassroomWorkflowV53.exitPan();
     detail='';positionDock();
     document.body.classList.remove('cp-detail');
     $('Return').hidden=true;

@@ -44,7 +44,7 @@ body.visibility-mode #layoutToolsPanel{display:none
   body.product-v4 .center-panel .grid-wrap > .freeform-canvas-stage{margin:0
   }body.product-v4 .center-panel .grid-wrap > .seat-grid:not(.freeform-canvas){width:max-content;min-width:max-content;justify-content:start
   }body:not([data-workflow="room"]) .seat-grid.freeform-canvas,
-  body.mobile-room-pan-mode .seat-grid.freeform-canvas{touch-action:pan-x pan-y
+  body.mobile-room-pan-mode .seat-grid.freeform-canvas{touch-action:none
   }body.mobile-room-pan-mode .center-panel .grid-wrap{cursor:grab
   }body.mobile-room-pan-mode .center-panel .grid-wrap:active{cursor:grabbing
   }

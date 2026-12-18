@@ -26,6 +26,7 @@ function addFreeformObject(type = null, overrides = {}) {
 }
 
 function duplicateSelectedFreeformObject() {
+  if(!studioAccess('room'))return;
   const layout=state.freeformLayout;
   const selected=StudioModel.expand(layout,layout.objects.filter(o=>uiState.freeformSelectedObjectIds?.has(o.id)),{tablesOnly:true,infer:true});
   if(!selected.length||StudioModel.locked(layout,selected))return;
@@ -36,17 +37,43 @@ function duplicateSelectedFreeformObject() {
     return normalizeFreeformObject({...deepClone(o),id:ids.get(o.id),tableRef:ids.get(o.tableRef)||'',
       groupId:groupMap.get(o.groupId)||'',cellKey:'',zIndex:layout.nextZ+i,assignedStudentId:null,manual:false,locked:false});
   });
-  if(!StudioModel.freePosition(copies,layout))return setLiveStatusMessage('There is no open area big enough to duplicate this set. Make space and try again.');
-  pushUndoSnapshot('Before freeform duplicate');
-  layout.nextZ+=copies.length;
-  groupMap.forEach((newId, oldId) => {
-    const oldGroup = state.freeformLayout.groups?.find(group => group.id === oldId);
-    state.freeformLayout.groups.push({ id:newId, name:`${oldGroup?.name || 'Group'} Copy`, color:oldGroup?.color || defaultGroupColor(state.freeformLayout.groups.length), locked:false });
-  });
-  state.freeformLayout.objects.push(...copies);
-  uiState.freeformSelectedObjectIds = new Set(copies.map(copy => copy.id));
-  rememberFreeformGeometry(copies);
-  commitFreeformLayoutChange('freeform-duplicate-object', { render: true, syncToGrid: false });
+  const version=ClassroomState.stamp();
+  if(StudioModel.freePosition(copies,layout))return applyCopy();
+  const {width,height}=layout.canvas;
+  const box=StudioModel.bounds(copies);
+  const options=[
+    {width:Math.ceil(width+box.width+48),height,dx:width+24-box.left,dy:0},
+    {height:Math.ceil(height+box.height+48),width,dy:height+24-box.top,dx:0}
+  ];
+  const space=options.find(area=>area.width<=12000 && area.height<=12000 &&
+    copies.every(o=>o.x+area.dx<=10000 && o.y+area.dy<=10000));
+  if(!space)return showInAppConfirm('Move furniture to make space and try again. Nothing changed.',null,{title:'No space for a copy',confirmText:'OK'});
+  const link=activeClassRecord()?.roomLink;
+  const linked=link?state.classes.filter(c=>c.roomLink===link).map(c=>c.name).join(', '):'';
+  showInAppConfirm(`This set needs more space. Enlarge the room from ${width} × ${height} to ${space.width} × ${space.height} and add ${copies.length} empty objects? Existing furniture stays in place. ${linked?'Linked classes affected: '+linked+'. ':''}Undo reverses both changes.`,
+    ()=>applyCopy(space),{title:'Make room for the copy?',confirmText:'Enlarge and duplicate'});
+
+  function applyCopy(area) {
+    try { ClassroomState.assertCurrent(version,'room'); }
+    catch(error){return showInAppConfirm(error.message,null,{title:'Copy cancelled',confirmText:'OK'});}
+    pushUndoSnapshot('Before freeform duplicate');
+    if(area){
+      Object.assign(state.freeformLayout.canvas,{width:area.width,height:area.height});
+      StudioModel.move(copies,area.dx,area.dy);
+    }
+    state.freeformLayout.nextZ+=copies.length;
+    groupMap.forEach((newId, oldId) => {
+      const oldGroup = state.freeformLayout.groups?.find(group => group.id === oldId);
+      state.freeformLayout.groups.push({ id:newId, name:`${oldGroup?.name || 'Group'} Copy`, color:oldGroup?.color || defaultGroupColor(state.freeformLayout.groups.length), locked:false });
+    });
+    state.freeformLayout.objects.push(...copies);
+    uiState.freeformSelectedObjectIds = new Set(copies.map(copy => copy.id));
+    rememberFreeformGeometry(copies);
+    commitFreeformLayoutChange('freeform-duplicate-object', { render: true, syncToGrid: false });
+    const bounds=StudioModel.bounds(copies);
+    centerFreeformCanvasPoint(bounds.x,bounds.y);
+    setLiveStatusMessage('Copy selected. Use Undo to remove it.');
+  }
 }
 
 function deleteSelectedFreeformObject() {

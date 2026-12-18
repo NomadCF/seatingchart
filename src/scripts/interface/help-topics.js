@@ -90,7 +90,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "Room tools",
-        "text": "Set the front and dimensions in Room settings. The Advanced room editor icon in the Room designer opens detailed controls for the same room. Room measurements adds physical dimensions, rulers and a floor-plan image. Check spacing with Room audit. Saved rooms holds templates. Room presets inserts a set of items."
+        "text": "Set the front and dimensions in Room settings. The Advanced room editor icon in the Room designer opens detailed controls for the same room. Room measurements adds physical dimensions, rulers and a floor-plan image. Check spacing with Room audit. Saved rooms holds templates. Select a table and choose Duplicate to copy it with its chairs. Pan zooms in when needed. Drag to look around, then choose Fit room to resume editing. Room presets inserts a set of items."
       },
       {
         "title": "Try changes before applying",

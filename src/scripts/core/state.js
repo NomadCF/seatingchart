@@ -42,7 +42,7 @@ const uiState = {
   mobileActivePanel: 'layout',
   mobileCarryItem: null,
   mobileRoomPanActive: false,
-  mobileRoomPanPointer: null,
+  roomPanPointer: null,
   mobileRoomActionsOpen: false,
   mobileLayoutOptionsOpen: false,
   mobileRoomCanvasFocus: false,

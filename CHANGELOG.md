@@ -1,3 +1,8 @@
+## 13.7.1 - 2026-12-18
+
+- Select furniture before showing its Lock control. Duplicate brings the copy into view and reports insufficient space.
+- Pan zooms into fitted rooms on desktop and mobile. Fit room returns to editing.
+
 ## 13.7.0 - 2026-12-18
 
 - Keep personal passwords, settings, browser recovery and linked files separate from shared classrooms.

@@ -65,7 +65,7 @@ function syncMobileRoomPanUi() {
   const mobile = isMobileViewport();
   if (!mobile) {
     uiState.mobileRoomPanActive = false;
-    uiState.mobileRoomPanPointer = null;
+    uiState.roomPanPointer = null;
   }
   document.body.classList.toggle('mobile-room-pan-mode', mobile && !!uiState.mobileRoomPanActive);
   const button = el('mobileRoomPanBtn');
@@ -81,7 +81,7 @@ function syncMobileRoomPanUi() {
 
 function setMobileRoomPanActive(active, { announce = false } = {}) {
   uiState.mobileRoomPanActive = Boolean(active && isMobileViewport());
-  uiState.mobileRoomPanPointer = null;
+  uiState.roomPanPointer = null;
   syncMobileRoomPanUi();
   if (announce) {
     setLiveStatusMessage(uiState.mobileRoomPanActive
@@ -90,15 +90,30 @@ function setMobileRoomPanActive(active, { announce = false } = {}) {
   }
 }
 
+function prepareRoomPan() {
+  const wrap=freeformScroller();
+  if(!wrap || state.layoutMode!=='freeform')return;
+  const canvas=state.freeformLayout.canvas;
+  const zoom=freeformCanvasZoom();
+  if(canvas.width*zoom>wrap.clientWidth && canvas.height*zoom>wrap.clientHeight)return;
+  const anchor=captureFreeformViewportAnchor();
+  canvas.zoom=clampNumber(Math.max(zoom,1.4*wrap.clientWidth/canvas.width,1.4*wrap.clientHeight/canvas.height),0.1,2.5);
+  renderFreeformLayout();
+  centerFreeformCanvasPoint(canvas.width*zoom<=wrap.clientWidth?canvas.width/2:anchor.x,canvas.height*zoom<=wrap.clientHeight?canvas.height/2:anchor.y);
+  ModernizationSuite.updateFreeformMinimap();
+}
+
 function toggleMobileRoomPan() {
+  if(!uiState.mobileRoomPanActive)prepareRoomPan();
   setMobileRoomPanActive(!uiState.mobileRoomPanActive, { announce: true });
 }
 
-function beginMobileRoomPan(event) {
-  if (!uiState.mobileRoomPanActive || !isMobileViewport() || event.button !== 0 || event.isPrimary === false) return;
+function beginRoomPan(event) {
+  const active=isMobileViewport()?uiState.mobileRoomPanActive:document.body.classList.contains('freeform-pan-mode');
+  if (!active || event.button !== 0 || event.isPrimary === false) return;
   const scroller = event.currentTarget;
   if (!(scroller instanceof HTMLElement) || event.target.closest('.freeform-minimap')) return;
-  uiState.mobileRoomPanPointer = {
+  uiState.roomPanPointer = {
     pointerId: event.pointerId,
     startX: event.clientX,
     startY: event.clientY,
@@ -112,8 +127,8 @@ function beginMobileRoomPan(event) {
   event.stopImmediatePropagation();
 }
 
-function moveMobileRoomPan(event) {
-  const pan = uiState.mobileRoomPanPointer;
+function moveRoomPan(event) {
+  const pan = uiState.roomPanPointer;
   if (!pan || event.pointerId !== pan.pointerId) return;
   const deltaX = event.clientX - pan.startX;
   const deltaY = event.clientY - pan.startY;
@@ -124,8 +139,8 @@ function moveMobileRoomPan(event) {
   event.stopImmediatePropagation();
 }
 
-function finishMobileRoomPan(event) {
-  const pan = uiState.mobileRoomPanPointer;
+function finishRoomPan(event) {
+  const pan = uiState.roomPanPointer;
   if (!pan || event.pointerId !== pan.pointerId) return;
   pan.scroller.releasePointerCapture?.(event.pointerId);
   if (pan.moved) {
@@ -136,19 +151,19 @@ function finishMobileRoomPan(event) {
       uiState.suppressFreeformCanvasClick = false;
     }, 80);
   }
-  uiState.mobileRoomPanPointer = null;
+  uiState.roomPanPointer = null;
   event.preventDefault();
   event.stopImmediatePropagation();
 }
 
-function installMobileRoomPanHandlers() {
+function installRoomPanHandlers() {
   const scroller = el('seatGrid')?.closest('.grid-wrap');
-  if (!scroller || scroller.dataset.mobileRoomPanInstalled === 'true') return;
-  scroller.dataset.mobileRoomPanInstalled = 'true';
-  scroller.addEventListener('pointerdown', beginMobileRoomPan, true);
-  scroller.addEventListener('pointermove', moveMobileRoomPan, true);
-  scroller.addEventListener('pointerup', finishMobileRoomPan, true);
-  scroller.addEventListener('pointercancel', finishMobileRoomPan, true);
+  if (!scroller || scroller.dataset.roomPanInstalled === 'true') return;
+  scroller.dataset.roomPanInstalled = 'true';
+  scroller.addEventListener('pointerdown', beginRoomPan, true);
+  scroller.addEventListener('pointermove', moveRoomPan, true);
+  scroller.addEventListener('pointerup', finishRoomPan, true);
+  scroller.addEventListener('pointercancel', finishRoomPan, true);
 }
 
 const normalCellFloor = () => Math.round(142 * gridViewScale());

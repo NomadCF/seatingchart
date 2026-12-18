@@ -2,7 +2,6 @@ const ClassroomWorkflowV53 = (() => {
   let installed = false;
   let marquee = null;
   let marqueeMode = false;
-  let panState = null;
   const JOURNAL_KEY = 'classroomSeatingPlannerJournalV6';
   const PRESETS = [
     {
@@ -737,8 +736,26 @@ const ClassroomWorkflowV53 = (() => {
     marquee=null;
   }
 
-  function togglePan() { const active=!document.body.classList.contains('freeform-pan-mode');document.body.classList.toggle('freeform-pan-mode',active);if(active&&marqueeMode){marqueeMode=false;syncMarqueeMode();}el('toggleFreeformPanBtn')?.setAttribute('aria-pressed',active?'true':'false');if(el('toggleFreeformPanBtn'))el('toggleFreeformPanBtn').textContent=active?'Exit pan':'Pan'; }
-  function beginPan(event){if(!document.body.classList.contains('freeform-pan-mode')||event.button!==0)return;const grid=el('seatGrid'),scroller=freeformScroller();if(!grid||!scroller||!grid.contains(event.target))return;panState={x:event.clientX,y:event.clientY,left:scroller.scrollLeft,top:scroller.scrollTop,scroller};event.preventDefault();event.stopImmediatePropagation();const move=ev=>{if(!panState)return;panState.scroller.scrollLeft=panState.left-(ev.clientX-panState.x);panState.scroller.scrollTop=panState.top-(ev.clientY-panState.y);};const up=()=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);panState=null;};document.addEventListener('pointermove',move);document.addEventListener('pointerup',up,{once:true});}
+  function setPan(active) {
+    document.body.classList.toggle('freeform-pan-mode',active);
+    if(active && marqueeMode){marqueeMode=false;syncMarqueeMode();}
+    const button=el('toggleFreeformPanBtn');
+    if(button){
+      button.setAttribute('aria-pressed',String(active));
+      button.textContent=active?'Exit pan':'Pan';
+      button.title=active?'Exit pan to edit furniture':'Drag to move the view. Pan zooms in if the room fits.';
+      button.setAttribute('aria-label',button.textContent);
+    }
+    if(active) prepareRoomPan();
+  }
+  function togglePan() {
+    if(isMobileViewport())return toggleMobileRoomPan();
+    setPan(!document.body.classList.contains('freeform-pan-mode'));
+  }
+  function exitPan() {
+    if(document.body.classList.contains('freeform-pan-mode'))setPan(false);
+    if(uiState.mobileRoomPanActive && !eyeModeBlocksRoomEditing())setMobileRoomPanActive(false);
+  }
 
   function scrollElementWithinContainer(target, container) {
     if (!target || !container) return;
@@ -853,7 +870,7 @@ const ClassroomWorkflowV53 = (() => {
     });
     el('saveCsvImportProfileBtn')?.addEventListener('click',saveImportProfile);el('applyCsvImportProfileBtn')?.addEventListener('click',applyImportProfile);el('deleteCsvImportProfileBtn')?.addEventListener('click',deleteImportProfile);
     el('openRecoveryKitBtn')?.addEventListener('click',()=>{el('saveSetupModal')?.classList.remove('show');el('recoveryKitModal')?.classList.add('show');});el('closeRecoveryKitBtn')?.addEventListener('click',()=>el('recoveryKitModal')?.classList.remove('show'));el('createRecoveryKitBtn')?.addEventListener('click',createRecoveryKit);
-    el('seatGrid')?.addEventListener('pointerdown',beginMarquee,true);el('seatGrid')?.addEventListener('pointerdown',beginPan,true);
+    el('seatGrid')?.addEventListener('pointerdown',beginMarquee,true);
     document.addEventListener('keydown',event=>{
       if(event.defaultPrevented||state.layoutMode!=='freeform'||uiState.visibilityMode||uiState.pageLocked||
          document.body.classList.contains('cp-live')||event.target.closest('input,textarea,select,[contenteditable=true],#classroom')||
@@ -881,6 +898,6 @@ const ClassroomWorkflowV53 = (() => {
 
   function install(){if(installed)return;installed=true;installEvents();syncMarqueeMode();document.body.dataset.classroomWorkflow=APP_REVISION;}
   function afterReady(){enhanceRenderedWorkspace();renderSeatingPlans();renderImportProfiles();}
-  return Object.freeze({install,afterReady,enhanceRenderedWorkspace,renderInspector,openTodayMode,openSeatingPlans,openGlobalSearch:()=>el('globalSearchBtn')?.click(),openPresets:()=>el('openFreeformPresetsBtn')?.click()});
+  return Object.freeze({exitPan,install,afterReady,enhanceRenderedWorkspace,renderInspector,openTodayMode,openSeatingPlans,openGlobalSearch:()=>el('globalSearchBtn')?.click(),openPresets:()=>el('openFreeformPresetsBtn')?.click()});
 })();
 

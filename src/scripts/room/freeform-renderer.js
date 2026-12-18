@@ -98,12 +98,17 @@ function syncFreeformToolbarState() {
     lockBtn.setAttribute('aria-label', lockBtn.title);
   }
   const duplicateBtn = el('duplicateFreeformObjectBtn');
-  if (duplicateBtn) duplicateBtn.disabled = !count;
+  const locked=StudioModel.locked(state.freeformLayout,selected);
+  const unavailable=!count || locked || eyeModeBlocksRoomEditing();
+  if (duplicateBtn) {
+    duplicateBtn.disabled=unavailable;
+    duplicateBtn.title=!count?'Select an object first':locked?'Unlock the selection first':'Copy furniture without student assignments';
+  }
   const deleteBtn = el('deleteFreeformObjectBtn');
-  if (deleteBtn) deleteBtn.disabled = !count;
+  if (deleteBtn) deleteBtn.disabled = unavailable;
   const rotateBtn = el('rotateFreeformObjectBtn');
   if (rotateBtn) {
-    rotateBtn.disabled = !count || StudioModel.locked(state.freeformLayout,selected) || eyeModeBlocksRoomEditing();
+    rotateBtn.disabled = unavailable;
     rotateBtn.title = count>1?'Rotate the whole selection 15 degrees':'Rotate 15 degrees';
   }
   ['toggleFreeformMinimapBtn','toggleFreeformMinimapInlineBtn'].forEach(id => {

@@ -6,11 +6,11 @@
   <meta name="license" content="MIT License" />
   <meta name="spdx-license-identifier" content="MIT" />
   <meta name="copyright" content="Copyright (c) 2026 Chris L. Franklin" />
-  <meta name="app-version" content="13.7.0" />
+  <meta name="app-version" content="13.7.1" />
   <meta name="description" content="Create a seating chart, design your classroom, assign students to desks and tables, and plan groups and daily activities." />
   <meta name="build-channel" content="Classroom edition" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2x8CXJFWvHzqJ9zdrijGnoM+cPlMrm6oQkap/SsNfNM=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8qrkwKxqmpe6w8JPxe6c94+lV16/wiYf0GnU6dIAJLc=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
   <meta name="application-name" content="Classroom Seating Planner" />
   <meta name="theme-color" content="#1e3a8a" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -1073,8 +1073,7 @@ body[data-theme="linux"] .settings-page-header{background:var(--panel-2);color:v
 }.freeform-rotate-handle:active,
 .freeform-object.freeform-rotating .freeform-rotate-handle{cursor:grabbing
 }.freeform-object.freeform-rotating{transition:none
-}.freeform-object:hover .freeform-object-actions,
-.freeform-object.selected .freeform-object-actions,
+}.freeform-object.selected .freeform-object-actions,
 .freeform-object:focus-within .freeform-object-actions{opacity:1;pointer-events:auto;transform:translateY(0)
 }.freeform-object:hover .freeform-rotate-handle,
 .freeform-object.selected .freeform-rotate-handle,
@@ -2092,6 +2091,7 @@ textarea{min-width:0;max-width:100%
 }.freeform-snap-target.active{background:#dbeafe;color:#1d4ed8
 }.freeform-marquee{position:absolute;z-index:70;border:1px solid #2563eb;background:rgba(37, 99, 235, .12);pointer-events:none;display:none
 }.freeform-marquee.show{display:block
+}body.freeform-pan-mode .grid-wrap{touch-action:none;cursor:grab
 }body.freeform-pan-mode .seat-grid.freeform-canvas{cursor:grab
 }body.freeform-pan-mode .seat-grid.freeform-canvas:active{cursor:grabbing
 }body.freeform-pan-mode .freeform-object{pointer-events:none
@@ -4505,7 +4505,7 @@ body.visibility-mode #layoutToolsPanel{display:none
   body.product-v4 .center-panel .grid-wrap > .freeform-canvas-stage{margin:0
   }body.product-v4 .center-panel .grid-wrap > .seat-grid:not(.freeform-canvas){width:max-content;min-width:max-content;justify-content:start
   }body:not([data-workflow="room"]) .seat-grid.freeform-canvas,
-  body.mobile-room-pan-mode .seat-grid.freeform-canvas{touch-action:pan-x pan-y
+  body.mobile-room-pan-mode .seat-grid.freeform-canvas{touch-action:none
   }body.mobile-room-pan-mode .center-panel .grid-wrap{cursor:grab
   }body.mobile-room-pan-mode .center-panel .grid-wrap:active{cursor:grabbing
   }
@@ -8008,7 +8008,7 @@ const DISTRICT_DEFAULTS=Object.freeze({
 const APP_CONFIG = Object.freeze({
   name: 'Classroom Seating Planner',
   shortName: 'Seating Planner',
-  version: '13.7.0',
+  version: '13.7.1',
   copyrightHolder: 'Chris L. Franklin',
   copyrightYear: '2026',
   releaseDate: '2026-12-18',
@@ -8740,7 +8740,7 @@ const uiState = {
   mobileActivePanel: 'layout',
   mobileCarryItem: null,
   mobileRoomPanActive: false,
-  mobileRoomPanPointer: null,
+  roomPanPointer: null,
   mobileRoomActionsOpen: false,
   mobileLayoutOptionsOpen: false,
   mobileRoomCanvasFocus: false,
@@ -9799,7 +9799,7 @@ function syncMobileRoomPanUi() {
   const mobile = isMobileViewport();
   if (!mobile) {
     uiState.mobileRoomPanActive = false;
-    uiState.mobileRoomPanPointer = null;
+    uiState.roomPanPointer = null;
   }
   document.body.classList.toggle('mobile-room-pan-mode', mobile && !!uiState.mobileRoomPanActive);
   const button = el('mobileRoomPanBtn');
@@ -9815,7 +9815,7 @@ function syncMobileRoomPanUi() {
 
 function setMobileRoomPanActive(active, { announce = false } = {}) {
   uiState.mobileRoomPanActive = Boolean(active && isMobileViewport());
-  uiState.mobileRoomPanPointer = null;
+  uiState.roomPanPointer = null;
   syncMobileRoomPanUi();
   if (announce) {
     setLiveStatusMessage(uiState.mobileRoomPanActive
@@ -9824,15 +9824,30 @@ function setMobileRoomPanActive(active, { announce = false } = {}) {
   }
 }
 
+function prepareRoomPan() {
+  const wrap=freeformScroller();
+  if(!wrap || state.layoutMode!=='freeform')return;
+  const canvas=state.freeformLayout.canvas;
+  const zoom=freeformCanvasZoom();
+  if(canvas.width*zoom>wrap.clientWidth && canvas.height*zoom>wrap.clientHeight)return;
+  const anchor=captureFreeformViewportAnchor();
+  canvas.zoom=clampNumber(Math.max(zoom,1.4*wrap.clientWidth/canvas.width,1.4*wrap.clientHeight/canvas.height),0.1,2.5);
+  renderFreeformLayout();
+  centerFreeformCanvasPoint(canvas.width*zoom<=wrap.clientWidth?canvas.width/2:anchor.x,canvas.height*zoom<=wrap.clientHeight?canvas.height/2:anchor.y);
+  ModernizationSuite.updateFreeformMinimap();
+}
+
 function toggleMobileRoomPan() {
+  if(!uiState.mobileRoomPanActive)prepareRoomPan();
   setMobileRoomPanActive(!uiState.mobileRoomPanActive, { announce: true });
 }
 
-function beginMobileRoomPan(event) {
-  if (!uiState.mobileRoomPanActive || !isMobileViewport() || event.button !== 0 || event.isPrimary === false) return;
+function beginRoomPan(event) {
+  const active=isMobileViewport()?uiState.mobileRoomPanActive:document.body.classList.contains('freeform-pan-mode');
+  if (!active || event.button !== 0 || event.isPrimary === false) return;
   const scroller = event.currentTarget;
   if (!(scroller instanceof HTMLElement) || event.target.closest('.freeform-minimap')) return;
-  uiState.mobileRoomPanPointer = {
+  uiState.roomPanPointer = {
     pointerId: event.pointerId,
     startX: event.clientX,
     startY: event.clientY,
@@ -9846,8 +9861,8 @@ function beginMobileRoomPan(event) {
   event.stopImmediatePropagation();
 }
 
-function moveMobileRoomPan(event) {
-  const pan = uiState.mobileRoomPanPointer;
+function moveRoomPan(event) {
+  const pan = uiState.roomPanPointer;
   if (!pan || event.pointerId !== pan.pointerId) return;
   const deltaX = event.clientX - pan.startX;
   const deltaY = event.clientY - pan.startY;
@@ -9858,8 +9873,8 @@ function moveMobileRoomPan(event) {
   event.stopImmediatePropagation();
 }
 
-function finishMobileRoomPan(event) {
-  const pan = uiState.mobileRoomPanPointer;
+function finishRoomPan(event) {
+  const pan = uiState.roomPanPointer;
   if (!pan || event.pointerId !== pan.pointerId) return;
   pan.scroller.releasePointerCapture?.(event.pointerId);
   if (pan.moved) {
@@ -9870,19 +9885,19 @@ function finishMobileRoomPan(event) {
       uiState.suppressFreeformCanvasClick = false;
     }, 80);
   }
-  uiState.mobileRoomPanPointer = null;
+  uiState.roomPanPointer = null;
   event.preventDefault();
   event.stopImmediatePropagation();
 }
 
-function installMobileRoomPanHandlers() {
+function installRoomPanHandlers() {
   const scroller = el('seatGrid')?.closest('.grid-wrap');
-  if (!scroller || scroller.dataset.mobileRoomPanInstalled === 'true') return;
-  scroller.dataset.mobileRoomPanInstalled = 'true';
-  scroller.addEventListener('pointerdown', beginMobileRoomPan, true);
-  scroller.addEventListener('pointermove', moveMobileRoomPan, true);
-  scroller.addEventListener('pointerup', finishMobileRoomPan, true);
-  scroller.addEventListener('pointercancel', finishMobileRoomPan, true);
+  if (!scroller || scroller.dataset.roomPanInstalled === 'true') return;
+  scroller.dataset.roomPanInstalled = 'true';
+  scroller.addEventListener('pointerdown', beginRoomPan, true);
+  scroller.addEventListener('pointermove', moveRoomPan, true);
+  scroller.addEventListener('pointerup', finishRoomPan, true);
+  scroller.addEventListener('pointercancel', finishRoomPan, true);
 }
 
 const normalCellFloor = () => Math.round(142 * gridViewScale());
@@ -12633,12 +12648,17 @@ function syncFreeformToolbarState() {
     lockBtn.setAttribute('aria-label', lockBtn.title);
   }
   const duplicateBtn = el('duplicateFreeformObjectBtn');
-  if (duplicateBtn) duplicateBtn.disabled = !count;
+  const locked=StudioModel.locked(state.freeformLayout,selected);
+  const unavailable=!count || locked || eyeModeBlocksRoomEditing();
+  if (duplicateBtn) {
+    duplicateBtn.disabled=unavailable;
+    duplicateBtn.title=!count?'Select an object first':locked?'Unlock the selection first':'Copy furniture without student assignments';
+  }
   const deleteBtn = el('deleteFreeformObjectBtn');
-  if (deleteBtn) deleteBtn.disabled = !count;
+  if (deleteBtn) deleteBtn.disabled = unavailable;
   const rotateBtn = el('rotateFreeformObjectBtn');
   if (rotateBtn) {
-    rotateBtn.disabled = !count || StudioModel.locked(state.freeformLayout,selected) || eyeModeBlocksRoomEditing();
+    rotateBtn.disabled = unavailable;
     rotateBtn.title = count>1?'Rotate the whole selection 15 degrees':'Rotate 15 degrees';
   }
   ['toggleFreeformMinimapBtn','toggleFreeformMinimapInlineBtn'].forEach(id => {
@@ -13214,6 +13234,7 @@ function addFreeformObject(type = null, overrides = {}) {
 }
 
 function duplicateSelectedFreeformObject() {
+  if(!studioAccess('room'))return;
   const layout=state.freeformLayout;
   const selected=StudioModel.expand(layout,layout.objects.filter(o=>uiState.freeformSelectedObjectIds?.has(o.id)),{tablesOnly:true,infer:true});
   if(!selected.length||StudioModel.locked(layout,selected))return;
@@ -13224,17 +13245,43 @@ function duplicateSelectedFreeformObject() {
     return normalizeFreeformObject({...deepClone(o),id:ids.get(o.id),tableRef:ids.get(o.tableRef)||'',
       groupId:groupMap.get(o.groupId)||'',cellKey:'',zIndex:layout.nextZ+i,assignedStudentId:null,manual:false,locked:false});
   });
-  if(!StudioModel.freePosition(copies,layout))return setLiveStatusMessage('There is no open area big enough to duplicate this set. Make space and try again.');
-  pushUndoSnapshot('Before freeform duplicate');
-  layout.nextZ+=copies.length;
-  groupMap.forEach((newId, oldId) => {
-    const oldGroup = state.freeformLayout.groups?.find(group => group.id === oldId);
-    state.freeformLayout.groups.push({ id:newId, name:`${oldGroup?.name || 'Group'} Copy`, color:oldGroup?.color || defaultGroupColor(state.freeformLayout.groups.length), locked:false });
-  });
-  state.freeformLayout.objects.push(...copies);
-  uiState.freeformSelectedObjectIds = new Set(copies.map(copy => copy.id));
-  rememberFreeformGeometry(copies);
-  commitFreeformLayoutChange('freeform-duplicate-object', { render: true, syncToGrid: false });
+  const version=ClassroomState.stamp();
+  if(StudioModel.freePosition(copies,layout))return applyCopy();
+  const {width,height}=layout.canvas;
+  const box=StudioModel.bounds(copies);
+  const options=[
+    {width:Math.ceil(width+box.width+48),height,dx:width+24-box.left,dy:0},
+    {height:Math.ceil(height+box.height+48),width,dy:height+24-box.top,dx:0}
+  ];
+  const space=options.find(area=>area.width<=12000 && area.height<=12000 &&
+    copies.every(o=>o.x+area.dx<=10000 && o.y+area.dy<=10000));
+  if(!space)return showInAppConfirm('Move furniture to make space and try again. Nothing changed.',null,{title:'No space for a copy',confirmText:'OK'});
+  const link=activeClassRecord()?.roomLink;
+  const linked=link?state.classes.filter(c=>c.roomLink===link).map(c=>c.name).join(', '):'';
+  showInAppConfirm(`This set needs more space. Enlarge the room from ${width} × ${height} to ${space.width} × ${space.height} and add ${copies.length} empty objects? Existing furniture stays in place. ${linked?'Linked classes affected: '+linked+'. ':''}Undo reverses both changes.`,
+    ()=>applyCopy(space),{title:'Make room for the copy?',confirmText:'Enlarge and duplicate'});
+
+  function applyCopy(area) {
+    try { ClassroomState.assertCurrent(version,'room'); }
+    catch(error){return showInAppConfirm(error.message,null,{title:'Copy cancelled',confirmText:'OK'});}
+    pushUndoSnapshot('Before freeform duplicate');
+    if(area){
+      Object.assign(state.freeformLayout.canvas,{width:area.width,height:area.height});
+      StudioModel.move(copies,area.dx,area.dy);
+    }
+    state.freeformLayout.nextZ+=copies.length;
+    groupMap.forEach((newId, oldId) => {
+      const oldGroup = state.freeformLayout.groups?.find(group => group.id === oldId);
+      state.freeformLayout.groups.push({ id:newId, name:`${oldGroup?.name || 'Group'} Copy`, color:oldGroup?.color || defaultGroupColor(state.freeformLayout.groups.length), locked:false });
+    });
+    state.freeformLayout.objects.push(...copies);
+    uiState.freeformSelectedObjectIds = new Set(copies.map(copy => copy.id));
+    rememberFreeformGeometry(copies);
+    commitFreeformLayoutChange('freeform-duplicate-object', { render: true, syncToGrid: false });
+    const bounds=StudioModel.bounds(copies);
+    centerFreeformCanvasPoint(bounds.x,bounds.y);
+    setLiveStatusMessage('Copy selected. Use Undo to remove it.');
+  }
 }
 
 function deleteSelectedFreeformObject() {
@@ -22133,7 +22180,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "Room tools",
-        "text": "Set the front and dimensions in Room settings. The Advanced room editor icon in the Room designer opens detailed controls for the same room. Room measurements adds physical dimensions, rulers and a floor-plan image. Check spacing with Room audit. Saved rooms holds templates. Room presets inserts a set of items."
+        "text": "Set the front and dimensions in Room settings. The Advanced room editor icon in the Room designer opens detailed controls for the same room. Room measurements adds physical dimensions, rulers and a floor-plan image. Check spacing with Room audit. Saved rooms holds templates. Select a table and choose Duplicate to copy it with its chairs. Pan zooms in when needed. Drag to look around, then choose Fit room to resume editing. Room presets inserts a set of items."
       },
       {
         "title": "Try changes before applying",
@@ -25803,7 +25850,7 @@ function wireEvents() {
   el('seatTextSizeSlider')?.addEventListener('input', event => setSeatTextScale(event.target.value));
   el('seatTextSizeSlider')?.addEventListener('change', event => setSeatTextScale(event.target.value, { announce: true }));
   el('mobileRoomPanBtn')?.addEventListener('click', toggleMobileRoomPan);
-  installMobileRoomPanHandlers();
+  installRoomPanHandlers();
   syncMobileRoomPanUi();
 
   el('settingsBtn').addEventListener('click', requestOpenSettingsModal);
@@ -29992,9 +30039,11 @@ The schema-compatible payload parsed successfully${encrypted ? ' and decrypted w
   }
 
   function fitFreeformRoom() {
+    ClassroomWorkflowV53.exitPan();
     const wrap=freeformScroller();if(!wrap)return;const canvas=state.freeformLayout.canvas;const zoom=Math.min((wrap.clientWidth-32)/canvas.width,(wrap.clientHeight-32)/canvas.height);canvas.zoom=clampNumber(zoom,0.1,2.5);wrap.scrollTo({left:0,top:0,behavior:'smooth'});commitFreeformLayoutChange('freeform-fit-room',{render:true});
   }
   function fitFreeformSelection() {
+    ClassroomWorkflowV53.exitPan();
     const bounds=selectedFreeformBounds();const wrap=freeformScroller();if(!bounds||!wrap){setLiveStatusMessage('Select one or more Freeform objects first.');return;}const zoom=Math.min((wrap.clientWidth-60)/Math.max(1,bounds.width),(wrap.clientHeight-60)/Math.max(1,bounds.height));state.freeformLayout.canvas.zoom=clampNumber(zoom,0.1,2.5);renderFreeformLayout();const z=freeformCanvasZoom();wrap.scrollTo({left:Math.max(0,bounds.x*z-30),top:Math.max(0,bounds.y*z-30),behavior:'smooth'});updateFreeformMinimap();
   }
   function resetFreeformView(){state.freeformLayout.canvas.zoom=1;renderFreeformLayout();const canvas=state.freeformLayout.canvas;requestAnimationFrame(()=>centerFreeformCanvasPoint(canvas.width/2,canvas.height/2,'smooth'));updateFreeformMinimap();}
@@ -34420,7 +34469,6 @@ const ClassroomWorkflowV53 = (() => {
   let installed = false;
   let marquee = null;
   let marqueeMode = false;
-  let panState = null;
   const JOURNAL_KEY = 'classroomSeatingPlannerJournalV6';
   const PRESETS = [
     {
@@ -35155,8 +35203,26 @@ const ClassroomWorkflowV53 = (() => {
     marquee=null;
   }
 
-  function togglePan() { const active=!document.body.classList.contains('freeform-pan-mode');document.body.classList.toggle('freeform-pan-mode',active);if(active&&marqueeMode){marqueeMode=false;syncMarqueeMode();}el('toggleFreeformPanBtn')?.setAttribute('aria-pressed',active?'true':'false');if(el('toggleFreeformPanBtn'))el('toggleFreeformPanBtn').textContent=active?'Exit pan':'Pan'; }
-  function beginPan(event){if(!document.body.classList.contains('freeform-pan-mode')||event.button!==0)return;const grid=el('seatGrid'),scroller=freeformScroller();if(!grid||!scroller||!grid.contains(event.target))return;panState={x:event.clientX,y:event.clientY,left:scroller.scrollLeft,top:scroller.scrollTop,scroller};event.preventDefault();event.stopImmediatePropagation();const move=ev=>{if(!panState)return;panState.scroller.scrollLeft=panState.left-(ev.clientX-panState.x);panState.scroller.scrollTop=panState.top-(ev.clientY-panState.y);};const up=()=>{document.removeEventListener('pointermove',move);document.removeEventListener('pointerup',up);panState=null;};document.addEventListener('pointermove',move);document.addEventListener('pointerup',up,{once:true});}
+  function setPan(active) {
+    document.body.classList.toggle('freeform-pan-mode',active);
+    if(active && marqueeMode){marqueeMode=false;syncMarqueeMode();}
+    const button=el('toggleFreeformPanBtn');
+    if(button){
+      button.setAttribute('aria-pressed',String(active));
+      button.textContent=active?'Exit pan':'Pan';
+      button.title=active?'Exit pan to edit furniture':'Drag to move the view. Pan zooms in if the room fits.';
+      button.setAttribute('aria-label',button.textContent);
+    }
+    if(active) prepareRoomPan();
+  }
+  function togglePan() {
+    if(isMobileViewport())return toggleMobileRoomPan();
+    setPan(!document.body.classList.contains('freeform-pan-mode'));
+  }
+  function exitPan() {
+    if(document.body.classList.contains('freeform-pan-mode'))setPan(false);
+    if(uiState.mobileRoomPanActive && !eyeModeBlocksRoomEditing())setMobileRoomPanActive(false);
+  }
 
   function scrollElementWithinContainer(target, container) {
     if (!target || !container) return;
@@ -35271,7 +35337,7 @@ const ClassroomWorkflowV53 = (() => {
     });
     el('saveCsvImportProfileBtn')?.addEventListener('click',saveImportProfile);el('applyCsvImportProfileBtn')?.addEventListener('click',applyImportProfile);el('deleteCsvImportProfileBtn')?.addEventListener('click',deleteImportProfile);
     el('openRecoveryKitBtn')?.addEventListener('click',()=>{el('saveSetupModal')?.classList.remove('show');el('recoveryKitModal')?.classList.add('show');});el('closeRecoveryKitBtn')?.addEventListener('click',()=>el('recoveryKitModal')?.classList.remove('show'));el('createRecoveryKitBtn')?.addEventListener('click',createRecoveryKit);
-    el('seatGrid')?.addEventListener('pointerdown',beginMarquee,true);el('seatGrid')?.addEventListener('pointerdown',beginPan,true);
+    el('seatGrid')?.addEventListener('pointerdown',beginMarquee,true);
     document.addEventListener('keydown',event=>{
       if(event.defaultPrevented||state.layoutMode!=='freeform'||uiState.visibilityMode||uiState.pageLocked||
          document.body.classList.contains('cp-live')||event.target.closest('input,textarea,select,[contenteditable=true],#classroom')||
@@ -35299,7 +35365,7 @@ const ClassroomWorkflowV53 = (() => {
 
   function install(){if(installed)return;installed=true;installEvents();syncMarqueeMode();document.body.dataset.classroomWorkflow=APP_REVISION;}
   function afterReady(){enhanceRenderedWorkspace();renderSeatingPlans();renderImportProfiles();}
-  return Object.freeze({install,afterReady,enhanceRenderedWorkspace,renderInspector,openTodayMode,openSeatingPlans,openGlobalSearch:()=>el('globalSearchBtn')?.click(),openPresets:()=>el('openFreeformPresetsBtn')?.click()});
+  return Object.freeze({exitPan,install,afterReady,enhanceRenderedWorkspace,renderInspector,openTodayMode,openSeatingPlans,openGlobalSearch:()=>el('globalSearchBtn')?.click(),openPresets:()=>el('openFreeformPresetsBtn')?.click()});
 })();
 
 const ClassSetupWorkspaceV54 = (() => {
@@ -54241,6 +54307,7 @@ window.Classroom=(()=>{
   }
   function leaveDetail(){
     if(!detail)return;
+    ClassroomWorkflowV53.exitPan();
     detail='';positionDock();
     document.body.classList.remove('cp-detail');
     $('Return').hidden=true;
