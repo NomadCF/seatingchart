@@ -1,4 +1,4 @@
-# Classroom Seating Planner · 13.7.1
+# Classroom Seating Planner · 13.7.2
 Drive actions turn gray until you sign in. Choose **Connect Google Drive** under **Share** or **My classrooms**. On the welcome screen, **Open from Google Drive** starts sign-in. Save or open a Drive classroom before managing its access. Local backups and printing remain available if sign-in expires.
 
 Select the cloud in the sidebar to see the complete Drive filename, classroom group and editor activity. The sidebar shows save and reconnect messages.
@@ -371,3 +371,11 @@ See the [build instructions and release checks](../README.md#build-and-test) for
 ## Advanced room editor
 
 Click a table to select it with its chairs. Choose **Duplicate** to make an empty copy. Unlock locked items first. If the copy cannot fit, move objects or enlarge the room. Choose **Pan** (on a phone, **Pan room**) and drag to look around without moving furniture. The view zooms in when needed. Exit Pan to edit at that zoom, or choose **Fit room** for the overview.
+
+In either editor, **Duplicate** asks before enlarging a crowded room. Cancel keeps the original layout. Undo removes the copy and reverses that enlargement in one step.
+
+In the advanced editor, use **Box select** to drag around furniture. On phones, choose it under **Room options**. Switching to **Pan** turns off Box select. Select several separate items, then open **More tools** to line up edges or centers. Distribution spaces items equally along the chosen direction. A table and its chairs move as a unit.
+
+Under **More tools → Room tools**, use **Back One** or **Forward One** to move one layer at a time. Use **Send to Back** or **Bring to Front** to move the entire selection behind or ahead of the other objects. Turning the minimap on or off here also updates its checkbox under Printable Pages.
+
+Double-click a desk to open its seat settings. Changing the desk into another type removes the seat and its assignment, and closes the dialog. Use Undo to restore it.

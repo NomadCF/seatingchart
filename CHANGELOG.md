@@ -1,3 +1,10 @@
+## 13.7.2 - 2026-12-18
+
+- Offer the same optional room enlargement in both editors when furniture copies cannot fit without overlapping.
+- Restore all eight inline alignment and distribution actions and make layer ordering deterministic.
+- Synchronize mobile Pan, Box select and the minimap setting. Close seat editing when a seat becomes furniture.
+- Extend Undo to adding furniture, adjusting seat zones, deleting saved room templates and deleting room versions.
+
 ## 13.7.1 - 2026-12-18
 
 - Select furniture before showing its Lock control. Duplicate brings the copy into view and reports insufficient space.

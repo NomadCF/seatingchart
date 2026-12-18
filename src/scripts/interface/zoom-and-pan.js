@@ -68,6 +68,7 @@ function syncMobileRoomPanUi() {
     uiState.roomPanPointer = null;
   }
   document.body.classList.toggle('mobile-room-pan-mode', mobile && !!uiState.mobileRoomPanActive);
+  ClassroomWorkflowV53.syncPanButton(mobile ? !!uiState.mobileRoomPanActive : document.body.classList.contains('freeform-pan-mode'));
   const button = el('mobileRoomPanBtn');
   if (!button) return;
   button.hidden = !mobile;

@@ -131,24 +131,31 @@
   function duplicate(){
     const items=current(),ids=new Map(),groups=new Map(),copies=[];
     if(!items.length)return;
+    locked(items);
+    const source=inspected;
+    const draft=deepClone(room);
     for(const o of items)ids.set(o.id,uid('room'));
     for(const o of items){
       if(o.groupId&&!groups.has(o.groupId)){
         const g={id:uid('table'),name:'Copy',locked:false,color:'#4188bf'};
-        room.groups.push(g);groups.set(o.groupId,g.id);
+        draft.groups.push(g);groups.set(o.groupId,g.id);
       }
       const c={...deepClone(o),id:ids.get(o.id),assignedStudentId:null,manual:false,locked:false,cellKey:'',zoneIds:[],anchorGroupIds:[],comment:'',
-        tableRef:ids.get(o.tableRef)||'',groupId:groups.get(o.groupId)||'',zIndex:room.objects.length+1};
+        tableRef:ids.get(o.tableRef)||'',groupId:groups.get(o.groupId)||'',zIndex:room.nextZ+copies.length};
       if(o.type==='table'){
-        let j=1;while(room.objects.some(t=>t.label==='Table '+j))j++;
+        let j=1;while([...room.objects,...copies].some(t=>t.label==='Table '+j))j++;
         c.label='Table '+j;
       }
-      copies.push(c);room.objects.push(c);
+      copies.push(c);
     }
-    const b=StudioModel.bounds(copies);
-    const delta=[[b.width+35,0],[0,b.height+35],[-b.width-35,0],[0,-b.height-35]].find(([x,y])=>
-      b.left+x>=0&&b.right+x<=room.canvas.width&&b.top+y>=0&&b.bottom+y<=room.canvas.height)||[60,60];
-    if(!StudioModel.freePosition(copies,room,{exclude:new Set(copies.map(c=>c.id))}))StudioModel.move(copies,...delta);
-    adjust(copies);
-    selected=new Set(ids.values());inspected=ids.get(inspected)||copies[0].id;saveEdit('Duplicate furniture');
+    placeRoomCopies(room,copies,size=>run(()=>{
+      guard();
+      if(size)Object.assign(draft.canvas,size);
+      draft.objects.push(...copies);
+      draft.nextZ+=copies.length;
+      E.commit(draft,'Duplicate furniture',true);
+      selected=new Set(ids.values());
+      inspected=ids.get(source)||copies[0].id;
+      start=false;render();
+    }));
   }

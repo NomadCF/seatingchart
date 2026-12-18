@@ -92,17 +92,24 @@
   }
 
   function moveFreeformLayer(action) {
-    const selected=freeformSelectedObjects({includeLocked:false});
-    if(!selected.length)return;
+    const selected=freeformSelectedObjects();
+    if(!studioAccess('room')||!selected.length||StudioModel.locked(state.freeformLayout,selected))return;
+    const ids=new Set(selected.map(o=>o.id));
+    const all=[...state.freeformLayout.objects].sort((a,b)=>a.zIndex-b.zIndex);
+    const reverse=action==='back'||action==='backward';
+    if(reverse)all.reverse();
+    if(action==='front'||action==='back'){
+      all.sort((a,b)=>Number(ids.has(a.id))-Number(ids.has(b.id)));
+    }else{
+      // Swap each selected run with one adjacent layer without introducing ties.
+      for(let i=all.length-2;i>=0;i--){
+        if(ids.has(all[i].id)&&!ids.has(all[i+1].id))[all[i],all[i+1]]=[all[i+1],all[i]];
+      }
+    }
+    if(reverse)all.reverse();
+    const order=new Map(all.map((o,i)=>[o.id,i+1]));
     pushUndoSnapshot('Before freeform layer change');
-    const all=state.freeformLayout.objects||[];
-    const zValues=all.map(obj=>Number(obj.zIndex)||1);
-    const min=Math.min(...zValues,1),max=Math.max(...zValues,1);
-    if(action==='front')selected.forEach(obj=>{obj.zIndex=state.freeformLayout.nextZ++;});
-    else if(action==='back'){selected.sort((a,b)=>(a.zIndex||0)-(b.zIndex||0)).forEach((obj,index)=>{obj.zIndex=min-selected.length+index;});}
-    else if(action==='forward')selected.forEach(obj=>{obj.zIndex=Math.min(max+selected.length,(Number(obj.zIndex)||1)+1);});
-    else if(action==='backward')selected.forEach(obj=>{obj.zIndex=Math.max(1,(Number(obj.zIndex)||1)-1);});
-    all.sort((a,b)=>(Number(a.zIndex)||1)-(Number(b.zIndex)||1)).forEach((obj,index)=>{obj.zIndex=index+1;});
+    state.freeformLayout.objects.forEach(o=>{o.zIndex=order.get(o.id);});
     state.freeformLayout.nextZ=all.length+1;
     commitFreeformLayoutChange(`freeform-layer-${action}`,{render:true});
   }

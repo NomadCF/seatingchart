@@ -693,12 +693,12 @@ const ClassroomWorkflowV53 = (() => {
   function syncMarqueeMode() {
     document.body.classList.toggle('freeform-marquee-mode',marqueeMode);
     const button=el('toggleFreeformMarqueeBtn');
-    if(button){button.setAttribute('aria-pressed',marqueeMode?'true':'false');button.textContent=marqueeMode?'Exit select':'Box select';button.title=marqueeMode?'Exit box-selection mode':'Drag a box across multiple seats and room objects';}
+    if(button){button.setAttribute('aria-pressed',marqueeMode?'true':'false');button.textContent=marqueeMode?'Exit select':'Box select';button.setAttribute('aria-label',button.textContent);button.title=marqueeMode?'Exit box-selection mode':'Drag a box across multiple seats and room objects';}
   }
 
   function toggleMarqueeMode() {
     marqueeMode=!marqueeMode;
-    if(marqueeMode&&document.body.classList.contains('freeform-pan-mode'))togglePan();
+    if(marqueeMode)exitPan();
     syncMarqueeMode();
     setLiveStatusMessage(marqueeMode?'Box Select is on. Drag across seats and room objects; hold Shift to add to the selection.':'Box Select is off. Drag empty canvas to select, or drag an object to move it.');
   }
@@ -738,7 +738,14 @@ const ClassroomWorkflowV53 = (() => {
 
   function setPan(active) {
     document.body.classList.toggle('freeform-pan-mode',active);
-    if(active && marqueeMode){marqueeMode=false;syncMarqueeMode();}
+    syncPanButton(active);
+    if(active) prepareRoomPan();
+  }
+  function exitMarquee(){
+    if(marqueeMode){marqueeMode=false;syncMarqueeMode();}
+  }
+  function syncPanButton(active){
+    if(active)exitMarquee();
     const button=el('toggleFreeformPanBtn');
     if(button){
       button.setAttribute('aria-pressed',String(active));
@@ -746,7 +753,6 @@ const ClassroomWorkflowV53 = (() => {
       button.title=active?'Exit pan to edit furniture':'Drag to move the view. Pan zooms in if the room fits.';
       button.setAttribute('aria-label',button.textContent);
     }
-    if(active) prepareRoomPan();
   }
   function togglePan() {
     if(isMobileViewport())return toggleMobileRoomPan();
@@ -841,7 +847,7 @@ const ClassroomWorkflowV53 = (() => {
     installAttendance();
     installPlans();
     el('openFreeformPresetsBtn')?.addEventListener('click',()=>{renderPresets();el('freeformPresetsModal')?.classList.add('show');});el('closeFreeformPresetsBtn')?.addEventListener('click',()=>el('freeformPresetsModal')?.classList.remove('show'));el('freeformPresetGrid')?.addEventListener('click',event=>{const btn=event.target.closest('[data-insert-freeform-preset]');if(btn)insertPreset(btn.dataset.insertFreeformPreset);});
-    el('fitFreeformRoomInlineBtn')?.addEventListener('click',()=>el('fitFreeformRoomBtn')?.click());el('fitFreeformSelectionInlineBtn')?.addEventListener('click',()=>el('fitFreeformSelectionBtn')?.click());el('toggleFreeformMarqueeBtn')?.addEventListener('click',toggleMarqueeMode);el('toggleFreeformPanBtn')?.addEventListener('click',togglePan);el('applyFreeformInspectorBtn')?.addEventListener('click',applyInspector);document.querySelectorAll('[data-freeform-inline-arrange]').forEach(btn=>btn.addEventListener('click',()=>document.querySelector(`[data-freeform-arrange="${cssEscape(btn.dataset.freeformInlineArrange)}"]`)?.click()));
+    el('fitFreeformRoomInlineBtn')?.addEventListener('click',()=>el('fitFreeformRoomBtn')?.click());el('fitFreeformSelectionInlineBtn')?.addEventListener('click',()=>el('fitFreeformSelectionBtn')?.click());el('toggleFreeformMarqueeBtn')?.addEventListener('click',toggleMarqueeMode);el('toggleFreeformPanBtn')?.addEventListener('click',togglePan);el('applyFreeformInspectorBtn')?.addEventListener('click',applyInspector);
     const setGlobalSearchOpen = open => {
       const modal = el('globalSearchModal');
       if (!modal) return;
@@ -898,6 +904,6 @@ const ClassroomWorkflowV53 = (() => {
 
   function install(){if(installed)return;installed=true;installEvents();syncMarqueeMode();document.body.dataset.classroomWorkflow=APP_REVISION;}
   function afterReady(){enhanceRenderedWorkspace();renderSeatingPlans();renderImportProfiles();}
-  return Object.freeze({exitPan,install,afterReady,enhanceRenderedWorkspace,renderInspector,openTodayMode,openSeatingPlans,openGlobalSearch:()=>el('globalSearchBtn')?.click(),openPresets:()=>el('openFreeformPresetsBtn')?.click()});
+  return Object.freeze({exitPan,exitMarquee,syncPanButton,install,afterReady,enhanceRenderedWorkspace,renderInspector,openTodayMode,openSeatingPlans,openGlobalSearch:()=>el('globalSearchBtn')?.click(),openPresets:()=>el('openFreeformPresetsBtn')?.click()});
 })();
 
