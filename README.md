@@ -1,6 +1,6 @@
 # Classroom Seating Planner
 
-**Classroom edition 13.5.0** · [Open the planner](https://nomadcf.github.io/seatingchart/) · [Teacher guide](docs/CLASSROOM.md) · [Offline file](dist/Classroom-Seating-Planner.html) · [What changed](CHANGELOG.md)
+**Classroom edition 13.6.0** · [Open the planner](https://nomadcf.github.io/seatingchart/) · [Teacher guide](docs/CLASSROOM.md) · [Offline file](dist/Classroom-Seating-Planner.html) · [What changed](CHANGELOG.md)
 
 Pick a student at random, make groups for a lesson, or build a seating chart that matches your classroom. The planner runs in your browser. You can try it without a Google account or a student roster.
 
@@ -46,11 +46,17 @@ Open **Review → Preview repairs & alternatives** to compare three proposals be
 
 Connecting from **Save & backup** attempts to save all classes immediately. New Drive filenames include your account email when available. Existing files keep their names.
 
-Under **Print & share**, use **Share a classroom copy** for one or all active classrooms with a separate password. Open the new copy before inviting collaborators. Use **History & team activity** to review recent classroom changes, including work done alone.
+Under **Print & share**, use **Share a classroom copy** for one or all active classrooms with a separate password. Choose **Invite to copy** and open that copy to work together. To share the entire original file, choose **Share workspace**. A first save happens as part of inviting. Use **History & team activity** to review recent classroom changes, including work done alone.
 
-Recipients can connect under **Print & share → Open a shared classroom** without uploading their planner. Paste the invitation link or search by owner. If it is missing, choose **Browse Google Drive** and select it from My Drive, Shared with me, or Shared drives. Review the selected file and access label, then choose **Open classroom**. Turn on **Work together** to follow saved changes every 5 seconds while the planner is visible. To collaborate on just one class, [create a separate class file](docs/CLASSROOM.md#work-together-in-google-drive) before inviting editors.
+Recipients can connect under **Print & share → Open a shared classroom** without uploading their planner. Paste the invitation link or search by owner. If it is missing, choose **Browse Google Drive** and select it from My Drive, Shared with me, or Shared drives. Review the selected file and access label, then choose **Open classroom**. Use **Switch file** beside the class menu to move between Drive and encrypted device files. Shared files default to live checks every 2 seconds while the planner is visible. Only editors can announce their presence. To collaborate on just one class, [create a separate class file](docs/CLASSROOM.md#work-together-in-google-drive) before inviting editors.
+
+## Plan the next class
+
+Open **Today** for attendance and other daily tasks. Switch to this week for lesson planning, this month to review arrangements, or a new term or school year for setup and roster changes. The class selector works within the current file.
 
 ## Make the chart fit your room
+
+New starter desks are centered with an aisle. Adjust the room in the designer if you already placed furniture or assigned seats. Saved custom arrangements keep their positions.
 
 1. **Lay out the room.** In **Room designer**, drag in furniture or tap an item and then its destination. Place walls, windows, doors, aisles, teacher space, whiteboards, rugs, plants and lights. Use the **Advanced room editor** icon for detailed editing of the same room. Open **Room tools** to try a draft, reuse a saved room or set up a scaled floor plan.
 2. **Set up each table.** Choose a shape and 1–16 places. Set the surface height and mark accessible places you have verified in the room. Chairs, seated students and [attached items](docs/CLASSROOM.md#move-a-table-and-its-chairs-together) move and rotate together.

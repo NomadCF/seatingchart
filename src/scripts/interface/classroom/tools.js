@@ -31,7 +31,8 @@
       ['audience','Project & substitute','Preview a separate window or encrypted copy.','share'],
       ['drive-shared','Open a shared classroom','Find a Drive invitation by owner, browse shared files or paste a link.','share'],
       ['drive-files','Drive classrooms','Open your own saves or browse all accessible files.','save'],
-      ['drive-copy','Share a classroom copy','Choose one or all active classes and set a separate password.','copy'],
+      ['drive-invite','Share workspace','Invite a teacher to this file, check access or copy its link.','share'],
+      ['drive-copy','Share a classroom copy','Give selected classes a new password and keep your main file private.','copy'],
       ['team-log','History & team activity','See who changed this class, review moves or leave a comment.','list'],
       ['drive-team','Work together','Follow saved changes, see editors or review a conflict.','share'],
       ...(APP_CONFIG.district.rosterPrint?[['rollCall','Emergency roster','Check names, attendance marks and guests.','list']]:[]),
@@ -56,7 +57,7 @@
     ['Class & students',[
       ['daily','Daily classroom','Partners, jobs, desk labels and substitute sheets.','list','display spotlight'],
       ['directory','Student directory','Review profiles, links, needs and transfers.','students','person enrollments transfer'],
-      ['periods','Periods & schedules','Link rooms, start a school year or rotate seats.','room','rollover temporary history calendar fairness'],
+      ['periods','Periods & schedules','Link rooms, start a school year or rotate seats.','room','rollover temporary history calendar fairness school year quarter trimester semester schedule rotation'],
       ['import','Import roster','Map columns and reconcile changes.','share','csv upload student file'],
       ['section-students','Roster tools','Search by grade, edit or archive students.','students','pupil names filters'],
       ['section-requirements','Student needs','Review individual seating requirements.','review','ada height accessible accommodation preferences'],
@@ -65,7 +66,7 @@
       ['section-manager','Groups & zones','Drag students into groups and areas.','move','membership'],
       ['split','Split into groups','Create teams and subgroups.','shuffle','divide'],
       ['section-review','Review setup','Check roster issues, room capacity and next steps.','check','class setup overview progress duplicates'],
-      ['classes','Manage classes','Create, rename or reuse a class.','copy','delete duplicate rollover archive term'],
+      ['classes','Manage classes','Create, rename or reuse a class.','copy','delete duplicate rollover archive term quarter trimester semester reuse'],
       ['connections','Roster connections','Import OneRoster, Microsoft Education or SIS data.','share','excel csv district'],
       ['nav-shuffle','Quick shuffle','Pick a name, seats or teams.','shuffle','random selector'],
       ['add','Add students','Paste names or start a new list.','plus','new class list']
@@ -109,23 +110,62 @@
     };
     modal(title,'<div class="cp-menu-tools">'+intro+cards(actions.map(id=>entries.get(id)||[id,...local[id]]))+'</div>');
   }
+  // These are views of the same actions. Opening a view never creates a class
+  // or applies a change. The regular tools still own previews and permissions.
+  const routines={
+    week:['This week','Prepare lessons and groups',[
+      'plans','lessons','split','section-rules','rotations','generate'
+    ]],
+    month:['This month','Review seating and records',[
+      'snapshot','directory','section-requirements','advanced-review','periods','audit','save','recovery'
+    ]],
+    term:['New term','Start a quarter, trimester or semester',[
+      'save','reuseClass','periods','import','section-review','section-requirements','section-manager','generate'
+    ]],
+    year:['New year','Start a school year',[
+      'save','periods','import','section-review','section-requirements','nav-design','generate','printOptions'
+    ]]
+  };
+  function taskSummary(){
+    const cls=activeClassRecord();
+    return {...dailySummary(),
+      periods:toolGroup==='year'?'Choose Start new year for an independent room.':
+        toolGroup==='term'?'Create a linked period to share furniture only.':
+        cls?.nextRotation?'Next rotation · '+cls.nextRotation:'Review seat rotation and fairness.',
+      save:['term','year'].includes(toolGroup)?'Back up the current class before moving on.':'',
+      import:['term','year'].includes(toolGroup)?'Check the active class before importing.':'',
+      'section-review':quantity(ClassroomState.roster('enrolled').length,'enrolled student')
+    };
+  }
   function toolResults(){
-    const words=toolQuery.toLowerCase().trim().split(/\s+/);
-    return directories.map(([name,entries],index)=>{
-      if(toolGroup&&toolGroup!==String(index))return '';
-      const matches=entries.filter(([,label,note,,tags])=>{
-        const text=[name,label,note,tags].join(' ').toLowerCase();
-        return words.every(word=>text.includes(word));
-      });
-      return matches.length?`<section class="cp-panel cp-directory"><h2>${name}</h2>${cards(matches,index===0?dailySummary():{})}</section>`:'';
-    }).join('')||`<div class="cp-panel cp-fill"><h2>No matching tools</h2><p>Try a shorter word or browse every category.</p>${btn('clearTools','Reset search','search')}</div>`;
+    const query=toolQuery.toLowerCase().trim(),words=query.split(/\s+/);
+    const summary=taskSummary();
+    const matches=(item,scope)=>words.every(word=>[scope,item[1],item[2],item[4]].join(' ').toLowerCase().includes(word));
+    const section=(title,items)=>items.length?`<section class="cp-panel cp-directory"><h2>${title}</h2>${cards(items,summary)}</section>`:'';
+    const routine=routines[toolGroup];
+    let content='';
+    if(routine){
+      const [label,title,keys]=routine;
+      const reuse=['reuseClass','Reuse a class','Set the year and term, then choose which records to carry over.','copy','quarter semester trimester archive'];
+      const items=keys.map(k=>k==='reuseClass'?reuse:entries.get(k)).filter(item=>matches(item,label+' '+title));
+      content=section(title,items);
+    }else{
+      const pinned=new Set(query||toolGroup?[]:WorkspaceOptions.pins());
+      content=section('Shortcuts',[...pinned].map(k=>entries.get(k)).filter(Boolean));
+      for(const [index,[name,items]] of directories.entries()){
+        if(toolGroup&&toolGroup!==String(index))continue;
+        content+=section(name,items.filter(item=>!pinned.has(item[0])&&matches(item,name)));
+      }
+    }
+    return content||`<div class="cp-panel cp-fill"><h2>No matching tools</h2><p>Try a shorter word or browse every category.</p>${btn('clearTools','Reset search','search')}</div>`;
   }
   function toolsPage(){
-    const filters=['Everything',...directories.map(d=>d[0])].map((name,index)=>{
-      const group=index?String(index-1):'';
-      return btn('filterTools-'+group,name,'','',`aria-pressed="${toolGroup===group}"`);
-    }).join('');
-    const pins=WorkspaceOptions.pins().map(a=>entries.get(a)).filter(Boolean);
-    return `${!toolQuery&&!toolGroup&&pins.length?'<section class="cp-panel"><h2>Shortcuts</h2>'+cards(pins)+'</section>':''}<div class="cp-panel cp-tool-filters">${find('ToolSearch','Search tools, e.g. grade or testing')}<div class="cp-actions">${filters}</div></div>
-      <div id="cpToolList" aria-live="polite">${toolResults()}</div>`;
+    const filter=(key,label)=>btn('filterTools-'+key,label,'','',`aria-pressed="${toolGroup===key}" aria-controls="cpToolList"`);
+    const subjects=directories.slice(1).map(([name],i)=>filter(String(i+1),name)).join('');
+    const times=Object.entries(routines).map(([key,[label]])=>filter(key,label)).join('');
+    return `<div class="cp-panel cp-tool-filters">
+      ${find('ToolSearch','Search tools, e.g. grade or testing')}
+      <div class="cp-actions" role="group" aria-label="Browse by topic">${filter('','Everything')}${subjects}</div>
+      <div class="cp-actions cp-routines" role="group" aria-label="Browse by schedule">${filter('0',directories[0][0])}${times}</div>
+    </div><div id="cpToolList" aria-live="polite">${toolResults()}</div>`;
   }

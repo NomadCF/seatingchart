@@ -51,7 +51,8 @@ test('Drive rejection disables remote actions and keeps local tools usable',asyn
   await expect.poll(()=>page.evaluate(()=>uiState.googleDriveUser?.displayName)).toBe('Sam');
   await expect(page.locator('[data-cp=drive-connect]')).toBeHidden();
   expect(await page.evaluate(()=>pageSettings().preferredStorage)).toBe(storage);
-  await expect(page.locator('#googleHubDriveShareBtn')).toBeDisabled();
+  await expect(page.locator('#googleHubDriveShareBtn')).toBeEnabled();
+  await expect(page.locator('#refreshSharedDriveBtn')).toBeDisabled();
   await expect(page.locator('#googleHubDriveSaveBtn')).toBeEnabled();
   await page.route('**/drive/v3/files/test',r=>r.fulfill({status:401,json:{}}));
   expect(await page.evaluate(()=>googleDriveFetch('https://www.googleapis.com/drive/v3/files/test',{},false).catch(e=>e.driveStatus))).toBe(401);

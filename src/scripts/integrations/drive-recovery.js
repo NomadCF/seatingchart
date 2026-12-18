@@ -98,11 +98,10 @@ const DriveRecovery = (() => {
     const after=await driveFileInfo(id);
     if(!saved.md5Checksum || after.md5Checksum!==saved.md5Checksum) throw Error('Cannot confirm this upload. Your edit is retained for review.');
   }
-  async function prepare(id) {
+  async function prepare(id,secret=currentSessionEncryptionKey()) {
     const item=await read(id);
     if(!item?.pending)return null;
     if(!item.base)throw Error('Missing original revision.');
-    const secret=currentSessionEncryptionKey();
     const data=JSON.parse(await decryptTextEnvelope(JSON.parse(item.payload),secret));
     const base=JSON.parse(await decryptTextEnvelope(JSON.parse(item.base),secret));
     await verifyBackupManifest(data);

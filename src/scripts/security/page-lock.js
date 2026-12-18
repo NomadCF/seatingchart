@@ -55,6 +55,7 @@ function wipeInMemoryChartDataForLock() {
   closeSettingsAccessModal();
   uiState.pickerBrowserKey='';
   ClassroomHome.close();
+  DriveWorkspaces.reset();
   DriveRecovery.stop();
   DrivePollingV66.leave();
   uiState.driveLocalBase = null;

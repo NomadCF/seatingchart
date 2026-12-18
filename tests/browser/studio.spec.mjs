@@ -111,11 +111,14 @@ test('table zones are reusable and warn when several teams request too few desks
   expect(await page.evaluate(()=>state.groups.every((g,i)=>g.zoneId===state.zones[i].id&&state.zones[i].groupIds.includes(g.id)))).toBe(true);
 });
 test('an expanded room reopens without duplicate assignments',async({page})=>{
+  // Expand the floor before adding a pod on the right. Starter desks span both sides.
+  await page.evaluate(()=>{state.freeformLayout.canvas.width=3500;renderAll();});
   await openDraft(page);
   await page.click('#roomStudio [data-kit=pod]');
   const b=await page.locator('#rsFloor').boundingBox();
   await page.mouse.click(b.x+b.width*.75,b.y+b.height*.5);
   await action(page,'apply');
+  await expect(page.locator('#roomStudio')).toHaveCount(0);
   page.on('dialog',d=>d.accept());
   const before=await assignments(page);
   await page.evaluate(()=>{persistActiveClass();applyClassToState(state.activeClassId);});

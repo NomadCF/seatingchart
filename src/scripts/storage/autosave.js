@@ -155,7 +155,11 @@ async function runScheduledAutoSave(trigger = 'idle') {
   uiState.linkedSaveMaxTimer = null;
   let saved = false;
   try {
-    if (pageSettings().preferredStorage === 'googleDrive' && googleDriveConfigured()) saved = await writeGoogleDriveSaveFile({ reason: 'auto', announce: false, autosaveTrigger: trigger, autosaveGeneration });
+    // Navigation and personal settings belong on this device. Avoid publishing
+    // an identical classroom (and changing its revision) from every open tab.
+    if (DrivePollingV66.isLive() && SharedDriveCollaborationV64.matchesLocalBase())
+      saved = await writeLocalBrowserSave({ reason:'settings', announce:false, autosaveGeneration });
+    else if (pageSettings().preferredStorage === 'googleDrive' && googleDriveConfigured()) saved = await writeGoogleDriveSaveFile({ reason: 'auto', announce: false, autosaveTrigger: trigger, autosaveGeneration });
     else if (uiState.linkedSaveHandle) saved = await writeLinkedSaveFile({ reason: 'auto', announce: false, autosaveTrigger: trigger, autosaveGeneration });
     else saved = await writeLocalBrowserSave({ reason: 'auto', announce: false, autosaveTrigger: trigger, autosaveGeneration });
     return saved;
@@ -179,7 +183,7 @@ function scheduleLinkedAutoSave(reason = 'change') {
   }
   const now = Date.now();
   const maxWaitMs = Math.max(10000, minutes * 60 * 1000);
-  const idleWaitMs = DrivePollingV66.isLive() ? 2000 : 5000;
+  const idleWaitMs = DrivePollingV66.isLive() ? 1000 : 5000;
   if (!uiState.autosaveDirtySince) {
     const sig = currentSaveSignature();
     if (sig === uiState.linkedSaveLastSignature) {
@@ -196,7 +200,7 @@ function scheduleLinkedAutoSave(reason = 'change') {
   const deadlineAt = new Date(uiState.autosaveDirtySince + maxWaitMs);
   const deadlineText = deadlineAt.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit', second: '2-digit' });
   if (pageSettings().preferredStorage === 'googleDrive' && googleDriveConfigured()) {
-    uiState.linkedSaveStatus = `Unsaved ${reasonLabel}; Google Drive save will run after ${idleWaitMs/1000} seconds of inactivity and no later than ${deadlineText}.`;
+    uiState.linkedSaveStatus = `Unsaved ${reasonLabel}; Google Drive save will run after ${idleWaitMs/1000} second${idleWaitMs===1000 ? '' : 's'} of inactivity and no later than ${deadlineText}.`;
     updateGoogleDriveStatus(uiState.linkedSaveStatus);
   } else if (uiState.linkedSaveHandle) {
     uiState.linkedSaveStatus = `Unsaved ${reasonLabel}; linked-file save will run after 5 seconds of inactivity and no later than ${deadlineText}.`;

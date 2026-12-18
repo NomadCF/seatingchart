@@ -1,5 +1,6 @@
 import { test, expect } from '@playwright/test';
 import { ready } from './ready.mjs';
+import { connectTeam } from './team-file.mjs';
 
 test('authorized Drive classrooms, presence, incoming edits and conflicting changes', async ({page}) => {
   await ready(page);
@@ -76,7 +77,7 @@ test('making a team file leaves the original linked and excludes other classes a
     Classroom.navigate('share');
   });
   await page.locator('[data-cp=drive-team]').click();
-  await page.locator('#driveClassCopy summary').click();
+  await page.locator('#driveClassCopy > summary').click();
   const key='unique fictional team password';
   await page.locator('#driveClassPassword').fill(key);
   await page.locator('#driveClassConfirm').fill(key);
@@ -98,40 +99,11 @@ test('two editors follow each other, merge independent edits and respect a downg
   const b=await browser.newPage({baseURL});
   try {
     await Promise.all([ready(a),ready(b)]);
-    let data=await a.evaluate(async()=>{
+    const data=await a.evaluate(async()=>{
       state.students=[normalizeStudent({id:'a.1',firstName:'Ada',lastName:'Gray'})];
       return exportPayload('all');
     });
-    let version=1, writes=0, viewer=false;
-    const props={};
-    for (const [page,name] of [[a,'Robin'],[b,'Taylor']]) {
-      await page.exposeFunction('driveRequest',({url,method,body,match})=>{
-        if(url.includes('/about?'))return {user:{permissionId:name,displayName:name}};
-        if(url.includes('alt=media'))return JSON.parse(data);
-        if(method==='PATCH'){
-          if(viewer && name==='Taylor')throw Error('Read-only file was modified');
-          if(url.includes('/upload/')){
-            if(match!=='"v'+version+'"')throw Error('412 revision no longer current');
-            data=body.split('\r\n')[7];
-            writes++;
-          }else Object.assign(props,JSON.parse(body).appProperties);
-          version++;
-        }
-        return {id:'file',ownedByMe:name==='Robin',name:'Room',version:String(version),md5Checksum:'sum'+writes,
-          headRevisionId:String(writes),appProperties:props,capabilities:{canEdit:!viewer||name==='Robin'}};
-      });
-      await page.evaluate(async()=>{
-        uiState.googleDriveAccessToken='fake';
-        uiState.googleDriveTokenExpiresAt=Date.now()+3600000;
-        window.googleDriveFetch=async(url,{method,body,headers}={})=>{
-          const meta=await window.driveRequest({url,method,body,match:headers?.['If-Match']});
-          return Response.json(meta,{headers:meta.version?{ETag:'"v'+meta.version+'"'}:{}});
-        };
-        await loadGoogleDriveFileById({id:'file'},{direct:true,live:true});
-        uiState.pageSettings.autoSaveMinutes=0;
-        Classroom.navigate('chart');
-      });
-    }
+    const file=await connectTeam(a,b,data);
     await a.evaluate(()=>DrivePollingV66.checkNow());
     await b.evaluate(()=>DrivePollingV66.checkNow());
     await expect.poll(()=>b.evaluate(()=>uiState.driveTeamStatus)).toContain('Robin');
@@ -146,7 +118,7 @@ test('two editors follow each other, merge independent edits and respect a downg
       return writeGoogleDriveSaveFile({reason:'auto'});
     })).toBe(true);
     expect(await b.evaluate(()=>SharedDriveCollaborationV64.mergeRemoteDriveChanges())).toBe(true);
-    expect(writes).toBe(3);
+    expect(file.writes).toBe(3);
     await expect.poll(()=>a.evaluate(async()=>{
       await DrivePollingV66.checkNow();
       return [state.students[0].firstName,state.students[0].lastName];
@@ -165,12 +137,13 @@ test('two editors follow each other, merge independent edits and respect a downg
     expect(await a.evaluate(async text=>{
       const cls=JSON.parse(await decryptTextEnvelope(JSON.parse(text),currentSessionEncryptionKey())).classes[0];
       return [cls.students[0].firstName,cls.students[0].lastName];
-    },data)).toEqual(['Jules','Blue']);
-    const beforeViewer=writes;
-    viewer=true;
+    },file.data)).toEqual(['Jules','Blue']);
+    const beforeViewer=file.writes;
+    file.viewer=true;
     await b.evaluate(()=>DrivePollingV66.checkNow());
     expect(await b.evaluate(()=>uiState.googleDriveAccessRole)).toBe('reader');
-    expect(writes).toBe(beforeViewer);
+    expect(file.writes).toBe(beforeViewer);
+    expect(file.blockedWrites).toBe(0);
   } finally { await Promise.all([a.close(),b.close()]); }
 });
 

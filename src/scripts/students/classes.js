@@ -165,7 +165,7 @@ function applyClassToState(classId, { restoreGeometrySession = true } = {}) {
   if (restoreGeometrySession) restoreFreeformGeometrySessionForCurrentClass();
   resetFreeformGeometryCache();
   ensureGrid();
-  upgradeLegacyRoom();
+  upgradeLegacyRoom({ openingClass: true });
   ClassroomTeam.track(true);
   if (uiState?.selectedCellKeys) {
     uiState.selectedCellKeys.clear();
@@ -228,16 +228,25 @@ function renderClassManager() {
   }
 }
 
-function switchClass(classId) {
-  if (!classId || classId === state.activeClassId) return;
-  persistActiveClass();
-  applyClassToState(classId,{restoreGeometrySession:false});
-  setTimeout(ClassPeriods.check,1000);
-  // Do not let the first background activity refresh invalidate a profile
-  // opened immediately after the teacher switches periods.
+// Capture the same defaults that the first background render would install.
+// Otherwise opening a team copy or switching periods looks like an edit.
+function ensureClassroomStores() {
   window.ActivityLayoutsV701?.ensureStore({reconcileActive:false});
   window.StationRotationsV702?.ensureStore();
   window.TestingModeV703?.ensureStore();
+}
+
+function switchClass(classId) {
+  if (!classId || classId === state.activeClassId) return;
+  const cleanDrive = uiState.sharedDriveBaseDocument && uiState.sharedDriveBaseFileId &&
+    uiState.sharedDriveBaseFileId === googleDriveConfig().fileId && SharedDriveCollaborationV64.matchesLocalBase();
+  persistActiveClass();
+  applyClassToState(classId,{restoreGeometrySession:false});
+  setTimeout(ClassPeriods.check,1000);
+  // Opening another period creates its initial layouts locally. Only advance
+  // the normalized baseline if the teacher had no uncommitted edits.
+  if (cleanDrive) SharedDriveCollaborationV64.captureBaseDocument(uiState.sharedDriveBaseDocument, uiState.sharedDriveBaseFileId);
+  else ensureClassroomStores();
   ClassroomHome.visit(classId);
   renderAll();
 }

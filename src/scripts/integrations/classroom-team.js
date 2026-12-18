@@ -6,6 +6,7 @@ const ClassroomTeam=(()=>{
   const fields=['assignedStudentId','x','y','rotation','manual','locked'];
   const log=()=>activeClassRecord().teamLog ||= [];
   function add(entry){
+    DrivePollingV66.noteEdit();
     const items=log();
     items.push({id:uid('entry'),author:actor(),by:token(),at:Date.now(),...entry});
     if(items.length>300)items.splice(0,items.length-300);

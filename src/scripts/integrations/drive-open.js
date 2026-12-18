@@ -108,7 +108,7 @@ function selectAuthorizedDriveFile(file) {
     readSchemaCompatibility(file.appProperties, 'Selected Google Drive save');
   }
   uiState.googleDriveFiles = [file, ...(uiState.googleDriveFiles || []).filter(f => f.id !== file.id)];
-  uiState.googleDriveSelectedFileId = file.id;
+  DriveWorkspaces.choose(file);
   el('googleDriveFileSearch').value = '';
   renderGoogleDriveFileList();
   listSelectedDriveFile();
@@ -167,7 +167,7 @@ function renderGoogleDriveFileList() {
       badge.className = 'google-drive-file-badge';
       badge.textContent = driveFileAccess(file);
       radio.addEventListener('change', () => {
-        uiState.googleDriveSelectedFileId = file.id;
+        DriveWorkspaces.choose(file);
         renderGoogleDriveFileList();
         DriveControls.setDisabled(el('openGoogleDriveFileBtn'),false);
       });
@@ -179,6 +179,7 @@ function renderGoogleDriveFileList() {
 }
 
 async function refreshGoogleDriveFileChooser() {
+  const context=uiState.googleDriveChooserContext;
   const status = el('googleDriveFileStatus');
   const refresh = el('refreshGoogleDriveFilesBtn');
   const open = el('openGoogleDriveFileBtn');
@@ -187,9 +188,11 @@ async function refreshGoogleDriveFileChooser() {
   if (open) DriveControls.setDisabled(open,true);
   if (status) status.textContent = 'Connecting to Google Drive and listing available encrypted saves…';
   try {
-    uiState.googleDriveFiles = await listGoogleDriveSaveFiles();
+    const files=await listGoogleDriveSaveFiles();
+    if(context!==uiState.googleDriveChooserContext)return;
+    uiState.googleDriveFiles=files;
     const previous = uiState.googleDriveSelectedFileId;
-    if (!uiState.googleDriveFiles.some(file => file.id === previous)) uiState.googleDriveSelectedFileId = '';
+    if (!files.some(file => file.id === previous)) DriveWorkspaces.choose(null);
     if (status) status.textContent = uiState.googleDriveChooserContext?.shared
       ? 'Use the invited account. Choose a shared file below or browse Shared with me, then open it with the password from the sender.'
       : uiState.googleDriveFiles.length
@@ -198,12 +201,13 @@ async function refreshGoogleDriveFileChooser() {
     updateGoogleDriveStatus('Connected to Google Drive. Choose an available save to load.');
     renderGoogleDriveFileList();
   } catch (err) {
+    if(context!==uiState.googleDriveChooserContext)return;
     uiState.googleDriveFiles = [];
-    uiState.googleDriveSelectedFileId = '';
+    DriveWorkspaces.choose(null);
     if (status) status.textContent = `Could not list Google Drive saves: ${err.message}`;
     renderGoogleDriveFileList();
   } finally {
-    el('driveChooserConnect').disabled = false;
+    if(context===uiState.googleDriveChooserContext)el('driveChooserConnect').disabled = false;
     if (refresh) DriveControls.setDisabled(refresh,false);
     updateGoogleDriveControls();
   }
@@ -224,15 +228,39 @@ async function openGoogleDriveFileChooser(options = {}) {
     el('googleDriveFileStatus').textContent=googlePickerConfigured()?'Choose a file in Google Drive to authorize it.':'Open the hosted planner to use Picker.';
   };
   const shared=!!options.shared;
-  el('googleDriveFileTitle').textContent=shared?'Open a shared classroom':'Open a Drive classroom';
+  const deviceTools=!options.fromWelcome&&!shared;
+  el('deviceFileTools').hidden=!deviceTools;
+  el('currentWorkspace').textContent=deviceTools?'Current · '+(googleDriveConfig().fileName||activeClassName()+' (this browser)'):'';
+  el('googleDriveFileTitle').textContent=shared?'Open a shared classroom':options.switcher?'Switch file':'Open a Drive classroom';
   el('driveSharedLink').closest('details').open=shared;
   el('googleDriveFileList').replaceChildren();
-  uiState.googleDriveChooserContext = { direct: true, shared, fromWelcome: !!options.fromWelcome };
-  uiState.googleDriveSelectedFileId = '';
+  const context={direct:true,shared,fromWelcome:!!options.fromWelcome};
+  uiState.googleDriveChooserContext=context;
+  uiState.googleDriveFiles=[];
+  DriveWorkspaces.choose(null);
+  DriveControls.setDisabled(el('openGoogleDriveFileBtn'),true);
+  el('driveChooserConnect').disabled=false;
+  void DriveWorkspaces.renderDeviceList(context);
   const search = el('googleDriveFileSearch');
   if (search) search.value = '';
   el('googleDriveFileModal')?.classList.add('show');
+  if(options.switcher && !hasUsableGoogleDriveToken()){
+    el('googleDriveFileStatus').textContent='Connect to open personal or shared Drive files. Browsing does not upload your planner.';
+    return true;
+  }
   await refreshGoogleDriveFileChooser();
+  if(options.fileId && context===uiState.googleDriveChooserContext){
+    const found=uiState.googleDriveFiles.find(f=>f.id===options.fileId);
+    try{
+      const file=found || await driveFileInfo(options.fileId);
+      if(context!==uiState.googleDriveChooserContext)return false;
+      if(found){DriveWorkspaces.choose(file);renderGoogleDriveFileList();listSelectedDriveFile();}
+      else selectAuthorizedDriveFile(file);
+      el('googleDriveFileStatus').textContent='Selected '+file.name+'. Check access before opening.';
+    }catch(error){
+      if(context===uiState.googleDriveChooserContext)el('googleDriveFileStatus').textContent=error.message;
+    }
+  }
   return true;
 }
 
@@ -258,8 +286,10 @@ async function loadGoogleDriveFileById(file, options = {}) {
   const previousId = googleDriveConfig().fileId;
   clearTimeout(uiState.pageSettingsPersistTimer);
   try {
-    if (options.direct) await DriveRecovery.preserve();
-    return await openDriveDocument(file, options);
+    const check=options.direct && !options.fromWelcome ? DriveWorkspaces.activeGuard() : ()=>{
+      if(uiState.pageLocked||uiState.visibilityMode)throw Error('Unlock the planner before switching.');
+    };
+    return await openDriveDocument(file, options, check);
   }
   catch (error) {
     if (googleDriveConfig().fileId === previousId && currentSessionEncryptionKey() !== previousKey && !uiState.pageLocked) setSessionEncryptionKey(previousKey);
@@ -271,7 +301,7 @@ async function loadGoogleDriveFileById(file, options = {}) {
   }
 }
 
-async function openDriveDocument(file, options) {
+async function openDriveDocument(file, options, check) {
   if (!file?.id) throw new Error('Choose a Google Drive save first.');
   if (uiState.googleDriveBusy || uiState.autosaveInProgress) throw new Error('Wait for the current save to finish.');
   await ensureGoogleDriveToken(true);
@@ -291,26 +321,26 @@ async function openDriveDocument(file, options) {
     await importStateFromText(text, `Google Drive save ${file.name || ''}`.trim());
     return true;
   }
-  const oldSettings = pageSettings();
-  const { parsed, encrypted } = await parseSupportedPayloadText(text, 'Google Drive save', { allowComponents: false });
-  if (!encrypted) throw new Error('Open an encrypted Drive classroom.');
+  check();
+  const {parsed,secret}=await DriveWorkspaces.stage(text,'Google Drive save');
+  if(options.fromWelcome)await DriveWorkspaces.preserveStartup();
+  else await DriveWorkspaces.preserve(check);
   let recovery;
   try {
-    recovery=await DriveRecovery.prepare(file.id);
+    recovery=await DriveRecovery.prepare(file.id,secret);
   } catch {
     throw Error('Local changes could not be combined safely. Use My classrooms → Download recovery and open that backup with its original password. Your pending edits remain on this device.');
   }
   if(recovery)await DriveRecovery.guardAccount(file.id);
   else if(!uiState.googleDriveUser)await SharedDriveCollaborationV64.fetchCurrentDriveUser(false);
   const latest = await driveFileInfo(file.id);
-  if (file.md5Checksum !== latest.md5Checksum) throw new Error('The classroom changed while opening. Open it again.');
+  if(typeof latest.capabilities?.canEdit!=='boolean'||(recovery&&!latest.capabilities.canEdit))throw Error('Cannot confirm access to this file and any pending edits. Check your Drive permissions.');
+  if (!latest.md5Checksum || file.md5Checksum !== latest.md5Checksum) throw new Error('The classroom changed while opening. Open it again.');
   file = latest;
   if (!options.fromWelcome && uiState.pageLocked) throw new Error('Unlock the planner before switching.');
   if (uiState.googleDriveBusy) throw new Error('Wait for the current save to finish.');
-  clearAutosaveSchedule();
-  clearFreeformGeometrySession();
-  importStateCore(JSON.stringify({ ...parsed, pageSettings: { ...parsed.pageSettings,
-    autoSaveMinutes: oldSettings.autoSaveMinutes, googleDriveConflictPolicy: oldSettings.googleDriveConflictPolicy } }));
+  await DriveWorkspaces.activate(secret,check);
+  importStateCore(JSON.stringify({...parsed,pageSettings:DriveWorkspaces.settings(parsed)}));
   SharedDriveCollaborationV64.applyDriveCapabilities(file.capabilities || null);
   updateGoogleDriveSettings({
     preferredStorage: 'googleDrive',
@@ -327,7 +357,6 @@ async function openDriveDocument(file, options) {
   updateSaveSetupDismissed(true);
   updateSaveHealthPanel();
   SharedDriveCollaborationV64.captureBaseDocument(parsed, file.id);
-  resetDriveHistory();
   uiState.linkedSaveLastSignature = currentSaveSignature();
   completeAutosaveCycle();
   DriveRecovery.stop();
@@ -335,9 +364,10 @@ async function openDriveDocument(file, options) {
     DriveRecovery.restore(file.id,recovery);
     setLiveStatusMessage('Local edits recovered. Drive will compare both versions before saving.');
   } else await DriveRecovery.store(file.id,text);
-  DrivePollingV66.join(file, options.live === true);
+  DrivePollingV66.join(file, options.live ?? DriveWorkspaces.liveDefault(file));
   ClassroomHome.visit(file.id,true);
   await SharedDriveCollaborationV64.refreshCurrentUserAccess(false);
+  if (!options.fromWelcome) Classroom.enter();
   if (options.fromWelcome) {
     if (typeof StartupRecoveryV45 !== 'undefined') StartupRecoveryV45.completeExternalLoad();
     safeStorageSet('localStorage', WELCOME_SETUP_STORAGE_KEY, 'true');
@@ -425,6 +455,7 @@ async function loadFromGoogleDriveFile(options = {}) {
 
 function forgetGoogleDriveLink() {
   uiState.pickerBrowserKey='';
+  DriveWorkspaces.reset();
   DriveRecovery.stop();
   DrivePollingV66.leave();
   SharedDriveCollaborationV64.applyDriveCapabilities(null);
@@ -449,6 +480,9 @@ function forgetGoogleDriveLink() {
     googleDriveFolderId: '',
     googleDriveFileId: '',
     googleDriveFileName: '',
+    googleDriveFileVersion: '',
+    googleDriveHeadRevisionId: '',
+    googleDriveRemoteMd5: '',
     googleDriveLastSavedAt: ''
   });
   clearSaveFallbackWarning();

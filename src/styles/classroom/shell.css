@@ -330,3 +330,15 @@
     #classroom .cp-table tbody td[colspan] {grid-column:1/4}
   }
 }
+
+#classroom .cp-rail button.cp-switch-file {
+  display:flex;align-items:center;gap:8px;min-height:32px;flex:none;
+  padding:5px 10px;border:1px solid #bce5ff66;background:#143d60;color:white;
+}
+#classroom .cp-switch-file .cp-icon:last-child {margin-left:auto}
+#deviceFileTools {margin-bottom:12px;padding:10px 12px;background:#eff6fc;color:#163852;border-radius:10px;font-size:13px}
+#deviceFileTools[hidden],#workspaceUpload[hidden],#googleDriveFileModal label[hidden] {display:none!important}
+#deviceFileTools p {margin:6px 0 0}
+.workspace-file-row,#deviceWorkspaces {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
+#deviceWorkspaces:not(:empty) {margin-top:8px}
+#deviceFileTools :is(button,strong) {min-width:0;overflow-wrap:anywhere;white-space:normal}

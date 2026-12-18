@@ -78,7 +78,9 @@ async function createDriveClassCopy() {
   if (button.disabled) return;
   button.disabled = true;
   try {
+    SharedDriveCollaborationV64.resetCopyInvite();
     const sourceId=googleDriveConfig().fileId;
+    const generation=el('driveClassCopy').dataset.session;
     const sourceClass=state.activeClassId;
     const details=el('copyExtra').checked;
     const selection=()=>JSON.stringify(['driveCopyScope','copyNotes','copyExtra','copySchoolId','copySourceId'].map(id=>el(id).type==='checkbox'?el(id).checked:el(id).value));
@@ -124,10 +126,20 @@ async function createDriveClassCopy() {
        password!==el('driveClassConfirm').value||secret!==el('copyNotesPassword').value)
       throw Error('The classroom, access or sharing choices changed. Review and retry.');
     // Use My Drive root to avoid inheriting a folder's existing sharing permissions.
+    if (generation!==el('driveClassCopy').dataset.session) throw Error('Review the copy settings again.');
+    const owner=uiState.googleDriveUser?.permissionId;
     const saved = await uploadGoogleDriveCurrentSave(payload, '', '', name);
+    if (generation!==el('driveClassCopy').dataset.session || uiState.pageLocked || uiState.visibilityMode ||
+        !el('drivePollingModal').classList.contains('show')) return;
+    if (!saved?.id || saved.id===sourceId) throw Error('Drive did not confirm a separate file. Check My Drive before retrying.');
     el('driveClassPassword').value = el('driveClassConfirm').value = '';
     el('copyNotesPassword').value=el('copyNotesConfirm').value='';
-    result.textContent = 'Created ' + saved.name + ' in My Drive. Your original stays open. Open the new file before sharing it with editors.';
+    result.textContent = 'Created ' + (saved.name || name) + ' in My Drive. Your original stays open.';
+    if (requested!==selection() || sourceId!==googleDriveConfig().fileId || sourceClass!==state.activeClassId) {
+      result.textContent+=' The selection changed during upload. Check the saved copy before sharing.';
+      return;
+    }
+    SharedDriveCollaborationV64.offerCopyInvite(saved,sourceId,owner);
   } catch (error) {
     result.textContent = error.message;
   } finally { DriveControls.setDisabled(button,false); }
@@ -181,6 +193,7 @@ async function uploadGoogleDriveCurrentSave(payload, folderId, etag, newFileName
       minimumReaderSchemaVersion: String(MIN_SUPPORTED_DATA_SCHEMA_VERSION)
     }
   };
+  if (newFileName) metadata.appProperties.teamCopy='true';
   if (cfg.fileId) delete metadata.name;
   if (!cfg.fileId && folderId) metadata.parents = [folderId];
   const { boundary, body } = googleDriveMultipartBody(metadata, payload, 'application/json');
@@ -329,7 +342,9 @@ async function writeGoogleDriveSaveFile(options = {}) {
     if (options.profileSave && (!SharedDriveCollaborationV64.currentUserCanEdit('invitations') ||
         !SharedDriveCollaborationV64.currentUserCanEdit('share') || uiState.visibilityMode))
       throw Error('Access changed while saving. Review sharing again.');
+    if (options.beforeFirstShare && (target || !options.beforeFirstShare())) return false;
     const saved = await uploadGoogleDriveCurrentSave(preparedSave.payload, folderId, revision.etag, '', revision.mediaId);
+    if (!saved?.id) throw Error('Drive did not confirm the file. Check your Drive saves before trying again.');
     if (!autosaveRequestStillCurrent(options) || uiState.pageLocked || target !== googleDriveConfig().fileId) return false;
     if (target) await DriveRecovery.verify(target,saved);
     if (uiState.pageLocked || target !== googleDriveConfig().fileId) return false;

@@ -1,7 +1,45 @@
+// A fresh 30-desk room gets five centered rows with a wider middle aisle.
+// Older planners may already have materialized the provisional rows. Recognize
+// only that exact empty grid, never rearrange furniture the teacher has placed.
+function arrangeStarterRoom(layout, grid) {
+  const {canvas,objects,physicalRoom}=layout;
+  const cls=activeClassRecord();
+  if (!layout.pendingLayout || state.rows!==5 || state.cols!==6 || objects.length!==30 ||
+      canvas.width!==2800 || canvas.height!==1800 || canvas.frontSide!=='top' ||
+      physicalRoom.enabled || physicalRoom.background.dataUrl ||
+      layout.groups.length || layout.roomHistory.length || layout.omittedGridKeys.length ||
+      cls?.roomLink || cls?.itemHolds?.length || cls?.teamReservation || cls?.roomRevision ||
+      state.seatingPlans.length || state.zones.length) return false;
+  const baseline=grid || freeformObjectsFromCells(state.cells);
+  const pristine=objects.every((desk,i)=>{
+    const original=baseline[i];
+    return original?.type==='seat' && !original.assignedStudentId && !original.manual &&
+      desk.type==='seat' && desk.cellKey===original.cellKey && desk.id===original.id &&
+      desk.width===original.width && desk.height===original.height && desk.x===original.x && desk.y===original.y &&
+      !desk.locked && !desk.manual && !desk.assignedStudentId && !desk.accessible && desk.surface==='standard' &&
+      !desk.rotation && !desk.tableRef && !desk.groupId && !desk.zoneIds.length &&
+      !desk.anchorGroupIds.length && !desk.comment && !desk.label && !desk.art && !desk.designId &&
+      desk.color===original.color && desk.shape==='rect' && !desk.footprint?.length;
+  });
+  if (!pristine) return false;
+  const pitch=280,aisle=200,marginX=160,marginY=100;
+  canvas.width=2*marginX+5*pitch+aisle+DEFAULT_FREEFORM_SEAT_WIDTH;
+  canvas.height=2*marginY+4*pitch+DEFAULT_FREEFORM_SEAT_HEIGHT;
+  objects.forEach((desk,i)=>{
+    const column=i%6;
+    desk.x=marginX+column*pitch+(column>=3?aisle:0);
+    desk.y=marginY+Math.floor(i/6)*pitch;
+  });
+  return true;
+}
+
 // Read pre-8 rooms once. Keep cell keys for assignments, saved plans and rule evaluation.
-function upgradeLegacyRoom() {
+function upgradeLegacyRoom({ openingClass = false } = {}) {
   const newClass = state.freeformLayout?.pendingLayout && !state.freeformLayout.initialized;
-  if (state.layoutMode === 'freeform' && !newClass) return;
+  if (state.layoutMode === 'freeform' && !newClass) {
+    if (openingClass && state.freeformLayout?.pendingLayout && arrangeStarterRoom(state.freeformLayout)) resetFreeformGeometryCache();
+    return;
+  }
   const layout = normalizeFreeformLayout(state.freeformLayout);
   const grid = createFreeformObjectsFromGrid().filter(item => item.type !== 'empty');
   if (!layout.initialized) {
@@ -14,6 +52,7 @@ function upgradeLegacyRoom() {
       if (item.type !== 'seat') item.label = StudioModel.catalog[item.type]?.[0] || item.label;
     }
     layout.objects = grid;
+    arrangeStarterRoom(layout,grid);
   } else {
     // Keep existing geometry and table links. The last active grid owns its assignments,
     // including explicitly cleared seats. Never revive intentionally deleted furniture.

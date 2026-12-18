@@ -25,16 +25,21 @@ const SharedDriveCollaborationV64 = (() => {
       result.textContent = 'Check sharing access and refresh the file before copying.';
       return;
     }
-    // Write directly during the click so the browser still recognizes the gesture.
+    await copyLinkDuringClick(field,result,link);
+  }
+
+  // Keep the clipboard call in the click handler. Browsers require a user gesture.
+  async function copyLinkDuringClick(field,result,link){
     field.select();
     try {
       await navigator.clipboard.writeText(link);
-      if (field.value===link) result.textContent = 'Drive link copied. Only people with access can open the file.';
+      if(field.value===link) result.textContent='Drive link copied. Only people with access can open the file.';
     } catch {
-      if (field.value!==link) return;
+      if(field.value!==link)return;
+      field.hidden=false;
       field.focus();
       field.select();
-      result.textContent = 'Automatic copy was blocked. Use Copy on the selected link or press Ctrl+C (⌘C on Mac).';
+      result.textContent='Automatic copy was blocked. Use Copy on the selected link or press Ctrl+C (⌘C on Mac).';
     }
   }
 
@@ -107,6 +112,15 @@ const SharedDriveCollaborationV64 = (() => {
       select.innerHTML = collaborationModeOptions(capabilities[area], driveRole, area);
       select.value = capabilities[area];
     });
+  }
+
+  function addFileSwitch(banner){
+    const button=document.createElement('button');
+    button.className='tiny secondary';
+    button.type='button';
+    button.textContent='Switch file';
+    button.onclick=()=>openGoogleDriveFileChooser({switcher:true});
+    banner.append(' ',button);
   }
 
   function currentInterfaceMode(area) {
@@ -212,6 +226,7 @@ const SharedDriveCollaborationV64 = (() => {
     const restricted = policy && policy.preset !== 'full';
     banner.hidden = !restricted || uiState.googleDriveAccessRole === 'reader';
     if (restricted) banner.textContent = `${accessSummary(policy)} access: some planner areas are hidden or view only.`;
+    if(!banner.hidden)addFileSwitch(banner);
     const activeWorkflow = String(document.body.dataset.workflow || 'setup');
     if (currentInterfaceMode(activeWorkflow) === 'none' && typeof ProductExperience !== 'undefined') {
       const fallback = ['review', 'seating', 'room', 'setup', 'share'].find(area => currentInterfaceMode(area) !== 'none');
@@ -283,6 +298,7 @@ const SharedDriveCollaborationV64 = (() => {
       banner.className = 'drive-read-only-banner';
       banner.setAttribute('role', 'status');
       banner.textContent = 'View only in Google Drive. Editing and saving are disabled.';
+      addFileSwitch(banner);
       document.body.appendChild(banner);
     }
     banner.hidden = uiState.googleDriveAccessRole !== 'reader';
@@ -303,6 +319,7 @@ const SharedDriveCollaborationV64 = (() => {
       const parsed = typeof documentValue === 'string' ? JSON.parse(documentValue) : cloneJsonValue(documentValue);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Drive base document must be an object.');
       uiState.sharedDriveBaseDocument = parsed;
+      ensureClassroomStores();
       uiState.driveLocalBase = JSON.parse(exportState('all', { commitIdentity: false }));
       uiState.sharedDriveBaseFileId = String(fileId || googleDriveConfig().fileId || '');
       return true;
@@ -417,46 +434,11 @@ const SharedDriveCollaborationV64 = (() => {
     }).join('') : '<div class="hint">No collaborator permissions were returned. The owner permission may be hidden by account policy.</div>';
   }
 
-  let inviting = false;
-  function inviteMessage(message, error = false) {
-    const result = node('driveInviteResult');
-    result.textContent = message;
-    result.dataset.error = String(error);
-    if (error) node('sharedDriveStatus').textContent = message;
-    if (message && node('sharedDriveModal').classList.contains('show')) result.scrollIntoView({block:'nearest'});
-  }
-
-  async function submitInvitation() {
-    if (inviting) return;
-    inviting = true;
-    const form = node('driveInviteForm');
-    form.inert = true;
-    form.setAttribute('aria-busy','true');
-    inviteMessage('Checking Drive access…');
-    try { await addPermission(); }
-    catch (error) { inviteMessage(error.message, true); }
-    finally { inviting = false; form.inert = false; form.removeAttribute('aria-busy'); }
-  }
-
-  async function addPermission() {
-    if(!currentUserCanEdit('invitations'))throw Error('Permission management unavailable for this role.');
-    const fileId = googleDriveConfig().fileId;
-    const email = String(node('sharedDriveEmail')?.value || '').trim();
-    const role = node('sharedDriveRole')?.value === 'writer' ? 'writer' : 'reader';
-    if (!fileId) throw new Error('Save or load a Google Drive file first.');
-    const bound = node('driveInviteForm').dataset.file;
-    if (bound && bound !== fileId) throw Error('The active file changed. Reopen sharing.');
-    if (!/^\S+@\S+\.\S+$/.test(email)) throw new Error('Enter a valid email address.');
-    const expiration=ClassPrivacy.expiry(node('inviteExpiry').value);
-    const notify = node('sharedDriveNotify').checked;
-    const message = node('sharedDriveMessage').value.trim();
-    const preset = node('sharedDriveInterfacePreset').value;
-    const requested = policyFromCapabilityContainer(node('sharedDriveCapabilityGrid'), {email,driveRole:role,preset});
-    const canInvite = () => !uiState.pageLocked && !uiState.visibilityMode && fileId===googleDriveConfig().fileId &&
-      currentUserCanEdit('share') && currentUserCanEdit('invitations') && currentUserCanEdit('save');
-    if (!canInvite() || uiState.googleDriveBusy || uiState.driveOpening) throw Error('Check your sharing and save access, then retry when Drive is ready.');
+  // Both invite paths verify the exact file and permissions, and revoke a
+  // partially completed invitation when the requested scope cannot be met.
+  async function grantAccess({fileId,email,role,notify,message='',expiration={},canInvite}){
     const meta=await driveMetadata(fileId);
-    if (!canInvite() || meta.capabilities?.canShare===false || meta.capabilities?.canEdit===false)
+    if (!canInvite(meta) || meta.capabilities?.canShare===false || meta.capabilities?.canEdit===false)
       throw Error('Cannot invite people to this file. Check sharing and editing access in Drive.');
     if(!Array.isArray(meta.permissions) || meta.permissions.some(p=>p.type==='user'&&!p.deleted&&!p.emailAddress))
       throw Error('Cannot verify existing permissions. Manage this invitation in Google Drive.');
@@ -481,7 +463,159 @@ const SharedDriveCollaborationV64 = (() => {
       await revokeInvitation();
       throw Error('Google did not confirm the requested expiration. The invitation was revoked.');
     }
-    if (!canInvite()) {await revokeInvitation();throw Error('The classroom or access changed. Invitation revoked.');}
+    if (created.role!==role) {
+      await revokeInvitation();
+      throw Error('Google did not confirm the requested role. The invitation was revoked.');
+    }
+    if (!canInvite(meta)) {await revokeInvitation();throw Error('The classroom or access changed. Invitation revoked.');}
+    return {meta,created,revokeInvitation};
+  }
+
+  function validRecipient(input){
+    const email=input.value.trim();
+    if(!/^\S+@\S+\.\S+$/.test(email)) throw Error('Enter a valid Google account email.');
+    return email;
+  }
+
+  // An independent copy never becomes the save target simply by inviting a
+  // colleague. Bind this short-lived invitation to the uploaded revision.
+  let copyInvite;
+  function resetCopyInvite(){
+    copyInvite=null;
+    node('driveCopyInvite').hidden=true;
+    node('driveCopyInvite').inert=false;
+    node('driveCopyEmail').value=node('driveCopyLink').value='';
+    node('driveCopyLink').hidden=true;
+    node('driveCopyRole').value='reader';
+    node('driveCopyNotify').checked=true;
+    node('driveCopyInviteResult').textContent='';
+  }
+  function offerCopyInvite(saved,sourceId,owner){
+    if(!owner || !saved?.id || saved.id===sourceId || !ClassPrivacy.mayCopy())return;
+    copyInvite={id:saved.id,md5:saved.md5Checksum,sourceId,owner};
+    const area=node('driveCopyInvite');
+    area.hidden=false;
+    const link=trustedGoogleDriveWebLink(saved.webViewLink);
+    node('driveCopyLink').value=link;
+    node('copyTeamDriveLinkBtn').hidden=!link;
+    node('inviteDriveCopy').hidden=!currentUserCanEdit('invitations');
+    area.scrollIntoView({block:'nearest'});
+  }
+  function copyIsCurrent(copy){
+    return !!copy && copy===copyInvite && copy.owner===uiState.googleDriveUser?.permissionId &&
+      copy.sourceId===googleDriveConfig().fileId && hasUsableGoogleDriveToken() &&
+      node('drivePollingModal').classList.contains('show') && ClassPrivacy.mayCopy();
+  }
+  function copyTeamLink(){
+    const link=node('driveCopyLink');
+    if(!copyIsCurrent(copyInvite)||!trustedGoogleDriveWebLink(link.value))return;
+    void copyLinkDuringClick(link,node('driveCopyInviteResult'),link.value);
+  }
+  function openCreatedCopy(){
+    const copy=copyInvite;
+    if(!copyIsCurrent(copy))return;
+    node('closeDrivePollingBtn').click();
+    return openGoogleDriveFileChooser({fileId:copy.id,shared:true});
+  }
+  async function inviteCopy(){
+    const copy=copyInvite;
+    const area=node('driveCopyInvite');
+    if(!copy || area.inert)return;
+    const status=node('driveCopyInviteResult');
+    area.inert=true;
+    status.textContent='Checking the classroom copy…';
+    try{
+      const email=validRecipient(node('driveCopyEmail'));
+      const role=node('driveCopyRole').value==='writer'?'writer':'reader';
+      const notify=node('driveCopyNotify').checked;
+      const canInvite=meta=>copyIsCurrent(copy)&&currentUserCanEdit('invitations')&&currentUserCanEdit('save')&&
+        meta.id===copy.id && meta.ownedByMe===true && meta.capabilities?.canEdit===true && meta.capabilities?.canShare===true &&
+        !!copy.md5 && meta.md5Checksum===copy.md5 && node('driveCopyEmail').value.trim()===email &&
+        node('driveCopyRole').value===role && node('driveCopyNotify').checked===notify;
+      if(!copyIsCurrent(copy))throw Error('Open the copy and check your account before inviting people.');
+      const {created}=await grantAccess({fileId:copy.id,email,role,notify,canInvite});
+      if(!copyIsCurrent(copy))return;
+      node('driveCopyEmail').value='';
+      let confirmed;
+      try{
+        const refreshed=await driveMetadata(copy.id,true);
+        confirmed=refreshed.permissions.some(p=>p.id===created.id&&p.role===role&&!p.deleted);
+      }catch{confirmed=false;}
+      if(copyIsCurrent(copy)) status.textContent=confirmed
+        ? email+' added as '+(role==='writer'?'Editor':'Viewer')+'. Send the copy password separately.'
+        : 'Drive accepted the invitation. Open the copy to verify access before retrying.';
+    }catch(error){
+      if(copy===copyInvite)status.textContent=error.message;
+    }finally{
+      if(copy===copyInvite)area.inert=false;
+    }
+  }
+
+  let inviting = false;
+  function inviteMessage(message, error = false) {
+    const result = node('driveInviteResult');
+    result.textContent = message;
+    result.dataset.error = String(error);
+    if (error) node('sharedDriveStatus').textContent = message;
+    if (message && node('sharedDriveModal').classList.contains('show')) result.scrollIntoView({block:'nearest'});
+  }
+
+  async function submitInvitation() {
+    if (inviting) return;
+    inviting = true;
+    const form = node('driveInviteForm');
+    form.inert = true;
+    form.setAttribute('aria-busy','true');
+    inviteMessage('Checking Drive access…');
+    try { await addPermission(); }
+    catch (error) { inviteMessage(error.message, true); }
+    finally { inviting = false; form.inert = false; form.removeAttribute('aria-busy'); }
+  }
+
+  async function addPermission() {
+    if(!currentUserCanEdit('invitations'))throw Error('Permission management unavailable for this role.');
+    let fileId = googleDriveConfig().fileId;
+    const email = validRecipient(node('sharedDriveEmail'));
+    const role = node('sharedDriveRole')?.value === 'writer' ? 'writer' : 'reader';
+    const form=node('driveInviteForm');
+    const bound=form.dataset.file;
+    if (bound!==undefined && bound!==fileId) throw Error('The active file changed. Reopen sharing.');
+    const expiration=ClassPrivacy.expiry(node('inviteExpiry').value);
+    const notify = node('sharedDriveNotify').checked;
+    const message = node('sharedDriveMessage').value.trim();
+    const preset = node('sharedDriveInterfacePreset').value;
+    const requested = policyFromCapabilityContainer(node('sharedDriveCapabilityGrid'), {email,driveRole:role,preset});
+    const session=form.dataset.session;
+    const token=uiState.googleDriveAccessToken;
+    const validSession=()=>!uiState.pageLocked && !uiState.visibilityMode && !uiState.driveOpening &&
+      token===uiState.googleDriveAccessToken && hasUsableGoogleDriveToken() &&
+      (!session || (session===form.dataset.session && node('sharedDriveModal').classList.contains('show'))) &&
+      currentUserCanEdit('share') && currentUserCanEdit('invitations') && currentUserCanEdit('save');
+    const firstShare=!fileId;
+    const canInvite=meta=>{
+      const active=googleDriveConfig();
+      if (!validSession() || fileId!==active.fileId) return false;
+      if (!meta) return true;
+      if (active.remoteMd5 && meta.md5Checksum!==active.remoteMd5) return false;
+      return !firstShare || (meta.id===fileId && meta.capabilities?.canShare===true &&
+        meta.capabilities?.canEdit===true && !!active.remoteMd5);
+    };
+    if (!canInvite() || uiState.googleDriveBusy) throw Error('Check your sharing and save access, then retry when Drive is ready.');
+    if (!fileId) {
+      // The button and scope warning explicitly authorize this one first save.
+      const beforeFirstShare=()=>!!session && canInvite() && form.dataset.scope===scopeKey() &&
+        email===node('sharedDriveEmail').value.trim() && role===node('sharedDriveRole').value;
+      if (!beforeFirstShare()) throw Error('The classrooms changed. Reopen sharing to review them.');
+      inviteMessage('Saving your encrypted workspace before inviting…');
+      const saved=await writeGoogleDriveSaveFile({reason:'first-share',announce:false,beforeFirstShare});
+      fileId=googleDriveConfig().fileId;
+      if (!saved || !fileId) throw Error('The Drive save was not confirmed. No invitation was sent. Check your save status and try again.');
+      if (!validSession() || fileId!==uiState.sharedDriveBaseFileId || form.dataset.scope!==scopeKey() ||
+          !matchesLocalBase()) throw Error('The workspace changed. No invitation was sent. Reopen sharing and check your file.');
+      bindShareScope(fileId);
+      inviteMessage('Inviting to the new workspace…');
+    }
+    const {meta,created,revokeInvitation}=await grantAccess({fileId,email,role,notify,message,expiration,canInvite});
     // A new account without a stored override already inherits this exact
     // profile at load time. Only skip the write for a known, unchanged file.
     const previous = state.collaborationAccess?.policies?.[created.id];
@@ -514,6 +648,10 @@ const SharedDriveCollaborationV64 = (() => {
       inviteMessage('Drive accepted the invitation, but the list could not be verified. Refresh access before retrying. ' + error.message, true);
       return;
     }
+    if (!canInvite()) return;
+    if (fileId===uiState.sharedDriveBaseFileId && !DrivePollingV66.isLive(fileId) &&
+        DriveWorkspaces.liveDefault({id:fileId,shared:true}))
+      DrivePollingV66.join({id:fileId,keepGroup:true},true);
     const result = `${email} added as a Drive ${role==='writer'?'Editor':'Viewer'}. ${notify?'Email notification requested.':'No email sent. Share the link separately.'} Send the password separately.`;
     inviteMessage(result);
     if(!node('driveLinkRow').hidden) node('driveLinkRow').scrollIntoView({block:'nearest'});
@@ -619,6 +757,7 @@ const SharedDriveCollaborationV64 = (() => {
     const plain = await decryptTextEnvelope(parsed, password);
     const viewer = JSON.parse(plain);
     if (viewer?.format !== VIEWER_FORMAT || !viewer.class) throw new Error('The encrypted viewer file is not valid.');
+    if(uiState.pageLocked||uiState.autoLockInProgress||uiState.loggingOut||uiState.visibilityMode)throw Error('Unlock the planner to open this file.');
     uiState.sharedViewerDocument = viewer;
     showViewerModal(viewer, file.name || 'Shared classroom view');
     return true;
@@ -782,7 +921,7 @@ const SharedDriveCollaborationV64 = (() => {
     return conflict();
   }
 
-  async function remotePlainDocument(fileId) {
+  async function readRemoteRevision(fileId) {
     const response = await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?supportsAllDrives=true&alt=media`, { cache: 'no-store' }, false);
     const text = await readResponseTextWithinLimits(response, 'remote Google Drive save', IMPORT_LIMITS.saveBytes);
     let parsed = JSON.parse(text);
@@ -793,18 +932,18 @@ const SharedDriveCollaborationV64 = (() => {
     await verifyBackupManifest(parsed, 'remote Google Drive save');
     migrateLegacyGroupTerminologyDocument(parsed);
     assertSupportedSaveDocument(parsed, 'remote Google Drive save');
-    return parsed;
+    return {remote:parsed, encrypted:text};
   }
 
   async function inspectRemoteDriveChange(fileId = '') {
     const targetFileId = String(fileId || googleDriveConfig().fileId || '');
     if (!targetFileId) return { metadataOnly: false, remote: null, reference: null };
-    const remote = await remotePlainDocument(targetFileId);
+    const { remote, encrypted } = await readRemoteRevision(targetFileId);
     const base = uiState.sharedDriveBaseFileId === targetFileId && uiState.sharedDriveBaseDocument
       ? cloneJsonValue(uiState.sharedDriveBaseDocument)
       : null;
     const reference = base || JSON.parse(exportState('all'));
-    return { metadataOnly: collaborationDocumentsEqual(reference, remote), remote, reference };
+    return { metadataOnly: collaborationDocumentsEqual(reference, remote), remote, reference, encrypted };
   }
 
   // Individually valid edits can disagree in combination (e.g. one move per editor).
@@ -878,7 +1017,7 @@ const SharedDriveCollaborationV64 = (() => {
     if (!base) throw new Error('This tab does not have a base revision for three-way merge. Reload the Drive file, then retry.');
     const local = JSON.parse(exportState('all'));
     const meta = await driveFileInfo(fileId);
-    const remote = await remotePlainDocument(fileId);
+    const { remote } = await readRemoteRevision(fileId);
     if (!meta.md5Checksum || (await driveFileInfo(fileId)).md5Checksum !== meta.md5Checksum) throw new Error('Drive changed during review. Retry the merge.');
     saveOptions = { ...saveOptions, expectedChecksum: meta.md5Checksum, mergeFileId: fileId };
     const conflicts = [];
@@ -1029,30 +1168,94 @@ const SharedDriveCollaborationV64 = (() => {
     #driveLinkResult:not(:empty){margin-top:6px;font-size:13px}
     #driveInviteResult:not(:empty){margin:8px 0;padding:10px;border-left:4px solid #197964;background:#eaf9f4;color:#104a42}
     #driveInviteResult[data-error=true]{background:#fff1ec;color:#8a3014;border-color:#bc451d}
+    #sharedDriveModal .drive-share-pair,#driveClassCopy .drive-share-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:10px;align-items:end}
+    #sharedDriveModal .drive-share-pair>*,#driveClassCopy .drive-share-pair>*{min-width:0;margin:0}
+    #sharedDriveModal #driveInviteForm,#driveClassCopy[open],#driveCopyInvite{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;overflow-wrap:anywhere}
+    #sharedDriveModal :is(#driveInviteForm,#sharedDriveHowTo)>*,#driveClassCopy :is(p,label){margin:0}
+    #sharedDriveModal :is(#driveInviteForm,#sharedDriveHowTo) label,#driveClassCopy label{text-transform:none;letter-spacing:0;font-size:13px}
+    #driveClassCopy :is(input,select){min-width:0;max-width:100%}
+    #driveClassCopy :is(input:not([type=checkbox]),select){width:100%;margin-top:5px}
+    #sharedDriveModal .shared-drive-howto{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+    #sharedDriveModal #driveInviteScope{flex:1 1 275px;min-width:0;font-size:13px}
+    #sharedDriveModal :is(#driveInviteForm,#driveLinkRow) .button-row{padding:0}
+    #driveClassCopy :is(#copyOptions,#driveCopyInvite){padding:12px;border-radius:10px;border:1px solid #b9cde3;background:#f2f7fd;color:#193c5e}
+    #driveClassCopy summary{cursor:pointer;font-weight:700}
+    #driveClassCopy #copyOptions[open]>*+*{margin-top:10px}
+    #drivePollingModal.drive-copy-only .modal-body>:not(#driveClassCopy),#drivePollingModal.drive-copy-only #driveClassCopy>summary,
+    #sharedDriveModal [hidden],#driveClassCopy [hidden]{display:none!important}
+    #sharedDriveModal #sharedDriveStatus:empty,#driveClassCopy p:empty{display:none}
     .shared-viewer-grid{display:grid;gap:8px}.shared-viewer-cell,.shared-viewer-object{box-sizing:border-box;border:1px solid var(--border);border-radius:10px;background:#fff;padding:8px;display:grid;place-items:center;text-align:center;min-height:72px}.shared-viewer-cell.seat{background:#dbeafe}.shared-viewer-canvas{position:relative;background:#fff;border:1px solid var(--border);overflow:auto}.shared-viewer-object{position:absolute}.drive-merge-conflict{display:grid;gap:7px;padding:9px;border:1px solid #fed7aa;border-radius:10px;background:#fffbeb}.drive-merge-conflict pre{max-height:180px;overflow:auto;white-space:pre-wrap;font-size:11px}.shared-drive-permission-identity{display:grid;gap:3px;min-width:0}.shared-drive-permission-controls{display:grid;gap:7px;min-width:min(520px,100%)}.shared-drive-capability-details{border:1px solid var(--border);border-radius:10px;background:#f8fafc;padding:7px}.shared-drive-capability-details summary{cursor:pointer;font-size:11px;font-weight:850;color:var(--text)}.shared-drive-capability-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 10px;margin-top:8px}.shared-drive-capability-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(108px,140px);gap:7px;align-items:center;margin:0;padding:5px 0;border-bottom:1px solid rgba(148,163,184,.22);text-transform:none;letter-spacing:0}.shared-drive-capability-row span{font-size:11px;color:var(--text);font-weight:750}.shared-drive-capability-row select{min-width:0}.collaboration-access-banner{position:fixed;left:50%;bottom:14px;z-index:38800;transform:translateX(-50%);max-width:min(720px,calc(100vw - 28px));padding:9px 12px;border:1px solid #bfdbfe;border-radius:12px;background:#eff6ff;color:#1e3a8a;box-shadow:0 12px 34px rgba(15,23,42,.22);font-size:12px;font-weight:800}.collaboration-access-banner[hidden]{display:none}body[data-drive-access-role="reader"] [data-drive-write-action]{display:none!important}.drive-read-only-banner{position:fixed;left:50%;bottom:14px;z-index:39000;transform:translateX(-50%);max-width:min(680px,calc(100vw - 28px));padding:9px 12px;border:1px solid #f2ca83;border-radius:12px;background:#fffbeb;color:#7c2d12;box-shadow:0 12px 34px rgba(15,23,42,.22);font-size:12px;font-weight:800}.drive-read-only-banner[hidden]{display:none}body[data-drive-access-role="reader"] .app button,body[data-drive-access-role="reader"] .app input,body[data-drive-access-role="reader"] .app select,body[data-drive-access-role="reader"] .app textarea,body[data-drive-access-role="reader"] .app [draggable="true"]{cursor:not-allowed}`;
     document.head.appendChild(style);
-    document.body.insertAdjacentHTML('beforeend', `<div id="sharedDriveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sharedDriveTitle"><div class="modal shared-drive-modal"><div class="panel-header"><div><span class="v44-modal-eyebrow">Google Drive</span><h2 id="sharedDriveTitle">Share and collaborate</h2></div><div class="button-row"><button id="sharedDriveGuideBtn" type="button" class="tiny ghost" data-guided-start="drive-collaboration" data-guided-mode="explain">Guide me</button><button id="closeSharedDriveBtn" type="button" class="tiny secondary">Close</button></div></div><div class="modal-body"><div id="sharedDriveHowTo" class="shared-drive-howto"><strong style="overflow-wrap:anywhere" id="driveInviteScope"></strong><p>Anyone with access and the password can read every class in this file. To keep your main password private, create a separate copy and open it before inviting people.</p><button id="driveCopyFromManager" type="button" class="secondary">Share a classroom copy</button><ol><li>Verify the file and classes above. Only invite people who should have the entire file.</li><li>Enter a Google-account email, choose Drive Viewer or Editor, then choose which planner areas are hidden, view only, or editable.</li><li>Send the link and password separately. Recipients choose Print &amp; share → Open a shared classroom.</li><li>Save changes back to Drive; overlapping edits use the merge resolver.</li></ol><p>This is revision-aware shared-file editing, not live Google Docs-style cursor streaming.</p></div><div class="button-row"><span id="sharedDriveRoleBadge" class="pill">Role unknown</span><button id="refreshSharedDriveBtn" type="button" class="secondary">Refresh access</button></div><p id="sharedDriveStatus" class="hint">Connect Google Drive and save or load a file first.</p><section class="section" id="driveInviteForm"><h3>Choose who can open the editable save</h3><div class="field"><label for="sharedDriveEmail">Google account email</label><input id="sharedDriveEmail" type="email" autocomplete="off" placeholder="teacher@example.org"></div><div class="field"><label for="sharedDriveRole">Google Drive role</label><select id="sharedDriveRole"><option value="reader">Viewer — cannot save changes</option><option value="writer">Editor — may save the master when interface access allows it</option></select></div><div class="field"><label for="sharedDriveInterfacePreset">Planner interface access</label><select id="sharedDriveInterfacePreset">${presetOptionsMarkup("reviewer")}</select></div><details class="shared-drive-capability-details" open><summary>Choose which areas are hidden, view only, or editable</summary><div id="sharedDriveCapabilityGrid" class="shared-drive-capability-grid"></div></details><label>Optional access expiration (local time)<input type="datetime-local" id="inviteExpiry"></label><label class="checkline"><input id="sharedDriveNotify" type="checkbox" checked> Send Google notification</label><div class="field"><label for="sharedDriveMessage">Optional message</label><textarea id="sharedDriveMessage" rows="3" placeholder="Open the district-hosted planner, connect this Google account, then load the shared Drive save."></textarea></div><p>This shares the entire encrypted file. Anyone with its password can read all classes. For limited sharing, create a separate viewer below.</p><button id="addSharedDrivePermissionBtn" type="button" data-drive-write-action>Add person to Drive file</button></section><div id="driveInviteResult" role="status" aria-live="polite"></div><div id="driveLinkRow" hidden><div class="button-row"><input type="text" aria-label="Shared Drive file link" id="sharedDriveLink" readonly title="Click to copy the Drive file link"><button id="copySharedDriveLinkBtn" type="button" class="secondary">Copy Drive link</button></div><div id="driveLinkResult" role="status"></div></div><section class="section"><h3>Current Drive permissions</h3><div class="hint mini">Change a person's role here or remove access. Removing access does not recall a file the person already downloaded or printed.</div><div id="sharedDrivePermissionList" class="shared-drive-permission-list"></div></section><details class="section"><summary>Create a separate encrypted viewer</summary><div class="field"><label for="sharedViewerPreset">Viewer profile</label><select id="sharedViewerPreset"><option value="substitute">Substitute chart and substitute notes</option><option value="student">Student-facing names only</option><option value="anonymous">Anonymous numbered chart</option><option value="room">Room layout only</option></select></div><div class="row"><div class="field"><label for="sharedViewerPassword">Viewer password <small>(8 minimum, longer recommended)</small></label><input id="sharedViewerPassword" type="password" autocomplete="new-password" minlength="${MIN_PASSWORD_LENGTH}" maxlength="256"></div><div class="field"><label for="sharedViewerPasswordConfirm">Confirm</label><input id="sharedViewerPasswordConfirm" type="password" autocomplete="new-password" minlength="${MIN_PASSWORD_LENGTH}" maxlength="256"></div></div><div class="button-row"><button id="createDriveViewerFileBtn" type="button" data-drive-write-action>Create in Drive</button><button id="downloadEncryptedViewerHtmlBtn" type="button" class="secondary">Download encrypted HTML</button></div><p id="sharedViewerResult" class="muted">Use this for a stable read-only copy, not collaborative editing. Send the password through another channel.</p></details><details id="ownershipPanel" hidden><summary>Transfer classroom ownership</summary><p>Changing ownership of <strong id="ownershipName"></strong> transfers every class and saved record in this file. To copy just this class, use Work together in Drive → Create a separate file for this class.</p><ol><li>Make an encrypted backup. Review the recipient and their access before proceeding.</li><li>Open the file in Google Drive. In Share, choose the eligible editor and select Transfer ownership if available. Complete the confirmation in Drive.</li><li>Use Refresh to check permissions after the change. Share the file password separately with the approved recipient.</li></ol><a id="ownershipDrive" target="_blank" rel="noopener noreferrer">Open the file in Google Drive</a></details></div></div></div><div id="sharedViewerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sharedViewerModalTitle"><div class="modal shared-drive-modal"><div class="panel-header"><h2 id="sharedViewerModalTitle">Shared classroom view</h2><button id="closeSharedViewerBtn" type="button" class="tiny secondary">Close</button></div><div id="sharedViewerModalBody" class="modal-body"></div></div></div><div id="driveMergeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="driveMergeTitle"><div class="modal shared-drive-modal"><div class="panel-header"><h2 id="driveMergeTitle">Resolve Drive merge conflicts</h2><button id="cancelDriveMergeBtn" type="button" class="tiny secondary">Cancel</button></div><div class="modal-body"><div class="hint">Non-conflicting local and remote classroom changes were merged automatically. Save timestamps, revision hashes, backup manifests, and record update times are resolved automatically and are never presented as classroom conflicts. Choose which value wins only for genuine overlapping edits.</div><div id="driveMergeConflictList" class="list" style="margin-top:10px"></div><div class="button-row" style="margin-top:10px"><button id="commitDriveMergeBtn" type="button">Merge and save</button></div></div></div></div>`);
+    document.body.insertAdjacentHTML('beforeend', `<div id="sharedDriveModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sharedDriveTitle"><div class="modal shared-drive-modal"><div class="panel-header"><div><span class="v44-modal-eyebrow">Google Drive</span><h2 id="sharedDriveTitle">Share and collaborate</h2></div><div class="button-row"><button id="sharedDriveGuideBtn" type="button" class="tiny ghost" data-guided-start="drive-collaboration" data-guided-mode="explain">Guide me</button><button id="closeSharedDriveBtn" type="button" class="tiny secondary">Close</button></div></div><div class="modal-body"><div id="sharedDriveHowTo" class="shared-drive-howto">
+          <strong id="driveInviteScope"></strong>
+          <button id="driveCopyFromManager" type="button" class="secondary">Share a separate copy</button>
+        </div>
+        <section class="section" id="driveInviteForm">
+          <h3>Invite to this workspace</h3>
+          <div class="field"><label for="sharedDriveEmail">Google account email</label>
+            <input id="sharedDriveEmail" type="email" autocomplete="off" placeholder="teacher@example.org">
+          </div>
+          <div class="drive-share-pair">
+            <label>Google Drive role<select id="sharedDriveRole"><option value="reader">Viewer</option><option value="writer">Editor</option></select></label>
+            <label>Planner tools<select id="sharedDriveInterfacePreset">${presetOptionsMarkup("reviewer")}</select></label>
+          </div>
+          <details class="shared-drive-capability-details"><summary>Message, expiration and custom tool access</summary>
+            <div class="field"><label for="sharedDriveMessage">Optional message for Google notification</label>
+              <textarea id="sharedDriveMessage" rows="2" placeholder="Open Print &amp; share → Open a shared classroom."></textarea>
+            </div>
+            <label>Optional access expiration (local time)<input type="datetime-local" id="inviteExpiry"></label>
+            <p>Tool settings limit what people can change in the planner. Anyone with the file and password can read its contents.</p>
+            <div id="sharedDriveCapabilityGrid" class="shared-drive-capability-grid"></div>
+          </details>
+          <label class="checkline"><input id="sharedDriveNotify" type="checkbox" checked> Send Google notification</label>
+          <p id="driveInviteDisclosure"></p>
+          <button id="addSharedDrivePermissionBtn" type="button" data-drive-write-action>Invite</button>
+        </section>
+        <div id="driveInviteResult" role="status" aria-live="polite"></div><div id="driveLinkRow" hidden><div class="button-row"><input type="text" aria-label="Shared Drive file link" id="sharedDriveLink" readonly title="Click to copy the Drive file link"><button id="copySharedDriveLinkBtn" type="button" class="secondary">Copy Drive link</button></div><div id="driveLinkResult" role="status"></div></div><section class="section" id="sharedDriveAccess">
+          <div class="button-row"><h3>People with access</h3><span id="sharedDriveRoleBadge" class="pill">Role unknown</span>
+            <button id="refreshSharedDriveBtn" type="button" class="secondary">Refresh access</button>
+          </div>
+          <p id="sharedDriveStatus" class="hint"></p><div class="hint mini">Change a person's role here or remove access. Removing access does not recall a file the person already downloaded or printed.</div><div id="sharedDrivePermissionList" class="shared-drive-permission-list"></div></section><details class="section"><summary>Create a separate encrypted viewer</summary><div class="field"><label for="sharedViewerPreset">Viewer profile</label><select id="sharedViewerPreset"><option value="substitute">Substitute chart and substitute notes</option><option value="student">Student-facing names only</option><option value="anonymous">Anonymous numbered chart</option><option value="room">Room layout only</option></select></div><div class="row"><div class="field"><label for="sharedViewerPassword">Viewer password <small>(8 minimum, longer recommended)</small></label><input id="sharedViewerPassword" type="password" autocomplete="new-password" minlength="${MIN_PASSWORD_LENGTH}" maxlength="256"></div><div class="field"><label for="sharedViewerPasswordConfirm">Confirm</label><input id="sharedViewerPasswordConfirm" type="password" autocomplete="new-password" minlength="${MIN_PASSWORD_LENGTH}" maxlength="256"></div></div><div class="button-row"><button id="createDriveViewerFileBtn" type="button" data-drive-write-action>Create in Drive</button><button id="downloadEncryptedViewerHtmlBtn" type="button" class="secondary">Download encrypted HTML</button></div><p id="sharedViewerResult" class="muted">Use this for a stable read-only copy, not collaborative editing. Send the password through another channel.</p></details><details id="ownershipPanel" hidden><summary>Transfer classroom ownership</summary><p>Changing ownership of <strong id="ownershipName"></strong> transfers every class and saved record in this file. To copy just this class, use Work together in Drive → Create a separate file for this class.</p><ol><li>Make an encrypted backup. Review the recipient and their access before proceeding.</li><li>Open the file in Google Drive. In Share, choose the eligible editor and select Transfer ownership if available. Complete the confirmation in Drive.</li><li>Use Refresh to check permissions after the change. Share the file password separately with the approved recipient.</li></ol><a id="ownershipDrive" target="_blank" rel="noopener noreferrer">Open the file in Google Drive</a></details></div></div></div><div id="sharedViewerModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sharedViewerModalTitle"><div class="modal shared-drive-modal"><div class="panel-header"><h2 id="sharedViewerModalTitle">Shared classroom view</h2><button id="closeSharedViewerBtn" type="button" class="tiny secondary">Close</button></div><div id="sharedViewerModalBody" class="modal-body"></div></div></div><div id="driveMergeModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="driveMergeTitle"><div class="modal shared-drive-modal"><div class="panel-header"><h2 id="driveMergeTitle">Resolve Drive merge conflicts</h2><button id="cancelDriveMergeBtn" type="button" class="tiny secondary">Cancel</button></div><div class="modal-body"><div class="hint">Non-conflicting local and remote classroom changes were merged automatically. Save timestamps, revision hashes, backup manifests, and record update times are resolved automatically and are never presented as classroom conflicts. Choose which value wins only for genuine overlapping edits.</div><div id="driveMergeConflictList" class="list" style="margin-top:10px"></div><div class="button-row" style="margin-top:10px"><button id="commitDriveMergeBtn" type="button">Merge and save</button></div></div></div></div>`);
   }
 
-  function openManager() {
-    node('driveInviteScope').textContent=(googleDriveConfig().fileName||'Current file')+' · '+state.classes.length+' classroom(s) including archived classes';
+  function scopeKey(){
+    return hashString(JSON.stringify(state.classes.map(cls=>[cls.id,cls.name,!!cls.archived])));
+  }
+  function bindShareScope(file){
+    const form=node('driveInviteForm');
+    form.dataset.file=file;
+    form.dataset.scope=scopeKey();
+    const count=state.classes.length;
+    node('driveInviteScope').textContent=(file ? googleDriveConfig().fileName||'Current file' : 'New Drive workspace')+
+      ' · '+count+' classroom'+(count===1?'':'s')+' · '+state.classes.map(c=>c.name+(c.archived?' (archived)':'')).join(', ');
+    node('driveInviteDisclosure').textContent=(file?'':'This saves all classes to Drive now and makes Drive the save location. Your email appears in the filename. ')+
+      'The password unlocks the entire file, including notes and history. Send it separately. To keep your password private, share a separate copy instead.';
+    node('sharedDriveAccess').hidden=!file;
+    node('addSharedDrivePermissionBtn').textContent=file?'Invite to workspace':'Save and invite to workspace';
     node('driveCopyFromManager').hidden=!ClassPrivacy.mayCopy();
+  }
+  function openManager() {
+    resetOwnership();
     displayDriveLink();
     if (!inviting) {
       inviteMessage('');
       const form = node('driveInviteForm');
       const file = googleDriveConfig().fileId;
       if (form.dataset.file !== file) {
-        form.dataset.file = file;
+        node('sharedDriveNotify').checked=true;
+        node('driveInviteForm').querySelector('details').open=false;
         node('sharedDriveEmail').value = node('inviteExpiry').value = node('sharedDriveMessage').value = '';
         node('sharedDriveRole').value = 'reader';
         node('sharedDriveInterfacePreset').value = 'reviewer';
         renderAddPermissionControls();
       }
+      form.dataset.session=uid('share');
+      bindShareScope(file);
     }
     node('sharedDrivePermissionList').textContent = 'Checking permissions…';
     node('sharedDriveModal')?.classList.add('show');
     DialogManager.synchronize();
+    if (!googleDriveConfig().fileId) return;
     void listPermissions().catch(error => { node('sharedDrivePermissionList').textContent = error.message; node('sharedDriveStatus').textContent = error.message; });
   }
 
@@ -1082,7 +1285,14 @@ const SharedDriveCollaborationV64 = (() => {
     node('copySharedDriveLinkBtn').addEventListener('click', copyDriveLink);
     node('sharedDriveLink').addEventListener('click', copyDriveLink);
     node('sharedDriveRole')?.addEventListener('change', () => { const preset = node('sharedDriveRole').value === 'reader' ? 'reviewer' : 'full'; if (node('sharedDriveInterfacePreset')) node('sharedDriveInterfacePreset').value = preset; renderAddPermissionControls(); });
-    node('sharedDriveInterfacePreset')?.addEventListener('change', event => applyPresetToCapabilityContainer(node('sharedDriveCapabilityGrid'), event.target.value, node('sharedDriveRole')?.value === 'reader' ? 'reader' : 'writer'));
+    node('sharedDriveInterfacePreset')?.addEventListener('change', event => {
+      if (event.target.value==='custom') {
+        node('driveInviteForm').querySelector('details').open=true;
+        return;
+      }
+      applyPresetToCapabilityContainer(node('sharedDriveCapabilityGrid'), event.target.value, node('sharedDriveRole')?.value === 'reader' ? 'reader' : 'writer');
+    });
+    node('sharedDriveCapabilityGrid').addEventListener('change',()=>{node('sharedDriveInterfacePreset').value='custom';});
     node('sharedDrivePermissionList')?.addEventListener('change', event => {
       const roleSelect = event.target.closest('[data-share-role]');
       const presetSelect = event.target.closest('[data-collaboration-preset]');
@@ -1123,6 +1333,7 @@ const SharedDriveCollaborationV64 = (() => {
   return Object.freeze({
     install,
     openManager,
+    offerCopyInvite,resetCopyInvite,inviteCopy,openCreatedCopy,copyTeamLink,
     applyDriveCapabilities,
     assertCanWriteCurrentDriveFile,
     captureBaseDocument,

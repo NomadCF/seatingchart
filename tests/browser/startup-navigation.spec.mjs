@@ -130,6 +130,11 @@ test('an editable Drive class opened from recovery goes straight to the seating 
   await recovery.locator('#encryptionKeyContinueBtn').click();
   await expectSampleChart(recovery);
   await expect(recovery.locator('#driveTeamStatus')).toContainText('Shared with me');
+  expect(await recovery.evaluate(async()=>{
+    const rows=await BrowserDataStore.recoveryRecords();
+    const previous=rows.find(row=>DriveWorkspaces.local(row.id));
+    return previous && JSON.parse((await DriveRecovery.read(previous.id)).payload).encrypted;
+  })).toBe(true);
   await recovery.locator('[data-cp="pick-0"]').click();
   await recovery.locator('[data-cp="unseat"]').click();
   await expect(recovery.locator('.cp-stats strong')).toHaveText(['24', '23', '1']);

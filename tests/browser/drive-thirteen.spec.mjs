@@ -29,7 +29,8 @@ test('12.0.1 Drive sharing remaps internal IDs, excludes identifiers independent
   });
   expect(report).toEqual([{email:'SOURCE6'},true,true,'SEALED1',true,true,true,true,true,'SCHOOL1','',true,'SOURCE2','SCHOOL1']);
   await page.evaluate(()=>DrivePollingV66.open());
-  await page.locator('#driveClassCopy summary').click();
+  await page.locator('#driveClassCopy > summary').click();
+  await page.locator('#copyOptions summary').click();
   await expect(page.locator('#copyPreview')).toContainText('School IDs excluded');
   await page.check('#copyExtra');
   await expect(page.locator('#copyPreview')).toContainText('Import identifiers excluded');
