@@ -11,17 +11,17 @@
   function dismiss(){$('Popover')?.remove();DialogManager.synchronize();}
   function header(){
     const count=seatingStudents().length;
-    const titles={chart:count?'Choose a student, then a desk or table.':'Add your class, then assign seats or shuffle.',design:'Drag furniture into place. Select a piece to customize it.',students:'Manage your roster, grades and individual seating needs.',groups:'Organize students and define where they can sit.',shuffle:'Randomize seats, make groups or pick one name.',review:'Check placements against the class rules.',tools:'Teaching tools for attendance, lessons and planning.',share:'Choose what to include and who will see it.'};
+    const titles={chart:count?'Choose a student, then a desk or table.':'Add your class, then assign seats or shuffle.',design:'Drag furniture into place. Select a piece to customize it.',students:'Manage your roster, grades and individual seating needs.',groups:'Organize students and define where they can sit.',shuffle:'Randomize seats, make groups or pick one name.',review:'Check placements against the class rules.',tools:page==='tools'?esc(activeClassName())+' · '+esc(dailySummary().today):'',share:'Choose what to include and who will see it.'};
     let commands='';
-    if(start&&page==='chart')commands=btn('add','Add students','plus','primary');
+    if(start&&page==='chart')commands=btn('import','Import roster','share')+btn('add','Add students','plus','primary');
     else if(page==='chart')commands=btn('seatTools','Seat options','list')+ib('undo','undo','Undo',!uiState.undoStack.length)+ib('redo','redo','Redo',!uiState.redoStack.length)+ib('print','print','Print chart')+
       '<div class="cp-seat-controls">'+fillControl('FillOrder')+btn(count?'assign':'add',count?'Shuffle seats':'Add students',count?'shuffle':'plus','primary')+'</div>';
     else if(page==='design')commands=btn('roomTools','Room tools','tools')+ib('advanced-room','design','Advanced room editor')+ib('undo','undo','Undo',!uiState.undoStack.length)+ib('redo','redo','Redo',!uiState.redoStack.length)+btn('templates','Layouts','logo')+btn('nav-chart','Done','check','primary');
     else if(page==='students')commands=btn('directory','Directory','search')+btn('section-students','Roster tools','list')+btn('import','Import','share')+btn('add','Add students','plus','primary');
     else if(page==='groups')commands=btn('section-manager','Groups & zones','move')+btn('split','Split into groups','groups','primary');
-    else if(page==='tools')commands=btn('global','Find planner data','search')+btn('commands','Commands','tools');
+    else if(page==='tools')commands=btn('global','Find records','search')+btn('commands','Commands','tools');
     else if(page==='review')commands=btn('intelligence','Planning tools','tools')+btn('advanced-review','Full report','review')+btn('generate','Compare plans','shuffle','primary');
-    return `<div class="cp-heading"><div><h1>${start&&page==='chart'?'Your classroom':pages[page]}</h1><p>${start&&page==='chart'?'Choose a starting layout. You can change every item.':titles[page]}</p></div><div class="cp-actions">${btn('guide','Guide me','book','cp-guide')}${commands}</div></div>`;
+    return `<div class="cp-heading"><div><h1>${start&&page==='chart'?'Your classroom':pages[page]}</h1><p>${start&&page==='chart'?'Choose a layout or start with a roster. Open an existing class from My classrooms.':titles[page]}</p></div><div class="cp-actions">${btn('guide','Guide me','book','cp-guide')}${commands}</div></div>`;
   }
   function nav(){
     const areas={tools:'Today',students:'Students',design:'Classroom',chart:'Seating',share:'Share'};
@@ -30,6 +30,7 @@
       <div id="cpBackdrop" data-cp="menu"></div>
       <aside class="cp-rail">${brand}
         ${btn('home','My classrooms','logo','cp-home')}
+        <button type="button" class="cp-switch-file" data-cp="switch-file" aria-haspopup="dialog" title="${esc(googleDriveConfig().fileName||'Open a personal or shared file')}">${icon('cloud')}<span>Switch file</span>${icon('right')}</button>
         ${detail?'<div class="cp-dock-slot"></div>':`<div class="cp-class"><label for="cpClass">Current class</label><select id="cpClass">${state.classes.filter(c=>!c.archived||c.id===state.activeClassId).map(c=>option(c.id,c.name,state.activeClassId)).join('')}</select>${ib('classes','settings','Manage classes')}</div>`}
         ${googleDriveConfig().fileId && pageSettings().preferredStorage==='googleDrive' ? `<button id="driveTeamStatus" type="button" aria-haspopup="dialog" aria-describedby="driveTeamContext" title="${esc(googleDriveConfig().fileName || 'Work together in Drive')}">
           ${icon('cloud')}<span id="driveSyncLabel" role="status">${esc(uiState.driveSyncLabel || 'Google Drive')}</span>${icon('right')}
@@ -49,7 +50,7 @@
       ${initial?'<button type="button" data-cp="sample"><div>'+F.plan(E.template('teams'),{prefix:'sample'})+'</div><strong>Try a sample class</strong><small>24 fictional students</small></button>':''}</div>`;
   }
   function dashboard(){
-    return `<div class="cp-panel cp-welcome"><div class="cp-between"><h2>Start with a room</h2>${btn('nav-shuffle','Just pick seats','shuffle')}</div>${layouts(!state.students.length)}</div>`;
+    return `<div class="cp-panel cp-welcome"><div class="cp-between"><h2>Start with a room</h2>${btn('nav-shuffle','Quick shuffle','shuffle')}</div>${layouts(!state.students.length)}</div>`;
   }
   function stats(){
     const ss=seatList(),people=seatingStudents(),taken=new Set(ss.map(o=>o.assignedStudentId));

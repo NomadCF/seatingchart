@@ -210,6 +210,7 @@ const StartupRecoveryV45 = (() => {
   }
 
   async function clearPersistedPlannerData() {
+    DriveWorkspaces.reset({erase:true});
     uiState.startupRecoveryPending = true;
     uiState.browserSaveEpoch += 1;
     clearAutosaveSchedule();

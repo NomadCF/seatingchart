@@ -5,10 +5,19 @@
   #cpLinkMap svg {width:100%;height:100%}
   #classroom .cp-attached {padding-block:6px;border-bottom:1px solid var(--cp-line);font-weight:550}
   #classroom .cp-attached button {min-height:30px;padding:5px 9px;font-size:12px}
-  #classroom .cp-tool-filters {display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:14px 18px}
+  #classroom.cp-page-tools .cp-heading p {overflow-wrap:anywhere}
+  #classroom.cp-page-tools .cp-heading>div:first-child {min-width:0}
+  #classroom .cp-tool-filters {display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:13px 16px}
   #classroom .cp-tool-filters .cp-search {flex:1 1 248px}
   #classroom .cp-tool-filters .cp-actions {gap:6px}
-  #classroom .cp-tool-filters button {padding:8px 11px}
+  #classroom .cp-tool-filters button {padding:8px 11px;font-size:13px;white-space:normal;text-align:center}
+  #classroom .cp-tool-filters .cp-routines {
+    flex:1 0 100%;border-top:1px solid var(--cp-line);padding-top:10px;display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr))
+  }
+  #classroom .cp-routines button[aria-pressed=false] {color:#174b7a;background:#f9fcff;box-shadow:none}
+  #classroom .cp-routines button[aria-pressed=false]:hover {background:#d3eafe}
+  #classroom .cp-tool-filters button:focus-visible {outline:3px solid #185a94;outline-offset:1px}
   #cpToolList {display:grid;gap:18px}
   #classroom .cp-directory {padding:0;overflow:hidden}
   #classroom .cp-directory h2 {padding:13px 19px;margin:0;font-size:17px;color:#183957;background:linear-gradient(#f6fbff,#d7e6f5)}
@@ -141,7 +150,10 @@
   @media (max-width:810px) {
     #classroom .cp-heading .cp-actions {justify-content:start}
     #classroom .cp-tool-filters {gap:10px;padding:12px}
-    #classroom .cp-tool-filters button {min-height:35px;font-size:12px;padding:6px 9px}
+    #classroom .cp-tool-filters .cp-search {flex-basis:100%}
+    #classroom .cp-tool-filters .cp-actions {flex-basis:100%}
+    #classroom .cp-tool-filters button {min-height:37px;font-size:12px;padding:6px;flex:auto}
+    #classroom .cp-routines button {height:100%}
     #classroom .cp-directory .cp-cards {grid-template-columns:minmax(0,1fr)}
     #classroom .cp-directory button.cp-tile {min-height:70px;padding:12px 14px}
     body.cp-detail .v4-workflow-shell.no-print {width:calc(100% - 12px)!important;margin-inline:6px!important}
@@ -171,6 +183,12 @@
   #classroom .cp-directory .cp-cards button.cp-tile {flex:1 1 calc(33.333% - 1px);min-width:0}
   @media (max-width:1220px) {
     #classroom .cp-directory .cp-cards button.cp-tile {flex-basis:calc(50% - 1px)}
+  }
+  @media (max-width:500px) {
+    #classroom .cp-tool-filters .cp-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+    #classroom .cp-tool-filters .cp-routines {grid-template-columns:repeat(6,minmax(0,1fr))}
+    #classroom .cp-routines button {grid-column:span 2}
+    #classroom .cp-routines button:nth-last-child(-n+2) {grid-column:span 3}
   }
   @media (max-width:810px) {
     #classroom .cp-directory .cp-cards button.cp-tile {flex-basis:100%}

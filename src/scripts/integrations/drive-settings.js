@@ -43,14 +43,15 @@ function googleDriveStorageConnected() {
 // session must never enable a control when the session returns.
 const DriveControls = (() => {
   const fileActions = [
-    '#googleHubDriveShareBtn','#openSharedDriveManagerBtn','#openSharedDriveFromPollingBtn',
-    '[data-save-menu-action="drive-share-manager"]','[data-hub="access"]','#checkDriveNowBtn',
-    '#recordDrivePresenceBtn','#refreshSharedDriveBtn','#addSharedDrivePermissionBtn',
+    '#checkDriveNowBtn','#recordDrivePresenceBtn','#refreshSharedDriveBtn',
     '#copySharedDriveLinkBtn','#sharedDriveLink','#driveLiveEnabled','#driveFollowEditor','#driveShareFocus',
     '#sharedDrivePermissionList select','[data-remove-permission]','[data-save-interface-policy]'
   ].join(',');
   const primary = '[data-save-menu-action="save-primary"]';
   const actions = [primary,
+    '#googleHubDriveShareBtn','#openSharedDriveManagerBtn','#openSharedDriveFromPollingBtn',
+    '[data-save-menu-action="drive-share-manager"]','[data-hub="access"]','[data-cp="drive-invite"]',
+    '#addSharedDrivePermissionBtn','#inviteDriveCopy','#openCreatedCopyBtn','#copyTeamDriveLinkBtn',
     fileActions,'[data-cp="drive-shared"]','[data-cp="drive-copy"]','[data-cp="drive-files"]','[data-cp="drive-team"]','#driveTeamStatus',
     '[data-hub="browse"]','[data-hub="follow"]','[data-hub="retry"]','[data-remote-class]',
     '#driveClassroomsBtn','[data-open-drive-polling]','#openDrivePollingBtn',

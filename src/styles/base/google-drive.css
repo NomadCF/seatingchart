@@ -108,3 +108,12 @@ body [data-drive-unavailable] {
 }
 body [data-drive-signin][hidden] {display:none!important}
 #classroom [data-drive-signin]:not([hidden]) {display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:12px;font-size:14px;background:#f1f7fc;color:#143551;padding:9px 12px;border-radius:10px;overflow-wrap:anywhere}
+
+/* Keep collaboration visible in the chart flow, including narrow screens. */
+#driveLivePresence {max-width:100%;min-width:0;overflow-wrap:anywhere;font-size:13px;line-height:1.4}
+#classroom #driveLivePresence {
+  align-self:flex-start;display:flex;align-items:baseline;gap:8px;flex:none;
+  padding:5px 11px;border-radius:9px;background:#102e49;color:#eaf6ff;
+}
+#classroom #driveLivePresence::before {content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#7de0c0}
+body.visibility-mode #driveLivePresence {display:none!important}

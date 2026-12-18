@@ -97,9 +97,7 @@ const ClassroomHome = (() => {
           close();switchClass(item.id);visit(item.id);Classroom.navigate('chart');return;
         }
         close();
-        await openGoogleDriveFileChooser();
-        uiState.googleDriveSelectedFileId=item.id;
-        renderGoogleDriveFileList();listSelectedDriveFile();
+        await openGoogleDriveFileChooser({fileId:item.id});
       });
     let shown=[],files=[],copies=new Map();
     function render(){
@@ -113,7 +111,7 @@ const ClassroomHome = (() => {
       for(const f of files)records.push({sharedByMe:f.ownedByMe&&f.shared,offline:copies.has(f.id),id:f.id,name:f.name,group:f.ownedByMe?'My classrooms':'Shared with me',
         info:[driveFileGroup(f),f.ownedByMe&&f.shared?'Shared by me':'',copies.has(f.id)?'Offline recovery available':'',f.owners?.[0]?.displayName,driveFileAccess(f),copies.get(f.id)?.pending?'Sync pending':'',cfg.fileId===f.id?uiState.driveTeamStatus:''].filter(Boolean).join(' · '),pending:copies.get(f.id)?.pending});
       if(filter==='Available offline'){
-        for(const [id,row] of copies)if(!files.some(f=>f.id===id))records.push({id,offline:true,localOnly:true,name:'Encrypted recovery …'+id.slice(-8),info:row.pending?'Upload pending':'Offline recovery'});
+        for(const [id,row] of copies)if(!files.some(f=>f.id===id))records.push({id,offline:true,localOnly:true,name:(DriveWorkspaces.local(id)?'Browser planner …':'Encrypted recovery …')+id.slice(-8),info:row.pending?'Upload pending':'Offline recovery'});
       }
       shown=records.map(item=>{
         const key=identity(item.id,!item.cls);

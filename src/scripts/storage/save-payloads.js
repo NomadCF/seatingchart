@@ -70,11 +70,16 @@ async function exportPayload(scope = 'all') {
   return prepared.payload;
 }
 
-async function decryptEncryptedPayloadUsingActiveKeyFirst(parsed, sourceLabel = 'encrypted data') {
+async function decryptEncryptedPayloadUsingActiveKeyFirst(parsed, sourceLabel = 'encrypted data', onKey = setSessionEncryptionKey) {
+  async function unlock(key){
+    const result=await decryptTextEnvelopeWithDetails(parsed,key);
+    onKey(result.secret);
+    return result.plainText;
+  }
   const activeKey = currentSessionEncryptionKey();
   if (activeKey) {
     try {
-      return await decryptTextEnvelopeAndTrustKey(parsed, activeKey);
+      return await unlock(activeKey);
     } catch (err) {
     }
   }
@@ -86,7 +91,7 @@ async function decryptEncryptedPayloadUsingActiveKeyFirst(parsed, sourceLabel = 
     const key = await requestEncryptionKey(prompt);
     if (!key) throw new Error('Encrypted load canceled.');
     try {
-      return await decryptTextEnvelopeAndTrustKey(parsed, key);
+      return await unlock(key);
     } catch (err) {
       if (err?.code === 'INVALID_ENCRYPTION_ENVELOPE') throw err;
       attempt += 1;

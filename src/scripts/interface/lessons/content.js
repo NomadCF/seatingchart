@@ -64,6 +64,11 @@
     ]],
     ['teaching-tools','Teaching tools','Find daily tools','Use search, categories and daily tasks.',[
       tools('#cpToolSearch','Search for an action','Type a task, such as attendance, grade or testing. Select a category to narrow results. Clear the search and choose Everything to see the full list.'),
+      tools('filterTools-0','Prepare for today','Check the class name and attendance count at the top. Open Daily tasks for attendance, seating plans, lessons and stations. Choosing a filter only changes the list of tools.'),
+      tools('filterTools-week','Plan this week','Save the current seating plan, prepare lesson setups and check group rules before generating new seats. Use Station rotations to organize rounds.'),
+      tools('filterTools-month','Review this month','Take a snapshot, review roster changes and seating needs, then check the seating report. Open Periods & schedules for rotation and fairness. Save a separate backup.'),
+      tools('filterTools-term','Start a quarter, trimester or semester','Back up the planner. Use Reuse a class to choose the roster and room to copy, or create a linked period for another class in the same room. Verify the destination before importing students.'),
+      tools('filterTools-year','Start a new school year','Keep a backup of the previous year. Open Periods & schedules, enter the new class and year, check New school year options, then choose Start new year. Review the empty roster before importing.'),
       tools('today','Take attendance','Mark absences or add a guest for today. Review who is present before changing seats. End the session to return to the regular class.'),plans,
       tools('generate','Generate seating','Compare several seating candidates against your rules and apply the best fit. Save a plan before replacing assignments.'),
       tools('activities','Change activities','Save the current arrangement, create a layout for another activity and compare it before switching. Fixed room features are shared.'),
@@ -82,10 +87,11 @@
       step('share','audience','Project or prepare a substitute copy','Choose the audience first. Preview the student view before projecting. For a substitute, review allowed fields and use a separate encrypted copy. Close the display when finished.'),
       step('share','drive-connect|drive-shared','Check your Google account','Connect here to browse without changing where you save. For automatic storage use Save & backup in the navigation menu. Connecting there saves all classes immediately and puts your email in new filenames.'),
       step('share','drive-shared','Open an invitation','Sign in with the invited account. Search by owner or paste the Drive link and choose Find file. If missing, choose Browse Google Drive → Shared with me. Check the file, save your current work, then choose Open classroom and use the password from the sender.'),
-      step('share','drive-files','Find your own planner','Search the filename or owner. Check the modified date and Viewer or Editor access. Opening replaces your current planner and browser recovery copy. Back up first.'),
-      step('share','drive-copy','Share only what you intend','Choose one classroom or all active classrooms. Review the student count, identifiers and private notes. Enter a new password twice. Create the copy, then open it from Drive classrooms. Changes to that copy stay separate from your main file.'),
+      step('share','drive-files','Find your own planner','Use Switch file by the class menu to move between encrypted device files, browser copies and Drive. Check the owner and access. Only one file is active at a time.'),
+      step('share','drive-invite','Invite to this workspace','Check that the entire file can be shared, including notes and history. Choose Viewer or Editor and enter the address. Save and invite creates the first encrypted Drive file. Send the password separately.'),
+      step('share','drive-copy','Share only what you intend','Choose one classroom or all active classrooms. Review the student count, identifiers and private notes. Enter a new password twice. Choose Invite to copy, then open the copy yourself to work together. Changes stay separate from your main file.'),
       step('share','team-log','Review class history','Search by author or activity. Check the time and affected fields. Use Undo this move only when still available. Use comments and reservations to coordinate edits. This device labels offline activity.'),
-      step('share','drive-team','Invite people and follow edits','Check the filename before opening the sharing manager. Invitations cover the entire file. Set Viewer or Editor, add the recipient and verify their entry. Copy the link and send the password separately. Enable live checks on both devices to follow saved edits every five seconds.'),
+      step('share','drive-team','Follow edits','Open the same file on both devices with live checks enabled. Keep autosave on. In a visible tab, saved changes are checked every two seconds. Editors can see who else is working. Read-only accounts cannot announce their presence.'),
       ...(APP_CONFIG.district.rosterPrint?[step('share','rollCall','Emergency roster','Confirm the classroom and date. Review absences and temporary guests, then print the roster and keep the paper secure.')]:[]),
       step('share','advanced-share','Presentation and collaboration','Choose the dashboard tool for presenting, sharing or checking Drive activity. Review conflicts before accepting incoming edits. Use a restricted copy for anyone who should not see the full file.'),
       step('share','print','Print the room','Use Print the room for a floor plan. Review the names shown, print a copy or download an SVG.'),print,
@@ -98,9 +104,10 @@
       step('share','advanced-share','Present to the class','Use Presentation for a classroom display. Review visible names and notes before projecting. Exit presentation before editing the roster or seating.')
     ]],
     ['drive-collaboration','Save & backup','Share a Drive file','Choose access and handle updates from colleagues.',[
-      save,step('share','drive-copy','Create a separate team file','Choose a class, omit private details and use a new password. Open the resulting file from My Drive before inviting anyone. Your original is independent.'),
+      save,step('share','drive-copy','Create a separate team file','Choose a class, omit private details and use a new password. Use Invite to copy and open that same copy to work together. Your original is independent.'),
       step('share','drive-shared','Accept an invitation','Connect the invited Google account. Paste the link or choose Browse Google Drive and select Shared with me. Verify the owner and save your current planner before opening. Ask the owner for the shared password separately.'),
-      step('share','drive-team','Share with a colleague','Connect Drive first. Open collaboration, check the file and recipient, then choose viewer or editor access. Restrict available tools to what the recipient needs.'),
+      step('share','drive-invite','Share a whole workspace','Check the file and recipient, then choose Viewer or Editor. Save and invite handles the first save. Expand the additional options to limit available tools.'),
+      step('share','drive-team','Check who is here','Leave live checks on in the same Drive file. Recent editors show their activity. Read-only viewers cannot post updates.'),
       step('share','advanced-share','Check for conflicts','If a colleague changed the same file, compare versions, review each conflict and confirm the merge. Keep a backup before reconciling multiple changes.')
     ]],
     ['google-connections','Save & backup','Google Drive and Classroom','Connect storage or import a class when enabled.',[

@@ -62,7 +62,7 @@ const DistrictIntegrationsV57 = (() => {
               <button id="googleHubDriveSaveBtn" class="secondary" type="button">Save Encrypted Copy</button>
               <button id="googleHubDriveLoadBtn" class="secondary" type="button">Load from Drive</button>
               <button id="googleHubDriveManageBtn" class="secondary" type="button">Manage Saves &amp; Revisions</button>
-              <button id="googleHubDriveShareBtn" class="secondary" type="button">Share Current Drive Save</button>
+              <button id="googleHubDriveShareBtn" class="secondary" type="button">Share workspace</button>
               ${pickerAction}
               <button id="googleHubDriveDisconnectBtn" class="ghost" type="button">Disconnect Drive</button>
             </div>

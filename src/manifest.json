@@ -75,6 +75,7 @@
     "integrations/analytics.js",
     "integrations/drive-auth.js",
     "integrations/drive-save.js",
+    "integrations/drive-workspaces.js",
     "integrations/drive-open.js",
     "storage/linked-files.js",
     "storage/autosave.js",

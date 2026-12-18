@@ -5,6 +5,14 @@
         <button id="closeGoogleDriveFileBtn" class="tiny secondary" type="button">Close</button>
       </div>
       <div class="modal-body">
+        <div id="deviceFileTools" hidden>
+          <div class="workspace-file-row"><strong id="currentWorkspace"></strong>
+            <button type="button" class="secondary" id="chooseWorkspaceUpload">Open encrypted file from device</button>
+            <input type="file" id="workspaceUpload" accept=".json,application/json" hidden>
+          </div>
+          <div id="deviceWorkspaces"></div>
+          <p>Switching keeps an encrypted browser copy of your local planner. Linked files are detached. Device files open separately and save to this browser.</p>
+        </div>
         <div id="googleDriveFileStatus" class="hint" aria-live="polite">Connect to Google Drive to list encrypted saves created by this app.</div>
         <div class="google-drive-file-toolbar" style="margin-top:10px;">
           <div class="field" style="margin:0;"><label for="googleDriveFileSearch">Search available saves</label><input id="googleDriveFileSearch" type="search" autocomplete="off" placeholder="Search by file or owner" /></div>
@@ -22,8 +30,8 @@
           </details>
         </details>
         <div id="googleDriveFileList" class="google-drive-file-list" role="radiogroup" aria-label="Available Google Drive saves"></div>
-        <p class="hint">Opening replaces the current planner and browser recovery copy. Save your work first. Editors share the entire file, including notes and snapshots.</p>
-        <label class="checkline"><input type="checkbox" id="driveLiveOpen"> Work together every 5 seconds. Editors share their display name and current tool in Drive file metadata.</label>
+        <p class="hint">Opening switches the entire planner and its active browser save. Local planners and pending edits stay encrypted on this device. Linked files are detached. Editors share the entire file, including notes and snapshots.</p>
+        <label class="checkline"><input type="checkbox" id="driveLiveOpen"> Follow saved changes every 2 seconds. Editors share their name, activity, class position and current tool through Drive. Read-only viewers cannot announce their presence.</label>
         <div class="button-row" style="margin-top:12px; justify-content:flex-end;">
           <button id="cancelGoogleDriveFileBtn" class="secondary" type="button">Cancel</button>
           <button id="openGoogleDriveFileBtn" type="button" disabled>Open classroom</button>

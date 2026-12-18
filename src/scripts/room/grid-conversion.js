@@ -60,11 +60,16 @@ function prepareGridMirrorFromFreeformSeats({ clearUnlockedAssignments = false }
 
 function createFreeformObjectsFromGrid({ keepAssignments = true } = {}) {
   ensureGrid();
+  return freeformObjectsFromCells(state.cells, keepAssignments);
+}
+
+// Build a comparison grid without re-normalizing live objects or changing assignments.
+function freeformObjectsFromCells(cells, keepAssignments = true) {
   const objects = [];
   const cellWidth = DEFAULT_FREEFORM_GRID_CELL_WIDTH;
   const cellHeight = DEFAULT_FREEFORM_GRID_CELL_HEIGHT;
   const gap = DEFAULT_FREEFORM_GRID_GAP;
-  Object.entries(state.cells).sort((a, b) => (a[1].row - b[1].row) || (a[1].col - b[1].col)).forEach(([cellKey, cell], index) => {
+  Object.entries(cells).sort(compareGridCellEntries).forEach(([cellKey, cell], index) => {
     const type = cell.type || 'seat';
     const width = type === 'seat' ? DEFAULT_FREEFORM_SEAT_WIDTH : (type === 'table' ? 240 : 160);
     const height = type === 'seat' ? DEFAULT_FREEFORM_SEAT_HEIGHT : (type === 'wall' ? 42 : 110);

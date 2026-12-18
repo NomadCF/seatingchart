@@ -1,3 +1,8 @@
+## 13.6.0 - 2026-12-18
+
+- Center new classroom layouts, simplify invitations and offer quick access to classroom planning tasks throughout the school year.
+- Switch between local, personal Drive and shared files. Follow shared classroom changes and show recent collaborators.
+
 ## 13.5.0 - 2026-12-17
 
 - Save on storage connection and label new Drive saves with the account email. Open invitations directly, share a separate encrypted copy, and follow saved updates every five seconds.

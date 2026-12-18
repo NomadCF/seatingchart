@@ -276,15 +276,15 @@ const HELP_GUIDE_SECTIONS = [
     "items": [
       {
         "title": "Share just one class",
-        "text": "In Print & share → Work together, choose Create a separate file for this class. Set a different password. The new file includes the roster and seating needs. Private notes are excluded by default. You can protect a copy of them with a separate password. Attendance and plans are optional. Other classes, snapshots, archived students and room templates stay behind. Open the new copy before you invite anyone."
+        "text": "Choose Print & share → Share a classroom copy. Select the class, then use Invite to copy after creation. Set a different password. The new file includes the roster and seating needs. Private notes are excluded by default. You can protect a copy of them with a separate password. Attendance and plans are optional. Other classes, snapshots, archived students and room templates stay behind. Open the new copy before you invite anyone."
       },
       {
         "title": "Where the owner chooses people",
-        "text": "In Print & share → Work together, choose Open sharing manager. Give teachers Drive Editor access and permission to save. Send the classroom password separately."
+        "text": "Choose Print & share → Share workspace to invite someone to every class in the file. Save and invite creates the file if needed. Give teachers Drive Editor access and permission to save. Send the classroom password separately."
       },
       {
         "title": "Follow saved changes",
-        "text": "Each teacher checks Work together when opening the file. With the tab visible, the planner checks every 5 seconds and applies incoming changes when you finish editing. Keep autosave on or save manually. Editors share a short display name and current tool in Drive metadata. Select the sidebar status to see details or stop following."
+        "text": "Use Switch file to return to your own classes or open another shared classroom. Each teacher should open the same file with live checks enabled. With the tab visible, the planner checks every 2 seconds and applies incoming changes when you finish editing. Keep autosave on or save manually. Editors share a short display name, activity and current tool in Drive metadata. View-only accounts cannot announce their presence. Select the sidebar status to see details or stop following."
       },
       {
         "title": "Prerequisite: an active Drive save",

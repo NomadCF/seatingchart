@@ -76,6 +76,11 @@ const RecoveryCenter=(()=>{
     });
   }
   const retentionKey='planner-review-days';
+  function recordLabel(id){
+    const device=DriveWorkspaces.local(id);
+    if(id===DriveWorkspaces.currentId())return device?'Current browser planner':esc(googleDriveConfig().fileName||'Current file');
+    return (device?'Browser planner …':'File …')+esc(id.slice(-8));
+  }
   function reviewDays(){
     return Math.min(3650,Math.max(1,Math.floor(Number(safeStorageGet('localStorage',retentionKey))||APP_CONFIG.district.reviewAfterDays)));
   }
@@ -84,10 +89,10 @@ const RecoveryCenter=(()=>{
     if(!Number.isInteger(days)||days<1||days>3650)throw Error('Choose between 1 and 3650 whole days.');
     safeStorageSet('localStorage',retentionKey,String(days));
     const cutoff=Date.now()-days*86400000;
-    const safe=id=>canManage()&&id!==googleDriveConfig().fileId;
+    const safe=id=>canManage()&&id!==DriveWorkspaces.currentId();
     const eligible=rows.filter(r=>!r.pending&&r.at<cutoff&&safe(r.id));
     ClassroomHome.panel('Review local retention',`<p>Review after ${days} days on this device. Active files and pending uploads are excluded. Drive originals and snapshots stay in place.</p>
-      ${eligible.map((r,i)=>'<label><input type="checkbox" data-expired="'+i+'"> File …'+esc(r.id.slice(-8))+' · '+new Date(r.at).toLocaleDateString()+' · '+(1+r.versions.length)+' versions</label>').join('')||'<p>No eligible copies.</p>'}
+      ${eligible.map((r,i)=>'<label><input type="checkbox" data-expired="'+i+'"> '+recordLabel(r.id)+' · '+new Date(r.at).toLocaleDateString()+' · '+(1+r.versions.length)+' versions</label>').join('')||'<p>No eligible copies.</p>'}
       <p>Deletion permanently removes checked browser copies and every older version in each. Download a backup before deleting.</p>
       ${eligible.length?'<button data-hub="clean" class="danger">Review deletion</button>':''}
       <button data-hub="back">Back to recovery</button>`,async(a,b,node)=>{
@@ -112,9 +117,9 @@ const RecoveryCenter=(()=>{
     guard();
     const size=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':Math.ceil(n/1024)+' KB';
     const cfg=googleDriveConfig(),user=uiState.googleDriveUser;
-    const current=cfg.fileId;
-    const cards=rows.map((r,i)=>`<article><strong>${current===r.id?esc(cfg.fileName||'Current file'):'File …'+esc(r.id.slice(-8))}</strong>
-      ${Date.now()-r.at>reviewDays()*86400000?'<b>Review retention</b>':''}
+    const current=DriveWorkspaces.currentId();
+    const cards=rows.map((r,i)=>`<article><strong>${recordLabel(r.id)}</strong>
+      ${current!==r.id&&!r.pending&&Date.now()-r.at>reviewDays()*86400000?'<b>Review retention</b>':''}
       <span>${r.pending?'Pending upload':'Encrypted recovery'} · ${size(r.size)}</span>
       <small>${new Date(r.at).toLocaleString()}</small>
       ${r.versions.length?'<label>Recovery version<select id="restoreVersion'+i+'"><option value="-1">Latest</option>'+r.versions.map((at,j)=>'<option value="'+j+'">'+new Date(at).toLocaleString()+'</option>').join('')+'</select></label>':''}
@@ -122,16 +127,16 @@ const RecoveryCenter=(()=>{
       <button class="secondary" data-hub="compare" data-i="${i}">Compare with open planner</button>
       <button class="secondary" data-hub="restoreItems" data-i="${i}">Recover individual items</button>
       <button class="secondary" data-hub="download" data-i="${i}">Download</button>
-      ${r.pending&&current===r.id?'<button data-hub="retry">Retry sync</button>':''}
+      ${r.pending&&cfg.fileId===r.id?'<button data-hub="retry">Retry sync</button>':''}
       ${current!==r.id?'<button class="danger" data-hub="remove" data-i="'+i+'">Delete</button>':''}</div></article>`).join('');
     const node=ClassroomHome.panel('Data & recovery',`<p>Drive · ${hasUsableGoogleDriveToken()?esc(user?.emailAddress||user?.displayName||'Connected'):'Disconnected'} · ${esc(uiState.driveSyncLabel||'No active transfer')}</p>
       <details><summary>Privacy & retention</summary>
       <p>Local saves, recovery files and snapshots use this browser. Shared Drive editors can read ordinary notes after unlocking a full file. Check the recipient and fields before sharing. Downloaded files are outside this inventory.</p>
-      <label>Review local Drive copies after this many days<input type="number" id="retentionDays" min="1" max="3650" value="${reviewDays()}"></label>
+      <label>Review browser recovery copies after this many days<input type="number" id="retentionDays" min="1" max="3650" value="${reviewDays()}"></label>
       <button data-hub="retention">Save interval and review copies</button></details>
       <p>Last local save · ${saveMeta().localLastSavedAt?esc(new Date(saveMeta().localLastSavedAt).toLocaleString()):'Unknown'}</p>
       <p>Last Drive save · ${cfg.lastSavedAt?esc(new Date(cfg.lastSavedAt).toLocaleString()):'Unknown'}</p>
-      <p>${rows.length} encrypted Drive copies · ${size(rows.reduce((n,r)=>n+r.size,0))}${estimate?.quota?' · '+size(Math.max(0,estimate.quota-estimate.usage))+' available for this site':''}</p>
+      <p>${rows.length} encrypted recovery copies · ${size(rows.reduce((n,r)=>n+r.size,0))}${estimate?.quota?' · '+size(Math.max(0,estimate.quota-estimate.usage))+' available for this site':''}</p>
       <p>${appSnapshots().length} of ${snapshotRetentionStorageLimit()} snapshot slots used · ${rows.filter(r=>r.pending).length} uploads pending</p>
       ${estimate?.quota&&estimate.usage/estimate.quota>=.8?'<p role="alert">Browser storage is over 80% full. Download a backup before clearing any copies.</p>':''}
       <p>Download a copy, then use Open save or backup to restore it. Files remain encrypted. Verification leaves your current class unchanged.</p>
@@ -139,7 +144,7 @@ const RecoveryCenter=(()=>{
       <p>Recover a whole period as an unlinked copy in this file. It includes roster data. Your snapshot limit applies.</p>
       ${removed.map((r,i)=>`<p>${esc(r.name)} · ${new Date(r.createdAt).toLocaleString()} <button data-hub="previewDeleted" data-i="${i}">Review items</button> <button data-hub="recoverClass" data-i="${i}">Recover as copy</button></p>`).join('')}</details>
       <label>Copy password <input type="password" autocomplete="off" id="recoverySecret"></label>
-      <div id="verifyStatus" role="status"></div><div class="hubCards">${cards||'No Drive recovery files on this device.'}</div>`,async(a,b)=>{
+      <div id="verifyStatus" role="status"></div><div class="hubCards">${cards||'No Drive recovery files or browser planner copies on this device.'}</div>`,async(a,b)=>{
       guard();
       if(a==='retention')return retention(rows,Number(el('retentionDays').value));
       if(a==='previewDeleted')return Recycle.recover(removed[b.dataset.i]?.id,true);
@@ -163,12 +168,12 @@ const RecoveryCenter=(()=>{
         catch(error){status.textContent=error.message?.startsWith('Open the original')?error.message:'Could not verify. Check the password and keep the original file.';}
       }
       if(a==='remove'){
-        if(row.id===googleDriveConfig().fileId)throw Error('Close this file before deleting its recovery copy.');
+        if(row.id===DriveWorkspaces.currentId())throw Error('Close this file before deleting its recovery copy.');
         b.textContent=row.pending?'Permanently delete unsynced edits?':'Delete all versions permanently?';
         b.dataset.hub='confirm';return;
       }
       if(a==='confirm'){
-        if(row.id===googleDriveConfig().fileId||!await DriveRecovery.remove(row.id))throw Error('Could not remove this record.');
+        if(row.id===DriveWorkspaces.currentId()||!await DriveRecovery.remove(row.id))throw Error('Could not remove this record.');
         return open();
       }
     });

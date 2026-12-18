@@ -100,6 +100,8 @@
       case 'plans':return ClassroomWorkflowV53.openSeatingPlans();
       case 'drive-connect':return ensureGoogleDriveToken(true).then(()=>uiState.googleDriveUser || SharedDriveCollaborationV64.fetchCurrentDriveUser(false)).catch(err=>setLiveStatusMessage(err.message));
       case 'drive-shared':return openGoogleDriveFileChooser({shared:true});
+      case 'switch-file':return openGoogleDriveFileChooser({switcher:true});
+      case 'drive-invite':return SharedDriveCollaborationV64.openManager();
       case 'drive-copy':return DrivePollingV66.openCopy();
       case 'drive-files':return openGoogleDriveFileChooser();
       case 'team-log':return ClassroomTeam.open(true);

@@ -123,7 +123,7 @@ test('failed first Drive upload preserves a browser backup and does not claim a 
   expect(result[2]).toContain('Saved an encrypted browser backup');
 });
 
-test('Work together checks every five seconds and shortens only the shared save delay',async({page})=>{
+test('Work together checks every two seconds and shortens only the shared save delay',async({page})=>{
   await page.click('[data-cp=drive-connect]');
   const delays=await page.evaluate(()=>{
     const intervals=[],timeouts=[],interval=window.setInterval,timeout=window.setTimeout;
@@ -135,11 +135,11 @@ test('Work together checks every five seconds and shortens only the shared save 
       DrivePollingV66.join({id:'shared',ownedByMe:false},true);
       uiState.autosaveDirtySince=Date.now();
       scheduleLinkedAutoSave();
-      const active=timeouts.includes(2000);
+      const active=timeouts.includes(1000);
       DrivePollingV66.leave();
       timeouts.length=0;
       scheduleLinkedAutoSave();
-      return [intervals.includes(5000),active,timeouts.includes(5000)];
+      return [intervals.includes(2000),active,timeouts.includes(5000)];
     }finally{
       clearAutosaveSchedule();
       window.setInterval=interval;window.setTimeout=timeout;
