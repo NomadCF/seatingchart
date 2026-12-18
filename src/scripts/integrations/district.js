@@ -55,6 +55,7 @@ const DistrictIntegrationsV57 = (() => {
           </div>
           <section class="section settings-section">
             <h3>Google Drive saves</h3>
+            <p data-personal-settings hidden>Only the open classroom file receives shared edits. Switch to your personal planner to change its storage location or disconnect Drive.</p>
             <div class="hint">Connecting here saves all classes immediately. Your Google email appears in new filenames. Picker is optional and appears only when this deployment includes the project-owned API key and app ID.</div>
             <div class="field"><label for="googleHubPreferredStorage">Preferred Save Now location</label><select id="googleHubPreferredStorage"><option value="browser">Browser local autosave / downloads</option><option value="linked">Linked save file when available</option><option value="googleDrive">Google Drive</option></select></div>
             <div class="google-hub-action-grid">

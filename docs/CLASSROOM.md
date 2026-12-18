@@ -1,4 +1,4 @@
-# Classroom Seating Planner · 13.6.0
+# Classroom Seating Planner · 13.7.0
 Drive actions turn gray until you sign in. Choose **Connect Google Drive** under **Share** or **My classrooms**. On the welcome screen, **Open from Google Drive** starts sign-in. Save or open a Drive classroom before managing its access. Local backups and printing remain available if sign-in expires.
 
 Select the cloud in the sidebar to see the complete Drive filename, classroom group and editor activity. The sidebar shows save and reconnect messages.
@@ -203,9 +203,14 @@ If **Create a Safer Save File?** appears, you can check **Don’t remind me agai
 6. The activity notice shows recent participating editors and whether they are viewing or editing. Their display name, activity and tool are shared in Drive metadata. Other editors may remain visible for about 35 seconds after leaving. View-only accounts can follow saved changes but cannot post a presence update. A quiet indicator does not guarantee exclusive access.
 7. If you have unsaved edits, choose **Review and merge**. Independent edits combine. For overlapping edits, compare the values and choose which to keep. If either copy changes again during review, start a fresh review. Coordinate major room rearrangements, since two simultaneous uploads can still race.
 
-**Move between planners.** Use the class selector for periods in one file. Use **Switch file** near it for different files. Choose your own Drive file, a shared file, a browser copy or an encrypted file from this device. Check the current file and access before opening. The planner asks for the file password when needed. Only the active file receives changes. Switching detaches linked device files. Files opened from your device save to this browser until you choose a destination.
+### Switch between personal and shared classrooms
 
-Switching from a local planner keeps an encrypted return copy on this device. Pending Drive edits stay in local recovery until you reopen that file with the appropriate account. Check for conflicts when returning. Download a separate encrypted backup before clearing browser data or logging out.
+Use the class selector to change periods within a file. Choose **Switch file** on the chart to change files. On a phone, tap the current file at the top. Recent classrooms show **Personal** or **Shared**. Choose a card to return. Drive checks your account and file access and downloads the latest revision. Use the full list, a shared link or **Open encrypted file from device** for a file you have not opened yet.
+
+- **Keep your password private.** Opening a shared class from your unlocked planner uses the shared password only for that file. Your own password still protects Settings, Print & share and your personal browser save. A linked device file pauses while working in a shared classroom and resumes when you return to that planner.
+- **Choose the right share.** Use **Share a classroom copy** for a separate file with selected classes. Your private settings, templates, other classes and planner snapshots stay out of the file on later saves too. **Share workspace** grants access to the entire current file. On an existing whole-workspace share, collaborators preserve the owner’s original settings when saving.
+- **Review changes.** Display changes stay personal. Loading sample data changes classroom content for everyone after you confirm and save. Undo restores the previous arrangement and roster. To try the sample privately, switch to a separate practice file first.
+- **Leave safely.** Unsaved shared edits stay encrypted in local recovery for that Drive file. Reopen it with the same account to reconcile changes. Quick returns remember file passwords only while the tab is unlocked. If you opened a shared classroom from your personal planner, locking or reloading returns you to the personal planner. Save before leaving. Back up pending work before clearing browser data.
 
 **Missing a file?**
 1. Confirm the Google account and ask the owner to verify Drive access.

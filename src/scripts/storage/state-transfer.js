@@ -3,7 +3,7 @@ function exportState(scope = 'all', options = {}) {
   const allClasses = deepClone(state.classes || []);
   const active = allClasses.find(cls => cls.id === state.activeClassId) || allClasses[0] || createClassRecord('Class 1');
   const classesToExport = scope === 'current' ? [active] : allClasses;
-  const roomTemplates=scope==='current'?[]:deepClone(state.roomTemplates||[]);
+  const globals=ClassPrivacy.plannerFields(scope,options.workspace);
   if(scope==='current'){
     Object.assign(active,{roomLink:'',roomRevision:0,snapshots:[],itemHolds:[],teamReservation:null});
     for(const student of [...active.students,...(active.rosterArchive||[])])student.personKey='';
@@ -11,12 +11,12 @@ function exportState(scope = 'all', options = {}) {
   const activeId = scope === 'current' ? active.id : state.activeClassId;
   const activeForExport = classesToExport.find(cls => cls.id === activeId) || classesToExport[0] || active;
   const collaborationAccess = scope==='current'?normalizeCollaborationAccess(null):collaborationAccessDocument();
-  const saveIdentity = nextSaveIdentity({ classes: classesToExport, activeClassId: activeForExport.id, roomTemplates, collaborationAccess }, {
+  const saveIdentity = nextSaveIdentity({ classes: classesToExport, activeClassId: activeForExport.id, roomTemplates:globals.roomTemplates, collaborationAccess }, {
     advanceRevision: options.advanceRevision === true,
     baseIdentity: scope==='current'?{}:Object.prototype.hasOwnProperty.call(options, 'saveIdentityBase') ? options.saveIdentityBase : undefined,
     commitIdentity: scope!=='current'&&options.commitIdentity !== false
   });
-  return JSON.stringify({
+  const document={
     format: SAVE_DOCUMENT_FORMAT,
     app: APP_NAME,
     version: APP_REVISION,
@@ -28,12 +28,10 @@ function exportState(scope = 'all', options = {}) {
     saveIdentity,
     activeClassId: activeForExport.id,
     classes: classesToExport,
-    roomTemplates,
     collaborationAccess,
-    appSnapshots: scope==='current'?[]:appSnapshots(),
-    pageSettings: scope==='current'?{}:mergePageSettings(uiState.pageSettings),
-    preferences: scope==='current'?{}:{ dismissedHintKeys: Array.from(loadDismissedHintKeys()) }
-  }, null, 2);
+    ...globals
+  };
+  return JSON.stringify(options.workspace && DriveWorkspaces.isTeam() ? ClassPrivacy.teamOnly(document) : document, null, 2);
 }
 
 function importStateCore(json) {
@@ -42,11 +40,13 @@ function importStateCore(json) {
   Audience.stop();
   uiState.saveIdentity = parsed.saveIdentity || null;
   uiState.previewSaveIdentity = null;
-  state.roomTemplates = (parsed.roomTemplates || []).map(normalizeRoomTemplateRecord);
+  if(!DriveWorkspaces.isShared())state.roomTemplates = (parsed.roomTemplates || []).map(normalizeRoomTemplateRecord);
   state.collaborationAccess = normalizeCollaborationAccess(parsed.collaborationAccess);
-  uiState.pageSettings = mergeImportedPageSettings(parsed.pageSettings || {});
-  saveAppSnapshots((parsed.appSnapshots || []).map(normalizeAppSnapshotRecord));
-  if (parsed.preferences?.dismissedHintKeys) saveDismissedHintKeys(new Set(parsed.preferences.dismissedHintKeys));
+  if (!DriveWorkspaces.isShared()) {
+    uiState.pageSettings = mergeImportedPageSettings(parsed.pageSettings || {});
+    saveAppSnapshots((parsed.appSnapshots || []).map(normalizeAppSnapshotRecord));
+    if (parsed.preferences?.dismissedHintKeys) saveDismissedHintKeys(new Set(parsed.preferences.dismissedHintKeys));
+  }
   state.classes = parsed.classes.map(normalizeClassRecord);
   state.activeClassId = parsed.activeClassId;
   applyClassToState(state.activeClassId);
@@ -59,7 +59,7 @@ function downloadText(filename, text, mime = 'text/plain') {
 }
 
 function loadSample() {
-  state.students = [
+  const roster = [
     normalizeStudent({ id: '1001', firstName: 'Ava', lastName: 'Smith', grade: '6', notesPublic: 'Prefers to be called Ava.', notesSubstitute: 'Reliable peer helper for group transitions.' }),
     normalizeStudent({ id: '1002', firstName: 'Liam', lastName: 'Jones', grade: '6', notesSubstitute: 'Check in quietly after independent directions.', notesPrivate: 'Avoid seating beside Ava during long independent work.' }),
     normalizeStudent({ id: '1003', firstName: 'Mia', lastName: 'Patel', grade: '6', notesPublic: 'Uses glasses for board work.', notesSubstitute: 'Seat near front when possible.' }),
@@ -73,6 +73,10 @@ function loadSample() {
     normalizeStudent({ id: '1011', firstName: 'Emma', lastName: 'Moore', grade: '6', notesPublic: 'Peer helper.' }),
     normalizeStudent({ id: '1012', firstName: 'James', lastName: 'Taylor', grade: '6' })
   ];
+  state.students=[];
+  const keys=new Map(roster.map(s=>[s.id,enrollRecord(s).id]));
+  state.zones=[];
+  state.ruleOverrides=[];
   state.rows = 5;
   state.cols = 6;
   state.cells = {};
@@ -88,8 +92,14 @@ function loadSample() {
     { id: 'b-team', name: 'Peer Helpers', type: 'together', priority: 6, color: '#16a34a', studentIds: ['1007', '1009', '1011'], anchorSeats: [] }
   ];
   state.cells[keyOf(2, 3)].anchorGroupIds = ['b-front'];
+  for(const group of state.groups)group.studentIds=group.studentIds.map(id=>keys.get(id));
   state.cells[keyOf(2, 4)].anchorGroupIds = ['b-front'];
-  renderAll();
+  // Regenerate both room representations. Otherwise the old freeform room
+  // (and its assignments) survives the sample roster and is saved to Drive.
+  state.layoutMode='grid';
+  state.freeformLayout=normalizeFreeformLayout(null);
+  upgradeLegacyRoom();
+  persistFreeformGeometrySession('sample');
 }
 
 

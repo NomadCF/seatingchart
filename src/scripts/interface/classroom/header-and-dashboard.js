@@ -23,14 +23,23 @@
     else if(page==='review')commands=btn('intelligence','Planning tools','tools')+btn('advanced-review','Full report','review')+btn('generate','Compare plans','shuffle','primary');
     return `<div class="cp-heading"><div><h1>${start&&page==='chart'?'Your classroom':pages[page]}</h1><p>${start&&page==='chart'?'Choose a layout or start with a roster. Open an existing class from My classrooms.':titles[page]}</p></div><div class="cp-actions">${btn('guide','Guide me','book','cp-guide')}${commands}</div></div>`;
   }
+  function switchFile(mobile=false){
+    const scope=WorkspaceSwitcher.current();
+    const current=scope+' · '+activeClassName();
+    const name=googleDriveConfig().fileName;
+    const title=esc(['Switch file',current,name].filter(Boolean).join(' · '));
+    const label=mobile?esc(current):'Switch file';
+    const badge=mobile?'':'<span class="cp-file-scope">'+scope+'</span>';
+    return `<button type="button" class="cp-switch-file" data-cp="switch-file" aria-haspopup="dialog" aria-controls="googleDriveFileModal" title="${title}" aria-label="${title}"><span>${label}</span>${badge}${icon('down')}</button>`;
+  }
   function nav(){
     const areas={tools:'Today',students:'Students',design:'Classroom',chart:'Seating',share:'Share'};
     const link=k=>btn('nav-'+k,areas[k]||pages[k],k,k===page?'current':'',(k===page?'aria-current="page" ':'')+(k==='tools'?'id="cpToolkit"':''));
-    return `<div class="cp-mast">${btn('menu','','menu','cp-square','aria-label="Menu" aria-expanded="'+drawer+'" aria-controls="cpAreas"')}<div class="cp-mobile-title">${brand}<small id="cpMobileStatus">${esc(el('inlineSaveStatus')?.textContent||'')}</small></div>${ib('save','save','Save & backup')}</div>
+    return `<div class="cp-mast">${btn('menu','','menu','cp-square','aria-label="Menu" aria-expanded="'+drawer+'" aria-controls="cpAreas"')}<div class="cp-mobile-title">${switchFile(true)}<small id="cpMobileStatus">${esc(el('inlineSaveStatus')?.textContent||'')}</small></div>${ib('save','save','Save & backup')}</div>
       <div id="cpBackdrop" data-cp="menu"></div>
       <aside class="cp-rail">${brand}
         ${btn('home','My classrooms','logo','cp-home')}
-        <button type="button" class="cp-switch-file" data-cp="switch-file" aria-haspopup="dialog" title="${esc(googleDriveConfig().fileName||'Open a personal or shared file')}">${icon('cloud')}<span>Switch file</span>${icon('right')}</button>
+        ${switchFile()}
         ${detail?'<div class="cp-dock-slot"></div>':`<div class="cp-class"><label for="cpClass">Current class</label><select id="cpClass">${state.classes.filter(c=>!c.archived||c.id===state.activeClassId).map(c=>option(c.id,c.name,state.activeClassId)).join('')}</select>${ib('classes','settings','Manage classes')}</div>`}
         ${googleDriveConfig().fileId && pageSettings().preferredStorage==='googleDrive' ? `<button id="driveTeamStatus" type="button" aria-haspopup="dialog" aria-describedby="driveTeamContext" title="${esc(googleDriveConfig().fileName || 'Work together in Drive')}">
           ${icon('cloud')}<span id="driveSyncLabel" role="status">${esc(uiState.driveSyncLabel || 'Google Drive')}</span>${icon('right')}

@@ -28,6 +28,7 @@ const DriveRecovery = (() => {
   }
   function resume() {
     if (!pendingId || pendingId !== googleDriveConfig().fileId || pageSettings().preferredStorage!=='googleDrive' || uiState.pageLocked || !uiState.appReady) return;
+    if (!pageSettings().autoSaveMinutes) {status('Local edits pending · save manually');return;}
     if (uiState.visibilityMode || !SharedDriveCollaborationV64.currentUserCanEdit('save')) {status('Local edits pending · check access');return;}
     if (!navigator.onLine || !hasUsableGoogleDriveToken() || uiState.googleDriveBusy || uiState.driveOpening || uiState.sharedDriveMergePending || document.hidden) {
       queue(pendingId);
@@ -41,7 +42,7 @@ const DriveRecovery = (() => {
     if (!id || !payload || !JSON.parse(payload).encrypted) return false;
     const epoch=uiState.browserSaveEpoch;
     const base = pending && uiState.sharedDriveBaseFileId===id && uiState.sharedDriveBaseDocument
-      ? await encryptText(JSON.stringify(uiState.sharedDriveBaseDocument)) : null;
+      ? await encryptTextWithSecret(JSON.stringify(uiState.sharedDriveBaseDocument),DriveWorkspaces.fileKey(),'all') : null;
     const previous=await read(id);
     const account=(pending?previous?.account:'')||uiState.googleDriveUser?.permissionId||previous?.account||'';
     if(epoch!==uiState.browserSaveEpoch)return false;
@@ -67,7 +68,10 @@ const DriveRecovery = (() => {
   async function preserve() {
     const id=googleDriveConfig().fileId;
     if (!id || id!==uiState.sharedDriveBaseFileId || !uiState.appReady || uiState.pageLocked || SharedDriveCollaborationV64.matchesLocalBase()) return;
-    if (!await store(id,await exportPayload('all'),true)) throw Error('Save a backup before switching. Browser recovery is full.');
+    const epoch=uiState.browserSaveEpoch;
+    const {payload}=await prepareExportPayload('all');
+    if(epoch!==uiState.browserSaveEpoch||id!==googleDriveConfig().fileId)throw Error('The active file changed.');
+    if (!await store(id,payload,true)) throw Error('Save a backup before switching. Browser recovery is full.');
   }
   async function claim(id) {
     const token='writer_'+crypto.getRandomValues(new Uint32Array(2)).join('');
@@ -98,7 +102,7 @@ const DriveRecovery = (() => {
     const after=await driveFileInfo(id);
     if(!saved.md5Checksum || after.md5Checksum!==saved.md5Checksum) throw Error('Cannot confirm this upload. Your edit is retained for review.');
   }
-  async function prepare(id,secret=currentSessionEncryptionKey()) {
+  async function prepare(id,secret=DriveWorkspaces.fileKey()) {
     const item=await read(id);
     if(!item?.pending)return null;
     if(!item.base)throw Error('Missing original revision.');

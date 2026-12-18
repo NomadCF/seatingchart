@@ -9,6 +9,7 @@ async function writeLocalBrowserSave(options = {}) {
     return false;
   }
   try {
+    if(DriveWorkspaces.isShared())return await DriveWorkspaces.saveLocal(options);
     const preparedSave = options.preparedSave || await prepareExportPayload('all');
     if (!autosaveRequestStillCurrent(options) || saveEpoch !== uiState.browserSaveEpoch) return false;
     if (!await BrowserDataStore.setPrimarySave(preparedSave.payload)) throw new Error('Browser storage is unavailable or full. No local save was written. Choose a linked file, Google Drive, or download a backup.');

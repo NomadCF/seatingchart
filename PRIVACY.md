@@ -14,7 +14,9 @@ The hosted application leaves Google Analytics off by default. To opt in, open *
 
 When you enable Work together on a Drive file, the visible planner checks for saved changes every 15 seconds. Editors publish a short display name, current tool and, if enabled separately, a position token for the selected roster entry or piece of furniture on the current revision, random tab identifier and timestamp in Drive app metadata about every 45 seconds. These fields are outside the encrypted classroom payload. The planner hides inactive entries after approximately 90 seconds. A subsequent editor update can remove expired entries. Activity can also appear in Drive history. Turn off Work together to stop publishing updates.
 
-A shared planner file can contain multiple classes and private notes. Create a separate class copy with a different password before sharing a single class. Opening a Drive file switches the local browser recovery copy.
+A shared planner file can contain multiple classes and private notes. Create a separate class copy with a different password before sharing a single class. A classroom-only file uses a separate password and excludes personal settings, the room template library and planner snapshots. An older whole-workspace share can already contain the owner’s settings and snapshots. Saving edits in that file preserves those owner fields.
+
+While a shared classroom is open, the personal browser save remains encrypted under the personal password. A shared file has its own encrypted recovery record. The recent file menu keeps labels and unlocked file passwords in memory in the unlocked tab. Lock or log out before leaving a computer. Locking, logging out, reloading the page or disconnecting clears those quick returns. Saved browser recovery records remain available until removed.
 
 ## Google integrations
 

@@ -393,7 +393,8 @@ window.DrivePollingV66 = (() => {
         report(uiState.driveTeamStatus + ' · Changes waiting for you to finish');
         return true;
       }
-      const { remote, reference, metadataOnly, encrypted } = await SharedDriveCollaborationV64.inspectRemoteDriveChange(id);
+      const inspection = await SharedDriveCollaborationV64.inspectRemoteDriveChange(id);
+      const { remote, reference, metadataOnly, encrypted } = inspection;
       if (!current()) return false;
       if(remote?.version&&remote.version!==APP_REVISION){
         const major=Number(String(remote.version).split('.')[0]);
@@ -402,6 +403,11 @@ window.DrivePollingV66 = (() => {
       }else uiState.driveVersionNotice='';
       if (metadataOnly) {
         if (meta.md5Checksum && uiState.sharedDriveBaseFileId === id) {
+          if (DriveWorkspaces.isShared()) {
+            const latest = await driveFileInfo(id);
+            if (!current() || latest.md5Checksum !== meta.md5Checksum) return false;
+            SharedDriveCollaborationV64.acceptMetadataOnly(inspection,id);
+          }
           updateGoogleDriveSettings({googleDriveRemoteMd5:meta.md5Checksum, googleDriveFileVersion:String(meta.version || ''), googleDriveHeadRevisionId:meta.headRevisionId || ''}, {persist:false});
         }
         ensureBanner().hidden = true;

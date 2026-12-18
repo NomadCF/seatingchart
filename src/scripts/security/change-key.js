@@ -1,5 +1,13 @@
   async function applySettingsEncryptionKeyChange() {
     const input = el('settingsEncryptionKey');
+    const identity=DriveWorkspaces.currentId();
+    const allowed=()=>!DriveWorkspaces.isShared()&&!uiState.driveOpening&&!uiState.pageLocked&&!uiState.visibilityMode&&
+      !uiState.loggingOut&&identity===DriveWorkspaces.currentId();
+    if (!allowed()) {
+      if(input)input.value='';
+      setLiveStatusMessage('Return to your personal planner before changing its password.');
+      return;
+    }
     const newKey = String(input?.value || '');
     if (!newKey) { setLiveStatusMessage('Enter a new encryption password before updating the session key.'); input?.focus(); return; }
     const strength = passwordStrengthDetails(newKey);
@@ -21,6 +29,7 @@
             } catch (err) { skipped++; preparedSnapshots.push({ snap, plain: null }); }
           }
         }
+        if(!allowed()||oldKey!==currentSessionEncryptionKey())throw Error('The planner changed. Reopen Settings before changing your password.');
         setSessionEncryptionKey(newKey);
         if (reencryptSnapshots && preparedSnapshots.length) {
           const next = [];

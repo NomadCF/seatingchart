@@ -331,14 +331,41 @@
   }
 }
 
-#classroom .cp-rail button.cp-switch-file {
-  display:flex;align-items:center;gap:8px;min-height:32px;flex:none;
-  padding:5px 10px;border:1px solid #bce5ff66;background:#143d60;color:white;
+#classroom button.cp-switch-file {
+  display:flex;align-items:center;gap:6px;flex:none;min-height:36px;
+  padding:5px 8px;border:1px solid #bce5ff66;background:#143d60;color:white;
 }
-#classroom .cp-switch-file .cp-icon:last-child {margin-left:auto}
+#classroom .cp-file-scope {
+  margin-left:auto;font-size:11px;font-weight:650;color:#bbf6ed;background:#00857544;
+  padding:3px 5px;border-radius:5px;line-height:1.2;
+}
+#classroom .cp-switch-file .cp-icon:last-child {width:15px;height:15px}
+#classroom .cp-mast button.cp-switch-file {min-height:30px;max-width:calc(100vw - 128px);padding:3px 9px}
+#classroom .cp-mast button.cp-switch-file span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#classroom .cp-mast button.cp-switch-file:focus-visible {outline:2px solid #ffd676;outline-offset:1px}
 #deviceFileTools {margin-bottom:12px;padding:10px 12px;background:#eff6fc;color:#163852;border-radius:10px;font-size:13px}
 #deviceFileTools[hidden],#workspaceUpload[hidden],#googleDriveFileModal label[hidden] {display:none!important}
 #deviceFileTools p {margin:6px 0 0}
 .workspace-file-row,#deviceWorkspaces {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
 #deviceWorkspaces:not(:empty) {margin-top:8px}
 #deviceFileTools :is(button,strong) {min-width:0;overflow-wrap:anywhere;white-space:normal}
+#deviceFileTools .workspace-file-row {justify-content:flex-start}
+#deviceFileTools .workspace-file-row:first-child span {font-weight:600;color:#405e7b}
+#deviceFileTools .workspace-file-row:last-child {margin-top:8px}
+#recentWorkspaces:not(:empty) {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,224px),1fr));
+  gap:6px;margin-block:10px;
+}
+#recentWorkspaces h3 {grid-column:1/-1;font-size:14px;margin:0;color:inherit}
+#recentWorkspaces button {
+  display:grid;justify-items:start;align-content:start;grid-template-columns:minmax(0,1fr);
+  width:100%;gap:2px;padding:8px 10px;background:white;text-align:left;color:#173d5e;
+  border:1px solid #bdd5ea;line-height:1.3;
+}
+#recentWorkspaces button:enabled:hover {background:#f8fffe;border-color:#147772}
+#recentWorkspaces button:focus-visible {outline:2px solid #2467a2;outline-offset:1px}
+#recentWorkspaces button span {color:#0e655c;font-size:11px;font-weight:650}
+#currentWorkspace small,#recentWorkspaces button small {display:block;color:#405e7b;font-size:12px;overflow-wrap:anywhere;font-weight:400}
+#recentWorkspaces button strong {font-size:14px}
+#recentWorkspaces[aria-busy] {cursor:progress}
+#recentWorkspaces[aria-busy] button {pointer-events:none}

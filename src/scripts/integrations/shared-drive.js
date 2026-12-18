@@ -314,14 +314,20 @@ const SharedDriveCollaborationV64 = (() => {
     }
   }
 
+  // Compare the actual file projection. Changing a local preference or personal
+  // recovery item while viewing a classroom cannot make that classroom dirty.
+  function workspaceDocument() {
+    return JSON.parse(exportState('all', { workspace:true, commitIdentity:false }));
+  }
+
   function captureBaseDocument(documentValue, fileId = '') {
     try {
       const parsed = typeof documentValue === 'string' ? JSON.parse(documentValue) : cloneJsonValue(documentValue);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Drive base document must be an object.');
       uiState.sharedDriveBaseDocument = parsed;
-      ensureClassroomStores();
-      uiState.driveLocalBase = JSON.parse(exportState('all', { commitIdentity: false }));
       uiState.sharedDriveBaseFileId = String(fileId || googleDriveConfig().fileId || '');
+      ensureClassroomStores();
+      uiState.driveLocalBase = workspaceDocument();
       return true;
     } catch (_) {
       uiState.sharedDriveBaseDocument = null;
@@ -331,12 +337,12 @@ const SharedDriveCollaborationV64 = (() => {
   }
 
   function matchesLocalBase() {
-    return !!uiState.driveLocalBase && collaborationDocumentsEqual(uiState.driveLocalBase, JSON.parse(exportState('all', { commitIdentity: false })));
+    return !!uiState.driveLocalBase && collaborationDocumentsEqual(uiState.driveLocalBase, workspaceDocument());
   }
 
   function captureBaseFromCurrent(fileId = '') {
     try {
-      return captureBaseDocument(exportState('all'), fileId);
+      return captureBaseDocument(workspaceDocument(), fileId);
     } catch (_) {
       uiState.sharedDriveBaseDocument = null;
       uiState.sharedDriveBaseFileId = '';
@@ -825,6 +831,9 @@ const SharedDriveCollaborationV64 = (() => {
     if (path === '$.backupManifest') return { handled: true, value: undefined };
     if (path === '$.saveIdentity') return { handled: true, value: mergedDriveSaveIdentity(base, local, remote) };
     if (path === '$.exportedAt') return { handled: true, value: driveMergeTimestamp([base, local, remote], 'latest') };
+    if (['$.pageSettings','$.preferences','$.roomTemplates','$.appSnapshots'].includes(path) && DriveWorkspaces.isShared()) {
+      return { handled:true, value:cloneJsonValue(remote) };
+    }
     if (path === '$.pageSettings' || path === '$.preferences') {
       return { handled: true, value: cloneJsonValue(local ?? remote ?? base) };
     }
@@ -846,6 +855,10 @@ const SharedDriveCollaborationV64 = (() => {
     delete copy.backupManifest;
     delete copy.pageSettings;
     delete copy.preferences;
+    if (DriveWorkspaces.isShared()) {
+      delete copy.roomTemplates;
+      delete copy.appSnapshots;
+    }
     const stripGeneratedFields = value => {
       if (!value || typeof value !== 'object') return;
       if (Array.isArray(value)) {
@@ -922,17 +935,22 @@ const SharedDriveCollaborationV64 = (() => {
   }
 
   async function readRemoteRevision(fileId) {
+    const key = DriveWorkspaces.fileKey();
+    const current = () => !uiState.pageLocked && !uiState.loggingOut && !uiState.driveOpening &&
+      googleDriveConfig().fileId === fileId && key && DriveWorkspaces.fileKey() === key;
+    if (!current()) throw Error('Reopen the classroom before checking changes.');
     const response = await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?supportsAllDrives=true&alt=media`, { cache: 'no-store' }, false);
     const text = await readResponseTextWithinLimits(response, 'remote Google Drive save', IMPORT_LIMITS.saveBytes);
     let parsed = JSON.parse(text);
     const envelope = assertSupportedEncryptedEnvelope(parsed, 'remote Google Drive save');
-    parsed = JSON.parse(await decryptTextEnvelope(envelope, currentSessionEncryptionKey()));
+    parsed = JSON.parse(await decryptTextEnvelope(envelope, key));
     validateImportDocument(parsed, 'remote Google Drive save');
     assertEnvelopePayloadCompatibility(envelope, parsed, 'remote Google Drive save');
     await verifyBackupManifest(parsed, 'remote Google Drive save');
     migrateLegacyGroupTerminologyDocument(parsed);
     assertSupportedSaveDocument(parsed, 'remote Google Drive save');
-    return {remote:parsed, encrypted:text};
+    if (!current()) throw Error('The open file changed. Check again.');
+    return {remote:DriveWorkspaces.isTeam() ? ClassPrivacy.teamOnly(parsed) : parsed, encrypted:text};
   }
 
   async function inspectRemoteDriveChange(fileId = '') {
@@ -942,8 +960,19 @@ const SharedDriveCollaborationV64 = (() => {
     const base = uiState.sharedDriveBaseFileId === targetFileId && uiState.sharedDriveBaseDocument
       ? cloneJsonValue(uiState.sharedDriveBaseDocument)
       : null;
-    const reference = base || JSON.parse(exportState('all'));
+    const reference = base || workspaceDocument();
     return { metadataOnly: collaborationDocumentsEqual(reference, remote), remote, reference, encrypted };
+  }
+
+  // A legacy full planner may change its owner's settings without changing a
+  // class. Keep that remote revision for the next upload, never in the UI.
+  // Do not recapture driveLocalBase here, which could erase outstanding edits.
+  function acceptMetadataOnly(inspection,fileId) {
+    if (DriveWorkspaces.isShared() && inspection.metadataOnly && inspection.remote &&
+        uiState.sharedDriveBaseFileId === fileId && googleDriveConfig().fileId === fileId &&
+        !uiState.pageLocked && !uiState.driveOpening) {
+      uiState.sharedDriveBaseDocument = cloneJsonValue(inspection.remote);
+    }
   }
 
   // Individually valid edits can disagree in combination (e.g. one move per editor).
@@ -1015,10 +1044,16 @@ const SharedDriveCollaborationV64 = (() => {
     assertCanWriteCurrentDriveFile();
     const base = uiState.sharedDriveBaseFileId === fileId && uiState.sharedDriveBaseDocument ? cloneJsonValue(uiState.sharedDriveBaseDocument) : null;
     if (!base) throw new Error('This tab does not have a base revision for three-way merge. Reload the Drive file, then retry.');
-    const local = JSON.parse(exportState('all'));
+    const local = workspaceDocument();
+    const originalBase = uiState.sharedDriveBaseDocument;
     const meta = await driveFileInfo(fileId);
     const { remote } = await readRemoteRevision(fileId);
-    if (!meta.md5Checksum || (await driveFileInfo(fileId)).md5Checksum !== meta.md5Checksum) throw new Error('Drive changed during review. Retry the merge.');
+    const latest = await driveFileInfo(fileId);
+    if (!meta.md5Checksum || latest.md5Checksum !== meta.md5Checksum || !latest.capabilities?.canEdit ||
+        uiState.pageLocked || uiState.driveOpening || uiState.visibilityMode || uiState.loggingOut ||
+        googleDriveConfig().fileId !== fileId || uiState.sharedDriveBaseDocument !== originalBase ||
+        !collaborationDocumentsEqual(local,workspaceDocument())) throw new Error('Changes detected during review. Review again.');
+    assertCanWriteCurrentDriveFile();
     saveOptions = { ...saveOptions, expectedChecksum: meta.md5Checksum, mergeFileId: fileId };
     const conflicts = [];
     const merged = mergeThreeWay(base, local, remote, '$', conflicts);
@@ -1033,18 +1068,24 @@ const SharedDriveCollaborationV64 = (() => {
   }
 
   async function applyMergedDocument(documentToApply, saveOptions = {}, mergeContext = {}) {
-    const unchanged = () => googleDriveConfig().fileId === saveOptions.mergeFileId && collaborationDocumentsEqual(mergeContext.local, JSON.parse(exportState('all', {commitIdentity:false})));
+    const unchanged = () => !uiState.driveOpening && !uiState.loggingOut &&
+      googleDriveConfig().fileId === saveOptions.mergeFileId && collaborationDocumentsEqual(mergeContext.local, workspaceDocument());
     if (!unchanged()||uiState.pageLocked||uiState.visibilityMode||!CrossTabCoordinator.canWrite({announce:false})) throw new Error('Local changes detected. Review again.');
     assertCanWriteCurrentDriveFile();
     checkCombinedSeating(documentToApply,mergeContext);
     const rollback = createHistorySnapshot();
+    const previousBase = uiState.sharedDriveBaseDocument;
+    let applied = false;
     try {
       const finalized = finalizeMergedDriveDocument(documentToApply, mergeContext);
       const manifested = await addBackupManifest(JSON.stringify(finalized, null, 2), 'all');
       const { parsed } = await parseSupportedPayloadText(manifested, 'merged Drive save');
       const latest = await driveFileInfo(saveOptions.mergeFileId);
       if (!unchanged() || !latest.capabilities?.canEdit || uiState.pageLocked || uiState.visibilityMode || latest.md5Checksum !== saveOptions.expectedChecksum) throw new Error('Changes detected during review. Review again.');
+      assertCanWriteCurrentDriveFile();
       clearFreeformGeometrySession();
+      if (DriveWorkspaces.isShared()) uiState.sharedDriveBaseDocument = mergeContext.remote;
+      applied = true;
       importStateCore(JSON.stringify(parsed));
       const saved = await writeGoogleDriveSaveFile({ ...saveOptions, forceOverwrite: true, announce: true });
       if (!saved) throw new Error('The merged document could not be saved to Google Drive.');
@@ -1053,7 +1094,10 @@ const SharedDriveCollaborationV64 = (() => {
       setLiveStatusMessage('Remote and local Google Drive changes were merged and saved.');
       return true;
     } catch (error) {
-      if (googleDriveConfig().fileId === saveOptions.mergeFileId && collaborationDocumentsEqual(documentToApply, JSON.parse(exportState('all', {commitIdentity:false})))) restoreHistorySnapshot(rollback);
+      if (applied && !uiState.pageLocked && !uiState.driveOpening && googleDriveConfig().fileId === saveOptions.mergeFileId) {
+        if (uiState.sharedDriveBaseDocument === mergeContext.remote) uiState.sharedDriveBaseDocument = previousBase;
+        if (collaborationDocumentsEqual(documentToApply, workspaceDocument())) restoreHistorySnapshot(rollback);
+      }
       throw error;
     }
   }
@@ -1341,6 +1385,7 @@ const SharedDriveCollaborationV64 = (() => {
     captureBaseFromCurrent,
     tryOpenEncryptedViewerPayload,
     inspectRemoteDriveChange,
+    acceptMetadataOnly,
     mergeRemoteDriveChanges,
     mergeThreeWay,
     checkCombinedSeating,

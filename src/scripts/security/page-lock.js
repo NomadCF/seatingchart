@@ -105,7 +105,8 @@ function wipeInMemoryChartDataForLock() {
 
 async function secureLockWithSecret(secret, source = 'page-pin') {
   try {
-    let plain = exportState('all');
+    const shared=DriveWorkspaces.isShared();
+    let plain = await DriveWorkspaces.lockDocument();
     const protectorSecret = String(secret || '');
     const activeEncryptionKey = currentSessionEncryptionKey();
     const canWrapWithEnteredSecret = activeEncryptionKey && !String(source || '').includes('encryption-key');
@@ -124,7 +125,7 @@ async function secureLockWithSecret(secret, source = 'page-pin') {
     plain = '';
     const wrappedSaved = !wrappedKey || safeStorageSet('sessionStorage', PAGE_LOCK_WRAPPED_KEY_SESSION_KEY, wrappedKey);
     const sessionDataSaved = safeStorageSet('sessionStorage', PAGE_LOCK_DATA_SESSION_KEY, encrypted);
-    const localDataSaved = safeStorageSet('localStorage', STORAGE_KEY, encrypted);
+    const localDataSaved = shared || safeStorageSet('localStorage', STORAGE_KEY, encrypted);
     const markerSaved = safeStorageSet('sessionStorage', PAGE_LOCK_SESSION_KEY, 'true');
     if (!wrappedSaved || !sessionDataSaved || !localDataSaved || !markerSaved) {
       safeStorageRemove('sessionStorage', PAGE_LOCK_SESSION_KEY);
@@ -225,8 +226,11 @@ async function attemptPageUnlock() {
       // Password locks are authenticated by decrypting the snapshot before changing any state.
       const decrypted = await decryptTextEnvelope(envelope, decryptSecret);
       if (envelope.lockEncryptionSource === 'wrapped-encryption-key' || envelope.lockEncryptionSource === 'encryption-key') setSessionEncryptionKey(decryptSecret);
+      DriveWorkspaces.unlockDocument(decrypted,decryptSecret);
       deactivatePageLock();
       importState(decrypted);
+      if(!DriveWorkspaces.isShared()&&pageSettings().preferredStorage==='linked')await loadLinkedSaveHandleFromStorage();
+      Classroom.enter();
       resetAutoLockTimer();
       setLiveStatusMessage('Page unlocked and encrypted chart data restored.');
     } else {
