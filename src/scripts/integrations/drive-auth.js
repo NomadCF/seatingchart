@@ -1,4 +1,5 @@
 function syncGoogleDriveInputsToSettings(source = 'settings') {
+  if (DriveWorkspaces.isShared()) return googleDriveConfig();
   const folderInput = el(source === 'saveOptions' ? 'saveOptionGoogleDriveFolderName' : 'settingGoogleDriveFolderName');
   const clientInput = source === 'settings' ? el('settingGoogleDriveClientId') : null;
   const folderName = String(folderInput?.value || pageSettings().googleDriveFolderName || APP_CONFIG.googleDriveFolderName).trim() || APP_CONFIG.googleDriveFolderName;

@@ -183,6 +183,10 @@ function linkedSavePickerOptions() {
 }
 
 async function chooseLinkedSaveFile() {
+  if(DriveWorkspaces.isShared()){
+    setLiveStatusMessage('Switch to your personal planner before linking a file.');
+    return null;
+  }
   if (!linkedSaveApiSupported()) {
     showLinkedSaveUnsupported();
     return null;

@@ -1,3 +1,10 @@
+## 13.7.0 - 2026-12-18
+
+- Keep personal passwords, settings, browser recovery and linked files separate from shared classrooms.
+- Return to recent personal and shared classrooms from the chart. Recheck Drive access and download the current file on every visit.
+- Keep classroom-only files free of personal settings, snapshot history and templates during creation, saves and merges.
+- Preserve Drive revisions and connections through Settings and Undo. Confirm the impact of sample data before changing a shared class.
+
 ## 13.6.0 - 2026-12-18
 
 - Center new classroom layouts, simplify invitations and offer quick access to classroom planning tasks throughout the school year.

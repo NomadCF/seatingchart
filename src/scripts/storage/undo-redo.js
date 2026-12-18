@@ -28,7 +28,9 @@ function restoreHistorySnapshot(snapshotText) {
     state.activeClassId = parsed.activeClassId || state.classes[0]?.id || null;
     if (!state.classes.length) state.classes = [createClassRecord('Class 1')];
     if (!state.activeClassId || !state.classes.some(cls => cls.id === state.activeClassId)) state.activeClassId = state.classes[0].id;
-    uiState.pageSettings = mergePageSettings(parsed.pageSettings || uiState.pageSettings);
+    // An undo record predates the latest successful save. Do not rewind the
+    // Drive revision, change its destination or import another editor’s preferences.
+    if (!googleDriveConfig().fileId) uiState.pageSettings = mergePageSettings(parsed.pageSettings || uiState.pageSettings);
     if (parsed.ui) {
       uiState.namesOnlyLayout = !!parsed.ui.namesOnlyLayout;
       uiState.activeSideTab = ['students','groups','zones'].includes(parsed.ui.activeSideTab) ? parsed.ui.activeSideTab : 'students';
@@ -96,7 +98,7 @@ function installHistoryCapture() {
     '#clearStudentsBtn','#addGroupBtn','#clearGroupsBtn',
     '#generateBtn','#randomizeAllBtn','#clearAssignmentsBtn','#clearAnchorsBtn','#saveClassNameBtn','#duplicateClassBtn','#deleteClassBtn',
     '#seatEditAssignStudentBtn','#seatEditClearStudentBtn','#seatEditLockBtn','#seatEditAddGroupBtn','#seatEditClearGroupsBtn','#seatEditApplyTypeBtn',
-    '#settingsSampleBtn','#saveZoneFromSelectionBtn','#applyZoneToSelectionBtn','#clearZonesFromSelectionBtn',
+    '#saveZoneFromSelectionBtn','#applyZoneToSelectionBtn','#clearZonesFromSelectionBtn',
     '#saveSnapshotBtn',
     '[data-delete-student]','[data-delete-group]','[data-remove-group-member]','[data-toggle-seat-lock]','[data-clear-seat]',
     '[data-toggle-student-lock]','[data-clear-student-assignment]','[data-block-seat]','[data-make-seat]','[data-clear-anchor-seat]',

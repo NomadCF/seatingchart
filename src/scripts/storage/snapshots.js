@@ -33,6 +33,7 @@ function snapshotRetentionStorageLimit() {
 }
 
 async function ensureAppSnapshotsLoaded(options = {}) {
+  if(DriveWorkspaces.isShared())return appSnapshots();
   const force = !!options.force;
   if (uiState.appSnapshotsLoaded && !force) return uiState.appSnapshotsCache || [];
   const raw = await BrowserDataStore.getSnapshotIndex();
@@ -65,6 +66,8 @@ function appSnapshots() {
 }
 
 async function persistAppSnapshotsIndexEncrypted() {
+  // Shared file snapshots stay in this tab and never replace the personal index.
+  if(DriveWorkspaces.isShared())return true;
   const token = ++uiState.snapshotIndexPersistToken;
   const items = (uiState.appSnapshotsCache || []).map(normalizeAppSnapshotRecord).filter(Boolean).slice(0, snapshotRetentionStorageLimit());
   const key = currentSessionEncryptionKey();

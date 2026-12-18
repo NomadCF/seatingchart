@@ -38,7 +38,9 @@ function updatePageSettingsFormCore() {
 function readPageSettingsFormCore() {
   const checked = id => !!el(id)?.checked;
   const value = id => el(id)?.value;
-  const previousSettingsAccessMethod = pageSettings().settingsAccessMethod || 'auto';
+  const current=pageSettings();
+  const shared=DriveWorkspaces.isShared();
+  const previousSettingsAccessMethod = current.settingsAccessMethod || 'auto';
   const requestedSettingsAccessMethod = value('settingSettingsAccessMethod') || 'auto';
   if (requestedSettingsAccessMethod === 'none' && previousSettingsAccessMethod !== 'none' && !uiState.allowSettingsAccessNoneOnce) {
     const select = el('settingSettingsAccessMethod');
@@ -52,9 +54,12 @@ function readPageSettingsFormCore() {
     return;
   }
   uiState.allowSettingsAccessNoneOnce = false;
+  // Only the displayed fields belong to this form. A partial update must
+  // retain the Drive revision, checksum, conflict policy and designer options.
   uiState.pageSettings = mergePageSettings({
+    ...current,
     defaultNamesOnly: checked('settingDefaultNamesOnly'),
-    theme: value('settingTheme'),
+    theme: value('settingTheme') || current.theme,
     headerCollapsed: checked('settingHeaderCollapsed'),
     leftCollapsed: checked('settingLeftCollapsed'),
     rightCollapsed: checked('settingRightCollapsed'),
@@ -63,17 +68,13 @@ function readPageSettingsFormCore() {
     addStudentCollapsed: checked('settingAddStudentCollapsed'),
     hideHints: checked('settingHideHints'),
     hideObjectTypeLabels: checked('settingHideObjectTypeLabels'),
-    hideUnassignedSeatTitles: pageSettings().hideUnassignedSeatTitles,
-    gridViewZoom: pageSettings().gridViewZoom,
-    seatTextScale: pageSettings().seatTextScale,
     autoSaveMinutes: clampNumber(value('settingAutoSaveMinutes'), 0, 120),
-    preferredStorage: value('settingPreferredStorage') || pageSettings().preferredStorage || 'browser',
-    googleDriveClientId: value('settingGoogleDriveClientId') || pageSettings().googleDriveClientId || GOOGLE_DRIVE_CLIENT_ID || '',
-    googleDriveFolderName: value('settingGoogleDriveFolderName') || pageSettings().googleDriveFolderName || APP_CONFIG.googleDriveFolderName,
-    googleDriveFolderId: pageSettings().googleDriveFolderId || '',
-    googleDriveFileId: pageSettings().googleDriveFileId || '',
-    googleDriveFileName: pageSettings().googleDriveFileName || '',
-    googleDriveLastSavedAt: pageSettings().googleDriveLastSavedAt || '',
+    ...(!shared && {
+      preferredStorage: value('settingPreferredStorage') || current.preferredStorage,
+      googleDriveClientId: value('settingGoogleDriveClientId') || current.googleDriveClientId,
+      googleDriveFolderName: value('settingGoogleDriveFolderName') || current.googleDriveFolderName,
+      pbkdf2Iterations: value('settingPbkdf2Iterations')
+    }),
     designCellSize: value('settingDesignCellSize'),
     settingsAccessMethod: value('settingSettingsAccessMethod'),
     keepUnlocked: checked('settingKeepUnlocked'),
@@ -82,7 +83,6 @@ function readPageSettingsFormCore() {
     autoLockOnBlur: checked('settingAutoLockOnBlur'),
     autoLockOnTabHidden: checked('settingAutoLockOnTabHidden'),
     autoLockOnReturnMinutes: value('settingAutoLockOnReturnMinutes'),
-    pbkdf2Iterations: value('settingPbkdf2Iterations'),
     visibility: {
       hideClassActions: true,
       hideWizard: true,
@@ -109,7 +109,7 @@ function readPageSettingsFormCore() {
   updateSecurityStatusPanel();
   resetAutoLockTimer();
   syncSameTabReloadKeyForSettings(pageSettings());
-  scheduleLinkedAutoSave('settings');
+  if (!shared || !SharedDriveCollaborationV64.matchesLocalBase()) scheduleLinkedAutoSave('settings');
   setLiveStatusMessage('Settings updated. Page Load Defaults will apply the next time a save is loaded, or when Apply Defaults to Current View is selected.');
 }
 

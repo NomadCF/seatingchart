@@ -202,6 +202,11 @@
   function loadLayout(kind,sample=false){
     guard();
     if(sample&&state.students.length)throw Error('Use an empty class for sample data.');
+    if(sample)return reviewSampleData(()=>applyLayout(kind,true),{dashboard:true});
+    applyLayout(kind,false);
+  }
+  function applyLayout(kind,sample){
+    guard();
     const l=E.template(kind);
     if(!start&&!sample){
       if(room.objects.some(o=>E.fixed(room,o)||o.anchorGroupIds?.length||o.comment))throw Error('Save a copy and clear locks, reservations and comments before replacing this room.');

@@ -304,14 +304,14 @@ function assertSupportedSaveDocument(document, sourceLabel = 'save or backup') {
   return document;
 }
 
-async function parseSupportedPayloadText(text, sourceLabel = 'file/local save', { allowComponents = false, onKey } = {}) {
+async function parseSupportedPayloadText(text, sourceLabel = 'file/local save', { allowComponents = false, onKey, initialKey } = {}) {
   assertImportTextWithinLimits(text, sourceLabel);
   let parsed = JSON.parse(text);
   let encrypted = false;
   let envelope = null;
   if (parsed?.encrypted) {
     envelope = assertSupportedEncryptedEnvelope(parsed, sourceLabel);
-    const decryptedText = await decryptEncryptedPayloadUsingActiveKeyFirst(parsed, sourceLabel, onKey);
+    const decryptedText = await decryptEncryptedPayloadUsingActiveKeyFirst(parsed, sourceLabel, onKey, initialKey);
     assertImportTextWithinLimits(decryptedText, `${sourceLabel} after decryption`);
     parsed = JSON.parse(decryptedText);
     encrypted = true;

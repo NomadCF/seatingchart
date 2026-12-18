@@ -11,6 +11,9 @@
     const fields=background&&page==='design'&&inspected?root.querySelector('.cp-fields'):null;
     const previous=fields?JSON.stringify(get(inspected)):null;
     room=E.fresh();
+    // A teammate or Settings can populate an open starter room without a
+    // navigation event. Show the new chart on the same render.
+    if(start&&(state.students.length||!room.pendingLayout))start=false;
     if(chosen&&!getStudent(chosen))chosen='';
     for(const id of selected)if(!get(id))selected.delete(id);
     if(!get(inspected))inspected='';

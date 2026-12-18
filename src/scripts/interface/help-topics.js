@@ -272,11 +272,11 @@ const HELP_GUIDE_SECTIONS = [
     "category": "Share",
     "title": "Google Drive Sharing and Multi-User Collaboration",
     "keywords": "share drive save collaborator people user email viewer editor writer reader role permission multi-user multi user concurrent merge shared file picker notification revoke remove access hidden view only can edit preset custom seating assistant room designer reviewer",
-    "intro": "Open Print & share → Drive classrooms to choose My classrooms, Shared with me or Shared drives. Search by owner or file name. Open switches to that entire file and replaces the browser recovery copy. Save your work first.",
+    "intro": "Open Print & share → Drive classrooms to choose My classrooms, Shared with me or Shared drives. Search by owner or file name. Use Switch file to return to recent Personal and Shared files. Shared changes and your own browser copy use separate recovery records.",
     "items": [
       {
         "title": "Share just one class",
-        "text": "Choose Print & share → Share a classroom copy. Select the class, then use Invite to copy after creation. Set a different password. The new file includes the roster and seating needs. Private notes are excluded by default. You can protect a copy of them with a separate password. Attendance and plans are optional. Other classes, snapshots, archived students and room templates stay behind. Open the new copy before you invite anyone."
+        "text": "Choose Print & share → Share a classroom copy. Personal settings and planner snapshots stay out of the file. Select the class, then use Invite to copy after creation. Set a different password. The new file includes the roster and seating needs. Private notes are excluded by default. You can protect a copy of them with a separate password. Attendance and plans are optional. Other classes, snapshots, archived students and room templates stay behind. Open the new copy before you invite anyone."
       },
       {
         "title": "Where the owner chooses people",

@@ -8,7 +8,7 @@ function isAutoLockTriggerEnabled() {
 }
 
 function sameTabReloadKeyAllowed(settings = pageSettings()) {
-  return !uiState.loggingOut && !uiState.pageLocked && !uiState.visibilityMode && !autoLockTriggerEnabledForSettings(settings);
+  return (!DriveWorkspaces.isShared()||DriveWorkspaces.hasHome()) && !uiState.loggingOut && !uiState.pageLocked && !uiState.visibilityMode && !autoLockTriggerEnabledForSettings(settings);
 }
 
 function clearSameTabReloadSessionKey() {
@@ -188,7 +188,7 @@ async function endPlannerSession() {
   try {
     if (!currentSessionEncryptionKey() || !await writeLocalBrowserSave({reason:'logout',skipDurablePrompt:true,announce:false}) ||
         signature !== currentSaveSignature()) throw Error('Could not confirm a current encrypted browser save. Save your work and try again.');
-    if (uiState.linkedSaveHandle) {
+    if (uiState.linkedSaveHandle||DriveWorkspaces.hasLinkedHome()) {
       await linkedSaveDbDelete(LINKED_SAVE_HANDLE_KEY);
       updateSaveMeta({linkedFileName:'',linkedLastSavedAt:''});
       uiState.linkedSaveHandle = null;

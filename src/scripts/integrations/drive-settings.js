@@ -65,11 +65,20 @@ const DriveControls = (() => {
   ].join(',');
   const disconnect = '#settingsGoogleDriveForgetBtn,#googleHubDriveDisconnectBtn,[data-save-menu-action="google-drive-disconnect"]';
   const connect = '#settingsGoogleDriveConnectBtn,#googleHubDriveConnectBtn,[data-save-menu-action="google-drive-connect"]';
-  const all = [actions,disconnect,connect,'[data-hub="connect"]','[data-drive-signin]'].join(',');
+  const personalOnly = [
+    '#settingPreferredStorage','#googleHubPreferredStorage','#settingGoogleDriveFolderName',
+    '#saveOptionGoogleDriveFolderName','#settingGoogleDriveClientId','#settingsForgetLinkedFileBtn',
+    '#settingsEncryptionEnabled','#settingsEncryptionKey','#settingsApplyEncryptionKeyBtn',
+    '#settingPbkdf2Iterations','#settingsReencryptAllSnapshots','[data-save-menu-action="choose-linked-file"]'
+  ].join(',');
+  const all = [actions,personalOnly,disconnect,connect,'[data-hub="connect"]','[data-drive-signin]'].join(',');
   const held = new WeakMap();
   let expiry, lastExpiry;
   const signIn = 'Connect Google Drive first.';
   function reason(control, connected, cfg) {
+    if (control.matches(personalOnly+','+disconnect) && DriveWorkspaces.isShared())
+      return 'Switch to your personal planner to change the password or storage location.';
+    if (control.matches(personalOnly)) return '';
     if (control.matches(disconnect)) return connected || cfg.fileId || cfg.folderId ? '' : 'No Drive connection to forget.';
     if (control.matches(primary) && pageSettings().preferredStorage !== 'googleDrive') return '';
     if (!connected) return signIn;
@@ -113,6 +122,7 @@ const DriveControls = (() => {
   function sync(){
     const connected=googleDriveStorageConnected(),cfg=googleDriveConfig();
     document.querySelectorAll(all).forEach(control=>set(control,connected,cfg));
+    for(const notice of document.querySelectorAll('[data-personal-settings]')) notice.hidden=!DriveWorkspaces.isShared();
     const until=connected ? uiState.googleDriveTokenExpiresAt - 60000 : 0;
     if(until!==lastExpiry){
       clearTimeout(expiry);
@@ -127,7 +137,7 @@ const DriveControls = (() => {
     sync();
     document.addEventListener('visibilitychange',sync);
     document.addEventListener('click',event=>{
-      const control=event.target.closest(actions+', '+disconnect);
+      const control=event.target.closest(actions+', '+disconnect+', '+personalOnly);
       if(!control)return;
       const message=reason(control,googleDriveStorageConnected(),googleDriveConfig());
       if(message){event.preventDefault();event.stopImmediatePropagation();sync();setLiveStatusMessage(message);}

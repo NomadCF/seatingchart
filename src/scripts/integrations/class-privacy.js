@@ -1,4 +1,44 @@
 const ClassPrivacy=(()=>{
+  const teamKind='shared-classroom';
+  function isTeamFile(file,document){
+    if(file?.appProperties?.teamCopy==='true'||document?.workspaceKind===teamKind)return true;
+    // Older, unmarked Drive copies are only identifiable before their first
+    // edit. Never discard a planner's settings based on a filename alone.
+    return !!document && file?.appProperties?.app===GOOGLE_DRIVE_APP_PROPERTY &&
+      /^seating-chart-.+-team-\d{4}(?:-\d{2}){4}\.json$/i.test(file.name||'') &&
+      document.saveIdentity?.revisionNumber===1 && !Object.keys(document.pageSettings).length &&
+      !Object.keys(document.preferences).length && !document.roomTemplates.length && !document.appSnapshots.length;
+  }
+  function globalFields(owner){
+    return {roomTemplates:owner?.roomTemplates||[],appSnapshots:owner?.appSnapshots||[],
+      pageSettings:owner?.pageSettings||{},preferences:owner?.preferences||{}};
+  }
+  // Schema 13 requires these four slots. Leave them empty for independent
+  // classrooms. Only a legacy whole-file share carries its owner's values.
+  function plannerFields(scope,workspace){
+    if(scope==='current'||(workspace&&DriveWorkspaces.isTeam()))
+      return globalFields();
+    if(workspace&&DriveWorkspaces.isShared()){
+      const owner=uiState.sharedDriveBaseFileId===googleDriveConfig().fileId?uiState.sharedDriveBaseDocument:null;
+      return globalFields(owner);
+    }
+    return {roomTemplates:state.roomTemplates||[],appSnapshots:appSnapshots(),pageSettings:mergePageSettings(uiState.pageSettings),
+      preferences:{dismissedHintKeys:Array.from(loadDismissedHintKeys())}};
+  }
+  // Project only verified classroom data. A team save uses a file-specific
+  // identity instead of the personal planner's persistent browser identifier.
+  // The caller recomputes the manifest after projecting and before encrypting.
+  function teamOnly(document){
+    const {format,app,version,dataSchemaVersion,minimumReaderSchemaVersion,encryptionEnvelopeVersion,
+      exportedAt,exportScope,activeClassId,classes,collaborationAccess,saveIdentity}=document;
+    const {saveId,revisionNumber,parentRevision,createdAt,modifiedAt}=saveIdentity;
+    const content={classes,activeClassId,roomTemplates:[],collaborationAccess};
+    return {format,app,version,dataSchemaVersion,minimumReaderSchemaVersion,encryptionEnvelopeVersion,
+      workspaceKind:teamKind,exportedAt,exportScope,
+      saveIdentity:{saveId,revisionNumber,parentRevision,createdAt,modifiedAt,deviceId:'team-'+saveId,
+        contentHash:hashString(stableJsonStringify(content))},
+      ...content,...globalFields()};
+  }
   function expiry(value){
     if(!value)return {};
     const when=new Date(value),limit=new Date();
@@ -40,7 +80,7 @@ const ClassPrivacy=(()=>{
       ...identifiers(s)
     }));
     if(mode==='seal'){
-      if(Array.from(secret).length<MIN_PASSWORD_LENGTH||[teamPassword,currentSessionEncryptionKey()].includes(secret))
+      if(Array.from(secret).length<MIN_PASSWORD_LENGTH||[teamPassword,currentSessionEncryptionKey(),DriveWorkspaces.fileKey()].includes(secret))
         throw Error('Use a separate private notes password with at least '+MIN_PASSWORD_LENGTH+' characters.');
       const notes=people.filter(s=>s.notesPrivate).map(s=>({id:keys.get(s.id),text:s.notesPrivate}));
       clean.protectedNotes=await encryptTextWithSecret(JSON.stringify(notes),secret,'private-notes');
@@ -110,5 +150,5 @@ const ClassPrivacy=(()=>{
       setTimeout(()=>{if(node.open)ClassroomHome.close();},60000);
     });
   }
-  return {expiry,restrict,view,mayCopy};
+  return {isTeamFile,teamOnly,globalFields,plannerFields,expiry,restrict,view,mayCopy};
 })();

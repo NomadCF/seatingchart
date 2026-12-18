@@ -6,7 +6,7 @@
       if (outer?.encrypted) {
         encrypted = true;
         assertSupportedEncryptedEnvelope(outer, label);
-        const key = currentSessionEncryptionKey();
+        const key = ['all','current'].includes(outer.payloadKind) ? DriveWorkspaces.fileKey() : currentSessionEncryptionKey();
         if (!key) throw new Error('The backup is encrypted, but the current session password is unavailable for verification.');
         text = await decryptTextEnvelope(outer, key);
       }

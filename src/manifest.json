@@ -76,6 +76,7 @@
     "integrations/drive-auth.js",
     "integrations/drive-save.js",
     "integrations/drive-workspaces.js",
+    "interface/workspace-switcher.js",
     "integrations/drive-open.js",
     "storage/linked-files.js",
     "storage/autosave.js",

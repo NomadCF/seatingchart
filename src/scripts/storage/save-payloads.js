@@ -33,18 +33,20 @@ async function snapshotDataForRestore(data) {
 }
 
 async function prepareExportPayload(scope = 'all') {
+  const secret=DriveWorkspaces.fileKey();
   const baseIdentity = uiState.saveIdentity || uiState.previewSaveIdentity ? deepClone(uiState.saveIdentity || uiState.previewSaveIdentity) : null;
   const plain = await addBackupManifest(exportState(scope, {
+    workspace: true,
     advanceRevision: true,
     saveIdentityBase: baseIdentity,
     commitIdentity: false
   }), scope);
-  if (!currentSessionEncryptionKey()) {
+  if (!secret) {
     throw new Error('A session encryption password is required before saving or exporting app data. Use the Welcome screen or Settings > Saving to set it.');
   }
   const document = JSON.parse(plain);
   return {
-    payload: await encryptText(plain, scope),
+    payload: await encryptTextWithSecret(plain,secret,scope),
     saveIdentity: deepClone(document.saveIdentity),
     baseIdentity,
     document
@@ -70,13 +72,13 @@ async function exportPayload(scope = 'all') {
   return prepared.payload;
 }
 
-async function decryptEncryptedPayloadUsingActiveKeyFirst(parsed, sourceLabel = 'encrypted data', onKey = setSessionEncryptionKey) {
+async function decryptEncryptedPayloadUsingActiveKeyFirst(parsed, sourceLabel = 'encrypted data', onKey = DriveWorkspaces.isShared() ? ()=>{} : setSessionEncryptionKey, initialKey = DriveWorkspaces.fileKey()) {
   async function unlock(key){
     const result=await decryptTextEnvelopeWithDetails(parsed,key);
     onKey(result.secret);
     return result.plainText;
   }
-  const activeKey = currentSessionEncryptionKey();
+  const activeKey = initialKey;
   if (activeKey) {
     try {
       return await unlock(activeKey);

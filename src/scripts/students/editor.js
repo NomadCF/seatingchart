@@ -1,17 +1,45 @@
-function handleLoadSampleData() {
-  const load = () => {
-    loadSample();
-    setLiveStatusMessage('Sample data loaded.');
-  };
-  if (state.students.length || state.groups.length) {
-    showInAppConfirm('Load sample data? This replaces current students, groups, and layout.', load, {
-      title: 'Load Sample Data?',
-      confirmText: 'Load Sample',
-      cancelText: 'Cancel'
-    });
-  } else {
-    load();
+// Both sample entry points change the open classroom. Recheck the reviewed
+// classroom and destination at confirmation, before creating an undo entry.
+function reviewSampleData(apply,{dashboard=false}={}){
+  const version=ClassroomState.stamp(),destination=DriveWorkspaces.currentId();
+  const shared=DriveWorkspaces.isShared();
+  const collaborative=shared||DrivePollingV66.isLive();
+  const drive=googleDriveConfig();
+  function load(){
+    try {
+      if(uiState.driveOpening||uiState.loggingOut||uiState.sharedDriveMergePending||
+          DriveWorkspaces.currentId()!==destination||DriveWorkspaces.isShared()!==shared)
+        throw Error('The active file changed or is busy. Review the classroom before trying again.');
+      ClassroomState.assertCurrent(version,'setup');
+      if(!['classes','room','seating',...(shared?['save']:[])].every(area=>SharedDriveCollaborationV64.currentUserCanEdit(area)))
+        throw Error('Editing access to the classroom, room and seating is required.');
+      ClassroomTeam.assertFree();
+      const cls=activeClassRecord();
+      if(cls.roomLink)throw Error('This room is linked to other periods. Use a separate class for sample data.');
+      if(todaySessionActive()||cls.temporarySeats)throw Error('End attendance or temporary seating before loading sample data.');
+      if(cls.itemHolds?.some(item=>item.until>Date.now())||
+         state.freeformLayout.objects.some(o=>ClassroomEngine.fixed(state.freeformLayout,o)))
+        throw Error('Release room holds and unlock furniture and assignments before loading sample data.');
+      apply(version);
+    }catch(err){
+      if(!uiState.pageLocked&&!uiState.visibilityMode)showInAppConfirm(err.message,null,{title:'Sample data was not loaded',confirmText:'OK',cancelText:'Close'});
+    }
   }
+  if(!collaborative&&(dashboard||(!state.students.length&&!state.groups.length&&state.freeformLayout.pendingLayout)))return load();
+  const scope=dashboard?'Create a furnished room with 24 sample students.':
+    'Replace '+state.students.length+' students, '+state.groups.length+' groups, zones, rule overrides and the room layout with 12 sample students and their sample room.';
+  const disclosure=collaborative&&drive.fileId?' Saving updates the shared Drive file '+drive.fileName+' for everyone with access. '+(pageSettings().autoSaveMinutes?'Autosave is on.':'Autosave is off.'):'';
+  showInAppConfirm(activeClassName()+' · '+scope+disclosure+' Undo restores the previous classroom.',load,{
+    title:disclosure?'Load sample data for everyone?':'Load sample data?',
+    confirmText:disclosure?'Replace shared classroom':'Load sample',cancelText:'Cancel'
+  });
+}
+
+function handleLoadSampleData() {
+  reviewSampleData(version=>{
+    ClassroomState.change(version,'setup','Load sample data',loadSample);
+    setLiveStatusMessage('Sample data loaded. Use Undo to restore the previous classroom.');
+  });
 }
 
 function updateStudentRecord(oldId, data) {

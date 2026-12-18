@@ -6,11 +6,11 @@
   <meta name="license" content="MIT License" />
   <meta name="spdx-license-identifier" content="MIT" />
   <meta name="copyright" content="Copyright (c) 2026 Chris L. Franklin" />
-  <meta name="app-version" content="13.6.0" />
+  <meta name="app-version" content="13.7.0" />
   <meta name="description" content="Create a seating chart, design your classroom, assign students to desks and tables, and plan groups and daily activities." />
   <meta name="build-channel" content="Classroom edition" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OydMwZ4tBuFKdUvtwmtpXNsRt9oTUNkifhD/Vhm/0V0=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-2x8CXJFWvHzqJ9zdrijGnoM+cPlMrm6oQkap/SsNfNM=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
   <meta name="application-name" content="Classroom Seating Planner" />
   <meta name="theme-color" content="#1e3a8a" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -5516,17 +5516,44 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
   }
 }
 
-#classroom .cp-rail button.cp-switch-file {
-  display:flex;align-items:center;gap:8px;min-height:32px;flex:none;
-  padding:5px 10px;border:1px solid #bce5ff66;background:#143d60;color:white;
+#classroom button.cp-switch-file {
+  display:flex;align-items:center;gap:6px;flex:none;min-height:36px;
+  padding:5px 8px;border:1px solid #bce5ff66;background:#143d60;color:white;
 }
-#classroom .cp-switch-file .cp-icon:last-child {margin-left:auto}
+#classroom .cp-file-scope {
+  margin-left:auto;font-size:11px;font-weight:650;color:#bbf6ed;background:#00857544;
+  padding:3px 5px;border-radius:5px;line-height:1.2;
+}
+#classroom .cp-switch-file .cp-icon:last-child {width:15px;height:15px}
+#classroom .cp-mast button.cp-switch-file {min-height:30px;max-width:calc(100vw - 128px);padding:3px 9px}
+#classroom .cp-mast button.cp-switch-file span {white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#classroom .cp-mast button.cp-switch-file:focus-visible {outline:2px solid #ffd676;outline-offset:1px}
 #deviceFileTools {margin-bottom:12px;padding:10px 12px;background:#eff6fc;color:#163852;border-radius:10px;font-size:13px}
 #deviceFileTools[hidden],#workspaceUpload[hidden],#googleDriveFileModal label[hidden] {display:none!important}
 #deviceFileTools p {margin:6px 0 0}
 .workspace-file-row,#deviceWorkspaces {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px}
 #deviceWorkspaces:not(:empty) {margin-top:8px}
 #deviceFileTools :is(button,strong) {min-width:0;overflow-wrap:anywhere;white-space:normal}
+#deviceFileTools .workspace-file-row {justify-content:flex-start}
+#deviceFileTools .workspace-file-row:first-child span {font-weight:600;color:#405e7b}
+#deviceFileTools .workspace-file-row:last-child {margin-top:8px}
+#recentWorkspaces:not(:empty) {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,224px),1fr));
+  gap:6px;margin-block:10px;
+}
+#recentWorkspaces h3 {grid-column:1/-1;font-size:14px;margin:0;color:inherit}
+#recentWorkspaces button {
+  display:grid;justify-items:start;align-content:start;grid-template-columns:minmax(0,1fr);
+  width:100%;gap:2px;padding:8px 10px;background:white;text-align:left;color:#173d5e;
+  border:1px solid #bdd5ea;line-height:1.3;
+}
+#recentWorkspaces button:enabled:hover {background:#f8fffe;border-color:#147772}
+#recentWorkspaces button:focus-visible {outline:2px solid #2467a2;outline-offset:1px}
+#recentWorkspaces button span {color:#0e655c;font-size:11px;font-weight:650}
+#currentWorkspace small,#recentWorkspaces button small {display:block;color:#405e7b;font-size:12px;overflow-wrap:anywhere;font-weight:400}
+#recentWorkspaces button strong {font-size:14px}
+#recentWorkspaces[aria-busy] {cursor:progress}
+#recentWorkspaces[aria-busy] button {pointer-events:none}
 
 /* Classroom navigation stays in place as teachers open more detailed controls. */
 #cpDetailedHead {display:none}
@@ -7155,6 +7182,7 @@ body.cp-detail .v4-workflow-shell {display:none!important}
             <div class="settings-page-header">
               <strong>Saving and backups</strong>
               Linked save file, auto-save, backups, and save/download encryption.
+              <p data-personal-settings hidden>Only the open classroom file receives shared edits. Switch to your personal planner to change its password or storage location.</p>
             </div>
             <section class="section settings-section">
                       <h3>Save / Download Encryption</h3>
@@ -7703,12 +7731,14 @@ body.cp-detail .v4-workflow-shell {display:none!important}
       </div>
       <div class="modal-body">
         <div id="deviceFileTools" hidden>
-          <div class="workspace-file-row"><strong id="currentWorkspace"></strong>
+          <div class="workspace-file-row"><span>Current file</span><strong id="currentWorkspace"></strong></div>
+          <div id="recentWorkspaces"></div>
+          <div id="deviceWorkspaces"></div>
+          <p>Switching keeps your personal settings and saves pending edits on this device. Recent Drive files use your previous live update choice.</p>
+          <div class="workspace-file-row">
             <button type="button" class="secondary" id="chooseWorkspaceUpload">Open encrypted file from device</button>
             <input type="file" id="workspaceUpload" accept=".json,application/json" hidden>
           </div>
-          <div id="deviceWorkspaces"></div>
-          <p>Switching keeps an encrypted browser copy of your local planner. Linked files are detached. Device files open separately and save to this browser.</p>
         </div>
         <div id="googleDriveFileStatus" class="hint" aria-live="polite">Connect to Google Drive to list encrypted saves created by this app.</div>
         <div class="google-drive-file-toolbar" style="margin-top:10px;">
@@ -7727,7 +7757,7 @@ body.cp-detail .v4-workflow-shell {display:none!important}
           </details>
         </details>
         <div id="googleDriveFileList" class="google-drive-file-list" role="radiogroup" aria-label="Available Google Drive saves"></div>
-        <p class="hint">Opening switches the entire planner and its active browser save. Local planners and pending edits stay encrypted on this device. Linked files are detached. Editors share the entire file, including notes and snapshots.</p>
+        <p class="hint">Opening changes the active file. Device files save to this browser. Anyone with access and the password can read the entire shared file.</p>
         <label class="checkline"><input type="checkbox" id="driveLiveOpen"> Follow saved changes every 2 seconds. Editors share their name, activity, class position and current tool through Drive. Read-only viewers cannot announce their presence.</label>
         <div class="button-row" style="margin-top:12px; justify-content:flex-end;">
           <button id="cancelGoogleDriveFileBtn" class="secondary" type="button">Cancel</button>
@@ -7978,7 +8008,7 @@ const DISTRICT_DEFAULTS=Object.freeze({
 const APP_CONFIG = Object.freeze({
   name: 'Classroom Seating Planner',
   shortName: 'Seating Planner',
-  version: '13.6.0',
+  version: '13.7.0',
   copyrightHolder: 'Chris L. Franklin',
   copyrightYear: '2026',
   releaseDate: '2026-12-18',
@@ -9574,14 +9604,14 @@ function assertSupportedSaveDocument(document, sourceLabel = 'save or backup') {
   return document;
 }
 
-async function parseSupportedPayloadText(text, sourceLabel = 'file/local save', { allowComponents = false, onKey } = {}) {
+async function parseSupportedPayloadText(text, sourceLabel = 'file/local save', { allowComponents = false, onKey, initialKey } = {}) {
   assertImportTextWithinLimits(text, sourceLabel);
   let parsed = JSON.parse(text);
   let encrypted = false;
   let envelope = null;
   if (parsed?.encrypted) {
     envelope = assertSupportedEncryptedEnvelope(parsed, sourceLabel);
-    const decryptedText = await decryptEncryptedPayloadUsingActiveKeyFirst(parsed, sourceLabel, onKey);
+    const decryptedText = await decryptEncryptedPayloadUsingActiveKeyFirst(parsed, sourceLabel, onKey, initialKey);
     assertImportTextWithinLimits(decryptedText, `${sourceLabel} after decryption`);
     parsed = JSON.parse(decryptedText);
     encrypted = true;
@@ -10737,7 +10767,8 @@ function wipeInMemoryChartDataForLock() {
 
 async function secureLockWithSecret(secret, source = 'page-pin') {
   try {
-    let plain = exportState('all');
+    const shared=DriveWorkspaces.isShared();
+    let plain = await DriveWorkspaces.lockDocument();
     const protectorSecret = String(secret || '');
     const activeEncryptionKey = currentSessionEncryptionKey();
     const canWrapWithEnteredSecret = activeEncryptionKey && !String(source || '').includes('encryption-key');
@@ -10756,7 +10787,7 @@ async function secureLockWithSecret(secret, source = 'page-pin') {
     plain = '';
     const wrappedSaved = !wrappedKey || safeStorageSet('sessionStorage', PAGE_LOCK_WRAPPED_KEY_SESSION_KEY, wrappedKey);
     const sessionDataSaved = safeStorageSet('sessionStorage', PAGE_LOCK_DATA_SESSION_KEY, encrypted);
-    const localDataSaved = safeStorageSet('localStorage', STORAGE_KEY, encrypted);
+    const localDataSaved = shared || safeStorageSet('localStorage', STORAGE_KEY, encrypted);
     const markerSaved = safeStorageSet('sessionStorage', PAGE_LOCK_SESSION_KEY, 'true');
     if (!wrappedSaved || !sessionDataSaved || !localDataSaved || !markerSaved) {
       safeStorageRemove('sessionStorage', PAGE_LOCK_SESSION_KEY);
@@ -10857,8 +10888,11 @@ async function attemptPageUnlock() {
       // Password locks are authenticated by decrypting the snapshot before changing any state.
       const decrypted = await decryptTextEnvelope(envelope, decryptSecret);
       if (envelope.lockEncryptionSource === 'wrapped-encryption-key' || envelope.lockEncryptionSource === 'encryption-key') setSessionEncryptionKey(decryptSecret);
+      DriveWorkspaces.unlockDocument(decrypted,decryptSecret);
       deactivatePageLock();
       importState(decrypted);
+      if(!DriveWorkspaces.isShared()&&pageSettings().preferredStorage==='linked')await loadLinkedSaveHandleFromStorage();
+      Classroom.enter();
       resetAutoLockTimer();
       setLiveStatusMessage('Page unlocked and encrypted chart data restored.');
     } else {
@@ -17223,7 +17257,9 @@ function updatePageSettingsFormCore() {
 function readPageSettingsFormCore() {
   const checked = id => !!el(id)?.checked;
   const value = id => el(id)?.value;
-  const previousSettingsAccessMethod = pageSettings().settingsAccessMethod || 'auto';
+  const current=pageSettings();
+  const shared=DriveWorkspaces.isShared();
+  const previousSettingsAccessMethod = current.settingsAccessMethod || 'auto';
   const requestedSettingsAccessMethod = value('settingSettingsAccessMethod') || 'auto';
   if (requestedSettingsAccessMethod === 'none' && previousSettingsAccessMethod !== 'none' && !uiState.allowSettingsAccessNoneOnce) {
     const select = el('settingSettingsAccessMethod');
@@ -17237,9 +17273,12 @@ function readPageSettingsFormCore() {
     return;
   }
   uiState.allowSettingsAccessNoneOnce = false;
+  // Only the displayed fields belong to this form. A partial update must
+  // retain the Drive revision, checksum, conflict policy and designer options.
   uiState.pageSettings = mergePageSettings({
+    ...current,
     defaultNamesOnly: checked('settingDefaultNamesOnly'),
-    theme: value('settingTheme'),
+    theme: value('settingTheme') || current.theme,
     headerCollapsed: checked('settingHeaderCollapsed'),
     leftCollapsed: checked('settingLeftCollapsed'),
     rightCollapsed: checked('settingRightCollapsed'),
@@ -17248,17 +17287,13 @@ function readPageSettingsFormCore() {
     addStudentCollapsed: checked('settingAddStudentCollapsed'),
     hideHints: checked('settingHideHints'),
     hideObjectTypeLabels: checked('settingHideObjectTypeLabels'),
-    hideUnassignedSeatTitles: pageSettings().hideUnassignedSeatTitles,
-    gridViewZoom: pageSettings().gridViewZoom,
-    seatTextScale: pageSettings().seatTextScale,
     autoSaveMinutes: clampNumber(value('settingAutoSaveMinutes'), 0, 120),
-    preferredStorage: value('settingPreferredStorage') || pageSettings().preferredStorage || 'browser',
-    googleDriveClientId: value('settingGoogleDriveClientId') || pageSettings().googleDriveClientId || GOOGLE_DRIVE_CLIENT_ID || '',
-    googleDriveFolderName: value('settingGoogleDriveFolderName') || pageSettings().googleDriveFolderName || APP_CONFIG.googleDriveFolderName,
-    googleDriveFolderId: pageSettings().googleDriveFolderId || '',
-    googleDriveFileId: pageSettings().googleDriveFileId || '',
-    googleDriveFileName: pageSettings().googleDriveFileName || '',
-    googleDriveLastSavedAt: pageSettings().googleDriveLastSavedAt || '',
+    ...(!shared && {
+      preferredStorage: value('settingPreferredStorage') || current.preferredStorage,
+      googleDriveClientId: value('settingGoogleDriveClientId') || current.googleDriveClientId,
+      googleDriveFolderName: value('settingGoogleDriveFolderName') || current.googleDriveFolderName,
+      pbkdf2Iterations: value('settingPbkdf2Iterations')
+    }),
     designCellSize: value('settingDesignCellSize'),
     settingsAccessMethod: value('settingSettingsAccessMethod'),
     keepUnlocked: checked('settingKeepUnlocked'),
@@ -17267,7 +17302,6 @@ function readPageSettingsFormCore() {
     autoLockOnBlur: checked('settingAutoLockOnBlur'),
     autoLockOnTabHidden: checked('settingAutoLockOnTabHidden'),
     autoLockOnReturnMinutes: value('settingAutoLockOnReturnMinutes'),
-    pbkdf2Iterations: value('settingPbkdf2Iterations'),
     visibility: {
       hideClassActions: true,
       hideWizard: true,
@@ -17294,7 +17328,7 @@ function readPageSettingsFormCore() {
   updateSecurityStatusPanel();
   resetAutoLockTimer();
   syncSameTabReloadKeyForSettings(pageSettings());
-  scheduleLinkedAutoSave('settings');
+  if (!shared || !SharedDriveCollaborationV64.matchesLocalBase()) scheduleLinkedAutoSave('settings');
   setLiveStatusMessage('Settings updated. Page Load Defaults will apply the next time a save is loaded, or when Apply Defaults to Current View is selected.');
 }
 
@@ -18399,18 +18433,20 @@ async function snapshotDataForRestore(data) {
 }
 
 async function prepareExportPayload(scope = 'all') {
+  const secret=DriveWorkspaces.fileKey();
   const baseIdentity = uiState.saveIdentity || uiState.previewSaveIdentity ? deepClone(uiState.saveIdentity || uiState.previewSaveIdentity) : null;
   const plain = await addBackupManifest(exportState(scope, {
+    workspace: true,
     advanceRevision: true,
     saveIdentityBase: baseIdentity,
     commitIdentity: false
   }), scope);
-  if (!currentSessionEncryptionKey()) {
+  if (!secret) {
     throw new Error('A session encryption password is required before saving or exporting app data. Use the Welcome screen or Settings > Saving to set it.');
   }
   const document = JSON.parse(plain);
   return {
-    payload: await encryptText(plain, scope),
+    payload: await encryptTextWithSecret(plain,secret,scope),
     saveIdentity: deepClone(document.saveIdentity),
     baseIdentity,
     document
@@ -18436,13 +18472,13 @@ async function exportPayload(scope = 'all') {
   return prepared.payload;
 }
 
-async function decryptEncryptedPayloadUsingActiveKeyFirst(parsed, sourceLabel = 'encrypted data', onKey = setSessionEncryptionKey) {
+async function decryptEncryptedPayloadUsingActiveKeyFirst(parsed, sourceLabel = 'encrypted data', onKey = DriveWorkspaces.isShared() ? ()=>{} : setSessionEncryptionKey, initialKey = DriveWorkspaces.fileKey()) {
   async function unlock(key){
     const result=await decryptTextEnvelopeWithDetails(parsed,key);
     onKey(result.secret);
     return result.plainText;
   }
-  const activeKey = currentSessionEncryptionKey();
+  const activeKey = initialKey;
   if (activeKey) {
     try {
       return await unlock(activeKey);
@@ -19019,6 +19055,10 @@ function linkedSavePickerOptions() {
 }
 
 async function chooseLinkedSaveFile() {
+  if(DriveWorkspaces.isShared()){
+    setLiveStatusMessage('Switch to your personal planner before linking a file.');
+    return null;
+  }
   if (!linkedSaveApiSupported()) {
     showLinkedSaveUnsupported();
     return null;
@@ -19188,11 +19228,20 @@ const DriveControls = (() => {
   ].join(',');
   const disconnect = '#settingsGoogleDriveForgetBtn,#googleHubDriveDisconnectBtn,[data-save-menu-action="google-drive-disconnect"]';
   const connect = '#settingsGoogleDriveConnectBtn,#googleHubDriveConnectBtn,[data-save-menu-action="google-drive-connect"]';
-  const all = [actions,disconnect,connect,'[data-hub="connect"]','[data-drive-signin]'].join(',');
+  const personalOnly = [
+    '#settingPreferredStorage','#googleHubPreferredStorage','#settingGoogleDriveFolderName',
+    '#saveOptionGoogleDriveFolderName','#settingGoogleDriveClientId','#settingsForgetLinkedFileBtn',
+    '#settingsEncryptionEnabled','#settingsEncryptionKey','#settingsApplyEncryptionKeyBtn',
+    '#settingPbkdf2Iterations','#settingsReencryptAllSnapshots','[data-save-menu-action="choose-linked-file"]'
+  ].join(',');
+  const all = [actions,personalOnly,disconnect,connect,'[data-hub="connect"]','[data-drive-signin]'].join(',');
   const held = new WeakMap();
   let expiry, lastExpiry;
   const signIn = 'Connect Google Drive first.';
   function reason(control, connected, cfg) {
+    if (control.matches(personalOnly+','+disconnect) && DriveWorkspaces.isShared())
+      return 'Switch to your personal planner to change the password or storage location.';
+    if (control.matches(personalOnly)) return '';
     if (control.matches(disconnect)) return connected || cfg.fileId || cfg.folderId ? '' : 'No Drive connection to forget.';
     if (control.matches(primary) && pageSettings().preferredStorage !== 'googleDrive') return '';
     if (!connected) return signIn;
@@ -19236,6 +19285,7 @@ const DriveControls = (() => {
   function sync(){
     const connected=googleDriveStorageConnected(),cfg=googleDriveConfig();
     document.querySelectorAll(all).forEach(control=>set(control,connected,cfg));
+    for(const notice of document.querySelectorAll('[data-personal-settings]')) notice.hidden=!DriveWorkspaces.isShared();
     const until=connected ? uiState.googleDriveTokenExpiresAt - 60000 : 0;
     if(until!==lastExpiry){
       clearTimeout(expiry);
@@ -19250,7 +19300,7 @@ const DriveControls = (() => {
     sync();
     document.addEventListener('visibilitychange',sync);
     document.addEventListener('click',event=>{
-      const control=event.target.closest(actions+', '+disconnect);
+      const control=event.target.closest(actions+', '+disconnect+', '+personalOnly);
       if(!control)return;
       const message=reason(control,googleDriveStorageConnected(),googleDriveConfig());
       if(message){event.preventDefault();event.stopImmediatePropagation();sync();setLiveStatusMessage(message);}
@@ -19466,6 +19516,7 @@ function setGoogleAnalyticsEnabled(enabled, options = {}) {
 }
 
 function syncGoogleDriveInputsToSettings(source = 'settings') {
+  if (DriveWorkspaces.isShared()) return googleDriveConfig();
   const folderInput = el(source === 'saveOptions' ? 'saveOptionGoogleDriveFolderName' : 'settingGoogleDriveFolderName');
   const clientInput = source === 'settings' ? el('settingGoogleDriveClientId') : null;
   const folderName = String(folderInput?.value || pageSettings().googleDriveFolderName || APP_CONFIG.googleDriveFolderName).trim() || APP_CONFIG.googleDriveFolderName;
@@ -19700,7 +19751,7 @@ async function createDriveClassCopy() {
       throw new Error('This classroom does not allow copying.');
     if (Array.from(password).length < MIN_PASSWORD_LENGTH || password.length > 256 || password !== confirmation)
       throw new Error('Enter the same new password twice, at least ' + MIN_PASSWORD_LENGTH + ' characters long.');
-    if (password === currentSessionEncryptionKey()) throw new Error('Choose a separate password for the classroom copy.');
+    if ([currentSessionEncryptionKey(),DriveWorkspaces.fileKey()].includes(password)) throw new Error('Choose a separate password for the classroom copy.');
     const copy = JSON.parse(exportState('current', {commitIdentity:false}));
     const selected=driveCopyClasses();
     if (!selected.length) throw Error('Select a classroom you can share.');
@@ -19709,21 +19760,19 @@ async function createDriveClassCopy() {
     const label=selected.length===1 ? selected[0].name : 'all-classes';
     copy.classes=deepClone(selected);
     const scope=copy.classes.length===1?'current':'all';
-    copy.exportScope=scope==='all'?'all-classes':'current-class';
+    copy.exportScope=scope==='current'?'current-class':'all-classes';
     const mode=el('copyNotes').value;
     const secret=el('copyNotesPassword').value;
     if(mode==='seal' && secret!==el('copyNotesConfirm').value)throw Error('Private notes passwords do not match.');
     for(const cls of copy.classes) await ClassPrivacy.restrict(cls,mode,secret,password,details,{school:el('copySchoolId').checked,source:el('copySourceId').checked});
     copy.activeClassId=copy.classes[0].id;
-    copy.pageSettings = {};
-    copy.preferences = {};
     copy.collaborationAccess = normalizeCollaborationAccess(null);
     copy.saveIdentity = nextSaveIdentity(copy, {baseIdentity:{}, advanceRevision:true, commitIdentity:false});
     await ensureGoogleDriveToken(true);
     if(!uiState.googleDriveUser) await SharedDriveCollaborationV64.fetchCurrentDriveUser(false);
     const name = googleDriveCurrentSaveFileName(label).replace('-current-encrypted.json', '-team-' + new Date().toISOString().slice(0,16).replace(/[:T]/g,'-') + '.json');
     result.textContent = 'Creating a separate encrypted file…';
-    const text = await addBackupManifest(JSON.stringify(copy), scope);
+    const text = await addBackupManifest(JSON.stringify(ClassPrivacy.teamOnly(copy)), scope);
     const payload = await encryptTextWithSecret(text, password, scope);
     persistActiveClass();
     if(sourceId&&sourceId===uiState.sharedDriveBaseFileId){
@@ -19804,7 +19853,7 @@ async function uploadGoogleDriveCurrentSave(payload, folderId, etag, newFileName
       minimumReaderSchemaVersion: String(MIN_SUPPORTED_DATA_SCHEMA_VERSION)
     }
   };
-  if (newFileName) metadata.appProperties.teamCopy='true';
+  if (newFileName || DriveWorkspaces.isTeam()) metadata.appProperties.teamCopy='true';
   if (cfg.fileId) delete metadata.name;
   if (!cfg.fileId && folderId) metadata.parents = [folderId];
   const { boundary, body } = googleDriveMultipartBody(metadata, payload, 'application/json');
@@ -19861,7 +19910,11 @@ async function writeGoogleDriveSaveFile(options = {}) {
 
     syncGoogleDriveInputsToSettings(document.activeElement?.id?.startsWith('saveOption') ? 'saveOptions' : 'settings');
     if (!googleDriveConfigured()) throw new Error('Google Drive is not configured for this build.');
-    if (!currentSessionEncryptionKey()) throw new Error('A session encryption password is required before saving to Google Drive.');
+    const shared=DriveWorkspaces.isShared() || DriveWorkspaces.isTeam();
+    if (!DriveWorkspaces.fileKey()) throw new Error('A file password is required before saving to Google Drive.');
+    const localTeam=!originalId && !uiState.sharedDriveBaseFileId && DriveWorkspaces.isTeam() && DriveWorkspaces.local(DriveWorkspaces.currentId());
+    if(shared && !localTeam && (!originalId || originalId!==uiState.sharedDriveBaseFileId || !uiState.sharedDriveBaseDocument))
+      throw Error('Open this shared file again to verify the save destination.');
     if (reason === 'auto' && !hasUsableGoogleDriveToken()) {
       const localSave = await writeLocalBrowserSave({ reason: 'google-drive-fallback', announce: false, preserveFallbackWarning: true, autosaveGeneration: options.autosaveGeneration });
       const fallbackMessage = localSave ? 'Google Drive needs a fresh sign-in. Your changes are saved in this browser. Reconnect and save to Drive.' : 'Google Drive sign-in expired and browser backup failed. Download a backup now.';
@@ -19874,9 +19927,11 @@ async function writeGoogleDriveSaveFile(options = {}) {
     await ensureGoogleDriveToken(reason !== 'auto');
     const cfg = googleDriveConfig();
     if(!cfg.fileId&&!uiState.googleDriveUser)await SharedDriveCollaborationV64.fetchCurrentDriveUser(false);
-    const folderId = cfg.fileId ? cfg.folderId : await ensureGoogleDriveAppFolder();
+    // An imported classroom can become a new Drive file. Keep it out of a
+    // potentially shared personal save folder to avoid inherited permissions.
+    const folderId = localTeam ? '' : cfg.fileId ? cfg.folderId : await ensureGoogleDriveAppFolder();
     let expected = options.expectedChecksum || cfg.remoteMd5;
-    const guarded = reason === 'connect' || options.profileSave || DrivePollingV66.isLive() || reason === 'auto' || pageSettings().googleDriveConflictPolicy !== 'overwrite';
+    const guarded = shared || reason === 'connect' || options.profileSave || DrivePollingV66.isLive() || reason === 'auto' || pageSettings().googleDriveConflictPolicy !== 'overwrite';
     if (!guarded && !options.expectedChecksum) expected = '';
     SharedDriveCollaborationV64.assertCanWriteCurrentDriveFile();
     if (cfg.fileId) {
@@ -19895,6 +19950,7 @@ async function writeGoogleDriveSaveFile(options = {}) {
           remoteInspection = null;
         }
         if (remoteInspection?.metadataOnly) {
+          SharedDriveCollaborationV64.acceptMetadataOnly(remoteInspection,cfg.fileId);
           updateGoogleDriveSettings({
             googleDriveLastSavedAt: conflict.modifiedTime || cfg.lastSavedAt || '',
             googleDriveFileVersion: String(conflict.version || cfg.fileVersion || ''),
@@ -19918,12 +19974,27 @@ async function writeGoogleDriveSaveFile(options = {}) {
             void DrivePollingV66.checkNow({announce:false});
             return false;
           }
-          if (!DrivePollingV66.isLive() && pageSettings().googleDriveConflictPolicy === 'copy') {
+          if (!shared && !DrivePollingV66.isLive() && pageSettings().googleDriveConflictPolicy === 'copy') {
             updateGoogleDriveSettings({ googleDriveFileId: '', googleDriveFileName: '' }, { persist: false });
           } else {
             return ModernizationSuite.saveConflict(`The Google Drive copy changed after this tab's last confirmed save. ${conflict.reasons?.join(' ') || `Remote modified time: ${new Date(conflict.modifiedTime).toLocaleString()}.`}`, {
-              overwrite: () => writeGoogleDriveSaveFile({ ...options, forceOverwrite: true, expectedChecksum: conflict.md5Checksum, announce: true }),
-              copy: () => { updateGoogleDriveSettings({ googleDriveFileId: '', googleDriveFileName: '' }, { persist: false }); return writeGoogleDriveSaveFile({ ...options, forceOverwrite: true, announce: true }); },
+              overwrite: () => {
+                if (googleDriveConfig().fileId !== cfg.fileId || uiState.pageLocked) return;
+                // Overwrite applies to classroom changes only. Even on an
+                // explicit overwrite, use the owner's verified global fields.
+                if (shared && !DriveWorkspaces.isTeam()){
+                  if (!remoteInspection?.remote || !conflict.md5Checksum)
+                    return setLiveStatusMessage('Reopen the shared file to verify its settings before overwriting.');
+                  Object.assign(uiState.sharedDriveBaseDocument,ClassPrivacy.globalFields(remoteInspection.remote));
+                }
+                return writeGoogleDriveSaveFile({ ...options, forceOverwrite: true, expectedChecksum: conflict.md5Checksum, announce: true });
+              },
+              copy: () => {
+                if (googleDriveConfig().fileId !== cfg.fileId || uiState.pageLocked) return;
+                if (shared) return DrivePollingV66.openCopy();
+                updateGoogleDriveSettings({ googleDriveFileId: '', googleDriveFileName: '' }, { persist: false });
+                return writeGoogleDriveSaveFile({ ...options, forceOverwrite: true, announce: true });
+              },
               merge: () => SharedDriveCollaborationV64.mergeRemoteDriveChanges(options),
               cancel: () => setLiveStatusMessage('Google Drive save canceled. The newer remote copy was preserved.')
             });
@@ -19934,6 +20005,7 @@ async function writeGoogleDriveSaveFile(options = {}) {
     preparedSave = await prepareExportPayload('all');
     if (!autosaveRequestStillCurrent(options)) return false;
     const target = googleDriveConfig().fileId;
+    if (shared && target!==originalId) throw Error('The shared save destination changed. Reopen the file.');
     let revision = {};
     if (target) {
       if (target !== cfg.fileId) throw new Error('The active file changed. Retry the save.');
@@ -19955,7 +20027,7 @@ async function writeGoogleDriveSaveFile(options = {}) {
       throw Error('Access changed while saving. Review sharing again.');
     if (options.beforeFirstShare && (target || !options.beforeFirstShare())) return false;
     const saved = await uploadGoogleDriveCurrentSave(preparedSave.payload, folderId, revision.etag, '', revision.mediaId);
-    if (!saved?.id) throw Error('Drive did not confirm the file. Check your Drive saves before trying again.');
+    if (!saved?.id || (target && saved.id!==target)) throw Error('Drive did not confirm the file. Check your Drive saves before trying again.');
     if (!autosaveRequestStillCurrent(options) || uiState.pageLocked || target !== googleDriveConfig().fileId) return false;
     if (target) await DriveRecovery.verify(target,saved);
     if (uiState.pageLocked || target !== googleDriveConfig().fileId) return false;
@@ -19971,6 +20043,7 @@ async function writeGoogleDriveSaveFile(options = {}) {
       googleDriveHeadRevisionId: String(saved.headRevisionId || ''),
       googleDriveRemoteMd5: String(saved.md5Checksum || '')
     });
+    if (localTeam) DriveWorkspaces.linkTeam(saved.id);
     await DriveRecovery.store(saved.id,preparedSave.payload);
     uiState.googleDriveLastSyncAt = now;
     uiState.linkedSaveLastSignature = currentSaveSignature();
@@ -19983,12 +20056,15 @@ async function writeGoogleDriveSaveFile(options = {}) {
     updateSaveHealthPanel();
     await writeLocalBrowserSave({ reason: 'google-drive-mirror', announce: false, preparedSave, autosaveGeneration: options.autosaveGeneration });
     SharedDriveCollaborationV64.captureBaseDocument(preparedSave.document, saved.id || pageSettings().googleDriveFileId || '');
-    if (!SharedDriveCollaborationV64.collaborationDocumentsEqual(preparedSave.document, JSON.parse(exportState('all', { commitIdentity:false })))) {
+    if (!SharedDriveCollaborationV64.collaborationDocumentsEqual(preparedSave.document, JSON.parse(exportState('all', { workspace:true, commitIdentity:false })))) {
       uiState.driveLocalBase = preparedSave.document;
       uiState.linkedSaveLastSignature = '';
       scheduleLinkedAutoSave('pending-save');
     }
-    if (!target) DrivePollingV66.join({ id: saved.id, ownedByMe: true }, false);
+    if (!target) {
+      DrivePollingV66.join({ id: saved.id, ownedByMe: true }, localTeam);
+      if(localTeam)DriveWorkspaces.remember();
+    }
     SharedDriveCollaborationV64.applyDriveCapabilities(saved.capabilities || uiState.googleDriveCapabilities);
     await SharedDriveCollaborationV64.refreshCurrentUserAccess(false);
     return true;
@@ -20027,7 +20103,50 @@ async function writeGoogleDriveSaveFile(options = {}) {
 // for Drive files, downloads the current revision and rechecks account access.
 const DriveWorkspaces=(()=>{
   const localPrefix='device~';
-  const names=new Map();
+  // Secrets stay in this unlocked tab. Recent-file buttons only receive labels.
+  const entries=new Map();
+  let active=null, home=null;
+  const isShared=()=>!!active;
+  const isTeam=()=>!!active?.team;
+  const fileKey=()=>isShared()?active.secret:currentSessionEncryptionKey();
+  const account=()=>uiState.googleDriveUser?.permissionId||'';
+  const available=item=>item && (item.kind==='device'||!item.account||item.account===account());
+  function linkTeam(id){
+    if(!id||!isTeam()||!local(currentLocal)||googleDriveConfig().fileId!==id)return;
+    entries.delete(currentLocal);
+    active.id=id;
+    currentLocal='';
+  }
+  function recent(){
+    const id=currentId();
+    return [...entries.values()].reverse().filter(item=>item.id!==id&&available(item))
+      .sort((a,b)=>Number(a.shared)-Number(b.shared))
+      .map(({id,name,className,kind,shared})=>({id,name,className,kind,shared}));
+  }
+  function remember(){
+    const id=currentId();
+    if(!id||uiState.pageLocked||uiState.loggingOut)return;
+    const cfg=googleDriveConfig();
+    entries.delete(id);
+    entries.set(id,{id,name:cfg.fileName||uiState.linkedSaveFileName||'',className:activeClassName(),
+      shared:isShared(),team:isTeam(),kind:local(id)?'device':'drive',account:account(),secret:fileKey()});
+  }
+  async function reopen(id){
+    const item=entries.get(id);
+    if(!available(item)||id===currentId()||uiState.pageLocked||uiState.driveOpening)return false;
+    if(item.kind==='device')return openDevice(id);
+    try{
+      return await loadGoogleDriveFileById({id},{direct:true,recentAccount:item.account});
+    }catch(error){
+      if(!uiState.pageLocked){
+        const message='Could not switch files. '+error.message;
+        if(uiState.googleDriveChooserContext)el('googleDriveFileStatus').textContent=message;
+        setLiveStatusMessage(message);
+      }
+      return false;
+    }
+  }
+
   let currentLocal='';
   const local=id=>String(id||'').startsWith(localPrefix);
   const preference=id=>'classroom-seating-planner-live-'+id;
@@ -20048,7 +20167,9 @@ const DriveWorkspaces=(()=>{
   function currentId(){return googleDriveConfig().fileId || currentLocal;}
   function reset({erase=false}={}){
     if(erase)currentLocal='';
-    names.clear();
+    entries.clear();
+    active=home=null;
+    el('recentWorkspaces')?.replaceChildren();
     el('currentWorkspace')?.replaceChildren();
     el('googleDriveFileStatus')?.replaceChildren();
     uiState.sharedViewerDocument=null;
@@ -20062,16 +20183,22 @@ const DriveWorkspaces=(()=>{
     if(el('workspaceUpload'))el('workspaceUpload').value='';
   }
   function deviceLabel(row){
-    return (names.get(row.id)||'Browser planner')+' · '+new Date(row.at).toLocaleString();
+    return ('Browser planner …'+row.id.slice(-6))+' · '+new Date(row.at).toLocaleString();
   }
   async function renderDeviceList(context){
     const list=el('deviceWorkspaces');
     list.replaceChildren();
     if(context.fromWelcome || context.shared)return;
-    const rows=await BrowserDataStore.recoveryRecords().catch(()=>[]);
-    if(uiState.googleDriveChooserContext!==context||uiState.pageLocked)return;
+    const rows=await BrowserDataStore.recoveryRecords().catch(()=>null);
+    if(!rows||uiState.googleDriveChooserContext!==context||uiState.pageLocked)return;
+    const existing=new Set(rows.map(row=>row.id));
+    const count=entries.size;
+    for(const id of entries.keys()){
+      if(local(id)&&id!==currentLocal&&id!==home?.id&&!existing.has(id))entries.delete(id);
+    }
+    if(entries.size!==count)WorkspaceSwitcher.render(context);
     for(const row of rows){
-      if(!local(row.id) || row.id===currentLocal)continue;
+      if(!local(row.id) || row.id===currentLocal || entries.has(row.id))continue;
       const button=document.createElement('button');
       button.type='button';button.className='secondary';button.textContent='Return to '+deviceLabel(row);
       button.onclick=()=>openDevice(row.id);
@@ -20079,34 +20206,114 @@ const DriveWorkspaces=(()=>{
     }
   }
   function activeGuard(){
-    const source=googleDriveConfig().fileId, signature=currentSaveSignature();
+    const source=googleDriveConfig().fileId, signature=currentSaveSignature(), epoch=uiState.browserSaveEpoch;
     return ()=>{
       if(uiState.pageLocked||uiState.autoLockInProgress||uiState.visibilityMode||uiState.loggingOut||!uiState.appReady||
         uiState.sharedDriveMergePending||uiState.googleDriveBusy||uiState.linkedSaveBusy||
         uiState.autosaveInProgress||!CrossTabCoordinator.canWrite({announce:false})||
-        googleDriveConfig().fileId!==source||currentSaveSignature()!==signature)
+        epoch!==uiState.browserSaveEpoch||googleDriveConfig().fileId!==source||currentSaveSignature()!==signature)
         throw Error('The open planner changed or is busy. Finish saving or reviewing edits, then switch again.');
     };
   }
-  // Use the same encrypted recovery store and retention controls as Drive. A
-  // browser-only file has no Drive identity, so cannot be retried as an upload.
+  // Only the personal file owns the browser's primary slot. A shared file
+  // keeps an independent encrypted recovery record and a Drive revision.
   async function preserve(check){
     check();
     const id=googleDriveConfig().fileId;
-    if(id && uiState.googleDriveAccessRole==='reader')return;
-    if(id && id===uiState.sharedDriveBaseFileId){
-      await DriveRecovery.preserve();
+    if(isShared()){
+      if(!await saveLocal({reason:'switch'}))throw Error('Unable to keep an encrypted recovery copy. Save a backup before switching.');
     }else{
-      // A restored session may lack a verified Drive base. Keep that snapshot
-      // apart from the remote revision and any queued upload for its file.
-      const key=(!id && currentLocal) || localPrefix+uid('planner');
+      if(id&&id===uiState.sharedDriveBaseFileId)await DriveRecovery.preserve();
       const {payload}=await prepareExportPayload('all');
       check();
-      if(!await DriveRecovery.store(key,payload))throw Error('Browser recovery is unavailable. Download a backup and free browser storage before switching.');
-      currentLocal=key;
-      names.set(key,activeClassName());
+      if(!await BrowserDataStore.setPrimarySave(payload))throw Error('Cannot preserve your personal planner. Download an encrypted backup before switching.');
+      if(!id||id!==uiState.sharedDriveBaseFileId){
+        const key=(!id&&currentLocal)||localPrefix+uid('planner');
+        if(!await DriveRecovery.store(key,payload))throw Error('Browser recovery is unavailable. Download a backup before switching.');
+        if(!id)currentLocal=key;
+      }
+      check();
+      home={id:currentId(),payload,settings:personalSettings(),handle:uiState.linkedSaveHandle,
+        modified:uiState.linkedFileLastModified,status:uiState.linkedSaveStatus};
     }
     check();
+    remember();
+  }
+  function personalSettings(){
+    const settings=mergePageSettings(pageSettings());
+    for(const key of Object.keys(settings))if(key==='preferredStorage'||key.startsWith('googleDrive'))delete settings[key];
+    return settings;
+  }
+  // Persist intentional local preferences without replacing the private
+  // roster, its cloud destination or its encryption password.
+  async function savePreferences(){
+    const original=home,epoch=uiState.browserSaveEpoch;
+    if(!original||uiState.pageLocked||!isShared())return;
+    const settings=personalSettings();
+    if(JSON.stringify(settings)===JSON.stringify(original.settings))return;
+    const key=currentSessionEncryptionKey();
+    const doc=JSON.parse(await decryptTextEnvelope(JSON.parse(original.payload),key));
+    doc.pageSettings={...doc.pageSettings,...settings};
+    const payload=await encryptTextWithSecret(await addBackupManifest(JSON.stringify(doc)),key,'all');
+    if(epoch!==uiState.browserSaveEpoch||home!==original||!isShared())return;
+    if(!await BrowserDataStore.setPrimarySave(payload))throw Error('Could not save the personal settings.');
+    original.payload=payload;
+    original.settings=settings;
+  }
+  async function saveLocal(options){
+    const id=currentId(),epoch=uiState.browserSaveEpoch;
+    const current=()=>isShared()&&epoch===uiState.browserSaveEpoch&&id===currentId()&&!uiState.pageLocked;
+    if(!id||!current())return false;
+    await savePreferences();
+    if(!current())return false;
+    if(local(id)){
+      const prepared=await prepareExportPayload('all');
+      if(!current()||!await DriveRecovery.store(id,prepared.payload)||!current())return false;
+      commitPreparedSave(prepared);
+    }else if(uiState.googleDriveAccessRole!=='reader'&&!options.preparedSave && !SharedDriveCollaborationV64.matchesLocalBase()){
+      if(id!==uiState.sharedDriveBaseFileId)throw Error('Reopen the shared file to confirm its revision.');
+      await DriveRecovery.preserve();
+      if(!current())return false;
+      if(options.announce)setLiveStatusMessage('Pending edits kept on this device for the shared classroom.');
+      return true;
+    }
+    if(!current())return false;
+    if(!options.preparedSave){
+      uiState.linkedSaveLastSignature=currentSaveSignature();
+      completeAutosaveCycle();
+    }
+    return true;
+  }
+  // A lock ends quick switching. Keep uncommitted classroom edits under
+  // their file key, then unlock back into the teacher's own planner.
+  async function lockDocument(){
+    if(!isShared())return exportState('all');
+    const source=active;
+    const before=currentSaveSignature();
+    if(!await saveLocal({reason:'lock'})||active!==source||before!==currentSaveSignature())
+      throw Error('The classroom changed while locking. Please save and retry.');
+    if(home){
+      const doc=JSON.parse(await decryptTextEnvelope(JSON.parse(home.payload),currentSessionEncryptionKey()));
+      return JSON.stringify({...doc,lockReturn:{personal:true}});
+    }
+    // Direct Drive login without an unlocked personal planner. Keep this
+    // lock in the tab only and require a fresh Drive open before writing.
+    const doc=JSON.parse(exportState('all'));
+    return JSON.stringify({...doc,lockReturn:{shared:true,team:isTeam(),id:source.id}});
+  }
+  function unlockDocument(plain,key){
+    const doc=JSON.parse(plain);
+    const mode=doc.lockReturn;
+    if(!mode)return;
+    resetTarget();
+    uiState.pageSettings=mergePageSettings(doc.pageSettings);
+    if(mode.shared){
+      active={team:!!mode.team,secret:key,id:mode.id};
+      currentLocal=local(mode.id)?mode.id:'';
+      uiState.linkedSaveHandle=null;
+      uiState.linkedSaveFileName='';
+      if(!currentLocal)SharedDriveCollaborationV64.applyDriveCapabilities({canEdit:false});
+    }
   }
   async function preserveStartup(){
     if(!uiState.startupRecoveryPending)return;
@@ -20118,22 +20325,26 @@ const DriveWorkspaces=(()=>{
       throw Error('Cannot preserve the encrypted browser planner. Unlock it and download a backup before switching.');
   }
   function settings(parsed){
-    const local=pageSettings();
     const next={...parsed.pageSettings};
-    for(const key of ['autoSaveMinutes','googleDriveConflictPolicy','googleDriveFolderName','keepUnlocked','protectShare','settingsAccessMethod','autoLockMinutes','autoLockOnBlur','autoLockOnTabHidden','autoLockOnReturnMinutes']){
-      next[key]=local[key];
-    }
+    if(isShared()||entries.has(currentId()))return {...next,...personalSettings()};
+    for(const key of ['autoSaveMinutes','googleDriveConflictPolicy','googleDriveFolderName','keepUnlocked','protectShare','settingsAccessMethod','autoLockMinutes','autoLockOnBlur','autoLockOnTabHidden','autoLockOnReturnMinutes'])
+      next[key]=pageSettings()[key];
     return next;
   }
-  async function stage(text,label){
+  async function stage(text,label,id){
     let secret;
-    const {parsed,encrypted}=await parseSupportedPayloadText(text,label,{onKey:key=>{secret=key;}});
+    const cached=entries.get(id);
+    const initialKey=available(cached)?cached.secret:fileKey();
+    const {parsed,encrypted}=await parseSupportedPayloadText(text,label,{initialKey,onKey:key=>{secret=key;}});
     if(!encrypted||!secret)throw Error('Choose an encrypted planner file.');
     return {parsed,secret};
   }
-  async function activate(key,check,localId=''){
+  async function activate(key,check,{file,localId='',team=false,fromWelcome=false}={}){
     check();
-    if(uiState.linkedSaveHandle)await forgetLinkedSaveFile();
+    const shared=team||file?.ownedByMe===false||!!file?.driveId||!!file?.shared;
+    const returning=localId&&home?.id===localId;
+    const linked=returning&&home.handle;
+    if(!shared&&!linked&&(uiState.linkedSaveHandle||home?.handle))await forgetLinkedSaveFile();
     check();
     currentLocal=localId;
     clearAutosaveSchedule();
@@ -20141,7 +20352,29 @@ const DriveWorkspaces=(()=>{
     resetDriveHistory();
     DriveRecovery.stop();
     DrivePollingV66.leave();
-    setSessionEncryptionKey(key);
+    if(shared){
+      active={team,secret:key,id:file?.id||localId};
+      state.roomTemplates=[];
+      uiState.linkedSaveHandle=null;
+      uiState.linkedSaveFileName='';
+      uiState.linkedSaveStatus='';
+      uiState.snapshotIndexPersistToken++;
+      uiState.appSnapshotsCache=[];
+      uiState.appSnapshotsLoaded=true;
+      // A direct Drive login can be the first action on an empty tab.
+      // Never use its key to unlock or rewrite a pending personal save.
+      if(fromWelcome&&!currentSessionEncryptionKey())setSessionEncryptionKey(key);
+    }else{
+      active=null;
+      if(linked){
+        uiState.linkedSaveHandle=linked;
+        uiState.linkedSaveFileName=linked.name;
+        uiState.linkedFileLastModified=home.modified;
+        uiState.linkedSaveStatus=home.status;
+      }
+      home=null;
+      if(key!==currentSessionEncryptionKey())setSessionEncryptionKey(key);
+    }
   }
   function resetTarget(){
     uiState.driveFileGroup='';
@@ -20156,26 +20389,31 @@ const DriveWorkspaces=(()=>{
   }
   async function openDevice(source){
     if(uiState.driveOpening||uiState.pageLocked||uiState.visibilityMode||!uiState.appReady)return;
-    const check=activeGuard();
+    const check=activeGuard(), chooser=uiState.googleDriveChooserContext;
     uiState.driveOpening=true;
     clearTimeout(uiState.pageSettingsPersistTimer);
     try{
       const fromStore=typeof source==='string';
-      const text=fromStore?(await DriveRecovery.read(source))?.payload:await readTextFileWithinLimits(source,'planner file');
+      const text=fromStore?(home?.id===source?home.payload:(await DriveRecovery.read(source))?.payload):await readTextFileWithinLimits(source,'planner file');
+      if(chooser&&uiState.googleDriveChooserContext!==chooser)return false;
       if(!text)throw Error('This browser copy is no longer available.');
       check();
       closeGoogleDriveFileChooser({returnToWelcome:false});
-      const {parsed,secret}=await stage(text,'personal planner');
+      const {parsed,secret}=await stage(text,'planner',fromStore?source:'');
+      const team=ClassPrivacy.isTeamFile(null,parsed);
       await preserve(check);
-      await activate(secret,check,fromStore?source:'');
+      await activate(secret,check,{team,localId:fromStore?source:localPrefix+uid('planner')});
       resetTarget();
-      importStateCore(JSON.stringify({...parsed,pageSettings:{...settings(parsed),preferredStorage:'browser'}}));
+      const preferredStorage=uiState.linkedSaveHandle?'linked':'browser';
+      importStateCore(JSON.stringify(team?ClassPrivacy.teamOnly(parsed):{...parsed,pageSettings:{...settings(parsed),preferredStorage}}));
+      remember();
       clearTimeout(uiState.pageSettingsPersistTimer);
       clearSaveFallbackWarning();
       Classroom.enter();
       const saved=await writeLocalBrowserSave({reason:'settings',announce:false,skipDurablePrompt:true});
       if(!saved)setSaveFallbackWarning('Planner opened but browser save failed. Download an encrypted backup now.');
-      else setLiveStatusMessage('Personal planner opened. Changes stay in this browser until you choose another save location.');
+      else setLiveStatusMessage(uiState.linkedSaveHandle?'Personal planner opened. Linked file restored.':'Planner opened. Changes stay on this device.');
+      return true;
     }catch(err){
       if(!uiState.pageLocked){
         setLiveStatusMessage(err.message);
@@ -20186,7 +20424,67 @@ const DriveWorkspaces=(()=>{
       if(uiState.autosaveDirtySince&&!uiState.pageLocked)scheduleLinkedAutoSave('pending-save');
     }
   }
-  return {currentId,liveDefault,setLivePreference,choose,reset,renderDeviceList,openDevice,activeGuard,preserve,preserveStartup,settings,stage,activate,resetTarget,local,deviceLabel};
+  return {isShared,isTeam,fileKey,linkTeam,lockDocument,unlockDocument,hasHome:()=>!!home,hasLinkedHome:()=>!!home?.handle,recent,reopen,remember,saveLocal,currentId,liveDefault,setLivePreference,choose,reset,renderDeviceList,openDevice,activeGuard,preserve,preserveStartup,settings,stage,activate,resetTarget,local,deviceLabel};
+})();
+// The chooser is also the recent-file menu. A shortcut only identifies the
+// target. DriveWorkspaces rechecks permission, revision and key on each switch.
+const WorkspaceSwitcher=(()=>{
+  function current(){
+    return DriveWorkspaces.isShared()?'Shared':'Personal';
+  }
+  function shortcut(context,item){
+    const button=document.createElement('button');
+    button.type='button';
+    button.className='secondary';
+    button.dataset.kind=item.kind;
+    if(item.kind==='drive')button.setAttribute('data-remote-class','');
+    const location=item.kind==='drive'?'Drive':'This device';
+    const scope=item.shared?'Shared':'Personal';
+    const label=item.className||item.name||scope+' planner';
+    const details=item.name && item.name!==label?item.name:'';
+    const category=document.createElement('span');
+    category.textContent=scope+' · '+location;
+    const title=document.createElement('strong');
+    title.textContent=label;
+    button.append(category,title);
+    if(details){
+      const filename=document.createElement('small');
+      filename.textContent=details;
+      button.append(filename);
+    }
+    button.title=[category.textContent,label,details].filter(Boolean).join(' · ');
+    button.onclick=async()=>{
+      const list=el('recentWorkspaces');
+      if(list.hasAttribute('aria-busy')||context!==uiState.googleDriveChooserContext||uiState.driveOpening)return;
+      list.setAttribute('aria-busy','true');
+      try{
+        await DriveWorkspaces.reopen(item.id);
+      }finally{
+        if(context===uiState.googleDriveChooserContext)list.removeAttribute('aria-busy');
+      }
+    };
+    return button;
+  }
+  function render(context){
+    const list=el('recentWorkspaces');
+    list.replaceChildren();
+    list.removeAttribute('aria-busy');
+    if(context.fromWelcome||context.shared||uiState.pageLocked)return;
+    const name=googleDriveConfig().fileName;
+    const now=el('currentWorkspace');
+    now.textContent=current()+' · '+activeClassName();
+    if(name){
+      const file=document.createElement('small');
+      file.textContent=name;
+      now.append(file);
+    }
+    const entries=DriveWorkspaces.recent();
+    if(!entries.length)return;
+    const heading=document.createElement('h3');
+    heading.textContent='Return to a recent classroom';
+    list.append(heading,...entries.map(item=>shortcut(context,item)));
+  }
+  return {current,render};
 })();
 function googleDriveFileSizeLabel(size) {
   const bytes = Number(size || 0);
@@ -20420,12 +20718,12 @@ async function openGoogleDriveFileChooser(options = {}) {
   const shared=!!options.shared;
   const deviceTools=!options.fromWelcome&&!shared;
   el('deviceFileTools').hidden=!deviceTools;
-  el('currentWorkspace').textContent=deviceTools?'Current · '+(googleDriveConfig().fileName||activeClassName()+' (this browser)'):'';
   el('googleDriveFileTitle').textContent=shared?'Open a shared classroom':options.switcher?'Switch file':'Open a Drive classroom';
   el('driveSharedLink').closest('details').open=shared;
   el('googleDriveFileList').replaceChildren();
-  const context={direct:true,shared,fromWelcome:!!options.fromWelcome};
+  const context={direct:true,shared,fromWelcome:!!options.fromWelcome,switcher:!!options.switcher};
   uiState.googleDriveChooserContext=context;
+  WorkspaceSwitcher.render(context);
   uiState.googleDriveFiles=[];
   DriveWorkspaces.choose(null);
   DriveControls.setDisabled(el('openGoogleDriveFileBtn'),true);
@@ -20479,7 +20777,7 @@ async function loadGoogleDriveFileById(file, options = {}) {
     const check=options.direct && !options.fromWelcome ? DriveWorkspaces.activeGuard() : ()=>{
       if(uiState.pageLocked||uiState.visibilityMode)throw Error('Unlock the planner before switching.');
     };
-    return await openDriveDocument(file, options, check);
+    return await openDriveDocument(file, options, check,uiState.googleDriveChooserContext);
   }
   catch (error) {
     if (googleDriveConfig().fileId === previousId && currentSessionEncryptionKey() !== previousKey && !uiState.pageLocked) setSessionEncryptionKey(previousKey);
@@ -20491,16 +20789,19 @@ async function loadGoogleDriveFileById(file, options = {}) {
   }
 }
 
-async function openDriveDocument(file, options, check) {
+async function openDriveDocument(file, options, check, chooser) {
   if (!file?.id) throw new Error('Choose a Google Drive save first.');
   if (uiState.googleDriveBusy || uiState.autosaveInProgress) throw new Error('Wait for the current save to finish.');
   await ensureGoogleDriveToken(true);
+  if(options.recentAccount && options.recentAccount!==(await SharedDriveCollaborationV64.fetchCurrentDriveUser(false)).permissionId)throw Error('Reconnect the Google account used to open this file.');
   file = await driveFileInfo(file.id);
   if (typeof file.capabilities?.canEdit !== 'boolean') throw new Error('Cannot confirm Drive access.');
   updateGoogleDriveStatus(`Downloading encrypted save from Google Drive: ${file.name || 'selected save'}...`);
   const response = await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?supportsAllDrives=true&alt=media`, { method: 'GET' });
   assertImportByteLengthWithinLimits(file.size, `Google Drive save ${file.name || ''}`.trim(), IMPORT_LIMITS.saveBytes);
   const text = await readResponseTextWithinLimits(response, `Google Drive save ${file.name || ''}`.trim(), IMPORT_LIMITS.saveBytes);
+  if(chooser&&uiState.googleDriveChooserContext!==chooser)return false;
+  check();
   const viewerHandled = await SharedDriveCollaborationV64.tryOpenEncryptedViewerPayload(text, file);
   if (viewerHandled) {
     closeGoogleDriveFileChooser({ returnToWelcome: false });
@@ -20512,7 +20813,8 @@ async function openDriveDocument(file, options, check) {
     return true;
   }
   check();
-  const {parsed,secret}=await DriveWorkspaces.stage(text,'Google Drive save');
+  const staged=await DriveWorkspaces.stage(text,'Google Drive save',file.id);
+  const {secret}=staged;
   if(options.fromWelcome)await DriveWorkspaces.preserveStartup();
   else await DriveWorkspaces.preserve(check);
   let recovery;
@@ -20529,7 +20831,10 @@ async function openDriveDocument(file, options, check) {
   file = latest;
   if (!options.fromWelcome && uiState.pageLocked) throw new Error('Unlock the planner before switching.');
   if (uiState.googleDriveBusy) throw new Error('Wait for the current save to finish.');
-  await DriveWorkspaces.activate(secret,check);
+  if(options.recentAccount && options.recentAccount!==uiState.googleDriveUser?.permissionId)throw Error('Drive account changed. Reopen the file.');
+  const team=ClassPrivacy.isTeamFile(file,staged.parsed);
+  const parsed=team?ClassPrivacy.teamOnly(staged.parsed):staged.parsed;
+  await DriveWorkspaces.activate(secret,check,{file,team,fromWelcome:options.fromWelcome});
   importStateCore(JSON.stringify({...parsed,pageSettings:DriveWorkspaces.settings(parsed)}));
   SharedDriveCollaborationV64.applyDriveCapabilities(file.capabilities || null);
   updateGoogleDriveSettings({
@@ -20555,6 +20860,7 @@ async function openDriveDocument(file, options, check) {
     setLiveStatusMessage('Local edits recovered. Drive will compare both versions before saving.');
   } else await DriveRecovery.store(file.id,text);
   DrivePollingV66.join(file, options.live ?? DriveWorkspaces.liveDefault(file));
+  DriveWorkspaces.remember();
   ClassroomHome.visit(file.id,true);
   await SharedDriveCollaborationV64.refreshCurrentUserAccess(false);
   if (!options.fromWelcome) Classroom.enter();
@@ -20644,6 +20950,10 @@ async function loadFromGoogleDriveFile(options = {}) {
 }
 
 function forgetGoogleDriveLink() {
+  if(DriveWorkspaces.isShared()){
+    setLiveStatusMessage('Switch to your personal planner before disconnecting Drive.');
+    return false;
+  }
   uiState.pickerBrowserKey='';
   DriveWorkspaces.reset();
   DriveRecovery.stop();
@@ -20797,6 +21107,7 @@ async function writeLocalBrowserSave(options = {}) {
     return false;
   }
   try {
+    if(DriveWorkspaces.isShared())return await DriveWorkspaces.saveLocal(options);
     const preparedSave = options.preparedSave || await prepareExportPayload('all');
     if (!autosaveRequestStillCurrent(options) || saveEpoch !== uiState.browserSaveEpoch) return false;
     if (!await BrowserDataStore.setPrimarySave(preparedSave.payload)) throw new Error('Browser storage is unavailable or full. No local save was written. Choose a linked file, Google Drive, or download a backup.');
@@ -21418,20 +21729,48 @@ async function exportAndDownloadCore(scope = 'all') {
   }
 }
 
-function handleLoadSampleData() {
-  const load = () => {
-    loadSample();
-    setLiveStatusMessage('Sample data loaded.');
-  };
-  if (state.students.length || state.groups.length) {
-    showInAppConfirm('Load sample data? This replaces current students, groups, and layout.', load, {
-      title: 'Load Sample Data?',
-      confirmText: 'Load Sample',
-      cancelText: 'Cancel'
-    });
-  } else {
-    load();
+// Both sample entry points change the open classroom. Recheck the reviewed
+// classroom and destination at confirmation, before creating an undo entry.
+function reviewSampleData(apply,{dashboard=false}={}){
+  const version=ClassroomState.stamp(),destination=DriveWorkspaces.currentId();
+  const shared=DriveWorkspaces.isShared();
+  const collaborative=shared||DrivePollingV66.isLive();
+  const drive=googleDriveConfig();
+  function load(){
+    try {
+      if(uiState.driveOpening||uiState.loggingOut||uiState.sharedDriveMergePending||
+          DriveWorkspaces.currentId()!==destination||DriveWorkspaces.isShared()!==shared)
+        throw Error('The active file changed or is busy. Review the classroom before trying again.');
+      ClassroomState.assertCurrent(version,'setup');
+      if(!['classes','room','seating',...(shared?['save']:[])].every(area=>SharedDriveCollaborationV64.currentUserCanEdit(area)))
+        throw Error('Editing access to the classroom, room and seating is required.');
+      ClassroomTeam.assertFree();
+      const cls=activeClassRecord();
+      if(cls.roomLink)throw Error('This room is linked to other periods. Use a separate class for sample data.');
+      if(todaySessionActive()||cls.temporarySeats)throw Error('End attendance or temporary seating before loading sample data.');
+      if(cls.itemHolds?.some(item=>item.until>Date.now())||
+         state.freeformLayout.objects.some(o=>ClassroomEngine.fixed(state.freeformLayout,o)))
+        throw Error('Release room holds and unlock furniture and assignments before loading sample data.');
+      apply(version);
+    }catch(err){
+      if(!uiState.pageLocked&&!uiState.visibilityMode)showInAppConfirm(err.message,null,{title:'Sample data was not loaded',confirmText:'OK',cancelText:'Close'});
+    }
   }
+  if(!collaborative&&(dashboard||(!state.students.length&&!state.groups.length&&state.freeformLayout.pendingLayout)))return load();
+  const scope=dashboard?'Create a furnished room with 24 sample students.':
+    'Replace '+state.students.length+' students, '+state.groups.length+' groups, zones, rule overrides and the room layout with 12 sample students and their sample room.';
+  const disclosure=collaborative&&drive.fileId?' Saving updates the shared Drive file '+drive.fileName+' for everyone with access. '+(pageSettings().autoSaveMinutes?'Autosave is on.':'Autosave is off.'):'';
+  showInAppConfirm(activeClassName()+' · '+scope+disclosure+' Undo restores the previous classroom.',load,{
+    title:disclosure?'Load sample data for everyone?':'Load sample data?',
+    confirmText:disclosure?'Replace shared classroom':'Load sample',cancelText:'Cancel'
+  });
+}
+
+function handleLoadSampleData() {
+  reviewSampleData(version=>{
+    ClassroomState.change(version,'setup','Load sample data',loadSample);
+    setLiveStatusMessage('Sample data loaded. Use Undo to restore the previous classroom.');
+  });
 }
 
 function updateStudentRecord(oldId, data) {
@@ -21976,11 +22315,11 @@ const HELP_GUIDE_SECTIONS = [
     "category": "Share",
     "title": "Google Drive Sharing and Multi-User Collaboration",
     "keywords": "share drive save collaborator people user email viewer editor writer reader role permission multi-user multi user concurrent merge shared file picker notification revoke remove access hidden view only can edit preset custom seating assistant room designer reviewer",
-    "intro": "Open Print & share → Drive classrooms to choose My classrooms, Shared with me or Shared drives. Search by owner or file name. Open switches to that entire file and replaces the browser recovery copy. Save your work first.",
+    "intro": "Open Print & share → Drive classrooms to choose My classrooms, Shared with me or Shared drives. Search by owner or file name. Use Switch file to return to recent Personal and Shared files. Shared changes and your own browser copy use separate recovery records.",
     "items": [
       {
         "title": "Share just one class",
-        "text": "Choose Print & share → Share a classroom copy. Select the class, then use Invite to copy after creation. Set a different password. The new file includes the roster and seating needs. Private notes are excluded by default. You can protect a copy of them with a separate password. Attendance and plans are optional. Other classes, snapshots, archived students and room templates stay behind. Open the new copy before you invite anyone."
+        "text": "Choose Print & share → Share a classroom copy. Personal settings and planner snapshots stay out of the file. Select the class, then use Invite to copy after creation. Set a different password. The new file includes the roster and seating needs. Private notes are excluded by default. You can protect a copy of them with a separate password. Attendance and plans are optional. Other classes, snapshots, archived students and room templates stay behind. Open the new copy before you invite anyone."
       },
       {
         "title": "Where the owner chooses people",
@@ -22799,7 +23138,7 @@ function exportState(scope = 'all', options = {}) {
   const allClasses = deepClone(state.classes || []);
   const active = allClasses.find(cls => cls.id === state.activeClassId) || allClasses[0] || createClassRecord('Class 1');
   const classesToExport = scope === 'current' ? [active] : allClasses;
-  const roomTemplates=scope==='current'?[]:deepClone(state.roomTemplates||[]);
+  const globals=ClassPrivacy.plannerFields(scope,options.workspace);
   if(scope==='current'){
     Object.assign(active,{roomLink:'',roomRevision:0,snapshots:[],itemHolds:[],teamReservation:null});
     for(const student of [...active.students,...(active.rosterArchive||[])])student.personKey='';
@@ -22807,12 +23146,12 @@ function exportState(scope = 'all', options = {}) {
   const activeId = scope === 'current' ? active.id : state.activeClassId;
   const activeForExport = classesToExport.find(cls => cls.id === activeId) || classesToExport[0] || active;
   const collaborationAccess = scope==='current'?normalizeCollaborationAccess(null):collaborationAccessDocument();
-  const saveIdentity = nextSaveIdentity({ classes: classesToExport, activeClassId: activeForExport.id, roomTemplates, collaborationAccess }, {
+  const saveIdentity = nextSaveIdentity({ classes: classesToExport, activeClassId: activeForExport.id, roomTemplates:globals.roomTemplates, collaborationAccess }, {
     advanceRevision: options.advanceRevision === true,
     baseIdentity: scope==='current'?{}:Object.prototype.hasOwnProperty.call(options, 'saveIdentityBase') ? options.saveIdentityBase : undefined,
     commitIdentity: scope!=='current'&&options.commitIdentity !== false
   });
-  return JSON.stringify({
+  const document={
     format: SAVE_DOCUMENT_FORMAT,
     app: APP_NAME,
     version: APP_REVISION,
@@ -22824,12 +23163,10 @@ function exportState(scope = 'all', options = {}) {
     saveIdentity,
     activeClassId: activeForExport.id,
     classes: classesToExport,
-    roomTemplates,
     collaborationAccess,
-    appSnapshots: scope==='current'?[]:appSnapshots(),
-    pageSettings: scope==='current'?{}:mergePageSettings(uiState.pageSettings),
-    preferences: scope==='current'?{}:{ dismissedHintKeys: Array.from(loadDismissedHintKeys()) }
-  }, null, 2);
+    ...globals
+  };
+  return JSON.stringify(options.workspace && DriveWorkspaces.isTeam() ? ClassPrivacy.teamOnly(document) : document, null, 2);
 }
 
 function importStateCore(json) {
@@ -22838,11 +23175,13 @@ function importStateCore(json) {
   Audience.stop();
   uiState.saveIdentity = parsed.saveIdentity || null;
   uiState.previewSaveIdentity = null;
-  state.roomTemplates = (parsed.roomTemplates || []).map(normalizeRoomTemplateRecord);
+  if(!DriveWorkspaces.isShared())state.roomTemplates = (parsed.roomTemplates || []).map(normalizeRoomTemplateRecord);
   state.collaborationAccess = normalizeCollaborationAccess(parsed.collaborationAccess);
-  uiState.pageSettings = mergeImportedPageSettings(parsed.pageSettings || {});
-  saveAppSnapshots((parsed.appSnapshots || []).map(normalizeAppSnapshotRecord));
-  if (parsed.preferences?.dismissedHintKeys) saveDismissedHintKeys(new Set(parsed.preferences.dismissedHintKeys));
+  if (!DriveWorkspaces.isShared()) {
+    uiState.pageSettings = mergeImportedPageSettings(parsed.pageSettings || {});
+    saveAppSnapshots((parsed.appSnapshots || []).map(normalizeAppSnapshotRecord));
+    if (parsed.preferences?.dismissedHintKeys) saveDismissedHintKeys(new Set(parsed.preferences.dismissedHintKeys));
+  }
   state.classes = parsed.classes.map(normalizeClassRecord);
   state.activeClassId = parsed.activeClassId;
   applyClassToState(state.activeClassId);
@@ -22855,7 +23194,7 @@ function downloadText(filename, text, mime = 'text/plain') {
 }
 
 function loadSample() {
-  state.students = [
+  const roster = [
     normalizeStudent({ id: '1001', firstName: 'Ava', lastName: 'Smith', grade: '6', notesPublic: 'Prefers to be called Ava.', notesSubstitute: 'Reliable peer helper for group transitions.' }),
     normalizeStudent({ id: '1002', firstName: 'Liam', lastName: 'Jones', grade: '6', notesSubstitute: 'Check in quietly after independent directions.', notesPrivate: 'Avoid seating beside Ava during long independent work.' }),
     normalizeStudent({ id: '1003', firstName: 'Mia', lastName: 'Patel', grade: '6', notesPublic: 'Uses glasses for board work.', notesSubstitute: 'Seat near front when possible.' }),
@@ -22869,6 +23208,10 @@ function loadSample() {
     normalizeStudent({ id: '1011', firstName: 'Emma', lastName: 'Moore', grade: '6', notesPublic: 'Peer helper.' }),
     normalizeStudent({ id: '1012', firstName: 'James', lastName: 'Taylor', grade: '6' })
   ];
+  state.students=[];
+  const keys=new Map(roster.map(s=>[s.id,enrollRecord(s).id]));
+  state.zones=[];
+  state.ruleOverrides=[];
   state.rows = 5;
   state.cols = 6;
   state.cells = {};
@@ -22884,8 +23227,14 @@ function loadSample() {
     { id: 'b-team', name: 'Peer Helpers', type: 'together', priority: 6, color: '#16a34a', studentIds: ['1007', '1009', '1011'], anchorSeats: [] }
   ];
   state.cells[keyOf(2, 3)].anchorGroupIds = ['b-front'];
+  for(const group of state.groups)group.studentIds=group.studentIds.map(id=>keys.get(id));
   state.cells[keyOf(2, 4)].anchorGroupIds = ['b-front'];
-  renderAll();
+  // Regenerate both room representations. Otherwise the old freeform room
+  // (and its assignments) survives the sample roster and is saved to Drive.
+  state.layoutMode='grid';
+  state.freeformLayout=normalizeFreeformLayout(null);
+  upgradeLegacyRoom();
+  persistFreeformGeometrySession('sample');
 }
 
 
@@ -22921,7 +23270,9 @@ function restoreHistorySnapshot(snapshotText) {
     state.activeClassId = parsed.activeClassId || state.classes[0]?.id || null;
     if (!state.classes.length) state.classes = [createClassRecord('Class 1')];
     if (!state.activeClassId || !state.classes.some(cls => cls.id === state.activeClassId)) state.activeClassId = state.classes[0].id;
-    uiState.pageSettings = mergePageSettings(parsed.pageSettings || uiState.pageSettings);
+    // An undo record predates the latest successful save. Do not rewind the
+    // Drive revision, change its destination or import another editor’s preferences.
+    if (!googleDriveConfig().fileId) uiState.pageSettings = mergePageSettings(parsed.pageSettings || uiState.pageSettings);
     if (parsed.ui) {
       uiState.namesOnlyLayout = !!parsed.ui.namesOnlyLayout;
       uiState.activeSideTab = ['students','groups','zones'].includes(parsed.ui.activeSideTab) ? parsed.ui.activeSideTab : 'students';
@@ -22989,7 +23340,7 @@ function installHistoryCapture() {
     '#clearStudentsBtn','#addGroupBtn','#clearGroupsBtn',
     '#generateBtn','#randomizeAllBtn','#clearAssignmentsBtn','#clearAnchorsBtn','#saveClassNameBtn','#duplicateClassBtn','#deleteClassBtn',
     '#seatEditAssignStudentBtn','#seatEditClearStudentBtn','#seatEditLockBtn','#seatEditAddGroupBtn','#seatEditClearGroupsBtn','#seatEditApplyTypeBtn',
-    '#settingsSampleBtn','#saveZoneFromSelectionBtn','#applyZoneToSelectionBtn','#clearZonesFromSelectionBtn',
+    '#saveZoneFromSelectionBtn','#applyZoneToSelectionBtn','#clearZonesFromSelectionBtn',
     '#saveSnapshotBtn',
     '[data-delete-student]','[data-delete-group]','[data-remove-group-member]','[data-toggle-seat-lock]','[data-clear-seat]',
     '[data-toggle-student-lock]','[data-clear-student-assignment]','[data-block-seat]','[data-make-seat]','[data-clear-anchor-seat]',
@@ -23040,6 +23391,7 @@ function snapshotRetentionStorageLimit() {
 }
 
 async function ensureAppSnapshotsLoaded(options = {}) {
+  if(DriveWorkspaces.isShared())return appSnapshots();
   const force = !!options.force;
   if (uiState.appSnapshotsLoaded && !force) return uiState.appSnapshotsCache || [];
   const raw = await BrowserDataStore.getSnapshotIndex();
@@ -23072,6 +23424,8 @@ function appSnapshots() {
 }
 
 async function persistAppSnapshotsIndexEncrypted() {
+  // Shared file snapshots stay in this tab and never replace the personal index.
+  if(DriveWorkspaces.isShared())return true;
   const token = ++uiState.snapshotIndexPersistToken;
   const items = (uiState.appSnapshotsCache || []).map(normalizeAppSnapshotRecord).filter(Boolean).slice(0, snapshotRetentionStorageLimit());
   const key = currentSessionEncryptionKey();
@@ -24477,7 +24831,7 @@ function isAutoLockTriggerEnabled() {
 }
 
 function sameTabReloadKeyAllowed(settings = pageSettings()) {
-  return !uiState.loggingOut && !uiState.pageLocked && !uiState.visibilityMode && !autoLockTriggerEnabledForSettings(settings);
+  return (!DriveWorkspaces.isShared()||DriveWorkspaces.hasHome()) && !uiState.loggingOut && !uiState.pageLocked && !uiState.visibilityMode && !autoLockTriggerEnabledForSettings(settings);
 }
 
 function clearSameTabReloadSessionKey() {
@@ -24657,7 +25011,7 @@ async function endPlannerSession() {
   try {
     if (!currentSessionEncryptionKey() || !await writeLocalBrowserSave({reason:'logout',skipDurablePrompt:true,announce:false}) ||
         signature !== currentSaveSignature()) throw Error('Could not confirm a current encrypted browser save. Save your work and try again.');
-    if (uiState.linkedSaveHandle) {
+    if (uiState.linkedSaveHandle||DriveWorkspaces.hasLinkedHome()) {
       await linkedSaveDbDelete(LINKED_SAVE_HANDLE_KEY);
       updateSaveMeta({linkedFileName:'',linkedLastSavedAt:''});
       uiState.linkedSaveHandle = null;
@@ -26777,6 +27131,14 @@ const WorkflowExpansion = (() => {
 
   async function applySettingsEncryptionKeyChange() {
     const input = el('settingsEncryptionKey');
+    const identity=DriveWorkspaces.currentId();
+    const allowed=()=>!DriveWorkspaces.isShared()&&!uiState.driveOpening&&!uiState.pageLocked&&!uiState.visibilityMode&&
+      !uiState.loggingOut&&identity===DriveWorkspaces.currentId();
+    if (!allowed()) {
+      if(input)input.value='';
+      setLiveStatusMessage('Return to your personal planner before changing its password.');
+      return;
+    }
     const newKey = String(input?.value || '');
     if (!newKey) { setLiveStatusMessage('Enter a new encryption password before updating the session key.'); input?.focus(); return; }
     const strength = passwordStrengthDetails(newKey);
@@ -26798,6 +27160,7 @@ const WorkflowExpansion = (() => {
             } catch (err) { skipped++; preparedSnapshots.push({ snap, plain: null }); }
           }
         }
+        if(!allowed()||oldKey!==currentSessionEncryptionKey())throw Error('The planner changed. Reopen Settings before changing your password.');
         setSessionEncryptionKey(newKey);
         if (reencryptSnapshots && preparedSnapshots.length) {
           const next = [];
@@ -29194,7 +29557,7 @@ const ModernizationSuite = (() => {
       if (outer?.encrypted) {
         encrypted = true;
         assertSupportedEncryptedEnvelope(outer, label);
-        const key = currentSessionEncryptionKey();
+        const key = ['all','current'].includes(outer.payloadKind) ? DriveWorkspaces.fileKey() : currentSessionEncryptionKey();
         if (!key) throw new Error('The backup is encrypted, but the current session password is unavailable for verification.');
         text = await decryptTextEnvelope(outer, key);
       }
@@ -35666,6 +36029,7 @@ const DistrictIntegrationsV57 = (() => {
           </div>
           <section class="section settings-section">
             <h3>Google Drive saves</h3>
+            <p data-personal-settings hidden>Only the open classroom file receives shared edits. Switch to your personal planner to change its storage location or disconnect Drive.</p>
             <div class="hint">Connecting here saves all classes immediately. Your Google email appears in new filenames. Picker is optional and appears only when this deployment includes the project-owned API key and app ID.</div>
             <div class="field"><label for="googleHubPreferredStorage">Preferred Save Now location</label><select id="googleHubPreferredStorage"><option value="browser">Browser local autosave / downloads</option><option value="linked">Linked save file when available</option><option value="googleDrive">Google Drive</option></select></div>
             <div class="google-hub-action-grid">
@@ -38207,14 +38571,20 @@ const SharedDriveCollaborationV64 = (() => {
     }
   }
 
+  // Compare the actual file projection. Changing a local preference or personal
+  // recovery item while viewing a classroom cannot make that classroom dirty.
+  function workspaceDocument() {
+    return JSON.parse(exportState('all', { workspace:true, commitIdentity:false }));
+  }
+
   function captureBaseDocument(documentValue, fileId = '') {
     try {
       const parsed = typeof documentValue === 'string' ? JSON.parse(documentValue) : cloneJsonValue(documentValue);
       if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) throw new Error('Drive base document must be an object.');
       uiState.sharedDriveBaseDocument = parsed;
-      ensureClassroomStores();
-      uiState.driveLocalBase = JSON.parse(exportState('all', { commitIdentity: false }));
       uiState.sharedDriveBaseFileId = String(fileId || googleDriveConfig().fileId || '');
+      ensureClassroomStores();
+      uiState.driveLocalBase = workspaceDocument();
       return true;
     } catch (_) {
       uiState.sharedDriveBaseDocument = null;
@@ -38224,12 +38594,12 @@ const SharedDriveCollaborationV64 = (() => {
   }
 
   function matchesLocalBase() {
-    return !!uiState.driveLocalBase && collaborationDocumentsEqual(uiState.driveLocalBase, JSON.parse(exportState('all', { commitIdentity: false })));
+    return !!uiState.driveLocalBase && collaborationDocumentsEqual(uiState.driveLocalBase, workspaceDocument());
   }
 
   function captureBaseFromCurrent(fileId = '') {
     try {
-      return captureBaseDocument(exportState('all'), fileId);
+      return captureBaseDocument(workspaceDocument(), fileId);
     } catch (_) {
       uiState.sharedDriveBaseDocument = null;
       uiState.sharedDriveBaseFileId = '';
@@ -38718,6 +39088,9 @@ const SharedDriveCollaborationV64 = (() => {
     if (path === '$.backupManifest') return { handled: true, value: undefined };
     if (path === '$.saveIdentity') return { handled: true, value: mergedDriveSaveIdentity(base, local, remote) };
     if (path === '$.exportedAt') return { handled: true, value: driveMergeTimestamp([base, local, remote], 'latest') };
+    if (['$.pageSettings','$.preferences','$.roomTemplates','$.appSnapshots'].includes(path) && DriveWorkspaces.isShared()) {
+      return { handled:true, value:cloneJsonValue(remote) };
+    }
     if (path === '$.pageSettings' || path === '$.preferences') {
       return { handled: true, value: cloneJsonValue(local ?? remote ?? base) };
     }
@@ -38739,6 +39112,10 @@ const SharedDriveCollaborationV64 = (() => {
     delete copy.backupManifest;
     delete copy.pageSettings;
     delete copy.preferences;
+    if (DriveWorkspaces.isShared()) {
+      delete copy.roomTemplates;
+      delete copy.appSnapshots;
+    }
     const stripGeneratedFields = value => {
       if (!value || typeof value !== 'object') return;
       if (Array.isArray(value)) {
@@ -38815,17 +39192,22 @@ const SharedDriveCollaborationV64 = (() => {
   }
 
   async function readRemoteRevision(fileId) {
+    const key = DriveWorkspaces.fileKey();
+    const current = () => !uiState.pageLocked && !uiState.loggingOut && !uiState.driveOpening &&
+      googleDriveConfig().fileId === fileId && key && DriveWorkspaces.fileKey() === key;
+    if (!current()) throw Error('Reopen the classroom before checking changes.');
     const response = await googleDriveFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(fileId)}?supportsAllDrives=true&alt=media`, { cache: 'no-store' }, false);
     const text = await readResponseTextWithinLimits(response, 'remote Google Drive save', IMPORT_LIMITS.saveBytes);
     let parsed = JSON.parse(text);
     const envelope = assertSupportedEncryptedEnvelope(parsed, 'remote Google Drive save');
-    parsed = JSON.parse(await decryptTextEnvelope(envelope, currentSessionEncryptionKey()));
+    parsed = JSON.parse(await decryptTextEnvelope(envelope, key));
     validateImportDocument(parsed, 'remote Google Drive save');
     assertEnvelopePayloadCompatibility(envelope, parsed, 'remote Google Drive save');
     await verifyBackupManifest(parsed, 'remote Google Drive save');
     migrateLegacyGroupTerminologyDocument(parsed);
     assertSupportedSaveDocument(parsed, 'remote Google Drive save');
-    return {remote:parsed, encrypted:text};
+    if (!current()) throw Error('The open file changed. Check again.');
+    return {remote:DriveWorkspaces.isTeam() ? ClassPrivacy.teamOnly(parsed) : parsed, encrypted:text};
   }
 
   async function inspectRemoteDriveChange(fileId = '') {
@@ -38835,8 +39217,19 @@ const SharedDriveCollaborationV64 = (() => {
     const base = uiState.sharedDriveBaseFileId === targetFileId && uiState.sharedDriveBaseDocument
       ? cloneJsonValue(uiState.sharedDriveBaseDocument)
       : null;
-    const reference = base || JSON.parse(exportState('all'));
+    const reference = base || workspaceDocument();
     return { metadataOnly: collaborationDocumentsEqual(reference, remote), remote, reference, encrypted };
+  }
+
+  // A legacy full planner may change its owner's settings without changing a
+  // class. Keep that remote revision for the next upload, never in the UI.
+  // Do not recapture driveLocalBase here, which could erase outstanding edits.
+  function acceptMetadataOnly(inspection,fileId) {
+    if (DriveWorkspaces.isShared() && inspection.metadataOnly && inspection.remote &&
+        uiState.sharedDriveBaseFileId === fileId && googleDriveConfig().fileId === fileId &&
+        !uiState.pageLocked && !uiState.driveOpening) {
+      uiState.sharedDriveBaseDocument = cloneJsonValue(inspection.remote);
+    }
   }
 
   // Individually valid edits can disagree in combination (e.g. one move per editor).
@@ -38908,10 +39301,16 @@ const SharedDriveCollaborationV64 = (() => {
     assertCanWriteCurrentDriveFile();
     const base = uiState.sharedDriveBaseFileId === fileId && uiState.sharedDriveBaseDocument ? cloneJsonValue(uiState.sharedDriveBaseDocument) : null;
     if (!base) throw new Error('This tab does not have a base revision for three-way merge. Reload the Drive file, then retry.');
-    const local = JSON.parse(exportState('all'));
+    const local = workspaceDocument();
+    const originalBase = uiState.sharedDriveBaseDocument;
     const meta = await driveFileInfo(fileId);
     const { remote } = await readRemoteRevision(fileId);
-    if (!meta.md5Checksum || (await driveFileInfo(fileId)).md5Checksum !== meta.md5Checksum) throw new Error('Drive changed during review. Retry the merge.');
+    const latest = await driveFileInfo(fileId);
+    if (!meta.md5Checksum || latest.md5Checksum !== meta.md5Checksum || !latest.capabilities?.canEdit ||
+        uiState.pageLocked || uiState.driveOpening || uiState.visibilityMode || uiState.loggingOut ||
+        googleDriveConfig().fileId !== fileId || uiState.sharedDriveBaseDocument !== originalBase ||
+        !collaborationDocumentsEqual(local,workspaceDocument())) throw new Error('Changes detected during review. Review again.');
+    assertCanWriteCurrentDriveFile();
     saveOptions = { ...saveOptions, expectedChecksum: meta.md5Checksum, mergeFileId: fileId };
     const conflicts = [];
     const merged = mergeThreeWay(base, local, remote, '$', conflicts);
@@ -38926,18 +39325,24 @@ const SharedDriveCollaborationV64 = (() => {
   }
 
   async function applyMergedDocument(documentToApply, saveOptions = {}, mergeContext = {}) {
-    const unchanged = () => googleDriveConfig().fileId === saveOptions.mergeFileId && collaborationDocumentsEqual(mergeContext.local, JSON.parse(exportState('all', {commitIdentity:false})));
+    const unchanged = () => !uiState.driveOpening && !uiState.loggingOut &&
+      googleDriveConfig().fileId === saveOptions.mergeFileId && collaborationDocumentsEqual(mergeContext.local, workspaceDocument());
     if (!unchanged()||uiState.pageLocked||uiState.visibilityMode||!CrossTabCoordinator.canWrite({announce:false})) throw new Error('Local changes detected. Review again.');
     assertCanWriteCurrentDriveFile();
     checkCombinedSeating(documentToApply,mergeContext);
     const rollback = createHistorySnapshot();
+    const previousBase = uiState.sharedDriveBaseDocument;
+    let applied = false;
     try {
       const finalized = finalizeMergedDriveDocument(documentToApply, mergeContext);
       const manifested = await addBackupManifest(JSON.stringify(finalized, null, 2), 'all');
       const { parsed } = await parseSupportedPayloadText(manifested, 'merged Drive save');
       const latest = await driveFileInfo(saveOptions.mergeFileId);
       if (!unchanged() || !latest.capabilities?.canEdit || uiState.pageLocked || uiState.visibilityMode || latest.md5Checksum !== saveOptions.expectedChecksum) throw new Error('Changes detected during review. Review again.');
+      assertCanWriteCurrentDriveFile();
       clearFreeformGeometrySession();
+      if (DriveWorkspaces.isShared()) uiState.sharedDriveBaseDocument = mergeContext.remote;
+      applied = true;
       importStateCore(JSON.stringify(parsed));
       const saved = await writeGoogleDriveSaveFile({ ...saveOptions, forceOverwrite: true, announce: true });
       if (!saved) throw new Error('The merged document could not be saved to Google Drive.');
@@ -38946,7 +39351,10 @@ const SharedDriveCollaborationV64 = (() => {
       setLiveStatusMessage('Remote and local Google Drive changes were merged and saved.');
       return true;
     } catch (error) {
-      if (googleDriveConfig().fileId === saveOptions.mergeFileId && collaborationDocumentsEqual(documentToApply, JSON.parse(exportState('all', {commitIdentity:false})))) restoreHistorySnapshot(rollback);
+      if (applied && !uiState.pageLocked && !uiState.driveOpening && googleDriveConfig().fileId === saveOptions.mergeFileId) {
+        if (uiState.sharedDriveBaseDocument === mergeContext.remote) uiState.sharedDriveBaseDocument = previousBase;
+        if (collaborationDocumentsEqual(documentToApply, workspaceDocument())) restoreHistorySnapshot(rollback);
+      }
       throw error;
     }
   }
@@ -39234,6 +39642,7 @@ const SharedDriveCollaborationV64 = (() => {
     captureBaseFromCurrent,
     tryOpenEncryptedViewerPayload,
     inspectRemoteDriveChange,
+    acceptMetadataOnly,
     mergeRemoteDriveChanges,
     mergeThreeWay,
     checkCombinedSeating,
@@ -41256,7 +41665,8 @@ window.DrivePollingV66 = (() => {
         report(uiState.driveTeamStatus + ' · Changes waiting for you to finish');
         return true;
       }
-      const { remote, reference, metadataOnly, encrypted } = await SharedDriveCollaborationV64.inspectRemoteDriveChange(id);
+      const inspection = await SharedDriveCollaborationV64.inspectRemoteDriveChange(id);
+      const { remote, reference, metadataOnly, encrypted } = inspection;
       if (!current()) return false;
       if(remote?.version&&remote.version!==APP_REVISION){
         const major=Number(String(remote.version).split('.')[0]);
@@ -41265,6 +41675,11 @@ window.DrivePollingV66 = (() => {
       }else uiState.driveVersionNotice='';
       if (metadataOnly) {
         if (meta.md5Checksum && uiState.sharedDriveBaseFileId === id) {
+          if (DriveWorkspaces.isShared()) {
+            const latest = await driveFileInfo(id);
+            if (!current() || latest.md5Checksum !== meta.md5Checksum) return false;
+            SharedDriveCollaborationV64.acceptMetadataOnly(inspection,id);
+          }
           updateGoogleDriveSettings({googleDriveRemoteMd5:meta.md5Checksum, googleDriveFileVersion:String(meta.version || ''), googleDriveHeadRevisionId:meta.headRevisionId || ''}, {persist:false});
         }
         ensureBanner().hidden = true;
@@ -45101,6 +45516,46 @@ const ClassPeriods=(()=>{
   return {open,create,regularRoom,restoreRoom,validate,publish,check,temporary,restore,rotate,carry,cleanRoom};
 })();
 const ClassPrivacy=(()=>{
+  const teamKind='shared-classroom';
+  function isTeamFile(file,document){
+    if(file?.appProperties?.teamCopy==='true'||document?.workspaceKind===teamKind)return true;
+    // Older, unmarked Drive copies are only identifiable before their first
+    // edit. Never discard a planner's settings based on a filename alone.
+    return !!document && file?.appProperties?.app===GOOGLE_DRIVE_APP_PROPERTY &&
+      /^seating-chart-.+-team-\d{4}(?:-\d{2}){4}\.json$/i.test(file.name||'') &&
+      document.saveIdentity?.revisionNumber===1 && !Object.keys(document.pageSettings).length &&
+      !Object.keys(document.preferences).length && !document.roomTemplates.length && !document.appSnapshots.length;
+  }
+  function globalFields(owner){
+    return {roomTemplates:owner?.roomTemplates||[],appSnapshots:owner?.appSnapshots||[],
+      pageSettings:owner?.pageSettings||{},preferences:owner?.preferences||{}};
+  }
+  // Schema 13 requires these four slots. Leave them empty for independent
+  // classrooms. Only a legacy whole-file share carries its owner's values.
+  function plannerFields(scope,workspace){
+    if(scope==='current'||(workspace&&DriveWorkspaces.isTeam()))
+      return globalFields();
+    if(workspace&&DriveWorkspaces.isShared()){
+      const owner=uiState.sharedDriveBaseFileId===googleDriveConfig().fileId?uiState.sharedDriveBaseDocument:null;
+      return globalFields(owner);
+    }
+    return {roomTemplates:state.roomTemplates||[],appSnapshots:appSnapshots(),pageSettings:mergePageSettings(uiState.pageSettings),
+      preferences:{dismissedHintKeys:Array.from(loadDismissedHintKeys())}};
+  }
+  // Project only verified classroom data. A team save uses a file-specific
+  // identity instead of the personal planner's persistent browser identifier.
+  // The caller recomputes the manifest after projecting and before encrypting.
+  function teamOnly(document){
+    const {format,app,version,dataSchemaVersion,minimumReaderSchemaVersion,encryptionEnvelopeVersion,
+      exportedAt,exportScope,activeClassId,classes,collaborationAccess,saveIdentity}=document;
+    const {saveId,revisionNumber,parentRevision,createdAt,modifiedAt}=saveIdentity;
+    const content={classes,activeClassId,roomTemplates:[],collaborationAccess};
+    return {format,app,version,dataSchemaVersion,minimumReaderSchemaVersion,encryptionEnvelopeVersion,
+      workspaceKind:teamKind,exportedAt,exportScope,
+      saveIdentity:{saveId,revisionNumber,parentRevision,createdAt,modifiedAt,deviceId:'team-'+saveId,
+        contentHash:hashString(stableJsonStringify(content))},
+      ...content,...globalFields()};
+  }
   function expiry(value){
     if(!value)return {};
     const when=new Date(value),limit=new Date();
@@ -45142,7 +45597,7 @@ const ClassPrivacy=(()=>{
       ...identifiers(s)
     }));
     if(mode==='seal'){
-      if(Array.from(secret).length<MIN_PASSWORD_LENGTH||[teamPassword,currentSessionEncryptionKey()].includes(secret))
+      if(Array.from(secret).length<MIN_PASSWORD_LENGTH||[teamPassword,currentSessionEncryptionKey(),DriveWorkspaces.fileKey()].includes(secret))
         throw Error('Use a separate private notes password with at least '+MIN_PASSWORD_LENGTH+' characters.');
       const notes=people.filter(s=>s.notesPrivate).map(s=>({id:keys.get(s.id),text:s.notesPrivate}));
       clean.protectedNotes=await encryptTextWithSecret(JSON.stringify(notes),secret,'private-notes');
@@ -45212,7 +45667,7 @@ const ClassPrivacy=(()=>{
       setTimeout(()=>{if(node.open)ClassroomHome.close();},60000);
     });
   }
-  return {expiry,restrict,view,mayCopy};
+  return {isTeamFile,teamOnly,globalFields,plannerFields,expiry,restrict,view,mayCopy};
 })();
 const ClassroomTeam=(()=>{
   const esc=escapeHtml;
@@ -45635,6 +46090,7 @@ const DriveRecovery = (() => {
   }
   function resume() {
     if (!pendingId || pendingId !== googleDriveConfig().fileId || pageSettings().preferredStorage!=='googleDrive' || uiState.pageLocked || !uiState.appReady) return;
+    if (!pageSettings().autoSaveMinutes) {status('Local edits pending · save manually');return;}
     if (uiState.visibilityMode || !SharedDriveCollaborationV64.currentUserCanEdit('save')) {status('Local edits pending · check access');return;}
     if (!navigator.onLine || !hasUsableGoogleDriveToken() || uiState.googleDriveBusy || uiState.driveOpening || uiState.sharedDriveMergePending || document.hidden) {
       queue(pendingId);
@@ -45648,7 +46104,7 @@ const DriveRecovery = (() => {
     if (!id || !payload || !JSON.parse(payload).encrypted) return false;
     const epoch=uiState.browserSaveEpoch;
     const base = pending && uiState.sharedDriveBaseFileId===id && uiState.sharedDriveBaseDocument
-      ? await encryptText(JSON.stringify(uiState.sharedDriveBaseDocument)) : null;
+      ? await encryptTextWithSecret(JSON.stringify(uiState.sharedDriveBaseDocument),DriveWorkspaces.fileKey(),'all') : null;
     const previous=await read(id);
     const account=(pending?previous?.account:'')||uiState.googleDriveUser?.permissionId||previous?.account||'';
     if(epoch!==uiState.browserSaveEpoch)return false;
@@ -45674,7 +46130,10 @@ const DriveRecovery = (() => {
   async function preserve() {
     const id=googleDriveConfig().fileId;
     if (!id || id!==uiState.sharedDriveBaseFileId || !uiState.appReady || uiState.pageLocked || SharedDriveCollaborationV64.matchesLocalBase()) return;
-    if (!await store(id,await exportPayload('all'),true)) throw Error('Save a backup before switching. Browser recovery is full.');
+    const epoch=uiState.browserSaveEpoch;
+    const {payload}=await prepareExportPayload('all');
+    if(epoch!==uiState.browserSaveEpoch||id!==googleDriveConfig().fileId)throw Error('The active file changed.');
+    if (!await store(id,payload,true)) throw Error('Save a backup before switching. Browser recovery is full.');
   }
   async function claim(id) {
     const token='writer_'+crypto.getRandomValues(new Uint32Array(2)).join('');
@@ -45705,7 +46164,7 @@ const DriveRecovery = (() => {
     const after=await driveFileInfo(id);
     if(!saved.md5Checksum || after.md5Checksum!==saved.md5Checksum) throw Error('Cannot confirm this upload. Your edit is retained for review.');
   }
-  async function prepare(id,secret=currentSessionEncryptionKey()) {
+  async function prepare(id,secret=DriveWorkspaces.fileKey()) {
     const item=await read(id);
     if(!item?.pending)return null;
     if(!item.base)throw Error('Missing original revision.');
@@ -53874,7 +54333,6 @@ window.Classroom=(()=>{
       ProductExperience.setWorkflow(workflow,{silent:true});
     if(key==='design')start=false;
     if(key==='chart'&&state.freeformLayout?.pendingLayout&&!state.students.length)start=true;
-    if(state.students.length||!state.freeformLayout?.pendingLayout)start=false;
     render();root.scrollTop=0;
   }
   function modal(title,html){
@@ -53902,14 +54360,23 @@ window.Classroom=(()=>{
     else if(page==='review')commands=btn('intelligence','Planning tools','tools')+btn('advanced-review','Full report','review')+btn('generate','Compare plans','shuffle','primary');
     return `<div class="cp-heading"><div><h1>${start&&page==='chart'?'Your classroom':pages[page]}</h1><p>${start&&page==='chart'?'Choose a layout or start with a roster. Open an existing class from My classrooms.':titles[page]}</p></div><div class="cp-actions">${btn('guide','Guide me','book','cp-guide')}${commands}</div></div>`;
   }
+  function switchFile(mobile=false){
+    const scope=WorkspaceSwitcher.current();
+    const current=scope+' · '+activeClassName();
+    const name=googleDriveConfig().fileName;
+    const title=esc(['Switch file',current,name].filter(Boolean).join(' · '));
+    const label=mobile?esc(current):'Switch file';
+    const badge=mobile?'':'<span class="cp-file-scope">'+scope+'</span>';
+    return `<button type="button" class="cp-switch-file" data-cp="switch-file" aria-haspopup="dialog" aria-controls="googleDriveFileModal" title="${title}" aria-label="${title}"><span>${label}</span>${badge}${icon('down')}</button>`;
+  }
   function nav(){
     const areas={tools:'Today',students:'Students',design:'Classroom',chart:'Seating',share:'Share'};
     const link=k=>btn('nav-'+k,areas[k]||pages[k],k,k===page?'current':'',(k===page?'aria-current="page" ':'')+(k==='tools'?'id="cpToolkit"':''));
-    return `<div class="cp-mast">${btn('menu','','menu','cp-square','aria-label="Menu" aria-expanded="'+drawer+'" aria-controls="cpAreas"')}<div class="cp-mobile-title">${brand}<small id="cpMobileStatus">${esc(el('inlineSaveStatus')?.textContent||'')}</small></div>${ib('save','save','Save & backup')}</div>
+    return `<div class="cp-mast">${btn('menu','','menu','cp-square','aria-label="Menu" aria-expanded="'+drawer+'" aria-controls="cpAreas"')}<div class="cp-mobile-title">${switchFile(true)}<small id="cpMobileStatus">${esc(el('inlineSaveStatus')?.textContent||'')}</small></div>${ib('save','save','Save & backup')}</div>
       <div id="cpBackdrop" data-cp="menu"></div>
       <aside class="cp-rail">${brand}
         ${btn('home','My classrooms','logo','cp-home')}
-        <button type="button" class="cp-switch-file" data-cp="switch-file" aria-haspopup="dialog" title="${esc(googleDriveConfig().fileName||'Open a personal or shared file')}">${icon('cloud')}<span>Switch file</span>${icon('right')}</button>
+        ${switchFile()}
         ${detail?'<div class="cp-dock-slot"></div>':`<div class="cp-class"><label for="cpClass">Current class</label><select id="cpClass">${state.classes.filter(c=>!c.archived||c.id===state.activeClassId).map(c=>option(c.id,c.name,state.activeClassId)).join('')}</select>${ib('classes','settings','Manage classes')}</div>`}
         ${googleDriveConfig().fileId && pageSettings().preferredStorage==='googleDrive' ? `<button id="driveTeamStatus" type="button" aria-haspopup="dialog" aria-describedby="driveTeamContext" title="${esc(googleDriveConfig().fileName || 'Work together in Drive')}">
           ${icon('cloud')}<span id="driveSyncLabel" role="status">${esc(uiState.driveSyncLabel || 'Google Drive')}</span>${icon('right')}
@@ -54127,8 +54594,8 @@ window.Classroom=(()=>{
       ['audience','Project & substitute','Preview a separate window or encrypted copy.','share'],
       ['drive-shared','Open a shared classroom','Find a Drive invitation by owner, browse shared files or paste a link.','share'],
       ['drive-files','Drive classrooms','Open your own saves or browse all accessible files.','save'],
-      ['drive-invite','Share workspace','Invite a teacher to this file, check access or copy its link.','share'],
-      ['drive-copy','Share a classroom copy','Give selected classes a new password and keep your main file private.','copy'],
+      ['drive-copy','Share a classroom copy','Create a separate file for selected classes with its own password. Personal settings stay private.','copy'],
+      ['drive-invite','Share workspace','Invite people to every class in this file or manage existing access.','share'],
       ['team-log','History & team activity','See who changed this class, review moves or leave a comment.','list'],
       ['drive-team','Work together','Follow saved changes, see editors or review a conflict.','share'],
       ...(APP_CONFIG.district.rosterPrint?[['rollCall','Emergency roster','Check names, attendance marks and guests.','list']]:[]),
@@ -54278,6 +54745,9 @@ window.Classroom=(()=>{
     const fields=background&&page==='design'&&inspected?root.querySelector('.cp-fields'):null;
     const previous=fields?JSON.stringify(get(inspected)):null;
     room=E.fresh();
+    // A teammate or Settings can populate an open starter room without a
+    // navigation event. Show the new chart on the same render.
+    if(start&&(state.students.length||!room.pendingLayout))start=false;
     if(chosen&&!getStudent(chosen))chosen='';
     for(const id of selected)if(!get(id))selected.delete(id);
     if(!get(inspected))inspected='';
@@ -54510,6 +54980,11 @@ window.Classroom=(()=>{
   function loadLayout(kind,sample=false){
     guard();
     if(sample&&state.students.length)throw Error('Use an empty class for sample data.');
+    if(sample)return reviewSampleData(()=>applyLayout(kind,true),{dashboard:true});
+    applyLayout(kind,false);
+  }
+  function applyLayout(kind,sample){
+    guard();
     const l=E.template(kind);
     if(!start&&!sample){
       if(room.objects.some(o=>E.fixed(room,o)||o.anchorGroupIds?.length||o.comment))throw Error('Save a copy and clear locks, reservations and comments before replacing this room.');
@@ -55322,9 +55797,9 @@ const GuidedLearning = (() => {
       step('share','audience','Project or prepare a substitute copy','Choose the audience first. Preview the student view before projecting. For a substitute, review allowed fields and use a separate encrypted copy. Close the display when finished.'),
       step('share','drive-connect|drive-shared','Check your Google account','Connect here to browse without changing where you save. For automatic storage use Save & backup in the navigation menu. Connecting there saves all classes immediately and puts your email in new filenames.'),
       step('share','drive-shared','Open an invitation','Sign in with the invited account. Search by owner or paste the Drive link and choose Find file. If missing, choose Browse Google Drive → Shared with me. Check the file, save your current work, then choose Open classroom and use the password from the sender.'),
-      step('share','drive-files','Find your own planner','Use Switch file by the class menu to move between encrypted device files, browser copies and Drive. Check the owner and access. Only one file is active at a time.'),
+      step('share','drive-files','Find your own planner','Choose Switch file on the chart, then a Personal or Shared card. Returning reloads the latest Drive file. Your personal password still protects Settings. Locking clears quick access.'),
       step('share','drive-invite','Invite to this workspace','Check that the entire file can be shared, including notes and history. Choose Viewer or Editor and enter the address. Save and invite creates the first encrypted Drive file. Send the password separately.'),
-      step('share','drive-copy','Share only what you intend','Choose one classroom or all active classrooms. Review the student count, identifiers and private notes. Enter a new password twice. Choose Invite to copy, then open the copy yourself to work together. Changes stay separate from your main file.'),
+      step('share','drive-copy','Share only what you intend','Choose a classroom or all active classrooms. Personal settings stay private. Review student counts, identifiers and notes. Enter a new password twice. Choose Invite to copy, then open the copy yourself to work together. Changes stay separate from your main file.'),
       step('share','team-log','Review class history','Search by author or activity. Check the time and affected fields. Use Undo this move only when still available. Use comments and reservations to coordinate edits. This device labels offline activity.'),
       step('share','drive-team','Follow edits','Open the same file on both devices with live checks enabled. Keep autosave on. In a visible tab, saved changes are checked every two seconds. Editors can see who else is working. Read-only accounts cannot announce their presence.'),
       ...(APP_CONFIG.district.rosterPrint?[step('share','rollCall','Emergency roster','Confirm the classroom and date. Review absences and temporary guests, then print the roster and keep the paper secure.')]:[]),

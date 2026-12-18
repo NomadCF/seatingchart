@@ -100,6 +100,5 @@
       ProductExperience.setWorkflow(workflow,{silent:true});
     if(key==='design')start=false;
     if(key==='chart'&&state.freeformLayout?.pendingLayout&&!state.students.length)start=true;
-    if(state.students.length||!state.freeformLayout?.pendingLayout)start=false;
     render();root.scrollTop=0;
   }
