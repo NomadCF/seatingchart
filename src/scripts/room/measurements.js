@@ -380,7 +380,19 @@ window.ClassroomDigitalTwinV700 = (() => {
   function startMeasureMode() {
     const room = ensureRoom();
     if (!room?.enabled) return setStatus('Set physical room dimensions before measuring distances.');
+    if (list(activeLayout()?.objects).length < 2) return setStatus('Add at least two room objects to measure the distance between them.');
+    closeModal();
+    if (document.body.classList.contains('cp-live')) Classroom.openWorkspace('room');
+    ClassroomWorkflowV53.exitPan();
+    ClassroomWorkflowV53.exitMarquee();
+    ProductExperience.setMobileLayoutOptionsOpen(false,{announce:false});
     measureState = { active:true, firstId:'', secondId:'' };
+    const prompt = document.createElement('div');
+    prompt.id = 'roomMeasurePrompt';
+    prompt.innerHTML = '<span role="status"></span><button type="button">Cancel</button>';
+    prompt.querySelector('button').onclick = () => stopMeasureMode({keepLine:false});
+    document.body.append(prompt);
+    scheduleEnhance();
     document.body.classList.add('v700-measure-mode');
     setStatus('Measurement mode: choose the first room object.');
     renderModal();
@@ -389,6 +401,8 @@ window.ClassroomDigitalTwinV700 = (() => {
   function stopMeasureMode({ keepLine = true } = {}) {
     measureState.active = false;
     if (!keepLine) measureState = { active:false, firstId:'', secondId:'' };
+    document.getElementById('roomMeasurePrompt')?.remove();
+    if (!keepLine) setStatus('Measurement cleared.');
     document.body.classList.remove('v700-measure-mode');
     scheduleEnhance();
     renderModal();
@@ -397,7 +411,10 @@ window.ClassroomDigitalTwinV700 = (() => {
   function handleMeasureClick(event) {
     if (!measureState.active) return;
     const target = event.target instanceof Element ? event.target.closest('.freeform-object[data-object-id]') : null;
-    if (!target) return;
+    if (!target) {
+      if (!event.target.closest('#seatGrid,#roomMeasurePrompt')) stopMeasureMode({keepLine:false});
+      return;
+    }
     event.preventDefault();
     event.stopImmediatePropagation();
     const id = String(target.dataset.objectId || '');
@@ -418,6 +435,8 @@ window.ClassroomDigitalTwinV700 = (() => {
   }
 
   function setStatus(message) {
+    const prompt = document.querySelector('#roomMeasurePrompt span');
+    if (prompt) prompt.textContent = message;
     const local = document.getElementById('digitalTwinV700Status');
     if (local) local.textContent = String(message || '');
     try { setLiveStatusMessage?.(String(message || '')); } catch (_) { /* live region is optional */ }
@@ -429,6 +448,8 @@ window.ClassroomDigitalTwinV700 = (() => {
       return;
     }
     try {
+      if (!studioAccess('room')) return;
+      pushUndoSnapshot('Before adding a room fixture');
       addFreeformObject(type);
       scheduleEnhance();
       setStatus(`${PHYSICAL_TYPES.find(item => item[0] === type)?.[1] || type} added to the room.`);
@@ -616,6 +637,7 @@ window.ClassroomDigitalTwinV700 = (() => {
       .v700-section{display:grid;gap:12px}.v700-section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.v700-section-head h3{margin:0 0 3px}.v700-section-head p{margin:0;color:var(--muted,#607089);font-size:12px;max-width:680px}.v700-switch{white-space:nowrap;font-weight:800}.v700-fields{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:10px}.v700-fields>label{display:grid;gap:5px;font-size:11px;font-weight:800}.v700-fields input,.v700-fields select{width:100%}.v700-background-controls{grid-template-columns:repeat(5,minmax(120px,1fr))}.v700-background-controls output{float:right;color:var(--muted,#607089);font-weight:700}.v700-checks,.v700-actions{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.v700-checks label{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:750}.v700-object-library{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.v700-object-library button{text-align:left}
       .seat-grid.freeform-canvas[data-v700-digital-twin]{isolation:isolate}.v700-room-grid,.v700-floor-plan,.v700-rulers,.v700-measurement-layer{position:absolute;inset:0;pointer-events:none}.v700-room-grid{z-index:-4;background-image:linear-gradient(to right,color-mix(in srgb,var(--border,#cbd5e1) 42%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--border,#cbd5e1) 42%,transparent) 1px,transparent 1px);background-size:var(--v700-step-x) var(--v700-step-y);opacity:.64}.v700-floor-plan{z-index:-5;overflow:hidden}.v700-floor-plan img{position:absolute;object-fit:contain;max-width:none;max-height:none;transform-origin:center;filter:saturate(.82) contrast(.96)}
       .v700-rulers{z-index:9}.v700-ruler{position:absolute;color:var(--muted,#607089);font-size:9px;font-weight:800}.v700-ruler.horizontal{left:0;right:0;top:0;height:22px;border-bottom:1px solid color-mix(in srgb,var(--border,#cbd5e1) 70%,transparent);background:color-mix(in srgb,var(--panel,#fff) 82%,transparent)}.v700-ruler.vertical{top:0;bottom:0;left:0;width:30px;border-right:1px solid color-mix(in srgb,var(--border,#cbd5e1) 70%,transparent);background:color-mix(in srgb,var(--panel,#fff) 82%,transparent)}.v700-ruler.horizontal span{position:absolute;top:3px;transform:translateX(-50%);white-space:nowrap}.v700-ruler.vertical span{position:absolute;left:3px;transform:translateY(-50%) rotate(-90deg);transform-origin:left center;white-space:nowrap}
+      #roomMeasurePrompt{position:fixed;inset:auto 50% 1rem auto;transform:translateX(50%);width:max-content;max-width:95vw;display:flex;align-items:center;gap:.75rem;padding:.5rem .8rem;background:#153550;color:white;border-radius:.7rem;z-index:10000;font-size:.85rem;pointer-events:none}#roomMeasurePrompt button{pointer-events:auto}
       .v700-object-measure{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);max-width:calc(100% - 8px);padding:1px 4px;border-radius:5px;background:color-mix(in srgb,var(--panel,#fff) 88%,transparent);color:var(--muted,#607089);font-size:8px;font-weight:850;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:8}.v700-measurement-layer{z-index:12}.v700-distance-line{position:absolute;height:2px;background:#2563eb;transform-origin:left center;box-shadow:0 0 0 1px rgba(255,255,255,.7)}.v700-distance-line:before,.v700-distance-line:after{content:"";position:absolute;top:-4px;width:2px;height:10px;background:#2563eb}.v700-distance-line:after{right:0}.v700-distance-line span{position:absolute;left:50%;top:-22px;transform:translateX(-50%);padding:2px 6px;border-radius:999px;background:#1d4ed8;color:#fff;font-size:9px;font-weight:900;white-space:nowrap}.v700-measure-mode .freeform-object{cursor:crosshair!important}.v700-measure-mode .freeform-object:hover{outline:3px solid #2563eb!important;outline-offset:3px}
       body.visibility-mode .v700-rulers,.seat-grid.freeform-canvas[data-v681-zoom-band="low"] .v700-object-measure{display:none}.seat-grid.freeform-canvas[data-v681-zoom-band="low"] .v700-room-grid{opacity:.38}
       @media(max-width:760px){.v700-modal{width:calc(100vw - 12px);height:calc(100vh - 12px)}.v700-fields,.v700-background-controls{grid-template-columns:1fr 1fr}.v700-section-head,.v700-intro{align-items:stretch;flex-direction:column}.v700-intro{display:grid}.v700-object-library{grid-template-columns:1fr 1fr}.v700-ruler.horizontal{height:18px}.v700-ruler.vertical{width:24px}.v700-ruler{font-size:8px}}
@@ -649,6 +671,9 @@ window.ClassroomDigitalTwinV700 = (() => {
   }
 
   function installGlobalEvents() {
+    document.addEventListener('pointerdown',event => {
+      if (measureState.active && event.target.closest('#seatGrid .freeform-object')) event.stopImmediatePropagation();
+    },true);
     document.addEventListener('click', handleMeasureClick, true);
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && measureState.active) stopMeasureMode({ keepLine:false });

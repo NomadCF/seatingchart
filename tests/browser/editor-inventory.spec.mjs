@@ -71,6 +71,7 @@ test('advanced furniture catalog, presets and canvas settings',async({page})=>{
     if(i)await page.click('#openFreeformPresetsBtn');
     const count=(await room(page)).objects.length;
     await entries.nth(i).click();
+    if(await page.isVisible('#confirmModal')){await expect(page.locator('#confirmContinueBtn')).toHaveText('Enlarge and add');await page.click('#confirmContinueBtn');}
     expect((await room(page)).objects.length).toBeGreaterThan(count);
   }
   await more(page);
@@ -302,7 +303,7 @@ test('simple layout chooser, room tools, saved rooms and table options',async({p
   await page.locator('[data-delete-room-template]').first().click();
   await expect(page.locator('#roomTemplateList')).not.toContainText('Trial');
   await page.click('#closeRoomTemplateModalBtn');
-  for(const [key,close] of [['presets','closeFreeformPresetsBtn'],['audit','closeFreeformAuditBtn']]){
+  for(const [key,close] of [['audit','closeFreeformAuditBtn']]){
     await click('roomTools');await click(key);await page.click('#'+close);
   }
 });

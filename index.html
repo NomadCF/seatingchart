@@ -6,11 +6,11 @@
   <meta name="license" content="MIT License" />
   <meta name="spdx-license-identifier" content="MIT" />
   <meta name="copyright" content="Copyright (c) 2026 Chris L. Franklin" />
-  <meta name="app-version" content="13.7.2" />
+  <meta name="app-version" content="13.7.3" />
   <meta name="description" content="Create a seating chart, design your classroom, assign students to desks and tables, and plan groups and daily activities." />
   <meta name="build-channel" content="Classroom edition" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gFQgAQhCwXqp+mcw7PZwXPf+2UBF6MMuMTcYqBPUa4c=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bvd88FKMUM+VtNGExH+vQDdtYPoCmeqHFK6HC08sT8o=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
   <meta name="application-name" content="Classroom Seating Planner" />
   <meta name="theme-color" content="#1e3a8a" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -5555,6 +5555,10 @@ body.visibility-mode.vis-hide-wizard .guided-context-button{display:none
 #recentWorkspaces[aria-busy] {cursor:progress}
 #recentWorkspaces[aria-busy] button {pointer-events:none}
 
+  #classroom .cp-room-sets {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #classroom .cp-room-sets button {min-width:0;white-space:normal;line-height:1.2;font-size:11px;overflow-wrap:anywhere}
+  #classroom .cp-room-sets svg {height:36px;pointer-events:none}
+
 /* Classroom navigation stays in place as teachers open more detailed controls. */
 #cpDetailedHead {display:none}
 @media screen {
@@ -8008,7 +8012,7 @@ const DISTRICT_DEFAULTS=Object.freeze({
 const APP_CONFIG = Object.freeze({
   name: 'Classroom Seating Planner',
   shortName: 'Seating Planner',
-  version: '13.7.2',
+  version: '13.7.3',
   copyrightHolder: 'Chris L. Franklin',
   copyrightYear: '2026',
   releaseDate: '2026-12-18',
@@ -12337,6 +12341,7 @@ function commitFreeformLayoutChange(reason = 'freeform-edit', { render = true, s
     } else {
       renderFreeformLayout();
       renderStatus();
+      window.Classroom?.refresh();
       updateCellSelectionVisuals();
       applyTooltips();
     }
@@ -13234,9 +13239,9 @@ function addFreeformObject(type = null, overrides = {}) {
   return obj;
 }
 
-function placeRoomCopies(layout,copies,commit) {
+function placeRoomCopies(layout,copies,commit,adding=false) {
   const version=ClassroomState.stamp();
-  if(StudioModel.freePosition(copies,layout))return applyCopy();
+  if(StudioModel.freePosition(copies,layout,{preferCurrent:adding}))return applyCopy();
   const {width,height}=layout.canvas;
   const box=StudioModel.bounds(copies);
   const options=[
@@ -13244,16 +13249,17 @@ function placeRoomCopies(layout,copies,commit) {
     {height:Math.ceil(height+box.height+48),width,dy:height+24-box.top,dx:0}
   ];
   const space=options.find(area=>area.width<=12000 && area.height<=12000 &&
+    box.left+area.dx>=0 && box.top+area.dy>=0 && box.right+area.dx<=area.width && box.bottom+area.dy<=area.height &&
     copies.every(o=>o.x+area.dx<=10000 && o.y+area.dy<=10000));
-  if(!space)return showInAppConfirm('Move furniture to make space and try again. Nothing changed.',null,{title:'No space for a copy',confirmText:'OK'});
+  if(!space)return showInAppConfirm('Move furniture to make space and try again. Nothing changed.',null,{title:adding?'No space for this set':'No space for a copy',confirmText:'OK'});
   const link=activeClassRecord()?.roomLink;
   const linked=link?state.classes.filter(c=>c.roomLink===link).map(c=>c.name).join(', '):'';
   showInAppConfirm(`This set needs more space. Enlarge the room from ${width} × ${height} to ${space.width} × ${space.height} and add ${copies.length} empty objects? Existing furniture stays in place. ${linked?'Linked classes affected: '+linked+'. ':''}Undo reverses both changes.`,
-    ()=>applyCopy(space),{title:'Make room for the copy?',confirmText:'Enlarge and duplicate'});
+    ()=>applyCopy(space),{title:adding?'Make room for this set?':'Make room for the copy?',confirmText:adding?'Enlarge and add':'Enlarge and duplicate'});
 
   function applyCopy(area) {
     try { ClassroomState.assertCurrent(version,'room'); }
-    catch(error){return showInAppConfirm(error.message,null,{title:'Copy cancelled',confirmText:'OK'});}
+    catch(error){return showInAppConfirm(error.message,null,{title:adding?'Placement cancelled':'Copy cancelled',confirmText:'OK'});}
     if(area)StudioModel.move(copies,area.dx,area.dy);
     commit(area?{width:area.width,height:area.height}:null);
   }
@@ -17908,6 +17914,19 @@ async function handleSaveMenuAction(action, insideSaveOptions = false) {
 }
 
 
+
+  function refreshSettingsMobilePageSelect() {
+    const select = el('settingsMobilePageSelect');
+    if (!select) return;
+    const current = uiState.activeSettingsPage || select.value || 'chart';
+    const options = Array.from(document.querySelectorAll('[data-settings-nav]:not(.settings-search-hidden)')).map(button => {
+      const title = button.querySelector('.settings-page-title')?.textContent?.trim() || button.textContent.trim();
+      return { value: button.dataset.settingsNav, title };
+    });
+    select.disabled = !options.length;
+    select.innerHTML = options.map(option => `<option value="${escapeHtml(option.value)}">${escapeHtml(option.title)}</option>`).join('');
+    select.value = options.some(option => option.value === current) ? current : (options[0]?.value || 'chart');
+  }
 function bytesToBase64(bytes) {
   let binary = '';
   const chunkSize = 0x8000;
@@ -22185,7 +22204,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "Room tools",
-        "text": "Set the front and dimensions in Room settings. The Advanced room editor icon in the Room designer opens detailed controls for the same room. Room measurements adds physical dimensions, rulers and a floor-plan image. Check spacing with Room audit. Saved rooms holds templates. Select a table and choose Duplicate to copy it with its chairs. Pan zooms in when needed. Drag to look around, then choose Fit room to resume editing. Box select lets you drag around furniture. Use More tools to align or distribute the selection. Use the layer controls to move objects in front of or behind other objects. Room presets inserts a set of items."
+        "text": "Set the front and dimensions in Room settings. The Advanced room editor icon in the Room designer opens detailed controls for the same room. Room measurements adds physical dimensions, rulers and a floor-plan image. Check spacing with Room audit. Saved rooms holds templates. Select a table and choose Duplicate to copy it with its chairs. Pan zooms in when needed. Drag to look around, then choose Fit room to resume editing. Box select lets you drag around furniture. Use More tools to align or distribute the selection. Use the layer controls to move objects in front of or behind other objects. Choose a set under Furniture to add it as a group, or drag it onto the floor. Undo removes the entire addition."
       },
       {
         "title": "Try changes before applying",
@@ -22927,7 +22946,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "Room and object editors",
-        "text": "Room designer, Saved rooms, Room presets and Room audit control room geometry and objects. Preview and audit windows do not change the room; Apply, Restore, or object-edit actions do."
+        "text": "Room designer, Saved rooms, Furniture sets and Room audit control room geometry and objects. Preview and audit windows do not change the room; Apply, Restore, or object-edit actions do."
       },
       {
         "title": "Seating explanation and review windows",
@@ -27328,31 +27347,25 @@ const WorkflowExpansion = (() => {
         `).join('');
   }
 
-  function refreshSettingsMobilePageSelect() {
-    const select = el('settingsMobilePageSelect');
-    if (!select) return;
-    const current = uiState.activeSettingsPage || select.value || 'chart';
-    const options = Array.from(document.querySelectorAll('[data-settings-nav]')).map(button => {
-      const title = button.querySelector('.settings-page-title')?.textContent?.trim() || button.textContent.trim();
-      return { value: button.dataset.settingsNav, title };
-    });
-    select.innerHTML = options.map(option => `<option value="${escapeHtml(option.value)}">${escapeHtml(option.title)}</option>`).join('');
-    select.value = options.some(option => option.value === current) ? current : (options[0]?.value || 'chart');
-  }
-
   function settingsSearchFilter() {
     const input = el('settingsSearchInput');
     const q = String(input?.value || '').trim().toLowerCase();
     const buttons = Array.from(document.querySelectorAll('[data-settings-nav]'));
     let visible = 0;
     buttons.forEach(button => {
-      const text = button.textContent.toLowerCase();
+      const panel = document.getElementById(button.getAttribute('aria-controls'));
+      const labels = panel?.querySelectorAll('label,legend,h3,h4') || [];
+      const text = [button.textContent, ...Array.from(labels, label => label.textContent)].join(' ').toLowerCase();
       const match = !q || text.includes(q);
       button.classList.toggle('settings-search-hidden', !match);
       if (match) visible++;
     });
     const summary = el('settingsSearchSummary');
     if (summary) summary.textContent = q ? `${visible} Settings section(s) match "${q}".` : 'Type to filter Settings sections.';
+    const first = buttons.find(button => !button.classList.contains('settings-search-hidden'));
+    if (first && !buttons.some(button => button.dataset.settingsNav === uiState.activeSettingsPage && !button.classList.contains('settings-search-hidden'))) {
+      setSettingsPage(first.dataset.settingsNav);
+    }
     refreshSettingsMobilePageSelect();
   }
 
@@ -27362,6 +27375,8 @@ const WorkflowExpansion = (() => {
     installWorkflowDom();
     openSettingsModalCore();
     updateAddonSettingsForm();
+    if (el('settingsSearchInput')) el('settingsSearchInput').value = '';
+    settingsSearchFilter();
   }
   function closeSettingsModal() {
     closeSettingsModalCore();
@@ -28314,7 +28329,8 @@ const DialogManager = (() => {
 
   function closeDialog(dialog) {
     if (!dialog || protectedIds.has(dialog.id)) return false;
-    const closeButton = dialog.querySelector('[id^="close"], [data-dialog-close], .panel-header button');
+    const closeButton = dialog.querySelector('button[id^="close"], button[id$="CloseBtn"], [data-dialog-close]') ||
+      dialog.querySelector('.panel-header button:not(.hint-close)');
     if (closeButton) closeButton.click();
     else dialog.classList.remove('show');
     synchronize();
@@ -30312,10 +30328,11 @@ const StudioModel = (() => {
     return new Map(next.map(o=>[o.id,{x:o.x,y:o.y,rotation:o.rotation}]));
   }
   // Find a space for a whole selection, never for individual chairs.
-  function freePosition(items,layout,{clearance=24,exclude=new Set()}={}){
+  function freePosition(items,layout,{clearance=24,exclude=new Set(),preferCurrent=false}={}){
     const box=bounds(items),canvas=layout.canvas;
     const outside=layout.objects.filter(o=>!exclude.has(o.id)&&!['carpet','teacherArea','light','empty'].includes(o.type));
     const candidates=[[box.width+clearance,0],[0,box.height+clearance],[-box.width-clearance,0],[0,-box.height-clearance]];
+    if(preferCurrent)candidates.unshift([0,0]);
     const step=Math.max(24,Math.min(box.width,box.height)/3);
     for(let y=8;y+box.height<=canvas.height;y+=step)
       for(let x=8;x+box.width<=canvas.width;x+=step)candidates.push([x-box.left,y-box.top]);
@@ -35090,16 +35107,49 @@ const ClassroomWorkflowV53 = (() => {
     grid.innerHTML=PRESETS.map(preset=>`<article class="preset-card"><h3>${escapeHtml(preset.name)}</h3><p>${escapeHtml(preset.description)}</p><button type="button" data-insert-freeform-preset="${escapeHtml(preset.id)}">Insert preset</button></article>`).join('');
   }
 
-  function insertPreset(id) {
-    const preset=PRESETS.find(item=>item.id===id);if(!preset)return;
-    ensureFreeformLayout();pushUndoSnapshot(`Before inserting ${preset.name}`);
-    const zoom=freeformCanvasZoom();const scroller=freeformScroller();
-    const baseX=freeformSnap(Math.max(20,((scroller?.scrollLeft||0)/zoom)+80));const baseY=freeformSnap(Math.max(20,((scroller?.scrollTop||0)/zoom)+80));
-    const groupId=uid('freeform-group');state.freeformLayout.groups.push({id:groupId,name:preset.name,color:defaultGroupColor((state.freeformLayout.groups||[]).length+5),locked:false});
-    const ids=[];
-    preset.objects.forEach((spec,index)=>{const obj=normalizeFreeformObject({...spec,id:uid('freeform'),x:baseX+spec.x,y:baseY+spec.y,width:spec.width||(spec.type==='seat'?DEFAULT_FREEFORM_SEAT_WIDTH:160),height:spec.height||(spec.type==='seat'?DEFAULT_FREEFORM_SEAT_HEIGHT:110),groupId,zIndex:state.freeformLayout.nextZ++},state.freeformLayout.objects.length+index);state.freeformLayout.objects.push(obj);ids.push(obj.id);});
-    uiState.freeformSelectedObjectIds=new Set(ids);rememberFreeformGeometry(state.freeformLayout.objects.filter(obj=>ids.includes(obj.id)));commitFreeformLayoutChange('freeform-insert-preset',{render:true});
-    el('freeformPresetsModal')?.classList.remove('show');setLiveStatusMessage(`${preset.name} inserted as an editable group.`);
+  function presetPieces(preset){
+    return preset.objects.map(spec=>({...spec,
+      width:spec.width||(spec.type==='seat'?DEFAULT_FREEFORM_SEAT_WIDTH:160),
+      height:spec.height||(spec.type==='seat'?DEFAULT_FREEFORM_SEAT_HEIGHT:110)}));
+  }
+
+  function furnitureSets(){
+    return PRESETS.map(preset=>{
+      const shapes=presetPieces(preset).map(o=>`<g transform="translate(${o.x} ${o.y})">${ClassroomFloor.symbol(o)}</g>`).join('');
+      return `<button type="button" draggable="true" data-room-set="${preset.id}" data-cp="insert-set-${preset.id}" title="${escapeHtml(preset.description)}"><svg viewBox="-10 -10 ${preset.width+20} ${preset.height+20}" aria-hidden="true">${shapes}</svg><span>${escapeHtml(preset.name)}</span></button>`;
+    }).join('');
+  }
+
+  function insertPreset(id,target=null,onAdded=null) {
+    const preset=PRESETS.find(entry=>entry.id===id);
+    if(!preset||!studioAccess('room'))return;
+    const layout=ClassroomEngine.fresh(),groupId=uid('freeform-group');
+    let table=null;
+    const items=presetPieces(preset).map((spec,i)=>{
+      const item=normalizeFreeformObject({...spec,id:uid('freeform'),groupId,zIndex:layout.nextZ+i});
+      if(item.type==='table')table=item;
+      if(table&&item.type==='seat'){item.tableRef=table.id;table.capacity++;}
+      return item;
+    });
+    StudioModel.place(items,target||{x:layout.canvas.width/2,y:layout.canvas.height/2},layout.canvas);
+    if(!onAdded)el('freeformPresetsModal')?.classList.remove('show');
+    placeRoomCopies(layout,items,size=>{
+      if(size)Object.assign(layout.canvas,size);
+      layout.groups.push({id:groupId,name:preset.name,color:defaultGroupColor(layout.groups.length+5),locked:false});
+      layout.objects.push(...items);
+      layout.nextZ+=items.length;
+      try{ClassroomEngine.commit(layout,'Insert '+preset.name,true);}
+      catch(error){return showInAppConfirm(error.message,null,{title:'Could not add furniture',confirmText:'OK'});}
+      const ids=new Set(items.map(o=>o.id));
+      if(onAdded)onAdded(ids,preset.name);
+      else{
+        uiState.freeformSelectedObjectIds=ids;
+        updateFreeformSelectionVisuals();
+        const center=StudioModel.bounds(items);
+        centerFreeformCanvasPoint(center.x,center.y);
+      }
+      setLiveStatusMessage(preset.name+' added. Undo removes the set.');
+    },true);
   }
 
   function selectedObjects() { const ids=uiState.freeformSelectedObjectIds||new Set();return (state.freeformLayout?.objects||[]).filter(obj=>ids.has(obj.id)); }
@@ -35385,7 +35435,7 @@ const ClassroomWorkflowV53 = (() => {
 
   function install(){if(installed)return;installed=true;installEvents();syncMarqueeMode();document.body.dataset.classroomWorkflow=APP_REVISION;}
   function afterReady(){enhanceRenderedWorkspace();renderSeatingPlans();renderImportProfiles();}
-  return Object.freeze({exitPan,exitMarquee,syncPanButton,install,afterReady,enhanceRenderedWorkspace,renderInspector,openTodayMode,openSeatingPlans,openGlobalSearch:()=>el('globalSearchBtn')?.click(),openPresets:()=>el('openFreeformPresetsBtn')?.click()});
+  return Object.freeze({furnitureSets,insertPreset,exitPan,exitMarquee,syncPanButton,install,afterReady,enhanceRenderedWorkspace,renderInspector,openTodayMode,openSeatingPlans,openGlobalSearch:()=>el('globalSearchBtn')?.click(),openPresets:()=>el('openFreeformPresetsBtn')?.click()});
 })();
 
 const ClassSetupWorkspaceV54 = (() => {
@@ -37365,15 +37415,6 @@ const WorkflowRecoveryV62 = (() => {
     return text(button.querySelector('.settings-page-title')?.textContent || button.textContent);
   }
 
-  function refreshSortedSettingsMobileSelect(buttons) {
-    const select = node('settingsMobilePageSelect');
-    if (!select) return;
-    const current = uiState.activeSettingsPage || select.value || buttons[0]?.dataset.settingsNav || '';
-    const options = buttons.map(button => ({ value: button.dataset.settingsNav, title: settingsTitle(button) }));
-    select.innerHTML = options.map(option => `<option value="${escapeHtml(option.value)}">${escapeHtml(option.title)}</option>`).join('');
-    select.value = options.some(option => option.value === current) ? current : (options[0]?.value || '');
-  }
-
   function sortSettingsNavigation() {
     const nav = node('settingsPageNav');
     if (!nav) return;
@@ -37389,7 +37430,7 @@ const WorkflowRecoveryV62 = (() => {
     const currentOrder = currentButtons.map(button => button.dataset.settingsNav);
     if (order.some((value, index) => value !== currentOrder[index])) buttons.forEach(button => nav.appendChild(button));
     SETTINGS_PAGE_IDS.splice(0, SETTINGS_PAGE_IDS.length, ...order);
-    refreshSortedSettingsMobileSelect(buttons);
+    refreshSettingsMobilePageSelect();
   }
 
   function generatorDistance(a, b) {
@@ -49419,7 +49460,19 @@ window.ClassroomDigitalTwinV700 = (() => {
   function startMeasureMode() {
     const room = ensureRoom();
     if (!room?.enabled) return setStatus('Set physical room dimensions before measuring distances.');
+    if (list(activeLayout()?.objects).length < 2) return setStatus('Add at least two room objects to measure the distance between them.');
+    closeModal();
+    if (document.body.classList.contains('cp-live')) Classroom.openWorkspace('room');
+    ClassroomWorkflowV53.exitPan();
+    ClassroomWorkflowV53.exitMarquee();
+    ProductExperience.setMobileLayoutOptionsOpen(false,{announce:false});
     measureState = { active:true, firstId:'', secondId:'' };
+    const prompt = document.createElement('div');
+    prompt.id = 'roomMeasurePrompt';
+    prompt.innerHTML = '<span role="status"></span><button type="button">Cancel</button>';
+    prompt.querySelector('button').onclick = () => stopMeasureMode({keepLine:false});
+    document.body.append(prompt);
+    scheduleEnhance();
     document.body.classList.add('v700-measure-mode');
     setStatus('Measurement mode: choose the first room object.');
     renderModal();
@@ -49428,6 +49481,8 @@ window.ClassroomDigitalTwinV700 = (() => {
   function stopMeasureMode({ keepLine = true } = {}) {
     measureState.active = false;
     if (!keepLine) measureState = { active:false, firstId:'', secondId:'' };
+    document.getElementById('roomMeasurePrompt')?.remove();
+    if (!keepLine) setStatus('Measurement cleared.');
     document.body.classList.remove('v700-measure-mode');
     scheduleEnhance();
     renderModal();
@@ -49436,7 +49491,10 @@ window.ClassroomDigitalTwinV700 = (() => {
   function handleMeasureClick(event) {
     if (!measureState.active) return;
     const target = event.target instanceof Element ? event.target.closest('.freeform-object[data-object-id]') : null;
-    if (!target) return;
+    if (!target) {
+      if (!event.target.closest('#seatGrid,#roomMeasurePrompt')) stopMeasureMode({keepLine:false});
+      return;
+    }
     event.preventDefault();
     event.stopImmediatePropagation();
     const id = String(target.dataset.objectId || '');
@@ -49457,6 +49515,8 @@ window.ClassroomDigitalTwinV700 = (() => {
   }
 
   function setStatus(message) {
+    const prompt = document.querySelector('#roomMeasurePrompt span');
+    if (prompt) prompt.textContent = message;
     const local = document.getElementById('digitalTwinV700Status');
     if (local) local.textContent = String(message || '');
     try { setLiveStatusMessage?.(String(message || '')); } catch (_) { /* live region is optional */ }
@@ -49468,6 +49528,8 @@ window.ClassroomDigitalTwinV700 = (() => {
       return;
     }
     try {
+      if (!studioAccess('room')) return;
+      pushUndoSnapshot('Before adding a room fixture');
       addFreeformObject(type);
       scheduleEnhance();
       setStatus(`${PHYSICAL_TYPES.find(item => item[0] === type)?.[1] || type} added to the room.`);
@@ -49655,6 +49717,7 @@ window.ClassroomDigitalTwinV700 = (() => {
       .v700-section{display:grid;gap:12px}.v700-section-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}.v700-section-head h3{margin:0 0 3px}.v700-section-head p{margin:0;color:var(--muted,#607089);font-size:12px;max-width:680px}.v700-switch{white-space:nowrap;font-weight:800}.v700-fields{display:grid;grid-template-columns:repeat(4,minmax(130px,1fr));gap:10px}.v700-fields>label{display:grid;gap:5px;font-size:11px;font-weight:800}.v700-fields input,.v700-fields select{width:100%}.v700-background-controls{grid-template-columns:repeat(5,minmax(120px,1fr))}.v700-background-controls output{float:right;color:var(--muted,#607089);font-weight:700}.v700-checks,.v700-actions{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}.v700-checks label{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:750}.v700-object-library{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.v700-object-library button{text-align:left}
       .seat-grid.freeform-canvas[data-v700-digital-twin]{isolation:isolate}.v700-room-grid,.v700-floor-plan,.v700-rulers,.v700-measurement-layer{position:absolute;inset:0;pointer-events:none}.v700-room-grid{z-index:-4;background-image:linear-gradient(to right,color-mix(in srgb,var(--border,#cbd5e1) 42%,transparent) 1px,transparent 1px),linear-gradient(to bottom,color-mix(in srgb,var(--border,#cbd5e1) 42%,transparent) 1px,transparent 1px);background-size:var(--v700-step-x) var(--v700-step-y);opacity:.64}.v700-floor-plan{z-index:-5;overflow:hidden}.v700-floor-plan img{position:absolute;object-fit:contain;max-width:none;max-height:none;transform-origin:center;filter:saturate(.82) contrast(.96)}
       .v700-rulers{z-index:9}.v700-ruler{position:absolute;color:var(--muted,#607089);font-size:9px;font-weight:800}.v700-ruler.horizontal{left:0;right:0;top:0;height:22px;border-bottom:1px solid color-mix(in srgb,var(--border,#cbd5e1) 70%,transparent);background:color-mix(in srgb,var(--panel,#fff) 82%,transparent)}.v700-ruler.vertical{top:0;bottom:0;left:0;width:30px;border-right:1px solid color-mix(in srgb,var(--border,#cbd5e1) 70%,transparent);background:color-mix(in srgb,var(--panel,#fff) 82%,transparent)}.v700-ruler.horizontal span{position:absolute;top:3px;transform:translateX(-50%);white-space:nowrap}.v700-ruler.vertical span{position:absolute;left:3px;transform:translateY(-50%) rotate(-90deg);transform-origin:left center;white-space:nowrap}
+      #roomMeasurePrompt{position:fixed;inset:auto 50% 1rem auto;transform:translateX(50%);width:max-content;max-width:95vw;display:flex;align-items:center;gap:.75rem;padding:.5rem .8rem;background:#153550;color:white;border-radius:.7rem;z-index:10000;font-size:.85rem;pointer-events:none}#roomMeasurePrompt button{pointer-events:auto}
       .v700-object-measure{position:absolute;left:50%;bottom:3px;transform:translateX(-50%);max-width:calc(100% - 8px);padding:1px 4px;border-radius:5px;background:color-mix(in srgb,var(--panel,#fff) 88%,transparent);color:var(--muted,#607089);font-size:8px;font-weight:850;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:8}.v700-measurement-layer{z-index:12}.v700-distance-line{position:absolute;height:2px;background:#2563eb;transform-origin:left center;box-shadow:0 0 0 1px rgba(255,255,255,.7)}.v700-distance-line:before,.v700-distance-line:after{content:"";position:absolute;top:-4px;width:2px;height:10px;background:#2563eb}.v700-distance-line:after{right:0}.v700-distance-line span{position:absolute;left:50%;top:-22px;transform:translateX(-50%);padding:2px 6px;border-radius:999px;background:#1d4ed8;color:#fff;font-size:9px;font-weight:900;white-space:nowrap}.v700-measure-mode .freeform-object{cursor:crosshair!important}.v700-measure-mode .freeform-object:hover{outline:3px solid #2563eb!important;outline-offset:3px}
       body.visibility-mode .v700-rulers,.seat-grid.freeform-canvas[data-v681-zoom-band="low"] .v700-object-measure{display:none}.seat-grid.freeform-canvas[data-v681-zoom-band="low"] .v700-room-grid{opacity:.38}
       @media(max-width:760px){.v700-modal{width:calc(100vw - 12px);height:calc(100vh - 12px)}.v700-fields,.v700-background-controls{grid-template-columns:1fr 1fr}.v700-section-head,.v700-intro{align-items:stretch;flex-direction:column}.v700-intro{display:grid}.v700-object-library{grid-template-columns:1fr 1fr}.v700-ruler.horizontal{height:18px}.v700-ruler.vertical{width:24px}.v700-ruler{font-size:8px}}
@@ -49688,6 +49751,9 @@ window.ClassroomDigitalTwinV700 = (() => {
   }
 
   function installGlobalEvents() {
+    document.addEventListener('pointerdown',event => {
+      if (measureState.active && event.target.closest('#seatGrid .freeform-object')) event.stopImmediatePropagation();
+    },true);
     document.addEventListener('click', handleMeasureClick, true);
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape' && measureState.active) stopMeasureMode({ keepLine:false });
@@ -54535,8 +54601,8 @@ window.Classroom=(()=>{
     const o=get(inspected);
     if(o)return inspector(o);
     return `<div class="cp-between"><h2>Furniture</h2>${btn('roomSize','Room settings','settings')}</div>
-      <div class="cp-muted">Drag an item or tap it, then tap the floor.</div>
-      ${btn('designer','Item designer','design')}${btn('deskSet','Add a set of desks','plus')}<div class="cp-catalog">${StudioModel.furnitureGroups().map(([label,types])=>'<h3>'+esc(label)+'</h3><div>'+types.map(k=>
+      <div class="cp-muted">Tap a set to add it, or drag it onto the floor. For individual items, tap the item and then the floor.</div>
+      ${btn('designer','Item designer','design')}${btn('deskSet','Add a set of desks','plus')}<div class="cp-catalog"><h3>Furniture sets</h3><div class="cp-room-sets">${ClassroomWorkflowV53.furnitureSets()}</div>${StudioModel.furnitureGroups().map(([label,types])=>'<h3>'+esc(label)+'</h3><div>'+types.map(k=>
         `<button type="button" draggable="true" data-kit="${k}" data-cp="kit-${k}" aria-pressed="${armed===k}">${F.miniature(k)}<span>${esc(StudioModel.furniture(k)[0])}</span></button>`).join('')+'</div>').join('')}</div>`;
   }
   const num='type="number" step="1"';
@@ -54725,7 +54791,7 @@ window.Classroom=(()=>{
     ['Room & seating',[
       ['studio','Arrange a draft','Try alignments, desk patterns and pods before applying them.','logo','studio build pods table'],
       ['savedRooms','Saved rooms','Reuse room templates across classes.','copy','save template restore'],
-      ['presets','Room presets','Insert a group of objects in this room.','design','lab pods testing'],
+      ['presets','Furniture sets','Add grouped furniture in Room designer.','design','lab pods testing presets'],
       ['clearances','Furniture clearances','Compare wall and furniture gaps in four units.','review','spacing distance'],
       ['library','Design library','Import and share encrypted item designs.','design','furniture art'],
       ['audit','Room audit','Check furniture spacing and room issues.','review','overlap access'],
@@ -55147,6 +55213,16 @@ window.Classroom=(()=>{
       E.commit(copy,'Customize room item',true);room=E.fresh();select(get(o.id));render();
     }});
   }
+  function addRoomSet(id,target){
+    guard();
+    ClassroomWorkflowV53.insertPreset(id,target,(ids,label)=>{
+      select(null);selected=ids;inspected=ids.values().next().value;
+      batch=null;multi=false;start=false;render();
+      const index=room.objects.findIndex(o=>ids.has(o.id));
+      $('Paper').querySelector('[data-item="'+index+'"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+      notify(label+' added. Drag to move the set or choose Undo.');
+    });
+  }
   function placeObject(type,point){
     guard();
     const o=E.add(room,type,point.x,point.y);
@@ -55459,6 +55535,7 @@ window.Classroom=(()=>{
       const id=state.students[Number(a.slice(5))].id;chosen=id===chosen?'':id;return render();
     }
     if(a.startsWith('edit-'))return openStudentEditModal(state.students[Number(a.slice(5))].id);
+    if(a.startsWith('insert-set-'))return addRoomSet(a.slice(11));
     if(a.startsWith('kit-')){armed=armed===a.slice(4)?'':a.slice(4);return render();}
     const native={undo:'undoBtn',redo:'redoBtn',settings:'settingsBtn',lock:'pageLockBtn',export:'openExportSupportBtn',
       newClass:'newClassBtn',renameClass:'renameClassBtn',copyClass:'duplicateClassBtn',reuseClass:'classToolsBtn',deleteClass:'deleteClassBtn'};
@@ -55487,12 +55564,15 @@ window.Classroom=(()=>{
       case 'snapshot':return el('snapshotQuickBtn').click();
       case 'designer':return designItem(false);
       case 'customize':return designItem(true);
-      case 'roomTools':return toolMenu('Room tools',['roomSize','deskSet','studio','twin','zones','savedRooms','presets','audit','activities']);
+      case 'roomTools':return toolMenu('Room tools',['roomSize','deskSet','studio','twin','zones','savedRooms','audit','activities']);
       case 'seatReview':return SeatReview.open(chosen);
       case 'seatTools':return seatOptions();
       case 'needOrder':return NeedOrder.open();
       case 'savedRooms':return el('openRoomTemplatesBtn').click();
-      case 'presets':return el('openFreeformPresetsBtn').click();
+      case 'presets':
+        go('design');
+        root.querySelector('[data-room-set]')?.focus();
+        return;
       case 'clearances':return RoomClearance.open();
       case 'library':return DesignLibrary.open();
       case 'lessons':return LessonPlans.open();
@@ -55669,6 +55749,7 @@ window.Classroom=(()=>{
     e.preventDefault();e.stopPropagation();
     const data=transfer;transfer=null;
     run(()=>{
+      if(data.set)return addRoomSet(data.set,point(e));
       if(data.kit)return placeObject(data.kit,point(e));
       if(!data.id)return;
       const o=objectAt(e.target);
@@ -55770,10 +55851,10 @@ window.Classroom=(()=>{
     root.addEventListener('pointercancel',up);
     root.addEventListener('pointerup',up);
     root.addEventListener('dragstart',e=>{
-      const b=e.target.closest('[data-kit],[data-pupil]'),o=objectAt(e.target);
+      const b=e.target.closest('[data-kit],[data-pupil],[data-room-set]'),o=objectAt(e.target);
       const id=b?.hasAttribute('data-pupil')?state.students[Number(b.dataset.pupil)].id:o?.assignedStudentId;
-      if(drag||(!b?.dataset.kit&&!id)){e.preventDefault();return;}
-      transfer={kit:b?.dataset.kit,id};e.dataTransfer.effectAllowed='move';
+      if(drag||(!b?.dataset.kit&&!b?.dataset.roomSet&&!id)){e.preventDefault();return;}
+      transfer={kit:b?.dataset.kit,set:b?.dataset.roomSet,id};e.dataTransfer.effectAllowed='move';
       e.dataTransfer.setData('text/plain','Classroom item');e.stopPropagation();
     });
     root.addEventListener('dragover',e=>{if(transfer&&e.target.closest('#cpPaper')){e.preventDefault();e.dataTransfer.dropEffect='move';}});

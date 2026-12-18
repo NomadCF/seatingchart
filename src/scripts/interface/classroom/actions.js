@@ -47,6 +47,7 @@
       const id=state.students[Number(a.slice(5))].id;chosen=id===chosen?'':id;return render();
     }
     if(a.startsWith('edit-'))return openStudentEditModal(state.students[Number(a.slice(5))].id);
+    if(a.startsWith('insert-set-'))return addRoomSet(a.slice(11));
     if(a.startsWith('kit-')){armed=armed===a.slice(4)?'':a.slice(4);return render();}
     const native={undo:'undoBtn',redo:'redoBtn',settings:'settingsBtn',lock:'pageLockBtn',export:'openExportSupportBtn',
       newClass:'newClassBtn',renameClass:'renameClassBtn',copyClass:'duplicateClassBtn',reuseClass:'classToolsBtn',deleteClass:'deleteClassBtn'};
@@ -75,12 +76,15 @@
       case 'snapshot':return el('snapshotQuickBtn').click();
       case 'designer':return designItem(false);
       case 'customize':return designItem(true);
-      case 'roomTools':return toolMenu('Room tools',['roomSize','deskSet','studio','twin','zones','savedRooms','presets','audit','activities']);
+      case 'roomTools':return toolMenu('Room tools',['roomSize','deskSet','studio','twin','zones','savedRooms','audit','activities']);
       case 'seatReview':return SeatReview.open(chosen);
       case 'seatTools':return seatOptions();
       case 'needOrder':return NeedOrder.open();
       case 'savedRooms':return el('openRoomTemplatesBtn').click();
-      case 'presets':return el('openFreeformPresetsBtn').click();
+      case 'presets':
+        go('design');
+        root.querySelector('[data-room-set]')?.focus();
+        return;
       case 'clearances':return RoomClearance.open();
       case 'library':return DesignLibrary.open();
       case 'lessons':return LessonPlans.open();

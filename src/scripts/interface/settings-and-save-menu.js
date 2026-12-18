@@ -92,3 +92,16 @@ async function handleSaveMenuAction(action, insideSaveOptions = false) {
 }
 
 
+
+  function refreshSettingsMobilePageSelect() {
+    const select = el('settingsMobilePageSelect');
+    if (!select) return;
+    const current = uiState.activeSettingsPage || select.value || 'chart';
+    const options = Array.from(document.querySelectorAll('[data-settings-nav]:not(.settings-search-hidden)')).map(button => {
+      const title = button.querySelector('.settings-page-title')?.textContent?.trim() || button.textContent.trim();
+      return { value: button.dataset.settingsNav, title };
+    });
+    select.disabled = !options.length;
+    select.innerHTML = options.map(option => `<option value="${escapeHtml(option.value)}">${escapeHtml(option.title)}</option>`).join('');
+    select.value = options.some(option => option.value === current) ? current : (options[0]?.value || 'chart');
+  }

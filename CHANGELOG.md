@@ -1,3 +1,10 @@
+## 13.7.3 - 2026-12-18
+
+- Find all six room sets in Furniture. Add them directly to the visible floor and undo a set as one change.
+- Show the room while measuring distances and refresh the simple designer after quick additions.
+- Filter mobile Settings pages and close the roster connections dialog with Escape.
+
+
 ## 13.7.2 - 2026-12-18
 
 - Offer the same optional room enlargement in both editors when furniture copies cannot fit without overlapping.

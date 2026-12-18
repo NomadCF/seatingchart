@@ -107,10 +107,11 @@ const StudioModel = (() => {
     return new Map(next.map(o=>[o.id,{x:o.x,y:o.y,rotation:o.rotation}]));
   }
   // Find a space for a whole selection, never for individual chairs.
-  function freePosition(items,layout,{clearance=24,exclude=new Set()}={}){
+  function freePosition(items,layout,{clearance=24,exclude=new Set(),preferCurrent=false}={}){
     const box=bounds(items),canvas=layout.canvas;
     const outside=layout.objects.filter(o=>!exclude.has(o.id)&&!['carpet','teacherArea','light','empty'].includes(o.type));
     const candidates=[[box.width+clearance,0],[0,box.height+clearance],[-box.width-clearance,0],[0,-box.height-clearance]];
+    if(preferCurrent)candidates.unshift([0,0]);
     const step=Math.max(24,Math.min(box.width,box.height)/3);
     for(let y=8;y+box.height<=canvas.height;y+=step)
       for(let x=8;x+box.width<=canvas.width;x+=step)candidates.push([x-box.left,y-box.top]);

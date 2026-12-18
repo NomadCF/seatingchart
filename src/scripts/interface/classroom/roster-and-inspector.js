@@ -24,8 +24,8 @@
     const o=get(inspected);
     if(o)return inspector(o);
     return `<div class="cp-between"><h2>Furniture</h2>${btn('roomSize','Room settings','settings')}</div>
-      <div class="cp-muted">Drag an item or tap it, then tap the floor.</div>
-      ${btn('designer','Item designer','design')}${btn('deskSet','Add a set of desks','plus')}<div class="cp-catalog">${StudioModel.furnitureGroups().map(([label,types])=>'<h3>'+esc(label)+'</h3><div>'+types.map(k=>
+      <div class="cp-muted">Tap a set to add it, or drag it onto the floor. For individual items, tap the item and then the floor.</div>
+      ${btn('designer','Item designer','design')}${btn('deskSet','Add a set of desks','plus')}<div class="cp-catalog"><h3>Furniture sets</h3><div class="cp-room-sets">${ClassroomWorkflowV53.furnitureSets()}</div>${StudioModel.furnitureGroups().map(([label,types])=>'<h3>'+esc(label)+'</h3><div>'+types.map(k=>
         `<button type="button" draggable="true" data-kit="${k}" data-cp="kit-${k}" aria-pressed="${armed===k}">${F.miniature(k)}<span>${esc(StudioModel.furniture(k)[0])}</span></button>`).join('')+'</div>').join('')}</div>`;
   }
   const num='type="number" step="1"';

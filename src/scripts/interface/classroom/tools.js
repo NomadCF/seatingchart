@@ -74,7 +74,7 @@
     ['Room & seating',[
       ['studio','Arrange a draft','Try alignments, desk patterns and pods before applying them.','logo','studio build pods table'],
       ['savedRooms','Saved rooms','Reuse room templates across classes.','copy','save template restore'],
-      ['presets','Room presets','Insert a group of objects in this room.','design','lab pods testing'],
+      ['presets','Furniture sets','Add grouped furniture in Room designer.','design','lab pods testing presets'],
       ['clearances','Furniture clearances','Compare wall and furniture gaps in four units.','review','spacing distance'],
       ['library','Design library','Import and share encrypted item designs.','design','furniture art'],
       ['audit','Room audit','Check furniture spacing and room issues.','review','overlap access'],

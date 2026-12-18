@@ -172,10 +172,10 @@ window.Classroom=(()=>{
     root.addEventListener('pointercancel',up);
     root.addEventListener('pointerup',up);
     root.addEventListener('dragstart',e=>{
-      const b=e.target.closest('[data-kit],[data-pupil]'),o=objectAt(e.target);
+      const b=e.target.closest('[data-kit],[data-pupil],[data-room-set]'),o=objectAt(e.target);
       const id=b?.hasAttribute('data-pupil')?state.students[Number(b.dataset.pupil)].id:o?.assignedStudentId;
-      if(drag||(!b?.dataset.kit&&!id)){e.preventDefault();return;}
-      transfer={kit:b?.dataset.kit,id};e.dataTransfer.effectAllowed='move';
+      if(drag||(!b?.dataset.kit&&!b?.dataset.roomSet&&!id)){e.preventDefault();return;}
+      transfer={kit:b?.dataset.kit,set:b?.dataset.roomSet,id};e.dataTransfer.effectAllowed='move';
       e.dataTransfer.setData('text/plain','Classroom item');e.stopPropagation();
     });
     root.addEventListener('dragover',e=>{if(transfer&&e.target.closest('#cpPaper')){e.preventDefault();e.dataTransfer.dropEffect='move';}});

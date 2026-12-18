@@ -15,31 +15,25 @@
         `).join('');
   }
 
-  function refreshSettingsMobilePageSelect() {
-    const select = el('settingsMobilePageSelect');
-    if (!select) return;
-    const current = uiState.activeSettingsPage || select.value || 'chart';
-    const options = Array.from(document.querySelectorAll('[data-settings-nav]')).map(button => {
-      const title = button.querySelector('.settings-page-title')?.textContent?.trim() || button.textContent.trim();
-      return { value: button.dataset.settingsNav, title };
-    });
-    select.innerHTML = options.map(option => `<option value="${escapeHtml(option.value)}">${escapeHtml(option.title)}</option>`).join('');
-    select.value = options.some(option => option.value === current) ? current : (options[0]?.value || 'chart');
-  }
-
   function settingsSearchFilter() {
     const input = el('settingsSearchInput');
     const q = String(input?.value || '').trim().toLowerCase();
     const buttons = Array.from(document.querySelectorAll('[data-settings-nav]'));
     let visible = 0;
     buttons.forEach(button => {
-      const text = button.textContent.toLowerCase();
+      const panel = document.getElementById(button.getAttribute('aria-controls'));
+      const labels = panel?.querySelectorAll('label,legend,h3,h4') || [];
+      const text = [button.textContent, ...Array.from(labels, label => label.textContent)].join(' ').toLowerCase();
       const match = !q || text.includes(q);
       button.classList.toggle('settings-search-hidden', !match);
       if (match) visible++;
     });
     const summary = el('settingsSearchSummary');
     if (summary) summary.textContent = q ? `${visible} Settings section(s) match "${q}".` : 'Type to filter Settings sections.';
+    const first = buttons.find(button => !button.classList.contains('settings-search-hidden'));
+    if (first && !buttons.some(button => button.dataset.settingsNav === uiState.activeSettingsPage && !button.classList.contains('settings-search-hidden'))) {
+      setSettingsPage(first.dataset.settingsNav);
+    }
     refreshSettingsMobilePageSelect();
   }
 
@@ -49,6 +43,8 @@
     installWorkflowDom();
     openSettingsModalCore();
     updateAddonSettingsForm();
+    if (el('settingsSearchInput')) el('settingsSearchInput').value = '';
+    settingsSearchFilter();
   }
   function closeSettingsModal() {
     closeSettingsModalCore();

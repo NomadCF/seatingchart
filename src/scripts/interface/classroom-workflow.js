@@ -609,16 +609,49 @@ const ClassroomWorkflowV53 = (() => {
     grid.innerHTML=PRESETS.map(preset=>`<article class="preset-card"><h3>${escapeHtml(preset.name)}</h3><p>${escapeHtml(preset.description)}</p><button type="button" data-insert-freeform-preset="${escapeHtml(preset.id)}">Insert preset</button></article>`).join('');
   }
 
-  function insertPreset(id) {
-    const preset=PRESETS.find(item=>item.id===id);if(!preset)return;
-    ensureFreeformLayout();pushUndoSnapshot(`Before inserting ${preset.name}`);
-    const zoom=freeformCanvasZoom();const scroller=freeformScroller();
-    const baseX=freeformSnap(Math.max(20,((scroller?.scrollLeft||0)/zoom)+80));const baseY=freeformSnap(Math.max(20,((scroller?.scrollTop||0)/zoom)+80));
-    const groupId=uid('freeform-group');state.freeformLayout.groups.push({id:groupId,name:preset.name,color:defaultGroupColor((state.freeformLayout.groups||[]).length+5),locked:false});
-    const ids=[];
-    preset.objects.forEach((spec,index)=>{const obj=normalizeFreeformObject({...spec,id:uid('freeform'),x:baseX+spec.x,y:baseY+spec.y,width:spec.width||(spec.type==='seat'?DEFAULT_FREEFORM_SEAT_WIDTH:160),height:spec.height||(spec.type==='seat'?DEFAULT_FREEFORM_SEAT_HEIGHT:110),groupId,zIndex:state.freeformLayout.nextZ++},state.freeformLayout.objects.length+index);state.freeformLayout.objects.push(obj);ids.push(obj.id);});
-    uiState.freeformSelectedObjectIds=new Set(ids);rememberFreeformGeometry(state.freeformLayout.objects.filter(obj=>ids.includes(obj.id)));commitFreeformLayoutChange('freeform-insert-preset',{render:true});
-    el('freeformPresetsModal')?.classList.remove('show');setLiveStatusMessage(`${preset.name} inserted as an editable group.`);
+  function presetPieces(preset){
+    return preset.objects.map(spec=>({...spec,
+      width:spec.width||(spec.type==='seat'?DEFAULT_FREEFORM_SEAT_WIDTH:160),
+      height:spec.height||(spec.type==='seat'?DEFAULT_FREEFORM_SEAT_HEIGHT:110)}));
+  }
+
+  function furnitureSets(){
+    return PRESETS.map(preset=>{
+      const shapes=presetPieces(preset).map(o=>`<g transform="translate(${o.x} ${o.y})">${ClassroomFloor.symbol(o)}</g>`).join('');
+      return `<button type="button" draggable="true" data-room-set="${preset.id}" data-cp="insert-set-${preset.id}" title="${escapeHtml(preset.description)}"><svg viewBox="-10 -10 ${preset.width+20} ${preset.height+20}" aria-hidden="true">${shapes}</svg><span>${escapeHtml(preset.name)}</span></button>`;
+    }).join('');
+  }
+
+  function insertPreset(id,target=null,onAdded=null) {
+    const preset=PRESETS.find(entry=>entry.id===id);
+    if(!preset||!studioAccess('room'))return;
+    const layout=ClassroomEngine.fresh(),groupId=uid('freeform-group');
+    let table=null;
+    const items=presetPieces(preset).map((spec,i)=>{
+      const item=normalizeFreeformObject({...spec,id:uid('freeform'),groupId,zIndex:layout.nextZ+i});
+      if(item.type==='table')table=item;
+      if(table&&item.type==='seat'){item.tableRef=table.id;table.capacity++;}
+      return item;
+    });
+    StudioModel.place(items,target||{x:layout.canvas.width/2,y:layout.canvas.height/2},layout.canvas);
+    if(!onAdded)el('freeformPresetsModal')?.classList.remove('show');
+    placeRoomCopies(layout,items,size=>{
+      if(size)Object.assign(layout.canvas,size);
+      layout.groups.push({id:groupId,name:preset.name,color:defaultGroupColor(layout.groups.length+5),locked:false});
+      layout.objects.push(...items);
+      layout.nextZ+=items.length;
+      try{ClassroomEngine.commit(layout,'Insert '+preset.name,true);}
+      catch(error){return showInAppConfirm(error.message,null,{title:'Could not add furniture',confirmText:'OK'});}
+      const ids=new Set(items.map(o=>o.id));
+      if(onAdded)onAdded(ids,preset.name);
+      else{
+        uiState.freeformSelectedObjectIds=ids;
+        updateFreeformSelectionVisuals();
+        const center=StudioModel.bounds(items);
+        centerFreeformCanvasPoint(center.x,center.y);
+      }
+      setLiveStatusMessage(preset.name+' added. Undo removes the set.');
+    },true);
   }
 
   function selectedObjects() { const ids=uiState.freeformSelectedObjectIds||new Set();return (state.freeformLayout?.objects||[]).filter(obj=>ids.has(obj.id)); }
@@ -904,6 +937,6 @@ const ClassroomWorkflowV53 = (() => {
 
   function install(){if(installed)return;installed=true;installEvents();syncMarqueeMode();document.body.dataset.classroomWorkflow=APP_REVISION;}
   function afterReady(){enhanceRenderedWorkspace();renderSeatingPlans();renderImportProfiles();}
-  return Object.freeze({exitPan,exitMarquee,syncPanButton,install,afterReady,enhanceRenderedWorkspace,renderInspector,openTodayMode,openSeatingPlans,openGlobalSearch:()=>el('globalSearchBtn')?.click(),openPresets:()=>el('openFreeformPresetsBtn')?.click()});
+  return Object.freeze({furnitureSets,insertPreset,exitPan,exitMarquee,syncPanButton,install,afterReady,enhanceRenderedWorkspace,renderInspector,openTodayMode,openSeatingPlans,openGlobalSearch:()=>el('globalSearchBtn')?.click(),openPresets:()=>el('openFreeformPresetsBtn')?.click()});
 })();
 
