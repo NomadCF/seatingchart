@@ -97,7 +97,7 @@ function installHistoryCapture() {
   const clickSelector = [
     '#clearStudentsBtn','#addGroupBtn','#clearGroupsBtn',
     '#generateBtn','#randomizeAllBtn','#clearAssignmentsBtn','#clearAnchorsBtn','#saveClassNameBtn','#duplicateClassBtn','#deleteClassBtn',
-    '#seatEditAssignStudentBtn','#seatEditClearStudentBtn','#seatEditLockBtn','#seatEditAddGroupBtn','#seatEditClearGroupsBtn','#seatEditApplyTypeBtn',
+    '#seatEditAssignStudentBtn','#seatEditClearStudentBtn','#seatEditLockBtn','#seatEditAddGroupBtn','#seatEditClearGroupsBtn','#seatEditApplyTypeBtn','#seatEditAddZoneBtn','#seatEditClearZonesBtn','#addFreeformObjectBtn',
     '#saveZoneFromSelectionBtn','#applyZoneToSelectionBtn','#clearZonesFromSelectionBtn',
     '#saveSnapshotBtn',
     '[data-delete-student]','[data-delete-group]','[data-remove-group-member]','[data-toggle-seat-lock]','[data-clear-seat]',

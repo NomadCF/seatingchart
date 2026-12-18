@@ -1028,12 +1028,13 @@ function wireEvents() {
     const nextType = el('seatEditTypeSelect').value;
     const obj = activeSeatEditFreeformObject();
     if (obj) {
-      setFreeformObjectType(obj.id, nextType);
-      refreshSeatEditModal();
+      if(setFreeformObjectType(obj.id, nextType) && nextType!=='seat')closeSeatEditModal();
+      else refreshSeatEditModal();
       return;
     }
     if (!key) return;
     setCellType(key, nextType);
+    if(state.cells[key]?.type!=='seat')return closeSeatEditModal();
     mirrorLinkedFreeformSeatsFromGrid(key);
     refreshSeatEditModal();
   });

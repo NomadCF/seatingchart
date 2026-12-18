@@ -78,7 +78,7 @@ const ModernizationSuite = (() => {
     el('lockFreeformGroupBtn')?.addEventListener('click',toggleSelectedFreeformGroupLock);
     el('selectFreeformGroupBtn')?.addEventListener('click',selectFreeformGroupFromControl);
     document.querySelectorAll('[data-freeform-layer]').forEach(button=>button.addEventListener('click',()=>moveFreeformLayer(button.dataset.freeformLayer)));
-    document.querySelectorAll('[data-freeform-arrange]').forEach(button=>button.addEventListener('click',()=>applyFreeformArrange(button.dataset.freeformArrange)));
+    document.querySelectorAll('[data-freeform-arrange],[data-freeform-inline-arrange]').forEach(button=>button.addEventListener('click',()=>applyFreeformArrange(button.dataset.freeformArrange || button.dataset.freeformInlineArrange)));
     el('fitFreeformRoomBtn')?.addEventListener('click',fitFreeformRoom);
     el('fitFreeformSelectionBtn')?.addEventListener('click',fitFreeformSelection);
     el('resetFreeformViewBtn')?.addEventListener('click',resetFreeformView);

@@ -6,11 +6,11 @@
   <meta name="license" content="MIT License" />
   <meta name="spdx-license-identifier" content="MIT" />
   <meta name="copyright" content="Copyright (c) 2026 Chris L. Franklin" />
-  <meta name="app-version" content="13.7.1" />
+  <meta name="app-version" content="13.7.2" />
   <meta name="description" content="Create a seating chart, design your classroom, assign students to desks and tables, and plan groups and daily activities." />
   <meta name="build-channel" content="Classroom edition" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8qrkwKxqmpe6w8JPxe6c94+lV16/wiYf0GnU6dIAJLc=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gFQgAQhCwXqp+mcw7PZwXPf+2UBF6MMuMTcYqBPUa4c=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
   <meta name="application-name" content="Classroom Seating Planner" />
   <meta name="theme-color" content="#1e3a8a" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -6788,14 +6788,14 @@ body.cp-detail .v4-workflow-shell {display:none!important}
                   <section id="freeformMultiSelectionTools" class="freeform-advanced-section" aria-label="Align selected objects" hidden>
                     <strong>Align</strong>
                     <div class="freeform-inline-group">
-                      <button class="secondary icon-button" type="button" data-freeform-inline-arrange="left" aria-label="Align left" title="Align selected objects left">⇤</button>
-                      <button class="secondary icon-button" type="button" data-freeform-inline-arrange="center-x" aria-label="Align horizontal centers" title="Align horizontal centers">↔</button>
-                      <button class="secondary icon-button" type="button" data-freeform-inline-arrange="right" aria-label="Align right" title="Align selected objects right">⇥</button>
-                      <button class="secondary icon-button" type="button" data-freeform-inline-arrange="top" aria-label="Align top" title="Align selected objects to top">↥</button>
-                      <button class="secondary icon-button" type="button" data-freeform-inline-arrange="center-y" aria-label="Align vertical centers" title="Align vertical centers">↕</button>
-                      <button class="secondary icon-button" type="button" data-freeform-inline-arrange="bottom" aria-label="Align bottom" title="Align selected objects to bottom">↧</button>
-                      <button class="secondary" type="button" data-freeform-inline-arrange="distribute-h">Distribute H</button>
-                      <button class="secondary" type="button" data-freeform-inline-arrange="distribute-v">Distribute V</button>
+                      <button class="secondary icon-button" type="button" data-freeform-inline-arrange="align-left" aria-label="Align left" title="Align selected objects left">⇤</button>
+                      <button class="secondary icon-button" type="button" data-freeform-inline-arrange="center-horizontal" aria-label="Align horizontal centers" title="Align horizontal centers">↔</button>
+                      <button class="secondary icon-button" type="button" data-freeform-inline-arrange="align-right" aria-label="Align right" title="Align selected objects right">⇥</button>
+                      <button class="secondary icon-button" type="button" data-freeform-inline-arrange="align-top" aria-label="Align top" title="Align selected objects to top">↥</button>
+                      <button class="secondary icon-button" type="button" data-freeform-inline-arrange="center-vertical" aria-label="Align vertical centers" title="Align vertical centers">↕</button>
+                      <button class="secondary icon-button" type="button" data-freeform-inline-arrange="align-bottom" aria-label="Align bottom" title="Align selected objects to bottom">↧</button>
+                      <button class="secondary" type="button" data-freeform-inline-arrange="distribute-horizontal">Distribute H</button>
+                      <button class="secondary" type="button" data-freeform-inline-arrange="distribute-vertical">Distribute V</button>
                     </div>
                   </section>
 
@@ -8008,7 +8008,7 @@ const DISTRICT_DEFAULTS=Object.freeze({
 const APP_CONFIG = Object.freeze({
   name: 'Classroom Seating Planner',
   shortName: 'Seating Planner',
-  version: '13.7.1',
+  version: '13.7.2',
   copyrightHolder: 'Chris L. Franklin',
   copyrightYear: '2026',
   releaseDate: '2026-12-18',
@@ -9802,6 +9802,7 @@ function syncMobileRoomPanUi() {
     uiState.roomPanPointer = null;
   }
   document.body.classList.toggle('mobile-room-pan-mode', mobile && !!uiState.mobileRoomPanActive);
+  ClassroomWorkflowV53.syncPanButton(mobile ? !!uiState.mobileRoomPanActive : document.body.classList.contains('freeform-pan-mode'));
   const button = el('mobileRoomPanBtn');
   if (!button) return;
   button.hidden = !mobile;
@@ -13233,18 +13234,7 @@ function addFreeformObject(type = null, overrides = {}) {
   return obj;
 }
 
-function duplicateSelectedFreeformObject() {
-  if(!studioAccess('room'))return;
-  const layout=state.freeformLayout;
-  const selected=StudioModel.expand(layout,layout.objects.filter(o=>uiState.freeformSelectedObjectIds?.has(o.id)),{tablesOnly:true,infer:true});
-  if(!selected.length||StudioModel.locked(layout,selected))return;
-  const ids=new Map(selected.map(o=>[o.id,uid('freeform-object')]));
-  const groupMap=new Map();
-  const copies=selected.map((o,i)=>{
-    if(o.groupId&&!groupMap.has(o.groupId))groupMap.set(o.groupId,uid('freeform-group'));
-    return normalizeFreeformObject({...deepClone(o),id:ids.get(o.id),tableRef:ids.get(o.tableRef)||'',
-      groupId:groupMap.get(o.groupId)||'',cellKey:'',zIndex:layout.nextZ+i,assignedStudentId:null,manual:false,locked:false});
-  });
+function placeRoomCopies(layout,copies,commit) {
   const version=ClassroomState.stamp();
   if(StudioModel.freePosition(copies,layout))return applyCopy();
   const {width,height}=layout.canvas;
@@ -13264,11 +13254,26 @@ function duplicateSelectedFreeformObject() {
   function applyCopy(area) {
     try { ClassroomState.assertCurrent(version,'room'); }
     catch(error){return showInAppConfirm(error.message,null,{title:'Copy cancelled',confirmText:'OK'});}
+    if(area)StudioModel.move(copies,area.dx,area.dy);
+    commit(area?{width:area.width,height:area.height}:null);
+  }
+}
+
+function duplicateSelectedFreeformObject() {
+  if(!studioAccess('room'))return;
+  const layout=state.freeformLayout;
+  const selected=StudioModel.expand(layout,layout.objects.filter(o=>uiState.freeformSelectedObjectIds?.has(o.id)),{tablesOnly:true,infer:true});
+  if(!selected.length||StudioModel.locked(layout,selected))return;
+  const ids=new Map(selected.map(o=>[o.id,uid('freeform-object')]));
+  const groupMap=new Map();
+  const copies=selected.map((o,i)=>{
+    if(o.groupId&&!groupMap.has(o.groupId))groupMap.set(o.groupId,uid('freeform-group'));
+    return normalizeFreeformObject({...deepClone(o),id:ids.get(o.id),tableRef:ids.get(o.tableRef)||'',
+      groupId:groupMap.get(o.groupId)||'',cellKey:'',zIndex:layout.nextZ+i,assignedStudentId:null,manual:false,locked:false});
+  });
+  placeRoomCopies(layout,copies,size=>{
     pushUndoSnapshot('Before freeform duplicate');
-    if(area){
-      Object.assign(state.freeformLayout.canvas,{width:area.width,height:area.height});
-      StudioModel.move(copies,area.dx,area.dy);
-    }
+    if(size)Object.assign(state.freeformLayout.canvas,size);
     state.freeformLayout.nextZ+=copies.length;
     groupMap.forEach((newId, oldId) => {
       const oldGroup = state.freeformLayout.groups?.find(group => group.id === oldId);
@@ -13281,7 +13286,7 @@ function duplicateSelectedFreeformObject() {
     const bounds=StudioModel.bounds(copies);
     centerFreeformCanvasPoint(bounds.x,bounds.y);
     setLiveStatusMessage('Copy selected. Use Undo to remove it.');
-  }
+  });
 }
 
 function deleteSelectedFreeformObject() {
@@ -22180,7 +22185,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "Room tools",
-        "text": "Set the front and dimensions in Room settings. The Advanced room editor icon in the Room designer opens detailed controls for the same room. Room measurements adds physical dimensions, rulers and a floor-plan image. Check spacing with Room audit. Saved rooms holds templates. Select a table and choose Duplicate to copy it with its chairs. Pan zooms in when needed. Drag to look around, then choose Fit room to resume editing. Room presets inserts a set of items."
+        "text": "Set the front and dimensions in Room settings. The Advanced room editor icon in the Room designer opens detailed controls for the same room. Room measurements adds physical dimensions, rulers and a floor-plan image. Check spacing with Room audit. Saved rooms holds templates. Select a table and choose Duplicate to copy it with its chairs. Pan zooms in when needed. Drag to look around, then choose Fit room to resume editing. Box select lets you drag around furniture. Use More tools to align or distribute the selection. Use the layer controls to move objects in front of or behind other objects. Room presets inserts a set of items."
       },
       {
         "title": "Try changes before applying",
@@ -23386,7 +23391,7 @@ function installHistoryCapture() {
   const clickSelector = [
     '#clearStudentsBtn','#addGroupBtn','#clearGroupsBtn',
     '#generateBtn','#randomizeAllBtn','#clearAssignmentsBtn','#clearAnchorsBtn','#saveClassNameBtn','#duplicateClassBtn','#deleteClassBtn',
-    '#seatEditAssignStudentBtn','#seatEditClearStudentBtn','#seatEditLockBtn','#seatEditAddGroupBtn','#seatEditClearGroupsBtn','#seatEditApplyTypeBtn',
+    '#seatEditAssignStudentBtn','#seatEditClearStudentBtn','#seatEditLockBtn','#seatEditAddGroupBtn','#seatEditClearGroupsBtn','#seatEditApplyTypeBtn','#seatEditAddZoneBtn','#seatEditClearZonesBtn','#addFreeformObjectBtn',
     '#saveZoneFromSelectionBtn','#applyZoneToSelectionBtn','#clearZonesFromSelectionBtn',
     '#saveSnapshotBtn',
     '[data-delete-student]','[data-delete-group]','[data-remove-group-member]','[data-toggle-seat-lock]','[data-clear-seat]',
@@ -23711,6 +23716,7 @@ function applyRoomTemplate(templateId) {
 
 function deleteRoomTemplate(templateId) {
   if(state.classes.some(c=>c.roomLink===templateId)){setLiveStatusMessage('Unlink periods before deleting their room.');return;}
+  pushUndoSnapshot('Before deleting a room template');
   state.roomTemplates = (state.roomTemplates || []).filter(item => item.id !== templateId);
   renderRoomTemplateList();
 }
@@ -26354,12 +26360,13 @@ function wireEvents() {
     const nextType = el('seatEditTypeSelect').value;
     const obj = activeSeatEditFreeformObject();
     if (obj) {
-      setFreeformObjectType(obj.id, nextType);
-      refreshSeatEditModal();
+      if(setFreeformObjectType(obj.id, nextType) && nextType!=='seat')closeSeatEditModal();
+      else refreshSeatEditModal();
       return;
     }
     if (!key) return;
     setCellType(key, nextType);
+    if(state.cells[key]?.type!=='seat')return closeSeatEditModal();
     mirrorLinkedFreeformSeatsFromGrid(key);
     refreshSeatEditModal();
   });
@@ -29917,17 +29924,24 @@ The schema-compatible payload parsed successfully${encrypted ? ' and decrypted w
   }
 
   function moveFreeformLayer(action) {
-    const selected=freeformSelectedObjects({includeLocked:false});
-    if(!selected.length)return;
+    const selected=freeformSelectedObjects();
+    if(!studioAccess('room')||!selected.length||StudioModel.locked(state.freeformLayout,selected))return;
+    const ids=new Set(selected.map(o=>o.id));
+    const all=[...state.freeformLayout.objects].sort((a,b)=>a.zIndex-b.zIndex);
+    const reverse=action==='back'||action==='backward';
+    if(reverse)all.reverse();
+    if(action==='front'||action==='back'){
+      all.sort((a,b)=>Number(ids.has(a.id))-Number(ids.has(b.id)));
+    }else{
+      // Swap each selected run with one adjacent layer without introducing ties.
+      for(let i=all.length-2;i>=0;i--){
+        if(ids.has(all[i].id)&&!ids.has(all[i+1].id))[all[i],all[i+1]]=[all[i+1],all[i]];
+      }
+    }
+    if(reverse)all.reverse();
+    const order=new Map(all.map((o,i)=>[o.id,i+1]));
     pushUndoSnapshot('Before freeform layer change');
-    const all=state.freeformLayout.objects||[];
-    const zValues=all.map(obj=>Number(obj.zIndex)||1);
-    const min=Math.min(...zValues,1),max=Math.max(...zValues,1);
-    if(action==='front')selected.forEach(obj=>{obj.zIndex=state.freeformLayout.nextZ++;});
-    else if(action==='back'){selected.sort((a,b)=>(a.zIndex||0)-(b.zIndex||0)).forEach((obj,index)=>{obj.zIndex=min-selected.length+index;});}
-    else if(action==='forward')selected.forEach(obj=>{obj.zIndex=Math.min(max+selected.length,(Number(obj.zIndex)||1)+1);});
-    else if(action==='backward')selected.forEach(obj=>{obj.zIndex=Math.max(1,(Number(obj.zIndex)||1)-1);});
-    all.sort((a,b)=>(Number(a.zIndex)||1)-(Number(b.zIndex)||1)).forEach((obj,index)=>{obj.zIndex=index+1;});
+    state.freeformLayout.objects.forEach(o=>{o.zIndex=order.get(o.id);});
     state.freeformLayout.nextZ=all.length+1;
     commitFreeformLayoutChange(`freeform-layer-${action}`,{render:true});
   }
@@ -30046,7 +30060,7 @@ The schema-compatible payload parsed successfully${encrypted ? ' and decrypted w
     ClassroomWorkflowV53.exitPan();
     const bounds=selectedFreeformBounds();const wrap=freeformScroller();if(!bounds||!wrap){setLiveStatusMessage('Select one or more Freeform objects first.');return;}const zoom=Math.min((wrap.clientWidth-60)/Math.max(1,bounds.width),(wrap.clientHeight-60)/Math.max(1,bounds.height));state.freeformLayout.canvas.zoom=clampNumber(zoom,0.1,2.5);renderFreeformLayout();const z=freeformCanvasZoom();wrap.scrollTo({left:Math.max(0,bounds.x*z-30),top:Math.max(0,bounds.y*z-30),behavior:'smooth'});updateFreeformMinimap();
   }
-  function resetFreeformView(){state.freeformLayout.canvas.zoom=1;renderFreeformLayout();const canvas=state.freeformLayout.canvas;requestAnimationFrame(()=>centerFreeformCanvasPoint(canvas.width/2,canvas.height/2,'smooth'));updateFreeformMinimap();}
+  function resetFreeformView(){ClassroomWorkflowV53.exitPan();state.freeformLayout.canvas.zoom=1;renderFreeformLayout();const canvas=state.freeformLayout.canvas;requestAnimationFrame(()=>centerFreeformCanvasPoint(canvas.width/2,canvas.height/2,'smooth'));updateFreeformMinimap();}
   function centerFreeformObject(id){const obj=(state.freeformLayout?.objects||[]).find(item=>item.id===id);const wrap=freeformScroller();if(!obj||!wrap)return;const b=freeformObjectBounds(obj);centerFreeformCanvasPoint(b.x+b.width/2,b.y+b.height/2,'smooth');selectFreeformObject(obj.id,false,true);}
   function findFreeformStudent(){const studentId=String(el('freeformFindStudentSelect')?.value||'');const seat=(state.freeformLayout?.objects||[]).find(obj=>obj.type==='seat'&&String(obj.assignedStudentId||'')===studentId);if(seat)centerFreeformObject(seat.id);else setLiveStatusMessage('That student is not assigned to a Freeform seat.');}
   function populateFreeformFindStudent(){const select=el('freeformFindStudentSelect');if(!select)return;select.innerHTML='<option value="">Find assigned student…</option>'+[...(state.students||[])].sort((a,b)=>studentDisplay(a).localeCompare(studentDisplay(b))).map(student=>`<option value="${escapeHtml(student.id)}">${escapeHtml(studentDisplay(student))}</option>`).join('');}
@@ -30057,13 +30071,13 @@ The schema-compatible payload parsed successfully${encrypted ? ' and decrypted w
   function updateFreeformMinimap(){
     if(state.layoutMode!=='freeform')return;const canvas=state.freeformLayout?.canvas||{};const map=ensureFreeformMinimap();if(!map)return;map.classList.toggle('hidden',canvas.showMinimap===false);if(canvas.showMinimap===false)return;const objects=map.querySelector('.freeform-minimap-objects');objects.innerHTML=(state.freeformLayout.objects||[]).map(obj=>`<span class="${escapeHtml(obj.type)}${uiState.freeformSelectedObjectIds?.has(obj.id)?' selected':''}" style="left:${obj.x/canvas.width*100}%;top:${obj.y/canvas.height*100}%;width:${Math.max(1,obj.width/canvas.width*100)}%;height:${Math.max(1,obj.height/canvas.height*100)}%"></span>`).join('');const wrap=freeformScroller();const viewport=map.querySelector('.freeform-minimap-viewport');const z=freeformCanvasZoom();const grid=el('seatGrid');const wrapRect=wrap.getBoundingClientRect(),gridRect=grid.getBoundingClientRect();const visibleLeft=Math.max(0,(wrapRect.left-gridRect.left)/z),visibleTop=Math.max(0,(wrapRect.top-gridRect.top)/z);viewport.style.left=`${visibleLeft/canvas.width*100}%`;viewport.style.top=`${visibleTop/canvas.height*100}%`;viewport.style.width=`${Math.min(100,(wrap.clientWidth/z)/canvas.width*100)}%`;viewport.style.height=`${Math.min(100,(wrap.clientHeight/z)/canvas.height*100)}%`;
   }
-  function toggleFreeformMinimap(){state.freeformLayout.canvas.showMinimap=!state.freeformLayout.canvas.showMinimap;uiState.pageSettings.freeformShowMinimap=state.freeformLayout.canvas.showMinimap;schedulePageSettingsPersistence('freeform-minimap');updateFreeformMinimap();if(typeof syncFreeformToolbarState==='function')syncFreeformToolbarState();}
+  function toggleFreeformMinimap(){state.freeformLayout.canvas.showMinimap=!state.freeformLayout.canvas.showMinimap;if(el('freeformShowMinimapToggle'))el('freeformShowMinimapToggle').checked=state.freeformLayout.canvas.showMinimap;uiState.pageSettings.freeformShowMinimap=state.freeformLayout.canvas.showMinimap;schedulePageSettingsPersistence('freeform-minimap');updateFreeformMinimap();if(typeof syncFreeformToolbarState==='function')syncFreeformToolbarState();}
 
   function roomVersionPayload(){const layout=state.freeformLayout;return{initialized:true,canvas:{...deepClone(layout.canvas),zoom:1},groups:deepClone(layout.groups||[]),objects:(layout.objects||[]).map(obj=>{const copy=deepClone(obj);delete copy.assignedStudentId;delete copy.manual;delete copy.anchorGroupIds;delete copy.zoneIds;return copy;})};}
   function saveRoomVersion(name=null,announce=true){ensureFreeformLayout();const history=state.freeformLayout.roomHistory||(state.freeformLayout.roomHistory=[]);const version={id:uid('room-version'),name:String(name||el('roomVersionNameInput')?.value||`Room ${new Date().toLocaleString()}`).trim().slice(0,80),createdAt:new Date().toISOString(),...roomVersionPayload()};history.unshift(version);if(history.length>24)history.length=24;persistActiveClass();scheduleLinkedAutoSave('freeform-room-history');renderRoomHistory();if(announce)setLiveStatusMessage(`Saved room-layout version “${version.name}”.`);return version;}
   function renderRoomHistory(){const list=el('roomHistoryList');if(!list)return;const history=state.freeformLayout?.roomHistory||[];list.innerHTML=history.length?history.map(entry=>`<div class="room-history-row"><div><strong>${escapeHtml(entry.name)}</strong><span>${escapeHtml(new Date(entry.createdAt).toLocaleString())}</span></div><div class="button-row"><button type="button" class="tiny secondary" data-restore-room-version="${escapeHtml(entry.id)}">Restore</button><button type="button" class="tiny danger" data-delete-room-version="${escapeHtml(entry.id)}" aria-label="Delete ${escapeHtml(entry.name)}">×</button></div></div>`).join(''):'<div class="restore-empty">No room-layout versions saved yet.</div>';}
   function restoreRoomVersion(id){const version=(state.freeformLayout?.roomHistory||[]).find(entry=>entry.id===id);if(!version)return;pushUndoSnapshot('Before restoring room version');const currentById=new Map((state.freeformLayout.objects||[]).map(obj=>[obj.id,obj]));const currentByCell=new Map((state.freeformLayout.objects||[]).filter(obj=>obj.cellKey).map(obj=>[obj.cellKey,obj]));const history=state.freeformLayout.roomHistory;const restored=normalizeFreeformLayout({initialized:version.initialized,canvas:version.canvas,groups:version.groups,objects:version.objects,roomHistory:history});restored.objects.forEach(obj=>{const existing=currentById.get(obj.id)||currentByCell.get(obj.cellKey);if(existing&&obj.type==='seat'){obj.assignedStudentId=existing.assignedStudentId||null;obj.manual=Boolean(existing.manual);obj.anchorGroupIds=deepClone(existing.anchorGroupIds||[]);obj.zoneIds=deepClone(existing.zoneIds||[]);}});state.freeformLayout=restored;resetFreeformGeometryCache();rememberFreeformGeometry(restored.objects);commitFreeformLayoutChange('freeform-restore-room-version',{render:true});renderRoomHistory();}
-  function deleteRoomVersion(id){state.freeformLayout.roomHistory=(state.freeformLayout.roomHistory||[]).filter(entry=>entry.id!==id);persistActiveClass();scheduleLinkedAutoSave('freeform-delete-room-version');renderRoomHistory();}
+  function deleteRoomVersion(id){if(!studioAccess('room'))return;pushUndoSnapshot('Before deleting a room version');state.freeformLayout.roomHistory=(state.freeformLayout.roomHistory||[]).filter(entry=>entry.id!==id);persistActiveClass();scheduleLinkedAutoSave('freeform-delete-room-version');renderRoomHistory();}
 
   function freeformPrintPixels(){const canvas=state.freeformLayout?.canvas||{};const sizes={letter:[8.5,11],legal:[8.5,14],a4:[8.27,11.69]};let [w,h]=sizes[canvas.printPageSize]||sizes.letter;if(canvas.printOrientation==='landscape')[w,h]=[h,w];const margin=Number(canvas.printMargin)||0;return{width:Math.max(96,(w-margin*2)*96),height:Math.max(96,(h-margin*2)*96)};}
   function renderFreeformPrintBoundaries(){const grid=el('seatGrid');if(!grid||state.layoutMode!=='freeform')return;grid.querySelectorAll('.freeform-print-boundary').forEach(node=>node.remove());const canvas=state.freeformLayout.canvas;if(!canvas.showPrintBoundaries)return;const page=freeformPrintPixels();for(let y=0,row=1;y<canvas.height;y+=page.height,row++)for(let x=0,col=1;x<canvas.width;x+=page.width,col++){const node=document.createElement('div');node.className=`freeform-print-boundary no-print${canvas.printCropMarks?' crop-marks':''}`;node.style.left=`${x}px`;node.style.top=`${y}px`;node.style.width=`${Math.min(page.width,canvas.width-x)}px`;node.style.height=`${Math.min(page.height,canvas.height-y)}px`;node.innerHTML=`<span>Page ${row}.${col}</span>${canvas.printCropMarks?'<i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>':''}`;grid.appendChild(node);}}
@@ -30109,7 +30123,7 @@ The schema-compatible payload parsed successfully${encrypted ? ' and decrypted w
     el('lockFreeformGroupBtn')?.addEventListener('click',toggleSelectedFreeformGroupLock);
     el('selectFreeformGroupBtn')?.addEventListener('click',selectFreeformGroupFromControl);
     document.querySelectorAll('[data-freeform-layer]').forEach(button=>button.addEventListener('click',()=>moveFreeformLayer(button.dataset.freeformLayer)));
-    document.querySelectorAll('[data-freeform-arrange]').forEach(button=>button.addEventListener('click',()=>applyFreeformArrange(button.dataset.freeformArrange)));
+    document.querySelectorAll('[data-freeform-arrange],[data-freeform-inline-arrange]').forEach(button=>button.addEventListener('click',()=>applyFreeformArrange(button.dataset.freeformArrange || button.dataset.freeformInlineArrange)));
     el('fitFreeformRoomBtn')?.addEventListener('click',fitFreeformRoom);
     el('fitFreeformSelectionBtn')?.addEventListener('click',fitFreeformSelection);
     el('resetFreeformViewBtn')?.addEventListener('click',resetFreeformView);
@@ -35160,12 +35174,12 @@ const ClassroomWorkflowV53 = (() => {
   function syncMarqueeMode() {
     document.body.classList.toggle('freeform-marquee-mode',marqueeMode);
     const button=el('toggleFreeformMarqueeBtn');
-    if(button){button.setAttribute('aria-pressed',marqueeMode?'true':'false');button.textContent=marqueeMode?'Exit select':'Box select';button.title=marqueeMode?'Exit box-selection mode':'Drag a box across multiple seats and room objects';}
+    if(button){button.setAttribute('aria-pressed',marqueeMode?'true':'false');button.textContent=marqueeMode?'Exit select':'Box select';button.setAttribute('aria-label',button.textContent);button.title=marqueeMode?'Exit box-selection mode':'Drag a box across multiple seats and room objects';}
   }
 
   function toggleMarqueeMode() {
     marqueeMode=!marqueeMode;
-    if(marqueeMode&&document.body.classList.contains('freeform-pan-mode'))togglePan();
+    if(marqueeMode)exitPan();
     syncMarqueeMode();
     setLiveStatusMessage(marqueeMode?'Box Select is on. Drag across seats and room objects; hold Shift to add to the selection.':'Box Select is off. Drag empty canvas to select, or drag an object to move it.');
   }
@@ -35205,7 +35219,14 @@ const ClassroomWorkflowV53 = (() => {
 
   function setPan(active) {
     document.body.classList.toggle('freeform-pan-mode',active);
-    if(active && marqueeMode){marqueeMode=false;syncMarqueeMode();}
+    syncPanButton(active);
+    if(active) prepareRoomPan();
+  }
+  function exitMarquee(){
+    if(marqueeMode){marqueeMode=false;syncMarqueeMode();}
+  }
+  function syncPanButton(active){
+    if(active)exitMarquee();
     const button=el('toggleFreeformPanBtn');
     if(button){
       button.setAttribute('aria-pressed',String(active));
@@ -35213,7 +35234,6 @@ const ClassroomWorkflowV53 = (() => {
       button.title=active?'Exit pan to edit furniture':'Drag to move the view. Pan zooms in if the room fits.';
       button.setAttribute('aria-label',button.textContent);
     }
-    if(active) prepareRoomPan();
   }
   function togglePan() {
     if(isMobileViewport())return toggleMobileRoomPan();
@@ -35308,7 +35328,7 @@ const ClassroomWorkflowV53 = (() => {
     installAttendance();
     installPlans();
     el('openFreeformPresetsBtn')?.addEventListener('click',()=>{renderPresets();el('freeformPresetsModal')?.classList.add('show');});el('closeFreeformPresetsBtn')?.addEventListener('click',()=>el('freeformPresetsModal')?.classList.remove('show'));el('freeformPresetGrid')?.addEventListener('click',event=>{const btn=event.target.closest('[data-insert-freeform-preset]');if(btn)insertPreset(btn.dataset.insertFreeformPreset);});
-    el('fitFreeformRoomInlineBtn')?.addEventListener('click',()=>el('fitFreeformRoomBtn')?.click());el('fitFreeformSelectionInlineBtn')?.addEventListener('click',()=>el('fitFreeformSelectionBtn')?.click());el('toggleFreeformMarqueeBtn')?.addEventListener('click',toggleMarqueeMode);el('toggleFreeformPanBtn')?.addEventListener('click',togglePan);el('applyFreeformInspectorBtn')?.addEventListener('click',applyInspector);document.querySelectorAll('[data-freeform-inline-arrange]').forEach(btn=>btn.addEventListener('click',()=>document.querySelector(`[data-freeform-arrange="${cssEscape(btn.dataset.freeformInlineArrange)}"]`)?.click()));
+    el('fitFreeformRoomInlineBtn')?.addEventListener('click',()=>el('fitFreeformRoomBtn')?.click());el('fitFreeformSelectionInlineBtn')?.addEventListener('click',()=>el('fitFreeformSelectionBtn')?.click());el('toggleFreeformMarqueeBtn')?.addEventListener('click',toggleMarqueeMode);el('toggleFreeformPanBtn')?.addEventListener('click',togglePan);el('applyFreeformInspectorBtn')?.addEventListener('click',applyInspector);
     const setGlobalSearchOpen = open => {
       const modal = el('globalSearchModal');
       if (!modal) return;
@@ -35365,7 +35385,7 @@ const ClassroomWorkflowV53 = (() => {
 
   function install(){if(installed)return;installed=true;installEvents();syncMarqueeMode();document.body.dataset.classroomWorkflow=APP_REVISION;}
   function afterReady(){enhanceRenderedWorkspace();renderSeatingPlans();renderImportProfiles();}
-  return Object.freeze({exitPan,install,afterReady,enhanceRenderedWorkspace,renderInspector,openTodayMode,openSeatingPlans,openGlobalSearch:()=>el('globalSearchBtn')?.click(),openPresets:()=>el('openFreeformPresetsBtn')?.click()});
+  return Object.freeze({exitPan,exitMarquee,syncPanButton,install,afterReady,enhanceRenderedWorkspace,renderInspector,openTodayMode,openSeatingPlans,openGlobalSearch:()=>el('globalSearchBtn')?.click(),openPresets:()=>el('openFreeformPresetsBtn')?.click()});
 })();
 
 const ClassSetupWorkspaceV54 = (() => {
@@ -54308,6 +54328,7 @@ window.Classroom=(()=>{
   function leaveDetail(){
     if(!detail)return;
     ClassroomWorkflowV53.exitPan();
+    ClassroomWorkflowV53.exitMarquee();
     detail='';positionDock();
     document.body.classList.remove('cp-detail');
     $('Return').hidden=true;
@@ -55199,26 +55220,33 @@ window.Classroom=(()=>{
   function duplicate(){
     const items=current(),ids=new Map(),groups=new Map(),copies=[];
     if(!items.length)return;
+    locked(items);
+    const source=inspected;
+    const draft=deepClone(room);
     for(const o of items)ids.set(o.id,uid('room'));
     for(const o of items){
       if(o.groupId&&!groups.has(o.groupId)){
         const g={id:uid('table'),name:'Copy',locked:false,color:'#4188bf'};
-        room.groups.push(g);groups.set(o.groupId,g.id);
+        draft.groups.push(g);groups.set(o.groupId,g.id);
       }
       const c={...deepClone(o),id:ids.get(o.id),assignedStudentId:null,manual:false,locked:false,cellKey:'',zoneIds:[],anchorGroupIds:[],comment:'',
-        tableRef:ids.get(o.tableRef)||'',groupId:groups.get(o.groupId)||'',zIndex:room.objects.length+1};
+        tableRef:ids.get(o.tableRef)||'',groupId:groups.get(o.groupId)||'',zIndex:room.nextZ+copies.length};
       if(o.type==='table'){
-        let j=1;while(room.objects.some(t=>t.label==='Table '+j))j++;
+        let j=1;while([...room.objects,...copies].some(t=>t.label==='Table '+j))j++;
         c.label='Table '+j;
       }
-      copies.push(c);room.objects.push(c);
+      copies.push(c);
     }
-    const b=StudioModel.bounds(copies);
-    const delta=[[b.width+35,0],[0,b.height+35],[-b.width-35,0],[0,-b.height-35]].find(([x,y])=>
-      b.left+x>=0&&b.right+x<=room.canvas.width&&b.top+y>=0&&b.bottom+y<=room.canvas.height)||[60,60];
-    if(!StudioModel.freePosition(copies,room,{exclude:new Set(copies.map(c=>c.id))}))StudioModel.move(copies,...delta);
-    adjust(copies);
-    selected=new Set(ids.values());inspected=ids.get(inspected)||copies[0].id;saveEdit('Duplicate furniture');
+    placeRoomCopies(room,copies,size=>run(()=>{
+      guard();
+      if(size)Object.assign(draft.canvas,size);
+      draft.objects.push(...copies);
+      draft.nextZ+=copies.length;
+      E.commit(draft,'Duplicate furniture',true);
+      selected=new Set(ids.values());
+      inspected=ids.get(source)||copies[0].id;
+      start=false;render();
+    }));
   }
   function pin(){
     const items=page==='design'?current():[assigned(chosen)].filter(Boolean);

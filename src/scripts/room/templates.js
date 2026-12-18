@@ -93,6 +93,7 @@ function applyRoomTemplate(templateId) {
 
 function deleteRoomTemplate(templateId) {
   if(state.classes.some(c=>c.roomLink===templateId)){setLiveStatusMessage('Unlink periods before deleting their room.');return;}
+  pushUndoSnapshot('Before deleting a room template');
   state.roomTemplates = (state.roomTemplates || []).filter(item => item.id !== templateId);
   renderRoomTemplateList();
 }

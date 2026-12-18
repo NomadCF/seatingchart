@@ -25,18 +25,7 @@ function addFreeformObject(type = null, overrides = {}) {
   return obj;
 }
 
-function duplicateSelectedFreeformObject() {
-  if(!studioAccess('room'))return;
-  const layout=state.freeformLayout;
-  const selected=StudioModel.expand(layout,layout.objects.filter(o=>uiState.freeformSelectedObjectIds?.has(o.id)),{tablesOnly:true,infer:true});
-  if(!selected.length||StudioModel.locked(layout,selected))return;
-  const ids=new Map(selected.map(o=>[o.id,uid('freeform-object')]));
-  const groupMap=new Map();
-  const copies=selected.map((o,i)=>{
-    if(o.groupId&&!groupMap.has(o.groupId))groupMap.set(o.groupId,uid('freeform-group'));
-    return normalizeFreeformObject({...deepClone(o),id:ids.get(o.id),tableRef:ids.get(o.tableRef)||'',
-      groupId:groupMap.get(o.groupId)||'',cellKey:'',zIndex:layout.nextZ+i,assignedStudentId:null,manual:false,locked:false});
-  });
+function placeRoomCopies(layout,copies,commit) {
   const version=ClassroomState.stamp();
   if(StudioModel.freePosition(copies,layout))return applyCopy();
   const {width,height}=layout.canvas;
@@ -56,11 +45,26 @@ function duplicateSelectedFreeformObject() {
   function applyCopy(area) {
     try { ClassroomState.assertCurrent(version,'room'); }
     catch(error){return showInAppConfirm(error.message,null,{title:'Copy cancelled',confirmText:'OK'});}
+    if(area)StudioModel.move(copies,area.dx,area.dy);
+    commit(area?{width:area.width,height:area.height}:null);
+  }
+}
+
+function duplicateSelectedFreeformObject() {
+  if(!studioAccess('room'))return;
+  const layout=state.freeformLayout;
+  const selected=StudioModel.expand(layout,layout.objects.filter(o=>uiState.freeformSelectedObjectIds?.has(o.id)),{tablesOnly:true,infer:true});
+  if(!selected.length||StudioModel.locked(layout,selected))return;
+  const ids=new Map(selected.map(o=>[o.id,uid('freeform-object')]));
+  const groupMap=new Map();
+  const copies=selected.map((o,i)=>{
+    if(o.groupId&&!groupMap.has(o.groupId))groupMap.set(o.groupId,uid('freeform-group'));
+    return normalizeFreeformObject({...deepClone(o),id:ids.get(o.id),tableRef:ids.get(o.tableRef)||'',
+      groupId:groupMap.get(o.groupId)||'',cellKey:'',zIndex:layout.nextZ+i,assignedStudentId:null,manual:false,locked:false});
+  });
+  placeRoomCopies(layout,copies,size=>{
     pushUndoSnapshot('Before freeform duplicate');
-    if(area){
-      Object.assign(state.freeformLayout.canvas,{width:area.width,height:area.height});
-      StudioModel.move(copies,area.dx,area.dy);
-    }
+    if(size)Object.assign(state.freeformLayout.canvas,size);
     state.freeformLayout.nextZ+=copies.length;
     groupMap.forEach((newId, oldId) => {
       const oldGroup = state.freeformLayout.groups?.find(group => group.id === oldId);
@@ -73,7 +77,7 @@ function duplicateSelectedFreeformObject() {
     const bounds=StudioModel.bounds(copies);
     centerFreeformCanvasPoint(bounds.x,bounds.y);
     setLiveStatusMessage('Copy selected. Use Undo to remove it.');
-  }
+  });
 }
 
 function deleteSelectedFreeformObject() {
