@@ -1,4 +1,4 @@
-# Classroom Seating Planner · 13.7.2
+# Classroom Seating Planner · 13.7.3
 Drive actions turn gray until you sign in. Choose **Connect Google Drive** under **Share** or **My classrooms**. On the welcome screen, **Open from Google Drive** starts sign-in. Save or open a Drive classroom before managing its access. Local backups and printing remain available if sign-in expires.
 
 Select the cloud in the sidebar to see the complete Drive filename, classroom group and editor activity. The sidebar shows save and reconnect messages.
@@ -379,3 +379,9 @@ In the advanced editor, use **Box select** to drag around furniture. On phones, 
 Under **More tools → Room tools**, use **Back One** or **Forward One** to move one layer at a time. Use **Send to Back** or **Bring to Front** to move the entire selection behind or ahead of the other objects. Turning the minimap on or off here also updates its checkbox under Printable Pages.
 
 Double-click a desk to open its seat settings. Changing the desk into another type removes the seat and its assignment, and closes the dialog. Use Undo to restore it.
+
+## Add furniture sets and check distances
+
+In Room designer, scroll through **Furniture** to the six sets. Tap a set to add the group or drag it to a spot on the floor. If there is too little space, review the proposed enlargement or cancel to leave the room unchanged. **Undo** removes the whole addition. The advanced editor also has a **Presets** shortcut.
+
+In **Room tools**, open **Room measurements**, enable physical scale, enter the room dimensions and apply them. Choose **Measure between objects**, then select two different objects on the advanced floor. The line shows the distance between their centers. Reopen Room measurements to clear it.

@@ -88,6 +88,7 @@
     e.preventDefault();e.stopPropagation();
     const data=transfer;transfer=null;
     run(()=>{
+      if(data.set)return addRoomSet(data.set,point(e));
       if(data.kit)return placeObject(data.kit,point(e));
       if(!data.id)return;
       const o=objectAt(e.target);

@@ -90,7 +90,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "Room tools",
-        "text": "Set the front and dimensions in Room settings. The Advanced room editor icon in the Room designer opens detailed controls for the same room. Room measurements adds physical dimensions, rulers and a floor-plan image. Check spacing with Room audit. Saved rooms holds templates. Select a table and choose Duplicate to copy it with its chairs. Pan zooms in when needed. Drag to look around, then choose Fit room to resume editing. Box select lets you drag around furniture. Use More tools to align or distribute the selection. Use the layer controls to move objects in front of or behind other objects. Room presets inserts a set of items."
+        "text": "Set the front and dimensions in Room settings. The Advanced room editor icon in the Room designer opens detailed controls for the same room. Room measurements adds physical dimensions, rulers and a floor-plan image. Check spacing with Room audit. Saved rooms holds templates. Select a table and choose Duplicate to copy it with its chairs. Pan zooms in when needed. Drag to look around, then choose Fit room to resume editing. Box select lets you drag around furniture. Use More tools to align or distribute the selection. Use the layer controls to move objects in front of or behind other objects. Choose a set under Furniture to add it as a group, or drag it onto the floor. Undo removes the entire addition."
       },
       {
         "title": "Try changes before applying",
@@ -832,7 +832,7 @@ const HELP_GUIDE_SECTIONS = [
       },
       {
         "title": "Room and object editors",
-        "text": "Room designer, Saved rooms, Room presets and Room audit control room geometry and objects. Preview and audit windows do not change the room; Apply, Restore, or object-edit actions do."
+        "text": "Room designer, Saved rooms, Furniture sets and Room audit control room geometry and objects. Preview and audit windows do not change the room; Apply, Restore, or object-edit actions do."
       },
       {
         "title": "Seating explanation and review windows",

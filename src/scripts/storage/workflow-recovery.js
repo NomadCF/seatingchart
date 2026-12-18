@@ -156,15 +156,6 @@ const WorkflowRecoveryV62 = (() => {
     return text(button.querySelector('.settings-page-title')?.textContent || button.textContent);
   }
 
-  function refreshSortedSettingsMobileSelect(buttons) {
-    const select = node('settingsMobilePageSelect');
-    if (!select) return;
-    const current = uiState.activeSettingsPage || select.value || buttons[0]?.dataset.settingsNav || '';
-    const options = buttons.map(button => ({ value: button.dataset.settingsNav, title: settingsTitle(button) }));
-    select.innerHTML = options.map(option => `<option value="${escapeHtml(option.value)}">${escapeHtml(option.title)}</option>`).join('');
-    select.value = options.some(option => option.value === current) ? current : (options[0]?.value || '');
-  }
-
   function sortSettingsNavigation() {
     const nav = node('settingsPageNav');
     if (!nav) return;
@@ -180,7 +171,7 @@ const WorkflowRecoveryV62 = (() => {
     const currentOrder = currentButtons.map(button => button.dataset.settingsNav);
     if (order.some((value, index) => value !== currentOrder[index])) buttons.forEach(button => nav.appendChild(button));
     SETTINGS_PAGE_IDS.splice(0, SETTINGS_PAGE_IDS.length, ...order);
-    refreshSortedSettingsMobileSelect(buttons);
+    refreshSettingsMobilePageSelect();
   }
 
   function generatorDistance(a, b) {

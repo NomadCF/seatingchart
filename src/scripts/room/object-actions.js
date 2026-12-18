@@ -25,9 +25,9 @@ function addFreeformObject(type = null, overrides = {}) {
   return obj;
 }
 
-function placeRoomCopies(layout,copies,commit) {
+function placeRoomCopies(layout,copies,commit,adding=false) {
   const version=ClassroomState.stamp();
-  if(StudioModel.freePosition(copies,layout))return applyCopy();
+  if(StudioModel.freePosition(copies,layout,{preferCurrent:adding}))return applyCopy();
   const {width,height}=layout.canvas;
   const box=StudioModel.bounds(copies);
   const options=[
@@ -35,16 +35,17 @@ function placeRoomCopies(layout,copies,commit) {
     {height:Math.ceil(height+box.height+48),width,dy:height+24-box.top,dx:0}
   ];
   const space=options.find(area=>area.width<=12000 && area.height<=12000 &&
+    box.left+area.dx>=0 && box.top+area.dy>=0 && box.right+area.dx<=area.width && box.bottom+area.dy<=area.height &&
     copies.every(o=>o.x+area.dx<=10000 && o.y+area.dy<=10000));
-  if(!space)return showInAppConfirm('Move furniture to make space and try again. Nothing changed.',null,{title:'No space for a copy',confirmText:'OK'});
+  if(!space)return showInAppConfirm('Move furniture to make space and try again. Nothing changed.',null,{title:adding?'No space for this set':'No space for a copy',confirmText:'OK'});
   const link=activeClassRecord()?.roomLink;
   const linked=link?state.classes.filter(c=>c.roomLink===link).map(c=>c.name).join(', '):'';
   showInAppConfirm(`This set needs more space. Enlarge the room from ${width} × ${height} to ${space.width} × ${space.height} and add ${copies.length} empty objects? Existing furniture stays in place. ${linked?'Linked classes affected: '+linked+'. ':''}Undo reverses both changes.`,
-    ()=>applyCopy(space),{title:'Make room for the copy?',confirmText:'Enlarge and duplicate'});
+    ()=>applyCopy(space),{title:adding?'Make room for this set?':'Make room for the copy?',confirmText:adding?'Enlarge and add':'Enlarge and duplicate'});
 
   function applyCopy(area) {
     try { ClassroomState.assertCurrent(version,'room'); }
-    catch(error){return showInAppConfirm(error.message,null,{title:'Copy cancelled',confirmText:'OK'});}
+    catch(error){return showInAppConfirm(error.message,null,{title:adding?'Placement cancelled':'Copy cancelled',confirmText:'OK'});}
     if(area)StudioModel.move(copies,area.dx,area.dy);
     commit(area?{width:area.width,height:area.height}:null);
   }

@@ -88,6 +88,7 @@ function commitFreeformLayoutChange(reason = 'freeform-edit', { render = true, s
     } else {
       renderFreeformLayout();
       renderStatus();
+      window.Classroom?.refresh();
       updateCellSelectionVisuals();
       applyTooltips();
     }

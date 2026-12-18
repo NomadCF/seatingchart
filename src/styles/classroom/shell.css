@@ -369,3 +369,7 @@
 #recentWorkspaces button strong {font-size:14px}
 #recentWorkspaces[aria-busy] {cursor:progress}
 #recentWorkspaces[aria-busy] button {pointer-events:none}
+
+  #classroom .cp-room-sets {grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+  #classroom .cp-room-sets button {min-width:0;white-space:normal;line-height:1.2;font-size:11px;overflow-wrap:anywhere}
+  #classroom .cp-room-sets svg {height:36px;pointer-events:none}

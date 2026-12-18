@@ -158,7 +158,8 @@ const DialogManager = (() => {
 
   function closeDialog(dialog) {
     if (!dialog || protectedIds.has(dialog.id)) return false;
-    const closeButton = dialog.querySelector('[id^="close"], [data-dialog-close], .panel-header button');
+    const closeButton = dialog.querySelector('button[id^="close"], button[id$="CloseBtn"], [data-dialog-close]') ||
+      dialog.querySelector('.panel-header button:not(.hint-close)');
     if (closeButton) closeButton.click();
     else dialog.classList.remove('show');
     synchronize();

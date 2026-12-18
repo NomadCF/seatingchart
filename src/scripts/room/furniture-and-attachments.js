@@ -58,6 +58,16 @@
       E.commit(copy,'Customize room item',true);room=E.fresh();select(get(o.id));render();
     }});
   }
+  function addRoomSet(id,target){
+    guard();
+    ClassroomWorkflowV53.insertPreset(id,target,(ids,label)=>{
+      select(null);selected=ids;inspected=ids.values().next().value;
+      batch=null;multi=false;start=false;render();
+      const index=room.objects.findIndex(o=>ids.has(o.id));
+      $('Paper').querySelector('[data-item="'+index+'"]')?.scrollIntoView({block:'nearest',inline:'nearest'});
+      notify(label+' added. Drag to move the set or choose Undo.');
+    });
+  }
   function placeObject(type,point){
     guard();
     const o=E.add(room,type,point.x,point.y);
