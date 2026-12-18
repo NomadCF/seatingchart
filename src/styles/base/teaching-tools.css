@@ -10,6 +10,7 @@
 }.freeform-snap-target.active{background:#dbeafe;color:#1d4ed8
 }.freeform-marquee{position:absolute;z-index:70;border:1px solid #2563eb;background:rgba(37, 99, 235, .12);pointer-events:none;display:none
 }.freeform-marquee.show{display:block
+}body.freeform-pan-mode .grid-wrap{touch-action:none;cursor:grab
 }body.freeform-pan-mode .seat-grid.freeform-canvas{cursor:grab
 }body.freeform-pan-mode .seat-grid.freeform-canvas:active{cursor:grabbing
 }body.freeform-pan-mode .freeform-object{pointer-events:none

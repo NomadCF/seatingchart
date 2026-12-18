@@ -524,7 +524,7 @@ function wireEvents() {
   el('seatTextSizeSlider')?.addEventListener('input', event => setSeatTextScale(event.target.value));
   el('seatTextSizeSlider')?.addEventListener('change', event => setSeatTextScale(event.target.value, { announce: true }));
   el('mobileRoomPanBtn')?.addEventListener('click', toggleMobileRoomPan);
-  installMobileRoomPanHandlers();
+  installRoomPanHandlers();
   syncMobileRoomPanUi();
 
   el('settingsBtn').addEventListener('click', requestOpenSettingsModal);

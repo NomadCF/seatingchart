@@ -85,8 +85,7 @@ body.freeform-layout-mode .toolbar-body{align-items:flex-start
 }.freeform-rotate-handle:active,
 .freeform-object.freeform-rotating .freeform-rotate-handle{cursor:grabbing
 }.freeform-object.freeform-rotating{transition:none
-}.freeform-object:hover .freeform-object-actions,
-.freeform-object.selected .freeform-object-actions,
+}.freeform-object.selected .freeform-object-actions,
 .freeform-object:focus-within .freeform-object-actions{opacity:1;pointer-events:auto;transform:translateY(0)
 }.freeform-object:hover .freeform-rotate-handle,
 .freeform-object.selected .freeform-rotate-handle,

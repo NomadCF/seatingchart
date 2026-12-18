@@ -1,7 +1,9 @@
   function fitFreeformRoom() {
+    ClassroomWorkflowV53.exitPan();
     const wrap=freeformScroller();if(!wrap)return;const canvas=state.freeformLayout.canvas;const zoom=Math.min((wrap.clientWidth-32)/canvas.width,(wrap.clientHeight-32)/canvas.height);canvas.zoom=clampNumber(zoom,0.1,2.5);wrap.scrollTo({left:0,top:0,behavior:'smooth'});commitFreeformLayoutChange('freeform-fit-room',{render:true});
   }
   function fitFreeformSelection() {
+    ClassroomWorkflowV53.exitPan();
     const bounds=selectedFreeformBounds();const wrap=freeformScroller();if(!bounds||!wrap){setLiveStatusMessage('Select one or more Freeform objects first.');return;}const zoom=Math.min((wrap.clientWidth-60)/Math.max(1,bounds.width),(wrap.clientHeight-60)/Math.max(1,bounds.height));state.freeformLayout.canvas.zoom=clampNumber(zoom,0.1,2.5);renderFreeformLayout();const z=freeformCanvasZoom();wrap.scrollTo({left:Math.max(0,bounds.x*z-30),top:Math.max(0,bounds.y*z-30),behavior:'smooth'});updateFreeformMinimap();
   }
   function resetFreeformView(){state.freeformLayout.canvas.zoom=1;renderFreeformLayout();const canvas=state.freeformLayout.canvas;requestAnimationFrame(()=>centerFreeformCanvasPoint(canvas.width/2,canvas.height/2,'smooth'));updateFreeformMinimap();}
