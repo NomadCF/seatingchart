@@ -6,11 +6,11 @@
   <meta name="license" content="MIT License" />
   <meta name="spdx-license-identifier" content="MIT" />
   <meta name="copyright" content="Copyright (c) 2026 Chris L. Franklin" />
-  <meta name="app-version" content="13.7.3" />
+  <meta name="app-version" content="13.7.4" />
   <meta name="description" content="Create a seating chart, design your classroom, assign students to desks and tables, and plan groups and daily activities." />
   <meta name="build-channel" content="Classroom edition" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-bvd88FKMUM+VtNGExH+vQDdtYPoCmeqHFK6HC08sT8o=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-/FjE/QPAaJkI1ur3ujjc3JbzTmecQ7UJmaKqrSdAs0M=' https://accounts.google.com/gsi/ https://apis.google.com https://www.paypalobjects.com/donate/sdk/donate-sdk.js https://www.googletagmanager.com/gtag/js; script-src-attr 'none'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://www.googleapis.com https://classroom.googleapis.com https://accounts.google.com https://www.paypal.com https://www.paypalobjects.com https://www.google-analytics.com https://*.google-analytics.com; frame-src https://accounts.google.com https://docs.google.com https://drive.google.com https://www.paypal.com; img-src 'self' data: blob: https://www.paypalobjects.com https://www.google-analytics.com; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'none'; form-action 'self' https://www.paypal.com" />
   <meta name="application-name" content="Classroom Seating Planner" />
   <meta name="theme-color" content="#1e3a8a" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -18,7 +18,7 @@
   <link rel="apple-touch-icon" href="./app-icon-192.png" />
   <meta name="mobile-web-app-capable" content="yes" />
   
-  <meta name="build-date" content="2026-12-13" />
+  <meta name="build-date" content="2026-12-19" />
   <title>Classroom Seating Planner · Classroom edition</title>
   <style>@layer app-base, app-priority;@layer app-base{:root{--bg:#f6f7fb;--panel-2:#f0f3f8;--text:#172033;--muted:#607089;--border:#d8deea;--accent:#2f6fed;--accent-dark:#1e55bd;--seat:#e8f0ff;--seat-border:#9db7ef;--teacher:#fff3d6;--table:#e8f7ec;--door:#fce8ee;--empty:#fbfcff;--shadow:0 12px 30px rgba(29, 39, 61, 0.08);--radius:14px;font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif
 }*{box-sizing:border-box
@@ -4504,8 +4504,8 @@ body.visibility-mode #layoutToolsPanel{display:none
   }body.product-v4 .center-panel .grid-wrap > .seat-grid:not(.freeform-canvas),
   body.product-v4 .center-panel .grid-wrap > .freeform-canvas-stage{margin:0
   }body.product-v4 .center-panel .grid-wrap > .seat-grid:not(.freeform-canvas){width:max-content;min-width:max-content;justify-content:start
-  }body:not([data-workflow="room"]) .seat-grid.freeform-canvas,
-  body.mobile-room-pan-mode .seat-grid.freeform-canvas{touch-action:none
+  }body:not([data-workflow="room"]) .seat-grid.freeform-canvas{touch-action:pan-x pan-y
+  }body.mobile-room-pan-mode .seat-grid.freeform-canvas{touch-action:none
   }body.mobile-room-pan-mode .center-panel .grid-wrap{cursor:grab
   }body.mobile-room-pan-mode .center-panel .grid-wrap:active{cursor:grabbing
   }
@@ -8012,12 +8012,12 @@ const DISTRICT_DEFAULTS=Object.freeze({
 const APP_CONFIG = Object.freeze({
   name: 'Classroom Seating Planner',
   shortName: 'Seating Planner',
-  version: '13.7.3',
+  version: '13.7.4',
   copyrightHolder: 'Chris L. Franklin',
   copyrightYear: '2026',
-  releaseDate: '2026-12-18',
-  releaseDateDisplay: 'December 18, 2026',
-  buildDate: '2026-12-18',
+  releaseDate: '2026-12-19',
+  releaseDateDisplay: 'December 19, 2026',
+  buildDate: '2026-12-19',
   district: DISTRICT_DEFAULTS,
   commit: 'local',
   environment: 'production',
