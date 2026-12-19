@@ -1,3 +1,7 @@
+## 13.7.4 - 2026-12-19
+
+- Swipe to scroll oversized freeform charts in Seating and Review on mobile with Pan turned off.
+
 ## 13.7.3 - 2026-12-18
 
 - Find all six room sets in Furniture. Add them directly to the visible floor and undo a set as one change.
